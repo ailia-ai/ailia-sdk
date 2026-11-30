@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 <meta name="generator" content="Doxygen 1.9.1"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>ailia_voice: Setup and Build</title>
+<title>ailia_voice: Setup and build</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -22,7 +22,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">ailia_voice
-   &#160;<span id="projectnumber">1.5.3.0</span>
+   &#160;<span id="projectnumber">1.6.0.0</span>
    </div>
   </td>
  </tr>
@@ -63,95 +63,119 @@ $(function() {
 </div><!-- top -->
 <div class="PageDoc"><div class="header">
   <div class="headertitle">
-<div class="title">Setup and Build </div>  </div>
+<div class="title">Setup and build </div>  </div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><h1><a class="anchor" id="autotoc_md27"></a>
+<div class="textblock"><h1><a class="anchor" id="autotoc_md42"></a>
 Compiler setup</h1>
-<h2><a class="anchor" id="autotoc_md28"></a>
+<h2><a class="anchor" id="autotoc_md43"></a>
 Windows</h2>
-<p>Requirements:</p><ul>
-<li>VisualStudio 2019 and higher</li>
-<li>CMake</li>
-</ul>
-<h2><a class="anchor" id="autotoc_md29"></a>
+<p>Visual Studio 2019 or later and CMake are required.</p>
+<h2><a class="anchor" id="autotoc_md44"></a>
 macOS</h2>
-<p>Requirements:</p><ul>
-<li>Xcode 14.2 and higher</li>
-<li>CMake</li>
-</ul>
-<h2><a class="anchor" id="autotoc_md30"></a>
+<p>Xcode 14.2 or later and CMake are required.</p>
+<h2><a class="anchor" id="autotoc_md45"></a>
 Linux</h2>
-<p>Requirements:</p><ul>
-<li>clang</li>
-<li>cmake</li>
-</ul>
-<h1><a class="anchor" id="autotoc_md31"></a>
+<p>clang and CMake are required.</p>
+<h1><a class="anchor" id="autotoc_md46"></a>
 License file placement</h1>
 <p>A license file is required to use the evaluation version. Please place the license file in the folder as described below.</p>
-<h2><a class="anchor" id="autotoc_md32"></a>
+<h2><a class="anchor" id="autotoc_md47"></a>
 Windows</h2>
-<p>Place the license file <code>ailia.lic</code> in the same foolder as <code>ailia.dll</code> (or in the <code>cpp</code> folder if this is the sample).</p>
-<h2><a class="anchor" id="autotoc_md33"></a>
+<p>Place the license file <code>ailia.lic</code> in the same folder as <code>ailia.dll</code> (or in the <code>cpp</code> folder for the samples).</p>
+<h2><a class="anchor" id="autotoc_md48"></a>
 macOS</h2>
 <p>Place the license file <code>ailia.lic</code> in <code>~/Library/SHALO/</code>.</p>
-<h2><a class="anchor" id="autotoc_md34"></a>
+<h2><a class="anchor" id="autotoc_md49"></a>
 Linux</h2>
 <p>Place the license file <code>ailia.lic</code> in <code>~/.shalo/</code>.</p>
-<h1><a class="anchor" id="autotoc_md35"></a>
+<h1><a class="anchor" id="autotoc_md50"></a>
 Downloading models</h1>
 <p>Move to the <code>onnx</code> folder and run the download script.</p>
-<h2><a class="anchor" id="autotoc_md36"></a>
+<h2><a class="anchor" id="autotoc_md51"></a>
 Windows</h2>
 <div class="fragment"><div class="line">cd onnx</div>
 <div class="line">download_models.bat</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md37"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md52"></a>
 macOS / Linux</h2>
 <div class="fragment"><div class="line">cd onnx</div>
 <div class="line">bash download_models.sh</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md38"></a>
-Building the sample</h1>
-<p>Move to the <code>cpp</code> folder, then run the command corresponding to your OS as described below.</p>
-<h2><a class="anchor" id="autotoc_md39"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md53"></a>
+Qwen3-TTS</h2>
+<p>The Qwen3-TTS models (about 2 GB) are downloaded with a separate script. To also use the Core ML models on macOS, add &ndash;coreml (about 1.7 GB).</p>
+<h3><a class="anchor" id="autotoc_md54"></a>
+Windows</h3>
+<div class="fragment"><div class="line">cd onnx</div>
+<div class="line">download_models_qwen3tts.bat</div>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md55"></a>
+macOS / Linux</h3>
+<div class="fragment"><div class="line">cd onnx</div>
+<div class="line">bash download_models_qwen3tts.sh</div>
+<div class="line">bash download_models_qwen3tts.sh --coreml</div>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md56"></a>
+Building the samples</h1>
+<p>There are two samples: ailia_voice_sample synthesizes the whole text at once, and ailia_voice_streaming_sample synthesizes with Qwen3-TTS streaming. Move to the <code>cpp</code> folder, then run the command for your OS as described below.</p>
+<h2><a class="anchor" id="autotoc_md57"></a>
 Windows</h2>
-<div class="fragment"><div class="line">cl ailia_voice_sample.cpp wave_writer.cpp wave_reader.cpp ailia_voice.lib ailia.lib ailia_audio.lib</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md40"></a>
+<div class="fragment"><div class="line">cl ailia_voice_sample.cpp wave_writer.cpp wave_reader.cpp ailia_voice.lib ailia.lib ailia_audio.lib ailia_tokenizer.lib</div>
+<div class="line">cl ailia_voice_streaming_sample.cpp wave_writer.cpp wave_reader.cpp ailia_voice.lib ailia.lib ailia_audio.lib ailia_tokenizer.lib</div>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md58"></a>
 macOS</h2>
-<div class="fragment"><div class="line">clang++ -o ailia_voice_sample ailia_voice_sample.cpp wave_writer.cpp wave_reader.cpp libailia_voice.dylib libailia.dylib libailia_audio.dylib -Wl,-rpath,./ -std=c++17</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md41"></a>
+<div class="fragment"><div class="line">clang++ -o ailia_voice_sample ailia_voice_sample.cpp wave_writer.cpp wave_reader.cpp libailia_voice.dylib libailia.dylib libailia_audio.dylib libailia_tokenizer.dylib -Wl,-rpath,./ -std=c++17</div>
+<div class="line">clang++ -o ailia_voice_streaming_sample ailia_voice_streaming_sample.cpp wave_writer.cpp wave_reader.cpp libailia_voice.dylib libailia.dylib libailia_audio.dylib libailia_tokenizer.dylib -Wl,-rpath,./ -std=c++17</div>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md59"></a>
 Linux</h2>
 <div class="fragment"><div class="line">export LD_LIBRARY_PATH=./</div>
-<div class="line">g++ -o ailia_voice_sample ailia_voice_sample.cpp wave_writer.cpp wave_reader.cpp libailia_voice.so libailia.so libailia_audio.so</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md42"></a>
-Running the sample</h1>
-<p>Run the sample by executing the command below.</p>
+<div class="line">g++ -o ailia_voice_sample ailia_voice_sample.cpp wave_writer.cpp wave_reader.cpp libailia_voice.so libailia.so libailia_audio.so libailia_tokenizer.so</div>
+<div class="line">g++ -o ailia_voice_streaming_sample ailia_voice_streaming_sample.cpp wave_writer.cpp wave_reader.cpp libailia_voice.so libailia.so libailia_audio.so libailia_tokenizer.so</div>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md60"></a>
+Running the samples</h1>
+<p>Run the samples with the commands below. The synthesized speech is written to output.wav.</p>
 <div class="fragment"><div class="line">./ailia_voice_sample tacotron2</div>
 <div class="line">./ailia_voice_sample gpt-sovits</div>
-</div><!-- fragment --><p>Example of output:</p>
-<div class="fragment"><div class="line">Input text : こんにちは。今日は新しいAIエンジンであるアイリアSDKを紹介します。</div>
+<div class="line">./ailia_voice_sample qwen3-tts</div>
+<div class="line">./ailia_voice_streaming_sample qwen3-tts</div>
+</div><!-- fragment --><p>Example output of ailia_voice_sample gpt-sovits:</p>
+<div class="fragment"><div class="line">Model : gpt-sovits</div>
+<div class="line">Input text : こんにちは。今日は新しいAIエンジンであるアイリアSDKを紹介します。</div>
 <div class="line">Language : ja</div>
-<div class="line">Features : ko(Nnichiwa,kyo)owa:a(tarashi)i:e(eaie)NjiNdearu:a)i:ri)a:e)su:di(ike)io:sho(okai:shi(ma)sU.</div>
-<div class="line">Wave samples : 121344</div>
-<div class="line">Wave channles : 1</div>
-<div class="line">Wave sampling rate : 22050</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md43"></a>
-Available options when executing the sample</h1>
-<p>The sample executable can take the following options.</p>
-<div class="fragment"><div class="line">./ailia_voice_sample [tacotron2/gpt-sovits/gpt-sovits-en/gpt-sovits-zh/gpt-sovits-v2/gpt-sovits-v2-en/gpt-sovits-v2-zh/gpt-sovits-v3/gpt-sovits-v3-en/gpt-sovits-v3-zh] [input_text]</div>
+<div class="line">Reference Features : m i z u o m a r e e sh i a k a r a k a w a n a k U t e w a n a r a n a i .</div>
+<div class="line">Features : k o N n i ch i w a , ky o o w a a t a r a sh i i e e a i e N j i N d e a r u a i r i a e s u d i i k e i o sh o o k a i sh i m a s U .</div>
+<div class="line">Wave samples : 194560</div>
+<div class="line">Wave channels : 1</div>
+<div class="line">Wave sampling rate : 32000</div>
+</div><!-- fragment --><p>ailia_voice_streaming_sample adds the text two characters at a time like LLM output and generates audio as it arrives. The time each piece of audio arrives and the time to the first audio are printed. Example output of ailia_voice_streaming_sample qwen3-tts:</p>
+<div class="fragment"><div class="line">Model : qwen3-tts</div>
+<div class="line">Input text : こんにちは。今日は新しいAIエンジンであるアイリアSDKを紹介します。</div>
+<div class="line">Language : ja</div>
+<div class="line">Chunk 1 : 15360 samples at 4907 ms</div>
+<div class="line">Chunk 2 : 15360 samples at 6712 ms</div>
+<div class="line">...</div>
+<div class="line">Chunk 10 : 3840 samples at 20121 ms</div>
+<div class="line">First audio : 4907 ms, Total time : 20121 ms</div>
+<div class="line">Wave samples : 142080</div>
+<div class="line">Wave sampling rate : 24000</div>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md61"></a>
+Sample options</h1>
+<p>Each sample takes the following arguments. Give the model and the input text in this order; &ndash;coreml can be given anywhere.</p>
+<div class="fragment"><div class="line">./ailia_voice_sample [tacotron2/gpt-sovits/gpt-sovits-en/gpt-sovits-zh/gpt-sovits-v2/gpt-sovits-v2-en/gpt-sovits-v2-zh/gpt-sovits-v3/gpt-sovits-v3-en/gpt-sovits-v3-zh/gpt-sovits-v2-pro/gpt-sovits-v2-pro-en/gpt-sovits-v2-pro-zh/qwen3-tts/qwen3-tts-en/qwen3-tts-zh] [input_text] [--coreml]</div>
+<div class="line">./ailia_voice_streaming_sample [qwen3-tts/qwen3-tts-en/qwen3-tts-zh] [input_text] [--coreml]</div>
 </div><!-- fragment --><p>See below for details about each argument:</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Contents   </th><th class="markdownTableHeadNone">Details    </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">Model   </td><td class="markdownTableBodyNone">Specify the model to use. For Japanese, specify gpt-sovits/gpt-sovits-v2/gpt-sovits-v3. For English, specify tacotron2/gpt-sovits-en/gpt-sovits-v2-en/gpt-sovits-v3-en. For Chinese, specify gpt-sovits-zh/gpt-sovits-v2-zh/gpt-sovits-v3-zh.    </td></tr>
+<td class="markdownTableBodyNone">Model   </td><td class="markdownTableBodyNone">Specify the model to use. For Japanese, specify gpt-sovits/gpt-sovits-v2/gpt-sovits-v3/gpt-sovits-v2-pro/qwen3-tts. For English, specify tacotron2/gpt-sovits-en/gpt-sovits-v2-en/gpt-sovits-v3-en/gpt-sovits-v2-pro-en/qwen3-tts-en. For Chinese, specify gpt-sovits-zh/gpt-sovits-v2-zh/gpt-sovits-v3-zh/gpt-sovits-v2-pro-zh/qwen3-tts-zh. If omitted, tacotron2 for ailia_voice_sample and qwen3-tts for ailia_voice_streaming_sample.    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">Input text   </td><td class="markdownTableBodyNone">Specify the text to synthesize.   </td></tr>
+<td class="markdownTableBodyNone">Input text   </td><td class="markdownTableBodyNone">Specify the text to synthesize. If omitted, an example sentence in the language of the model is used.    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">&ndash;coreml   </td><td class="markdownTableBodyNone">For Qwen3-TTS, use the Core ML models (macOS 15+). Download them with download_models_qwen3tts.sh &ndash;coreml. The first open takes about a minute because the OS compiles the models.   </td></tr>
 </table>
-<h1><a class="anchor" id="autotoc_md44"></a>
+<h1><a class="anchor" id="autotoc_md62"></a>
 Platform-specific remarks</h1>
-<h2><a class="anchor" id="autotoc_md45"></a>
-Release the 'downloaded' attribute in MacOS</h2>
-<p>Binaries downloaded from the browser in macOS may have a 'downloaded' attribute and may not be able to be executed. In that case, it is possible to remove the attribute by right-clicking on the <code>.dylib</code> file and executing it. You can also release the 'downloaded' attribute by executing the following command from the command line:</p>
+<h2><a class="anchor" id="autotoc_md63"></a>
+Removing the download attribute on macOS</h2>
+<p>Binaries downloaded with a browser on macOS may have the download attribute and may not run. In that case, the attribute can be removed by right-clicking the <code>.dylib</code> file and opening it. It can also be removed with the following command:</p>
 <div class="fragment"><div class="line">xattr -d com.apple.quarantine libailia_voice.dylib</div>
 </div><!-- fragment --> </div></div><!-- contents -->
 </div><!-- PageDoc -->

@@ -1,12 +1,13 @@
 var indexSectionsWithContent =
 {
-  0: "acdfgilosu機",
+  0: "acdefgilosu機",
   1: "a",
   2: "a",
   3: "afis",
   4: "acdgios",
   5: "al",
-  6: "afsu機"
+  6: "e",
+  7: "afsu機"
 };
 
 var indexSectionNames =
@@ -17,7 +18,8 @@ var indexSectionNames =
   3: "files",
   4: "functions",
   5: "variables",
-  6: "pages"
+  6: "properties",
+  7: "pages"
 };
 
 var indexSectionLabels =
@@ -28,6 +30,7 @@ var indexSectionLabels =
   3: "ファイル",
   4: "関数",
   5: "変数",
-  6: "ページ"
+  6: "プロパティ",
+  7: "ページ"
 };
 

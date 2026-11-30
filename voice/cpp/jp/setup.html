@@ -22,7 +22,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">ailia_voice
-   &#160;<span id="projectnumber">1.5.3.0</span>
+   &#160;<span id="projectnumber">1.6.0.0</span>
    </div>
   </td>
  </tr>
@@ -66,83 +66,116 @@ $(function() {
 <div class="title">セットアップ </div>  </div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><h1><a class="anchor" id="autotoc_md8"></a>
+<div class="textblock"><h1><a class="anchor" id="autotoc_md20"></a>
 コンパイラのセットアップ</h1>
-<h2><a class="anchor" id="autotoc_md9"></a>
+<h2><a class="anchor" id="autotoc_md21"></a>
 Windows</h2>
-<p>VisualStudio 2019以降とcmakeが必要です。</p>
-<h2><a class="anchor" id="autotoc_md10"></a>
+<p>Visual Studio 2019以降とCMakeが必要です。</p>
+<h2><a class="anchor" id="autotoc_md22"></a>
 macOS</h2>
-<p>Xcode 14.2以降とcmakeが必要です。</p>
-<h2><a class="anchor" id="autotoc_md11"></a>
+<p>Xcode 14.2以降とCMakeが必要です。</p>
+<h2><a class="anchor" id="autotoc_md23"></a>
 Linux</h2>
-<p>clangとcmakeが必要です。</p>
-<h1><a class="anchor" id="autotoc_md12"></a>
+<p>clangとCMakeが必要です。</p>
+<h1><a class="anchor" id="autotoc_md24"></a>
 ライセンスファイルの配置</h1>
 <p>評価版の利用にはライセンスファイルが必要です。 下記のフォルダにライセンスファイルを配置してください。</p>
-<h2><a class="anchor" id="autotoc_md13"></a>
+<h2><a class="anchor" id="autotoc_md25"></a>
 Windows</h2>
 <p>ailia.dllと同じフォルダ（サンプルの場合はcppフォルダ）にailia.licを配置します。</p>
-<h2><a class="anchor" id="autotoc_md14"></a>
+<h2><a class="anchor" id="autotoc_md26"></a>
 macOS</h2>
 <p>~/Library/SHALO/にailia.licを配置します。</p>
-<h2><a class="anchor" id="autotoc_md15"></a>
+<h2><a class="anchor" id="autotoc_md27"></a>
 Linux</h2>
 <p>~/.shalo/にailia.licを配置します。</p>
-<h1><a class="anchor" id="autotoc_md16"></a>
+<h1><a class="anchor" id="autotoc_md28"></a>
 モデルのダウンロード</h1>
 <p>onnxフォルダに移動して、ダウンロードスクリプトを実行します。</p>
-<h2><a class="anchor" id="autotoc_md17"></a>
+<h2><a class="anchor" id="autotoc_md29"></a>
 Windows</h2>
 <div class="fragment"><div class="line">cd onnx</div>
 <div class="line">download_models.bat</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md18"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md30"></a>
 macOS / Linux</h2>
 <div class="fragment"><div class="line">cd onnx</div>
 <div class="line">bash download_models.sh</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md19"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md31"></a>
+Qwen3-TTS</h2>
+<p>Qwen3-TTSのモデル（約2GB）は別のスクリプトでダウンロードします。macOSでCore MLのモデルも使用する場合は&ndash;coremlを指定します（約1.7GB）。</p>
+<h3><a class="anchor" id="autotoc_md32"></a>
+Windows</h3>
+<div class="fragment"><div class="line">cd onnx</div>
+<div class="line">download_models_qwen3tts.bat</div>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md33"></a>
+macOS / Linux</h3>
+<div class="fragment"><div class="line">cd onnx</div>
+<div class="line">bash download_models_qwen3tts.sh</div>
+<div class="line">bash download_models_qwen3tts.sh --coreml</div>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md34"></a>
 サンプルのビルド</h1>
-<p>cppフォルダに移動して、プラットフォーム別のビルドコマンドを実行します。</p>
-<h2><a class="anchor" id="autotoc_md20"></a>
+<p>サンプルは2つあります。ailia_voice_sampleはテキスト全体を一度に合成し、ailia_voice_streaming_sampleはQwen3-TTSのストリーミングで合成します。cppフォルダに移動して、プラットフォーム別のビルドコマンドを実行します。</p>
+<h2><a class="anchor" id="autotoc_md35"></a>
 Windows</h2>
-<div class="fragment"><div class="line">cl ailia_voice_sample.cpp wave_writer.cpp wave_reader.cpp ailia_voice.lib ailia.lib ailia_audio.lib</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md21"></a>
+<div class="fragment"><div class="line">cl ailia_voice_sample.cpp wave_writer.cpp wave_reader.cpp ailia_voice.lib ailia.lib ailia_audio.lib ailia_tokenizer.lib</div>
+<div class="line">cl ailia_voice_streaming_sample.cpp wave_writer.cpp wave_reader.cpp ailia_voice.lib ailia.lib ailia_audio.lib ailia_tokenizer.lib</div>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md36"></a>
 macOS</h2>
-<div class="fragment"><div class="line">clang++ -o ailia_voice_sample ailia_voice_sample.cpp wave_writer.cpp wave_reader.cpp libailia_voice.dylib libailia.dylib libailia_audio.dylib -Wl,-rpath,./ -std=c++17</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md22"></a>
+<div class="fragment"><div class="line">clang++ -o ailia_voice_sample ailia_voice_sample.cpp wave_writer.cpp wave_reader.cpp libailia_voice.dylib libailia.dylib libailia_audio.dylib libailia_tokenizer.dylib -Wl,-rpath,./ -std=c++17</div>
+<div class="line">clang++ -o ailia_voice_streaming_sample ailia_voice_streaming_sample.cpp wave_writer.cpp wave_reader.cpp libailia_voice.dylib libailia.dylib libailia_audio.dylib libailia_tokenizer.dylib -Wl,-rpath,./ -std=c++17</div>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md37"></a>
 Linux</h2>
 <div class="fragment"><div class="line">export LD_LIBRARY_PATH=./</div>
-<div class="line">g++ -o ailia_voice_sample ailia_voice_sample.cpp wave_writer.cpp wave_reader.cpp libailia_voice.so libailia.so libailia_audio.so</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md23"></a>
+<div class="line">g++ -o ailia_voice_sample ailia_voice_sample.cpp wave_writer.cpp wave_reader.cpp libailia_voice.so libailia.so libailia_audio.so libailia_tokenizer.so</div>
+<div class="line">g++ -o ailia_voice_streaming_sample ailia_voice_streaming_sample.cpp wave_writer.cpp wave_reader.cpp libailia_voice.so libailia.so libailia_audio.so libailia_tokenizer.so</div>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md38"></a>
 サンプルの実行</h1>
-<p>下記のコマンドでサンプルを実行します。</p>
+<p>下記のコマンドでサンプルを実行します。合成した音声はoutput.wavに書き出します。</p>
 <div class="fragment"><div class="line">./ailia_voice_sample tacotron2</div>
 <div class="line">./ailia_voice_sample gpt-sovits</div>
-</div><!-- fragment --><p>出力例です。</p>
-<div class="fragment"><div class="line">Input text : こんにちは。今日は新しいAIエンジンであるアイリアSDKを紹介します。</div>
+<div class="line">./ailia_voice_sample qwen3-tts</div>
+<div class="line">./ailia_voice_streaming_sample qwen3-tts</div>
+</div><!-- fragment --><p>ailia_voice_sample gpt-sovitsの出力例です。</p>
+<div class="fragment"><div class="line">Model : gpt-sovits</div>
+<div class="line">Input text : こんにちは。今日は新しいAIエンジンであるアイリアSDKを紹介します。</div>
 <div class="line">Language : ja</div>
-<div class="line">Features : ko(Nnichiwa,kyo)owa:a(tarashi)i:e(eaie)NjiNdearu:a)i:ri)a:e)su:di(ike)io:sho(okai:shi(ma)sU.</div>
-<div class="line">Wave samples : 121344</div>
-<div class="line">Wave channles : 1</div>
-<div class="line">Wave sampling rate : 22050</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md24"></a>
-サンプルで指定可能なオプション</h1>
-<p>サンプルでは下記の引数を順に指定可能です。</p>
-<div class="fragment"><div class="line">./ailia_voice_sample [tacotron2/gpt-sovits/gpt-sovits-en/gpt-sovits-zh/gpt-sovits-v2/gpt-sovits-v2-en/gpt-sovits-v2-zh/gpt-sovits-v3/gpt-sovits-v3-en/gpt-sovits-v3-zh] [input_text]</div>
+<div class="line">Reference Features : m i z u o m a r e e sh i a k a r a k a w a n a k U t e w a n a r a n a i .</div>
+<div class="line">Features : k o N n i ch i w a , ky o o w a a t a r a sh i i e e a i e N j i N d e a r u a i r i a e s u d i i k e i o sh o o k a i sh i m a s U .</div>
+<div class="line">Wave samples : 194560</div>
+<div class="line">Wave channels : 1</div>
+<div class="line">Wave sampling rate : 32000</div>
+</div><!-- fragment --><p>ailia_voice_streaming_sampleは、LLMの出力のようにテキストを2文字ずつ追加し、届いた分から音声を生成します。生成された音声が届いた時刻と、最初の音声までの時間を表示します。ailia_voice_streaming_sample qwen3-ttsの出力例です。</p>
+<div class="fragment"><div class="line">Model : qwen3-tts</div>
+<div class="line">Input text : こんにちは。今日は新しいAIエンジンであるアイリアSDKを紹介します。</div>
+<div class="line">Language : ja</div>
+<div class="line">Chunk 1 : 15360 samples at 4907 ms</div>
+<div class="line">Chunk 2 : 15360 samples at 6712 ms</div>
+<div class="line">...</div>
+<div class="line">Chunk 10 : 3840 samples at 20121 ms</div>
+<div class="line">First audio : 4907 ms, Total time : 20121 ms</div>
+<div class="line">Wave samples : 142080</div>
+<div class="line">Wave sampling rate : 24000</div>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md39"></a>
+サンプルのオプション</h1>
+<p>各サンプルでは次の引数を指定できます。モデルと入力テキストはこの順に指定し、&ndash;coremlはどの位置にも指定できます。</p>
+<div class="fragment"><div class="line">./ailia_voice_sample [tacotron2/gpt-sovits/gpt-sovits-en/gpt-sovits-zh/gpt-sovits-v2/gpt-sovits-v2-en/gpt-sovits-v2-zh/gpt-sovits-v3/gpt-sovits-v3-en/gpt-sovits-v3-zh/gpt-sovits-v2-pro/gpt-sovits-v2-pro-en/gpt-sovits-v2-pro-zh/qwen3-tts/qwen3-tts-en/qwen3-tts-zh] [input_text] [--coreml]</div>
+<div class="line">./ailia_voice_streaming_sample [qwen3-tts/qwen3-tts-en/qwen3-tts-zh] [input_text] [--coreml]</div>
 </div><!-- fragment --><p>各引数の詳細は下記となります。</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">内容   </th><th class="markdownTableHeadNone">詳細    </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">モデル   </td><td class="markdownTableBodyNone">使用するモデルを指定します。日本語向けにはgpt-sovits/gpt-sovits-v2/gpt-sovits-v3、英語向けにはtacotron2/gpt-sovits-en/gpt-sovits-v2-en/gpt-sovits-v3-en、中国語向けにはgpt-sovits-zh/gpt-sovits-v2-zh/gpt-sovits-v3-zhを指定します。    </td></tr>
+<td class="markdownTableBodyNone">モデル   </td><td class="markdownTableBodyNone">使用するモデルを指定します。日本語向けにはgpt-sovits/gpt-sovits-v2/gpt-sovits-v3/gpt-sovits-v2-pro/qwen3-tts、英語向けにはtacotron2/gpt-sovits-en/gpt-sovits-v2-en/gpt-sovits-v3-en/gpt-sovits-v2-pro-en/qwen3-tts-en、中国語向けにはgpt-sovits-zh/gpt-sovits-v2-zh/gpt-sovits-v3-zh/gpt-sovits-v2-pro-zh/qwen3-tts-zhを指定します。省略時は、ailia_voice_sampleではtacotron2、ailia_voice_streaming_sampleではqwen3-ttsです。    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">入力テキスト   </td><td class="markdownTableBodyNone">音声合成するテキストを指定します。   </td></tr>
+<td class="markdownTableBodyNone">入力テキスト   </td><td class="markdownTableBodyNone">音声合成するテキストを指定します。省略時は、モデルの言語の例文を使用します。    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">&ndash;coreml   </td><td class="markdownTableBodyNone">Qwen3-TTSで、Core MLのモデルを使用します（macOS 15以降）。download_models_qwen3tts.sh &ndash;coremlでモデルをダウンロードしてください。初回はOSがモデルをコンパイルするため、モデルを開くのに1分程度かかります。   </td></tr>
 </table>
-<h1><a class="anchor" id="autotoc_md25"></a>
+<h1><a class="anchor" id="autotoc_md40"></a>
 プラットフォーム別の注意点</h1>
-<h2><a class="anchor" id="autotoc_md26"></a>
+<h2><a class="anchor" id="autotoc_md41"></a>
 macOSにおけるダウンロード属性の解除</h2>
-<p>macOSにおいてブラウザからダウンロードしたバイナリには、ダウンロード属性が付与され、実行できない場合があります。 その場合、dylibを右クリックから実行して開くことで、ダウンロード属性を解除することが可能です。 また、コマンドラインから下記のコマンドを実行することでも、ダウンロード属性を解除することが可能です。</p>
+<p>macOSにおいてブラウザからダウンロードしたバイナリには、ダウンロード属性が付与され、実行できない場合があります。その場合、dylibを右クリックから実行して開くことで、ダウンロード属性を解除できます。コマンドラインから下記のコマンドを実行することでも、ダウンロード属性を解除できます。</p>
 <div class="fragment"><div class="line">xattr -d com.apple.quarantine libailia_voice.dylib</div>
 </div><!-- fragment --> </div></div><!-- contents -->
 </div><!-- PageDoc -->
