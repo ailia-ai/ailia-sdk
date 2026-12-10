@@ -70,8 +70,20 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
     <p>Neuron Adapter の仕組みと使い方は <a href="neuron_adapter.html">ailia LLM NPU（Neuron Adapter）ガイド</a> を参照してください。</p>
     <ul>
+      <li><a href="#summary">プラットフォーム比較</a></li>
       <li><a href="#mt6991">MT6991</a>：<a href="#mt6991-e2b">E2B</a> / <a href="#mt6991-e4b">E4B</a></li>
     </ul>
+
+    <h2 id="summary">プラットフォーム比較</h2>
+
+    <p>各プラットフォームの結果を、MTP ありの値で並べています。TPS は Decode スループット（1,000 トークン生成）、PPS（2048）は 2,048 トークン入力の Prefill スループットです。NPU は ailia LLM の Neuron Adapter モデルで実行しています。測定条件の詳細は各プラットフォームの節を参照してください。CPU（llama.cpp）は測定していません。QNN の結果は <a href="mtp-bench.html#summary">ailia LLM MTP ベンチマーク</a> を参照してください。</p>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>端末名</th><th>モデル</th><th>演算精度</th><th>TPS（tokens/s）</th><th>PPS（2048）（tokens/s）</th></tr>
+      <tr><td rowspan="2">MT6991<br>Android</td><td>E2B</td><td>NPU（Int16）</td><td class="num">14.99</td><td class="num">83.57</td></tr>
+      <tr><td>E4B</td><td>NPU（Int16）</td><td class="num">8.24</td><td class="num">67.19</td></tr>
+    </table>
+    </div>
 
     <h2 id="mt6991">MT6991（Android）</h2>
 
@@ -79,7 +91,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <ul>
       <li><strong>端末</strong>：OPPO CPH2651（MT6991）、Android 16（<code>CPH2651_16.0.1.304(EX01)</code>）です。</li>
       <li><strong>ランタイム</strong>：ailia LLM（Android arm64 Release ビルド、OpenMP 無効）と Neuron Adapter SDK 9.0.3 です。測定は 2026-12-08 です。</li>
-      <li><strong>モデル</strong>：Int16 のテキストモデル（コンテキスト長 8192、AR-8 Prefill / AR-1 Decode）、同じパッケージに対応する MTP Assistant、768×768 の画像・音声エンコーダです。開発時のパッケージで測定しており、v1.6.0 の配布モデルとは重みの量子化グリッドとパッケージの格納形式が異なるため、配布モデルでは値が異なる場合があります。</li>
+      <li><strong>モデル</strong>：Int16 のテキストモデル（コンテキスト長 8192、AR-8 Prefill / AR-1 Decode）、同じパッケージに対応する MTP Assistant、768×768 の画像・音声エンコーダです。</li>
       <li><strong>MTP</strong>：「MTP あり」は Assistant を開いた値（ドラフト長 3）です。</li>
       <li><strong>測定方法</strong>：greedy（temperature 0、top-k 1、top-p 1、seed 1234）、スレッド数 4 です。各ワークロードを MTP なし → あり → あり → なしの順に毎回新しいプロセスで実行し、試行間に 20 秒待機しています。値は 2 回の中央値です。</li>
       <li><strong>Decode</strong>：81 トークン入力・1,000 トークン生成です。Decode スループットは最初の出力を除きます。</li>

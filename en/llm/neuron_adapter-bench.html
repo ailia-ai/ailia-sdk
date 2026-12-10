@@ -70,8 +70,20 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
     <p>For how the Neuron Adapter works and how to use it, see the <a href="neuron_adapter.html">ailia LLM NPU (Neuron Adapter) Guide</a>.</p>
     <ul>
+      <li><a href="#summary">Platform Comparison</a></li>
       <li><a href="#mt6991">MT6991</a>: <a href="#mt6991-e2b">E2B</a> / <a href="#mt6991-e4b">E4B</a></li>
     </ul>
+
+    <h2 id="summary">Platform Comparison</h2>
+
+    <p>Results for each platform, using the with-MTP values. TPS is the decode throughput (1,000 generated tokens) and PPS (2048) is the prefill throughput with 2,048 input tokens. NPU runs the ailia LLM Neuron Adapter model. See each platform's section for the detailed test conditions. The CPU (llama.cpp) was not measured. For QNN results, see the <a href="mtp-bench.html#summary">ailia LLM MTP Benchmark</a>.</p>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Device</th><th>Model</th><th>Precision</th><th>TPS (tokens/s)</th><th>PPS (2048) (tokens/s)</th></tr>
+      <tr><td rowspan="2">MT6991<br>Android</td><td>E2B</td><td>NPU (Int16)</td><td class="num">14.99</td><td class="num">83.57</td></tr>
+      <tr><td>E4B</td><td>NPU (Int16)</td><td class="num">8.24</td><td class="num">67.19</td></tr>
+    </table>
+    </div>
 
     <h2 id="mt6991">MT6991 (Android)</h2>
 
@@ -79,7 +91,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <ul>
       <li><strong>Device</strong>: OPPO CPH2651 (MT6991), Android 16 (<code>CPH2651_16.0.1.304(EX01)</code>).</li>
       <li><strong>Runtime</strong>: ailia LLM (Android arm64 Release build, OpenMP disabled) with Neuron Adapter SDK 9.0.3. Measured on 2026-12-08.</li>
-      <li><strong>Models</strong>: Int16 text model (context length 8192, AR-8 prefill / AR-1 decode), the MTP assistant compiled for that package, and the 768×768 image and audio encoder. These are development packages. The v1.6.0 released models use a different weight quantization grid and package layout, so their results may differ.</li>
+      <li><strong>Models</strong>: Int16 text model (context length 8192, AR-8 prefill / AR-1 decode), the MTP assistant compiled for that package, and the 768×768 image and audio encoder.</li>
       <li><strong>MTP</strong>: "With MTP" opens the assistant (draft length 3).</li>
       <li><strong>Method</strong>: Greedy (temperature 0, top-k 1, top-p 1, seed 1234), 4 threads. Each workload runs without MTP → with → with → without, each in a new process with a 20-second pause between trials. Values are the median of two trials.</li>
       <li><strong>Decode</strong>: 81 input tokens and 1,000 generated tokens. Decode throughput excludes the first output.</li>
