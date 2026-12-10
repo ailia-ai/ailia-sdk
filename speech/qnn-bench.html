@@ -75,9 +75,31 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
     <p>QNN バックエンドの使い方は <a href="qnn.html">ailia Speech NPU（QNN）ガイド</a> を参照してください。</p>
     <ul>
+      <li><a href="#summary">プラットフォーム比較</a></li>
       <li><a href="#android">Android（Snapdragon 8+ Gen 1 / SM8475、Snapdragon 7s Gen 3 / SM7635）</a></li>
       <li><a href="#windows">Windows（Snapdragon X Plus / SC8380XP、QCS6490）</a></li>
+      <li><a href="#linux">Linux（QCS9075）</a></li>
     </ul>
+
+    <h2 id="summary">プラットフォーム比較</h2>
+
+    <p>Whisper Large V3 Turbo の結果を端末ごとにまとめています。処理時間は約 39.7 秒の日本語音声の文字起こしにかかった時間（ウォームアップ 1 回の後の 3 回の平均）、実時間比は <code>音声長 / 平均処理時間</code>、CPU 使用率は 8 コアすべてを使い切った状態を 100% としたプロセス CPU 使用率です。NPU は各 SoC 向けの INT16 の QNN Model、CPU は元の ONNX モデルを ailia SDK の CPU 経路で実行しています。測定条件の詳細は各プラットフォームの節を参照してください。</p>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>端末名</th><th>経路</th><th>処理時間（平均）</th><th>実時間比</th><th>NPU の効果</th><th>CPU 使用率</th></tr>
+      <tr><td rowspan="2">SM8475<br>Android</td><td>CPU（ONNX）</td><td class="num">88.306 秒</td><td class="num">0.45 倍</td><td rowspan="2" class="num">27.63 倍高速</td><td class="num">83.47%</td></tr>
+      <tr><td>NPU（QNN、Int16）</td><td class="num">3.196 秒</td><td class="num">12.43 倍</td><td class="num">8.83%</td></tr>
+      <tr><td rowspan="2">SM7635<br>Android</td><td>CPU（ONNX）</td><td class="num">85.651 秒</td><td class="num">0.46 倍</td><td rowspan="2" class="num">11.09 倍高速</td><td class="num">81.73%</td></tr>
+      <tr><td>NPU（QNN、Int16）</td><td class="num">7.723 秒</td><td class="num">5.15 倍</td><td class="num">5.17%</td></tr>
+      <tr><td rowspan="2">SC8380XP<br>Windows</td><td>CPU（ONNX）</td><td class="num">36.308 秒</td><td class="num">1.09 倍</td><td rowspan="2" class="num">19.90 倍高速</td><td class="num">62.65%</td></tr>
+      <tr><td>NPU（QNN、Int16）</td><td class="num">1.825 秒</td><td class="num">21.78 倍</td><td class="num">8.49%</td></tr>
+      <tr><td rowspan="2">QCS6490<br>Windows</td><td>CPU（ONNX）</td><td class="num">101.509 秒</td><td class="num">0.39 倍</td><td rowspan="2" class="num">13.23 倍高速</td><td class="num">74.26%</td></tr>
+      <tr><td>NPU（QNN、Int16）</td><td class="num">7.672 秒</td><td class="num">5.18 倍</td><td class="num">1.34%</td></tr>
+      <tr><td rowspan="2">QCS9075<br>Linux</td><td>CPU（ONNX）</td><td class="num">39.360 秒</td><td class="num">1.01 倍</td><td rowspan="2" class="num">17.45 倍高速</td><td class="num">82.02%</td></tr>
+      <tr><td>NPU（QNN、Int16）</td><td class="num">2.255 秒</td><td class="num">17.62 倍</td><td class="num">9.53%</td></tr>
+    </table>
+    </div>
+    <p>Large V3 Turbo の NPU 実行では、39.7 秒の音声を SC8380XP で約 1.8 秒、QCS9075 で約 2.3 秒、SM8475 で約 3.2 秒で文字起こしできます。</p>
 
     <h2 id="android">Android</h2>
 
@@ -203,6 +225,47 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <figure class="bench-figure">
       <img src="benchmark/cpu_utilization_qcs6490.png" alt="QCS6490 の Whisper Medium / Large V3 Turbo の文字起こし中の CPU 使用率（CPU / NPU）" loading="lazy">
       <figcaption>QCS6490 の文字起こし中のホストプロセス CPU 使用率（8 コア全体比）</figcaption>
+    </figure>
+
+    <h2 id="linux">Linux</h2>
+
+    <h3>測定条件</h3>
+    <p>QCS9075 の Linux ボードで、Android・Windows と同じ音声・同じ手順・同じ集計方法で測定した結果です。Advantech AIR055 A1（QCS9075 / Hexagon v73、8 コア。QNN 上は QCS9100）、Ubuntu 24.04.3 LTS、ailia Speech 1.6.1（Linux arm64）、QAIRT 2.47.0.260601 を使用しています。NPU は QCS9075 向けの INT16 の QNN Model、CPU は同じボード上で元の ONNX モデルを ailia SDK の CPU 経路で実行した値です。CPU / NPU とも同じランタイムを使用しています。</p>
+    <ul>
+      <li>処理時間は <code>CLOCK_MONOTONIC</code>、CPU 時間は全スレッドを含む <code>CLOCK_PROCESS_CPUTIME_ID</code> で計測しています。</li>
+      <li>Tiny・Base・Small・Medium・Large V3 Turbo・Large V3 の 6 モデルすべてが NPU で文字起こしできることも確認しています。</li>
+    </ul>
+
+    <h3>文字起こし速度</h3>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>端末</th><th>モデル</th><th>経路</th><th>処理時間（平均）</th><th>実時間比</th><th>NPU の効果</th></tr>
+      <tr><td rowspan="2">QCS9075（Hexagon v73）</td><td rowspan="2">Medium</td><td>CPU（ONNX）</td><td class="num">57.659 秒</td><td class="num">0.69 倍</td><td rowspan="2" class="num">11.45 倍高速</td></tr>
+      <tr><td>NPU（QNN）</td><td class="num">5.035 秒</td><td class="num">7.89 倍</td></tr>
+      <tr><td rowspan="2">QCS9075（Hexagon v73）</td><td rowspan="2">Large V3 Turbo</td><td>CPU（ONNX）</td><td class="num">39.360 秒</td><td class="num">1.01 倍</td><td rowspan="2" class="num">17.45 倍高速</td></tr>
+      <tr><td>NPU（QNN）</td><td class="num">2.255 秒</td><td class="num">17.62 倍</td></tr>
+    </table>
+    </div>
+    <p>NPU は CPU に対して、Medium で約 11.5 倍、Large V3 Turbo で約 17.5 倍高速です。Large V3 Turbo の NPU 実行では、39.7 秒の音声を約 2.3 秒で文字起こしできます。同じ音声の QCS6490（Windows）と比べると、NPU は Medium で 2.70 倍、Large V3 Turbo で 3.40 倍高速です。ただし OS やランタイムのビルドが異なるため、参考値です。</p>
+
+    <figure class="bench-figure">
+      <img src="benchmark/transcription_speed_qcs9075.png" alt="QCS9075 の Whisper Medium / Large V3 Turbo の文字起こし速度（CPU / NPU）" loading="lazy">
+      <figcaption>QCS9075 の文字起こし速度（実時間比）</figcaption>
+    </figure>
+
+    <h3>CPU 使用率</h3>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>端末</th><th>モデル</th><th>CPU（ONNX）</th><th>NPU（QNN）</th></tr>
+      <tr><td>QCS9075（Hexagon v73）</td><td>Medium</td><td class="num">68.30%</td><td class="num">7.88%</td></tr>
+      <tr><td>QCS9075（Hexagon v73）</td><td>Large V3 Turbo</td><td class="num">82.02%</td><td class="num">9.53%</td></tr>
+    </table>
+    </div>
+    <p>NPU 実行時の CPU 使用率は 8〜10% 程度です。CPU 実行では 68〜82% を使用します。</p>
+
+    <figure class="bench-figure">
+      <img src="benchmark/cpu_utilization_qcs9075.png" alt="QCS9075 の Whisper Medium / Large V3 Turbo の文字起こし中の CPU 使用率（CPU / NPU）" loading="lazy">
+      <figcaption>QCS9075 の文字起こし中のホストプロセス CPU 使用率（8 コア全体比）</figcaption>
     </figure>
 
   </div>
