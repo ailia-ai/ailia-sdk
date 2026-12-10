@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-5Q579RMM');</script>
+<!-- End Google Tag Manager -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ailia Speech NPU (Neuron Adapter) Benchmark</title>
+  <meta name="description" content="Measured results for Whisper on the NPU of the MediaTek MT6991 using the Neuron Adapter backend of ailia Speech.">
+  <link rel="canonical" href="https://docs.ailia.ai/en/speech/neuron_adapter-bench.html">
+  <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/speech/neuron_adapter-bench.html">
+  <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/speech/neuron_adapter-bench.html">
+  <link rel="alternate" hreflang="x-default" href="https://docs.ailia.ai/en/speech/neuron_adapter-bench.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ja_JP">
+  <meta property="og:site_name" content="ailia Documentation">
+  <meta property="og:url" content="https://docs.ailia.ai/en/speech/neuron_adapter-bench.html">
+  <meta property="og:title" content="ailia Speech NPU (Neuron Adapter) Benchmark">
+  <meta property="og:description" content="Measured results for Whisper on the NPU of the MediaTek MT6991 using the Neuron Adapter backend of ailia Speech.">
+  <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ailia Speech NPU (Neuron Adapter) Benchmark">
+  <meta name="twitter:description" content="Measured results for Whisper on the NPU of the MediaTek MT6991 using the Neuron Adapter backend of ailia Speech.">
+  <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <link rel="icon" type="image/png" href="../../favicon.png">
+  <link rel="stylesheet" href="../../css/common.css">
+  <style>
+    .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
+    .table-wrap { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <a href="https://docs.ailia.ai/en/" class="logo-icon"><img src="../../ailia_logo.png" alt="ailia"></a>
+        <a href="./" class="logo-text">ailia Speech Docs</a>
+      </div>
+      <button class="menu-toggle" aria-label="Open menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+      <div class="header-links">
+        <a href="../">Top</a>
+        <a href="../sdk/">SDK</a>
+        <a href="../tflite/">TFLite</a>
+        <a href="../llm/">LLM</a>
+        <a href="../speech/">Speech</a>
+        <a href="../voice/">Voice</a>
+        <a href="../tokenizer/">Tokenizer</a>
+        <a href="../tracker/">Tracker</a>
+        <a href="../js/">JS</a>
+        <a href="../mp/">MP</a>
+        <a href="../../speech/neuron_adapter-bench.html" hreflang="ja" lang="ja">JA</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>ailia Speech NPU (Neuron Adapter) Benchmark</h1>
+    <p>Measured results for Whisper running on the NPU of MediaTek SoCs with the Neuron Adapter backend of ailia Speech.</p>
+  </section>
+
+  <div class="guide-content">
+
+    <p>For how to use the Neuron Adapter backend, see the <a href="neuron_adapter.html">ailia Speech NPU (Neuron Adapter) Guide</a>.</p>
+
+    <h2 id="mt6991">MT6991 (Android)</h2>
+
+    <h3>Test Conditions</h3>
+    <p>Results for the six ailia Speech 1.7.0 packages (format v5, Int16) measured on 2026-12-09 on an OPPO CPH2651 (MT6991, Android 16, eight logical CPUs).</p>
+    <ul>
+      <li>The input is <code>demo.wav</code>, a 10.512-second English recording (16 kHz, mono). The audio differs from the <a href="qnn-bench.html">QNN benchmark</a>.</li>
+      <li>Automatic language selection, transcribe task, greedy decoding, with VAD and diarization disabled.</li>
+      <li>Each model was opened once; values are the median of three <code>ailiaSpeechTranscribe</code> calls after one warm-up. Model opening and the warm-up are excluded.</li>
+    </ul>
+
+    <h3>Transcription Speed</h3>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Model</th><th>Processing time (median)</th><th>Realtime factor</th><th><code>100gram.wav</code> transcript (reference)</th></tr>
+      <tr><td>Tiny</td><td class="num">0.563 s</td><td class="num">18.67x</td><td>Şakuguram.</td></tr>
+      <tr><td>Base</td><td class="num">0.787 s</td><td class="num">13.36x</td><td>薬食らむ</td></tr>
+      <tr><td>Small</td><td class="num">1.488 s</td><td class="num">7.06x</td><td>100グラム</td></tr>
+      <tr><td>Medium</td><td class="num">3.557 s</td><td class="num">2.96x</td><td>100g</td></tr>
+      <tr><td>Large V3</td><td class="num">5.517 s</td><td class="num">1.91x</td><td>100g</td></tr>
+      <tr><td>Large V3 Turbo</td><td class="num">3.577 s</td><td class="num">2.94x</td><td>100グラム</td></tr>
+    </table>
+    </div>
+    <ul>
+      <li>The realtime factor is <code>audio length / processing time</code>; above 1x, transcription finishes faster than the audio length.</li>
+      <li>In the same session, the Japanese recordings <code>japanese.wav</code> and <code>100gram.wav</code> were also run with automatic language selection. All six models transcribed <code>japanese.wav</code> as 「自動運転の未来を」.</li>
+    </ul>
+    <p>With Large V3 Turbo, the 10.5-second English recording is transcribed in about 3.6 seconds (2.94x realtime). Small and smaller models finish within 1.5 seconds.</p>
+
+  </div>
+
+  <footer>
+    <p><a href="https://ailia.ai/" target="_blank">ailia Inc.</a></p>
+    <p class="footer-copy">&copy; ailia Inc. All rights reserved.</p>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.menu-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const links = btn.parentElement.querySelector('.header-links');
+        const isOpen = links.classList.toggle('open');
+        btn.setAttribute('aria-expanded', isOpen);
+      });
+    });
+  </script>
+</body>
+</html>

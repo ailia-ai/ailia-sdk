@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-5Q579RMM');</script>
+<!-- End Google Tag Manager -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ailia LLM NPU (Neuron Adapter) Benchmark</title>
+  <meta name="description" content="Measured results for Gemma 4 E2B / E4B on the NPU of the MediaTek MT6991 with the Neuron Adapter backend of ailia LLM 1.6.0.">
+  <link rel="canonical" href="https://docs.ailia.ai/en/llm/neuron_adapter-bench.html">
+  <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/llm/neuron_adapter-bench.html">
+  <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/llm/neuron_adapter-bench.html">
+  <link rel="alternate" hreflang="x-default" href="https://docs.ailia.ai/en/llm/neuron_adapter-bench.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ja_JP">
+  <meta property="og:site_name" content="ailia Documentation">
+  <meta property="og:url" content="https://docs.ailia.ai/en/llm/neuron_adapter-bench.html">
+  <meta property="og:title" content="ailia LLM NPU (Neuron Adapter) Benchmark">
+  <meta property="og:description" content="Measured results for Gemma 4 E2B / E4B on the NPU of the MediaTek MT6991 with the Neuron Adapter backend of ailia LLM 1.6.0.">
+  <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ailia LLM NPU (Neuron Adapter) Benchmark">
+  <meta name="twitter:description" content="Measured results for Gemma 4 E2B / E4B on the NPU of the MediaTek MT6991 with the Neuron Adapter backend of ailia LLM 1.6.0.">
+  <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <link rel="icon" type="image/png" href="../../favicon.png">
+  <link rel="stylesheet" href="../../css/common.css">
+  <style>
+    .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
+    .table-wrap { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <a href="https://docs.ailia.ai/en/" class="logo-icon"><img src="../../ailia_logo.png" alt="ailia"></a>
+        <a href="./" class="logo-text">ailia LLM Docs</a>
+      </div>
+      <button class="menu-toggle" aria-label="Open menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+      <div class="header-links">
+        <a href="../">Top</a>
+        <a href="../sdk/">SDK</a>
+        <a href="../tflite/">TFLite</a>
+        <a href="../llm/">LLM</a>
+        <a href="../speech/">Speech</a>
+        <a href="../voice/">Voice</a>
+        <a href="../tokenizer/">Tokenizer</a>
+        <a href="../tracker/">Tracker</a>
+        <a href="../js/">JS</a>
+        <a href="../mp/">MP</a>
+        <a href="../../llm/neuron_adapter-bench.html" hreflang="ja" lang="ja">JA</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>ailia LLM NPU (Neuron Adapter) Benchmark</h1>
+    <p>Measured results for Gemma 4 E2B / E4B on the NPU of the MediaTek MT6991 with the Neuron Adapter backend of ailia LLM 1.6.0.</p>
+  </section>
+
+  <div class="guide-content">
+
+    <p>For how the Neuron Adapter works and how to use it, see the <a href="neuron_adapter.html">ailia LLM NPU (Neuron Adapter) Guide</a>.</p>
+    <ul>
+      <li><a href="#mt6991">MT6991</a>: <a href="#mt6991-e2b">E2B</a> / <a href="#mt6991-e4b">E4B</a></li>
+    </ul>
+
+    <h2 id="mt6991">MT6991 (Android)</h2>
+
+    <h3>Test Conditions</h3>
+    <ul>
+      <li><strong>Device</strong>: OPPO CPH2651 (MT6991), Android 16 (<code>CPH2651_16.0.1.304(EX01)</code>).</li>
+      <li><strong>Runtime</strong>: ailia LLM (Android arm64 Release build, OpenMP disabled) with Neuron Adapter SDK 9.0.3. Measured on 2026-12-08.</li>
+      <li><strong>Models</strong>: Int16 text model (context length 8192, AR-8 prefill / AR-1 decode), the MTP assistant compiled for that package, and the 768×768 image and audio encoder. These are development packages. The v1.6.0 released models use a different weight quantization grid and package layout, so their results may differ.</li>
+      <li><strong>MTP</strong>: "With MTP" opens the assistant (draft length 3).</li>
+      <li><strong>Method</strong>: Greedy (temperature 0, top-k 1, top-p 1, seed 1234), 4 threads. Each workload runs without MTP → with → with → without, each in a new process with a 20-second pause between trials. Values are the median of two trials.</li>
+      <li><strong>Decode</strong>: 81 input tokens and 1,000 generated tokens. Decode throughput excludes the first output.</li>
+      <li><strong>Prefill</strong>: 64 to 2,048 input tokens and 1 generated token. Each input length warms up with one generated token, then clears the KV before timing. PPS is the input token count divided by the first Generate time.</li>
+      <li><strong>Image / audio input</strong>: One 768×768 image (318 input tokens, 100 output tokens) and a transcription of a 17.54-second English recording (471 input tokens, 32 output tokens). TTFT includes prompt setup and the first Generate call and excludes model opening.</li>
+      <li><strong>CPU usage</strong>: Process CPU usage, with all 8 cores fully used as 100%.</li>
+    </ul>
+
+    <h3>MT6991</h3>
+
+    <h4 id="mt6991-e2b">E2B / Int16</h4>
+
+    <h5>Decode throughput and TTFT</h5>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Input</th><th>Input tokens</th><th>Output tokens</th><th>Without MTP</th><th>With MTP</th><th>MTP speedup</th><th>TTFT (without MTP)</th><th>TTFT (with MTP)</th></tr>
+      <tr><td>Text</td><td class="num">81</td><td class="num">1,000</td><td class="num">11.94 tokens/s</td><td class="num">14.99 tokens/s</td><td class="num">1.26x</td><td class="num">2.77 s</td><td class="num">2.66 s</td></tr>
+      <tr><td>Image (vision-04)</td><td class="num">318</td><td class="num">100</td><td class="num">9.12 tokens/s</td><td class="num">16.89 tokens/s</td><td class="num">1.85x</td><td class="num">11.35 s</td><td class="num">10.10 s</td></tr>
+      <tr><td>Audio (en_us-0, 17.54 s)</td><td class="num">471</td><td class="num">32</td><td class="num">6.97 tokens/s</td><td class="num">26.84 tokens/s</td><td class="num">3.85x</td><td class="num">10.69 s</td><td class="num">9.97 s</td></tr>
+    </table>
+    </div>
+    <p>With MTP, decode became 1.26x for text, 1.85x for image input and 3.85x for audio input.</p>
+
+    <h5>Prefill throughput</h5>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Input tokens</th><th>Without MTP (PPS)</th><th>With MTP (PPS)</th></tr>
+      <tr><td class="num">64</td><td class="num">85.93</td><td class="num">87.45</td></tr>
+      <tr><td class="num">128</td><td class="num">88.18</td><td class="num">88.55</td></tr>
+      <tr><td class="num">256</td><td class="num">85.31</td><td class="num">85.43</td></tr>
+      <tr><td class="num">512</td><td class="num">83.55</td><td class="num">83.80</td></tr>
+      <tr><td class="num">1,024</td><td class="num">83.57</td><td class="num">83.82</td></tr>
+      <tr><td class="num">2,048</td><td class="num">83.64</td><td class="num">83.57</td></tr>
+    </table>
+    </div>
+    <p>Prefill is almost the same with and without MTP.</p>
+
+    <h5>CPU usage</h5>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Input</th><th>Without MTP</th><th>With MTP</th></tr>
+      <tr><td>Text</td><td class="num">1.9%</td><td class="num">2.6%</td></tr>
+      <tr><td>Image</td><td class="num">3.3%</td><td class="num">2.5%</td></tr>
+      <tr><td>Audio</td><td class="num">4.9%</td><td class="num">2.5%</td></tr>
+    </table>
+    </div>
+    <p>Process CPU usage during decode. CPU usage during prefill is 1.1–1.4%.</p>
+
+    <h4 id="mt6991-e4b">E4B / Int16</h4>
+
+    <h5>Decode throughput and TTFT</h5>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Input</th><th>Input tokens</th><th>Output tokens</th><th>Without MTP</th><th>With MTP</th><th>MTP speedup</th><th>TTFT (without MTP)</th><th>TTFT (with MTP)</th></tr>
+      <tr><td>Text</td><td class="num">81</td><td class="num">1,000</td><td class="num">5.46 tokens/s</td><td class="num">8.24 tokens/s</td><td class="num">1.51x</td><td class="num">11.15 s</td><td class="num">12.14 s</td></tr>
+      <tr><td>Image (vision-04)</td><td class="num">318</td><td class="num">100</td><td class="num">3.65 tokens/s</td><td class="num">8.03 tokens/s</td><td class="num">2.20x</td><td class="num">18.60 s</td><td class="num">18.57 s</td></tr>
+      <tr><td>Audio (en_us-0, 17.54 s)</td><td class="num">471</td><td class="num">32</td><td class="num">2.31 tokens/s</td><td class="num">14.25 tokens/s</td><td class="num">6.17x</td><td class="num">20.31 s</td><td class="num">17.46 s</td></tr>
+    </table>
+    </div>
+    <p>With MTP, decode became 1.51x for text, 2.20x for image input and 6.17x for audio input.</p>
+
+    <h5>Prefill throughput</h5>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Input tokens</th><th>Without MTP (PPS)</th><th>With MTP (PPS)</th></tr>
+      <tr><td class="num">64</td><td class="num">57.71</td><td class="num">59.52</td></tr>
+      <tr><td class="num">128</td><td class="num">70.45</td><td class="num">67.87</td></tr>
+      <tr><td class="num">256</td><td class="num">66.48</td><td class="num">66.37</td></tr>
+      <tr><td class="num">512</td><td class="num">66.94</td><td class="num">66.44</td></tr>
+      <tr><td class="num">1,024</td><td class="num">65.69</td><td class="num">66.31</td></tr>
+      <tr><td class="num">2,048</td><td class="num">65.67</td><td class="num">67.19</td></tr>
+    </table>
+    </div>
+    <p>Prefill is almost the same with and without MTP.</p>
+
+    <h5>CPU usage</h5>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Input</th><th>Without MTP</th><th>With MTP</th></tr>
+      <tr><td>Text</td><td class="num">2.0%</td><td class="num">2.1%</td></tr>
+      <tr><td>Image</td><td class="num">4.3%</td><td class="num">2.2%</td></tr>
+      <tr><td>Audio</td><td class="num">5.8%</td><td class="num">2.6%</td></tr>
+    </table>
+    </div>
+    <p>Process CPU usage during decode. CPU usage during prefill is 1.5–2.5%.</p>
+
+  </div>
+
+  <footer>
+    <p><a href="https://ailia.ai/" target="_blank">ailia Inc.</a></p>
+    <p class="footer-copy">&copy; ailia Inc. All rights reserved.</p>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.menu-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const links = btn.parentElement.querySelector('.header-links');
+        const isOpen = links.classList.toggle('open');
+        btn.setAttribute('aria-expanded', isOpen);
+      });
+    });
+  </script>
+</body>
+</html>
