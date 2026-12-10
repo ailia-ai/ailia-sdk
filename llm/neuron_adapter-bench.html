@@ -33,6 +33,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <style>
     .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
     .table-wrap { overflow-x: auto; }
+    .bench-figure { margin: 24px 0; }
+    .bench-figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--white); }
+    .bench-figure figcaption { margin-top: 8px; font-size: 0.9em; color: #666; text-align: center; }
   </style>
 </head>
 <body>
@@ -80,8 +83,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>端末名</th><th>モデル</th><th>演算精度</th><th>TPS（tokens/s）</th><th>PPS（2048）（tokens/s）</th></tr>
-      <tr><td rowspan="2">MT6991<br>Android</td><td>E2B</td><td>NPU（Int16）</td><td class="num">14.99</td><td class="num">83.57</td></tr>
-      <tr><td>E4B</td><td>NPU（Int16）</td><td class="num">8.24</td><td class="num">67.19</td></tr>
+      <tr><td rowspan="2">MT6991<br>Android</td><td>E2B</td><td>NPU（Int16）</td><td class="num">13.78</td><td class="num">77.64</td></tr>
+      <tr><td>E4B</td><td>NPU（Int16）</td><td class="num">8.38</td><td class="num">63.89</td></tr>
     </table>
     </div>
 
@@ -90,11 +93,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <h3>測定条件</h3>
     <ul>
       <li><strong>端末</strong>：OPPO CPH2651（MT6991）、Android 16（<code>CPH2651_16.0.1.304(EX01)</code>）です。</li>
-      <li><strong>ランタイム</strong>：ailia LLM（Android arm64 Release ビルド、OpenMP 無効）と Neuron Adapter SDK 9.0.3 です。測定は 2026-12-08 です。</li>
-      <li><strong>モデル</strong>：Int16 のテキストモデル（コンテキスト長 8192、AR-8 Prefill / AR-1 Decode）、同じパッケージに対応する MTP Assistant、768×768 の画像・音声エンコーダです。</li>
+      <li><strong>ランタイム</strong>：ailia LLM（Android arm64 Release ビルド、NDK 27.2.12479018、API 34、OpenMP 無効）と Neuron Adapter SDK 9.0.3 です。測定は 2026-12-10 です。</li>
+      <li><strong>モデル</strong>：配布版 v1.6.0 の Int16 パッケージです。Int16 のテキストモデル（コンテキスト長 8192、AR-8 Prefill / AR-1 Decode）、同じパッケージに対応する MTP Assistant、768×768 の画像・音声エンコーダです。</li>
       <li><strong>MTP</strong>：「MTP あり」は Assistant を開いた値（ドラフト長 3）です。</li>
       <li><strong>測定方法</strong>：greedy（temperature 0、top-k 1、top-p 1、seed 1234）、スレッド数 4 です。各ワークロードを MTP なし → あり → あり → なしの順に毎回新しいプロセスで実行し、試行間に 20 秒待機しています。値は 2 回の中央値です。</li>
-      <li><strong>Decode</strong>：81 トークン入力・1,000 トークン生成です。Decode スループットは最初の出力を除きます。</li>
+      <li><strong>Decode</strong>：81 トークン入力・1,000 トークン生成です。長い入力の確認として、1,000 トークン入力後の 100 トークン生成も測定しています。Decode スループットは最初の出力を除きます。</li>
       <li><strong>Prefill</strong>：64〜2,048 トークン入力・1 トークン生成です。入力長ごとに 1 トークンのウォームアップを行い、KV をクリアしてから計測しています。PPS は入力トークン数を最初の Generate の時間で割った値です。</li>
       <li><strong>画像・音声入力</strong>：画像は 768×768 の 1 枚（318 トークン入力・100 トークン出力）、音声は英語音声 17.54 秒の書き起こし（471 トークン入力・32 トークン出力）です。TTFT はプロンプト設定と最初の Generate を含み、モデルのオープンは含みません。</li>
       <li><strong>CPU 使用率</strong>：プロセス CPU 使用率で、8 コアすべてを使い切った状態を 100% とします。</li>
@@ -108,37 +111,78 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>入力</th><th>入力トークン数</th><th>出力トークン数</th><th>MTP なし</th><th>MTP あり</th><th>MTP の効果</th><th>TTFT（MTP なし）</th><th>TTFT（MTP あり）</th></tr>
-      <tr><td>テキスト</td><td class="num">81</td><td class="num">1,000</td><td class="num">11.94 tokens/s</td><td class="num">14.99 tokens/s</td><td class="num">1.26 倍</td><td class="num">2.77 秒</td><td class="num">2.66 秒</td></tr>
-      <tr><td>画像（vision-04）</td><td class="num">318</td><td class="num">100</td><td class="num">9.12 tokens/s</td><td class="num">16.89 tokens/s</td><td class="num">1.85 倍</td><td class="num">11.35 秒</td><td class="num">10.10 秒</td></tr>
-      <tr><td>音声（en_us-0、17.54 秒）</td><td class="num">471</td><td class="num">32</td><td class="num">6.97 tokens/s</td><td class="num">26.84 tokens/s</td><td class="num">3.85 倍</td><td class="num">10.69 秒</td><td class="num">9.97 秒</td></tr>
+      <tr><td>テキスト</td><td class="num">81</td><td class="num">1,000</td><td class="num">11.82 tokens/s</td><td class="num">13.78 tokens/s</td><td class="num">1.17 倍</td><td class="num">4.21 秒</td><td class="num">3.71 秒</td></tr>
+      <tr><td>画像（vision-04）</td><td class="num">318</td><td class="num">100</td><td class="num">9.83 tokens/s</td><td class="num">16.80 tokens/s</td><td class="num">1.71 倍</td><td class="num">9.86 秒</td><td class="num">9.48 秒</td></tr>
+      <tr><td>音声（en_us-0、17.54 秒）</td><td class="num">471</td><td class="num">32</td><td class="num">6.82 tokens/s</td><td class="num">22.84 tokens/s</td><td class="num">3.35 倍</td><td class="num">13.42 秒</td><td class="num">12.42 秒</td></tr>
+      <tr><td>テキスト（1,000 トークン入力後）</td><td class="num">1,000</td><td class="num">100</td><td class="num">9.93 tokens/s</td><td class="num">12.36 tokens/s</td><td class="num">1.24 倍</td><td class="num">15.37 秒</td><td class="num">15.41 秒</td></tr>
     </table>
     </div>
-    <p>MTP により Decode がテキストで 1.26 倍、画像入力で 1.85 倍、音声入力で 3.85 倍になりました。</p>
+    <p>MTP により Decode がテキストで 1.17 倍、画像入力で 1.71 倍、音声入力で 3.35 倍になりました。1,000 トークン入力後の 100 トークン生成では 1.24 倍です。</p>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_text_tps_mt6991.png" alt="MT6991（E2B / Int16）の Decode スループット（1000 トークン生成）" loading="lazy">
+      <figcaption>MT6991（E2B / Int16）の Decode スループット（1000 トークン生成）</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_text_tps_by_output_mt6991.png" alt="MT6991（E2B / Int16）の Decode のトークンごとのスループット（1000 トークン生成）" loading="lazy">
+      <figcaption>MT6991（E2B / Int16）の Decode のトークンごとのスループット（1000 トークン生成）</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_media_ttft_mt6991.png" alt="MT6991（E2B / Int16）の VLM（左）/ 音声入力（右）の TTFT 内訳（エンコーダを含むプロンプト設定と、デコーダの Prefill + 最初のトークン）" loading="lazy">
+      <figcaption>MT6991（E2B / Int16）の VLM（左）/ 音声入力（右）の TTFT 内訳（エンコーダを含むプロンプト設定と、デコーダの Prefill + 最初のトークン）</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_media_tps_mt6991.png" alt="MT6991（E2B / Int16）の VLM（左）/ 音声入力（右）の Decode スループット" loading="lazy">
+      <figcaption>MT6991（E2B / Int16）の VLM（左）/ 音声入力（右）の Decode スループット</figcaption>
+    </figure>
 
     <h5>Prefill スループット</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>入力トークン数</th><th>MTP なし（PPS）</th><th>MTP あり（PPS）</th></tr>
-      <tr><td class="num">64</td><td class="num">85.93</td><td class="num">87.45</td></tr>
-      <tr><td class="num">128</td><td class="num">88.18</td><td class="num">88.55</td></tr>
-      <tr><td class="num">256</td><td class="num">85.31</td><td class="num">85.43</td></tr>
-      <tr><td class="num">512</td><td class="num">83.55</td><td class="num">83.80</td></tr>
-      <tr><td class="num">1,024</td><td class="num">83.57</td><td class="num">83.82</td></tr>
-      <tr><td class="num">2,048</td><td class="num">83.64</td><td class="num">83.57</td></tr>
+      <tr><td class="num">64</td><td class="num">81.78</td><td class="num">80.60</td></tr>
+      <tr><td class="num">128</td><td class="num">80.67</td><td class="num">83.04</td></tr>
+      <tr><td class="num">256</td><td class="num">79.55</td><td class="num">80.22</td></tr>
+      <tr><td class="num">512</td><td class="num">78.82</td><td class="num">77.91</td></tr>
+      <tr><td class="num">1,024</td><td class="num">78.71</td><td class="num">77.77</td></tr>
+      <tr><td class="num">2,048</td><td class="num">78.07</td><td class="num">77.64</td></tr>
     </table>
     </div>
     <p>MTP の有無で Prefill はほぼ同じです。</p>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_pps_mt6991.png" alt="MT6991（E2B / Int16）の Prefill スループット（2,048 トークン入力）" loading="lazy">
+      <figcaption>MT6991（E2B / Int16）の Prefill スループット（2,048 トークン入力）</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_pps_by_input_mt6991.png" alt="MT6991（E2B / Int16）の入力トークン数別の Prefill スループット" loading="lazy">
+      <figcaption>MT6991（E2B / Int16）の入力トークン数別の Prefill スループット</figcaption>
+    </figure>
 
     <h5>CPU 使用率</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>入力</th><th>MTP なし</th><th>MTP あり</th></tr>
-      <tr><td>テキスト</td><td class="num">1.9%</td><td class="num">2.6%</td></tr>
-      <tr><td>画像</td><td class="num">3.3%</td><td class="num">2.5%</td></tr>
-      <tr><td>音声</td><td class="num">4.9%</td><td class="num">2.5%</td></tr>
+      <tr><td>テキスト</td><td class="num">1.9%</td><td class="num">2.0%</td></tr>
+      <tr><td>画像</td><td class="num">3.1%</td><td class="num">2.2%</td></tr>
+      <tr><td>音声</td><td class="num">4.8%</td><td class="num">2.2%</td></tr>
     </table>
     </div>
     <p>Decode 中のプロセス CPU 使用率です。Prefill 中の CPU 使用率は 1.1〜1.4% です。</p>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_cpu_mt6991.png" alt="MT6991（E2B / Int16）のテキスト生成の Decode 中のプロセス CPU 使用率" loading="lazy">
+      <figcaption>MT6991（E2B / Int16）のテキスト生成の Decode 中のプロセス CPU 使用率</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_media_decode_cpu_mt6991.png" alt="MT6991（E2B / Int16）の画像（左）/ 音声入力（右）の Decode 中のプロセス CPU 使用率" loading="lazy">
+      <figcaption>MT6991（E2B / Int16）の画像（左）/ 音声入力（右）の Decode 中のプロセス CPU 使用率</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_pps_cpu_mt6991.png" alt="MT6991（E2B / Int16）の Prefill 中の平均プロセス CPU 使用率（64〜2,048 トークン入力の平均）" loading="lazy">
+      <figcaption>MT6991（E2B / Int16）の Prefill 中の平均プロセス CPU 使用率（64〜2,048 トークン入力の平均）</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_media_cpu_mt6991.png" alt="MT6991（E2B / Int16）の画像（左）/ 音声入力（右）の TTFT 中のプロセス CPU 使用率" loading="lazy">
+      <figcaption>MT6991（E2B / Int16）の画像（左）/ 音声入力（右）の TTFT 中のプロセス CPU 使用率</figcaption>
+    </figure>
 
     <h4 id="mt6991-e4b">E4B / Int16</h4>
 
@@ -146,37 +190,78 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>入力</th><th>入力トークン数</th><th>出力トークン数</th><th>MTP なし</th><th>MTP あり</th><th>MTP の効果</th><th>TTFT（MTP なし）</th><th>TTFT（MTP あり）</th></tr>
-      <tr><td>テキスト</td><td class="num">81</td><td class="num">1,000</td><td class="num">5.46 tokens/s</td><td class="num">8.24 tokens/s</td><td class="num">1.51 倍</td><td class="num">11.15 秒</td><td class="num">12.14 秒</td></tr>
-      <tr><td>画像（vision-04）</td><td class="num">318</td><td class="num">100</td><td class="num">3.65 tokens/s</td><td class="num">8.03 tokens/s</td><td class="num">2.20 倍</td><td class="num">18.60 秒</td><td class="num">18.57 秒</td></tr>
-      <tr><td>音声（en_us-0、17.54 秒）</td><td class="num">471</td><td class="num">32</td><td class="num">2.31 tokens/s</td><td class="num">14.25 tokens/s</td><td class="num">6.17 倍</td><td class="num">20.31 秒</td><td class="num">17.46 秒</td></tr>
+      <tr><td>テキスト</td><td class="num">81</td><td class="num">1,000</td><td class="num">5.31 tokens/s</td><td class="num">8.38 tokens/s</td><td class="num">1.58 倍</td><td class="num">12.79 秒</td><td class="num">18.53 秒</td></tr>
+      <tr><td>画像（vision-04）</td><td class="num">318</td><td class="num">100</td><td class="num">3.19 tokens/s</td><td class="num">8.01 tokens/s</td><td class="num">2.51 倍</td><td class="num">19.73 秒</td><td class="num">22.95 秒</td></tr>
+      <tr><td>音声（en_us-0、17.54 秒）</td><td class="num">471</td><td class="num">32</td><td class="num">2.18 tokens/s</td><td class="num">14.59 tokens/s</td><td class="num">6.69 倍</td><td class="num">24.11 秒</td><td class="num">24.76 秒</td></tr>
+      <tr><td>テキスト（1,000 トークン入力後）</td><td class="num">1,000</td><td class="num">100</td><td class="num">3.30 tokens/s</td><td class="num">8.30 tokens/s</td><td class="num">2.52 倍</td><td class="num">29.91 秒</td><td class="num">24.10 秒</td></tr>
     </table>
     </div>
-    <p>MTP により Decode がテキストで 1.51 倍、画像入力で 2.20 倍、音声入力で 6.17 倍になりました。</p>
+    <p>MTP により Decode がテキストで 1.58 倍、画像入力で 2.51 倍、音声入力で 6.69 倍になりました。1,000 トークン入力後の 100 トークン生成では 2.52 倍です。</p>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_text_tps_e4b_mt6991.png" alt="MT6991（E4B / Int16）の Decode スループット（1000 トークン生成）" loading="lazy">
+      <figcaption>MT6991（E4B / Int16）の Decode スループット（1000 トークン生成）</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_text_tps_by_output_e4b_mt6991.png" alt="MT6991（E4B / Int16）の Decode のトークンごとのスループット（1000 トークン生成）" loading="lazy">
+      <figcaption>MT6991（E4B / Int16）の Decode のトークンごとのスループット（1000 トークン生成）</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_media_ttft_e4b_mt6991.png" alt="MT6991（E4B / Int16）の VLM（左）/ 音声入力（右）の TTFT 内訳（エンコーダを含むプロンプト設定と、デコーダの Prefill + 最初のトークン）" loading="lazy">
+      <figcaption>MT6991（E4B / Int16）の VLM（左）/ 音声入力（右）の TTFT 内訳（エンコーダを含むプロンプト設定と、デコーダの Prefill + 最初のトークン）</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_media_tps_e4b_mt6991.png" alt="MT6991（E4B / Int16）の VLM（左）/ 音声入力（右）の Decode スループット" loading="lazy">
+      <figcaption>MT6991（E4B / Int16）の VLM（左）/ 音声入力（右）の Decode スループット</figcaption>
+    </figure>
 
     <h5>Prefill スループット</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>入力トークン数</th><th>MTP なし（PPS）</th><th>MTP あり（PPS）</th></tr>
-      <tr><td class="num">64</td><td class="num">57.71</td><td class="num">59.52</td></tr>
-      <tr><td class="num">128</td><td class="num">70.45</td><td class="num">67.87</td></tr>
-      <tr><td class="num">256</td><td class="num">66.48</td><td class="num">66.37</td></tr>
-      <tr><td class="num">512</td><td class="num">66.94</td><td class="num">66.44</td></tr>
-      <tr><td class="num">1,024</td><td class="num">65.69</td><td class="num">66.31</td></tr>
-      <tr><td class="num">2,048</td><td class="num">65.67</td><td class="num">67.19</td></tr>
+      <tr><td class="num">64</td><td class="num">61.86</td><td class="num">59.62</td></tr>
+      <tr><td class="num">128</td><td class="num">65.45</td><td class="num">64.71</td></tr>
+      <tr><td class="num">256</td><td class="num">63.77</td><td class="num">63.25</td></tr>
+      <tr><td class="num">512</td><td class="num">64.91</td><td class="num">64.29</td></tr>
+      <tr><td class="num">1,024</td><td class="num">65.49</td><td class="num">63.92</td></tr>
+      <tr><td class="num">2,048</td><td class="num">65.77</td><td class="num">63.89</td></tr>
     </table>
     </div>
     <p>MTP の有無で Prefill はほぼ同じです。</p>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_pps_e4b_mt6991.png" alt="MT6991（E4B / Int16）の Prefill スループット（2,048 トークン入力）" loading="lazy">
+      <figcaption>MT6991（E4B / Int16）の Prefill スループット（2,048 トークン入力）</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_pps_by_input_e4b_mt6991.png" alt="MT6991（E4B / Int16）の入力トークン数別の Prefill スループット" loading="lazy">
+      <figcaption>MT6991（E4B / Int16）の入力トークン数別の Prefill スループット</figcaption>
+    </figure>
 
     <h5>CPU 使用率</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>入力</th><th>MTP なし</th><th>MTP あり</th></tr>
-      <tr><td>テキスト</td><td class="num">2.0%</td><td class="num">2.1%</td></tr>
-      <tr><td>画像</td><td class="num">4.3%</td><td class="num">2.2%</td></tr>
-      <tr><td>音声</td><td class="num">5.8%</td><td class="num">2.6%</td></tr>
+      <tr><td>テキスト</td><td class="num">2.0%</td><td class="num">2.0%</td></tr>
+      <tr><td>画像</td><td class="num">3.9%</td><td class="num">2.1%</td></tr>
+      <tr><td>音声</td><td class="num">5.4%</td><td class="num">2.3%</td></tr>
     </table>
     </div>
-    <p>Decode 中のプロセス CPU 使用率です。Prefill 中の CPU 使用率は 1.5〜2.5% です。</p>
+    <p>Decode 中のプロセス CPU 使用率です。Prefill 中の CPU 使用率は 1.5〜1.7% です。</p>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_cpu_e4b_mt6991.png" alt="MT6991（E4B / Int16）のテキスト生成の Decode 中のプロセス CPU 使用率" loading="lazy">
+      <figcaption>MT6991（E4B / Int16）のテキスト生成の Decode 中のプロセス CPU 使用率</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_media_decode_cpu_e4b_mt6991.png" alt="MT6991（E4B / Int16）の画像（左）/ 音声入力（右）の Decode 中のプロセス CPU 使用率" loading="lazy">
+      <figcaption>MT6991（E4B / Int16）の画像（左）/ 音声入力（右）の Decode 中のプロセス CPU 使用率</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_pps_cpu_e4b_mt6991.png" alt="MT6991（E4B / Int16）の Prefill 中の平均プロセス CPU 使用率（64〜2,048 トークン入力の平均）" loading="lazy">
+      <figcaption>MT6991（E4B / Int16）の Prefill 中の平均プロセス CPU 使用率（64〜2,048 トークン入力の平均）</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_media_cpu_e4b_mt6991.png" alt="MT6991（E4B / Int16）の画像（左）/ 音声入力（右）の TTFT 中のプロセス CPU 使用率" loading="lazy">
+      <figcaption>MT6991（E4B / Int16）の画像（左）/ 音声入力（右）の TTFT 中のプロセス CPU 使用率</figcaption>
+    </figure>
 
   </div>
 
