@@ -33,6 +33,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <style>
     .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
     .table-wrap { overflow-x: auto; }
+    .bench-figure { margin: 24px 0; }
+    .bench-figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--white); }
+    .bench-figure figcaption { margin-top: 8px; font-size: 0.9em; color: #666; text-align: center; }
   </style>
 </head>
 <body>
@@ -69,34 +72,70 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <div class="guide-content">
 
     <p>For how to use the Neuron Adapter backend, see the <a href="neuron_adapter.html">ailia Speech NPU (Neuron Adapter) Guide</a>.</p>
+    <ul>
+      <li><a href="#android">Android (MediaTek MT6991)</a></li>
+    </ul>
 
-    <h2 id="mt6991">MT6991 (Android)</h2>
+    <h2 id="android">Android</h2>
 
     <h3>Test Conditions</h3>
-    <p>Results for the six ailia Speech 1.7.0 packages (format v5, Int16) measured on 2026-12-09 on an OPPO CPH2651 (MT6991, Android 16, eight logical CPUs).</p>
+    <p>Results for six Whisper models measured on 2026-12-10 on an OPPO CPH2651 (MediaTek MT6991, Android 16, 8 cores). NPU values use the INT16 Neuron packages (<code>.neuron</code>) for MT6991 from ailia Speech 1.7.0, and CPU values run the original ONNX models on the same device through the ailia SDK CPU path.</p>
     <ul>
-      <li>The input is <code>demo.wav</code>, a 10.512-second English recording (16 kHz, mono). The audio differs from the <a href="qnn-bench.html">QNN benchmark</a>.</li>
-      <li>Automatic language selection, transcribe task, greedy decoding, with VAD and diarization disabled.</li>
-      <li>Each model was opened once; values are the median of three <code>ailiaSpeechTranscribe</code> calls after one warm-up. Model opening and the warm-up are excluded.</li>
+      <li>The audio is about 39.7 seconds of Japanese speech (48 kHz, stereo, PCM16), the same file as in the <a href="qnn-bench.html">QNN benchmark</a>.</li>
+      <li>Automatic language detection, transcribe task, greedy decoding (beam size 1), no VAD or diarization, and AUTO CPU threads.</li>
+      <li>Each path opens the model once and aggregates three runs after one warm-up. Model opening, WAV loading, input push and the warm-up are excluded.</li>
+      <li>Processing time and CPU time are measured over the same <code>ailiaSpeechTranscribe</code> calls.</li>
     </ul>
 
     <h3>Transcription Speed</h3>
     <div class="table-wrap">
     <table class="version-table">
-      <tr><th>Model</th><th>Processing time (median)</th><th>Realtime factor</th><th><code>100gram.wav</code> transcript (reference)</th></tr>
-      <tr><td>Tiny</td><td class="num">0.563 s</td><td class="num">18.67x</td><td>Şakuguram.</td></tr>
-      <tr><td>Base</td><td class="num">0.787 s</td><td class="num">13.36x</td><td>薬食らむ</td></tr>
-      <tr><td>Small</td><td class="num">1.488 s</td><td class="num">7.06x</td><td>100グラム</td></tr>
-      <tr><td>Medium</td><td class="num">3.557 s</td><td class="num">2.96x</td><td>100g</td></tr>
-      <tr><td>Large V3</td><td class="num">5.517 s</td><td class="num">1.91x</td><td>100g</td></tr>
-      <tr><td>Large V3 Turbo</td><td class="num">3.577 s</td><td class="num">2.94x</td><td>100グラム</td></tr>
+      <tr><th>Device</th><th>Model</th><th>Path</th><th>Processing time (mean)</th><th>Realtime factor</th><th>NPU speedup</th></tr>
+      <tr><td rowspan="2">MT6991</td><td rowspan="2">Tiny</td><td>CPU (ONNX)</td><td class="num">5.577 s</td><td class="num">7.13x</td><td rowspan="2" class="num">2.52x faster</td></tr>
+      <tr><td>NPU (Neuron Adapter)</td><td class="num">2.211 s</td><td class="num">17.97x</td></tr>
+      <tr><td rowspan="2">MT6991</td><td rowspan="2">Base</td><td>CPU (ONNX)</td><td class="num">9.242 s</td><td class="num">4.30x</td><td rowspan="2" class="num">3.62x faster</td></tr>
+      <tr><td>NPU (Neuron Adapter)</td><td class="num">2.550 s</td><td class="num">15.59x</td></tr>
+      <tr><td rowspan="2">MT6991</td><td rowspan="2">Small</td><td>CPU (ONNX)</td><td class="num">22.288 s</td><td class="num">1.78x</td><td rowspan="2" class="num">4.75x faster</td></tr>
+      <tr><td>NPU (Neuron Adapter)</td><td class="num">4.689 s</td><td class="num">8.48x</td></tr>
+      <tr><td rowspan="2">MT6991</td><td rowspan="2">Medium</td><td>CPU (ONNX)</td><td class="num">63.038 s</td><td class="num">0.63x</td><td rowspan="2" class="num">5.71x faster</td></tr>
+      <tr><td>NPU (Neuron Adapter)</td><td class="num">11.037 s</td><td class="num">3.60x</td></tr>
+      <tr><td rowspan="2">MT6991</td><td rowspan="2">Large V3 Turbo</td><td>CPU (ONNX)</td><td class="num">38.667 s</td><td class="num">1.03x</td><td rowspan="2" class="num">4.57x faster</td></tr>
+      <tr><td>NPU (Neuron Adapter)</td><td class="num">8.463 s</td><td class="num">4.70x</td></tr>
+      <tr><td rowspan="2">MT6991</td><td rowspan="2">Large V3</td><td>CPU (ONNX)</td><td class="num">120.894 s</td><td class="num">0.33x</td><td rowspan="2" class="num">6.97x faster</td></tr>
+      <tr><td>NPU (Neuron Adapter)</td><td class="num">17.337 s</td><td class="num">2.29x</td></tr>
     </table>
     </div>
     <ul>
-      <li>The realtime factor is <code>audio length / processing time</code>; above 1x, transcription finishes faster than the audio length.</li>
-      <li>In the same session, the Japanese recordings <code>japanese.wav</code> and <code>100gram.wav</code> were also run with automatic language selection. All six models transcribed <code>japanese.wav</code> as 「自動運転の未来を」.</li>
+      <li>The realtime factor is <code>audio length / mean processing time</code>; above 1x, transcription finishes faster than the audio length.</li>
     </ul>
-    <p>With Large V3 Turbo, the 10.5-second English recording is transcribed in about 3.6 seconds (2.94x realtime). Small and smaller models finish within 1.5 seconds.</p>
+    <p>The NPU is 2.5–7.0x faster than the CPU, and the gain grows with model size. With Large V3 Turbo on the NPU, the 39.7-second recording is transcribed in about 8.5 seconds (4.70x realtime). Large V3 takes about 17.3 seconds on the NPU (2.29x realtime), about 7.0x faster than the CPU's 120.9 seconds.</p>
+
+    <figure class="bench-figure">
+      <img src="../../speech/benchmark/transcription_speed_mt6991.png" alt="Transcription speed of six Whisper models on MT6991 (CPU / NPU)" loading="lazy">
+      <figcaption>Transcription speed on MT6991 (realtime factor)</figcaption>
+    </figure>
+
+    <h3>CPU Usage</h3>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Device</th><th>Model</th><th>CPU (ONNX)</th><th>NPU (Neuron Adapter)</th></tr>
+      <tr><td>MT6991</td><td>Tiny</td><td class="num">43.14%</td><td class="num">6.32%</td></tr>
+      <tr><td>MT6991</td><td>Base</td><td class="num">50.85%</td><td class="num">5.70%</td></tr>
+      <tr><td>MT6991</td><td>Small</td><td class="num">63.52%</td><td class="num">4.20%</td></tr>
+      <tr><td>MT6991</td><td>Medium</td><td class="num">68.85%</td><td class="num">2.95%</td></tr>
+      <tr><td>MT6991</td><td>Large V3 Turbo</td><td class="num">85.63%</td><td class="num">2.18%</td></tr>
+      <tr><td>MT6991</td><td>Large V3</td><td class="num">70.95%</td><td class="num">2.44%</td></tr>
+    </table>
+    </div>
+    <ul>
+      <li>CPU usage is <code>total process CPU time / total processing time / 8 cores × 100</code>, where 100% means all eight cores are fully used.</li>
+    </ul>
+    <p>With the NPU, CPU usage stays at about 2–7%, leaving the CPU free for application work. The CPU path uses 43–86%.</p>
+
+    <figure class="bench-figure">
+      <img src="../../speech/benchmark/cpu_utilization_mt6991.png" alt="CPU usage during transcription of six Whisper models on MT6991 (CPU / NPU)" loading="lazy">
+      <figcaption>Host process CPU usage during transcription on MT6991 (relative to all 8 cores)</figcaption>
+    </figure>
 
   </div>
 

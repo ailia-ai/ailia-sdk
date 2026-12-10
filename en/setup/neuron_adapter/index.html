@@ -40,6 +40,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .arch-split { display: flex; justify-content: center; align-items: flex-start; gap: 24px; flex-wrap: wrap; }
     .arch-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
     .arch-col .arch-box { min-width: 220px; max-width: 320px; }
+    .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
+    .table-wrap { overflow-x: auto; }
   </style>
 </head>
 <body>
@@ -170,11 +172,16 @@ net = ailia.Net("model.onnx.prototxt", "model.onnx", env_id=env_id)</code></pre>
     <p>The <code>SegmentList</code> in <code>ailiaSummary()</code> shows whether each segment ran on the Neuron Adapter (<code>executed</code>) or fell back to the CPU (<code>layer fallback</code>). Layers that ran on the Neuron Adapter individually are suffixed with <code>_Neuron</code>.</p>
 
     <h2>Performance</h2>
-    <p>Examples measured on MT6991 (Neuron Runtime 8.2.26):</p>
-    <ul>
-      <li>YOLOX-S runs all 123 layers in one segment, with a median inference time of 20.1 ms.</li>
-      <li>The Whisper Large V3 Turbo encoder runs all 550 layers in one segment, taking 5.44 seconds from the second run onward (the first run includes compilation).</li>
-    </ul>
+    <p>Inference time on MT6991 compared with ONNX Runtime (ORT) 1.24.3. The ORT NPU column uses the NeuroPilot Execution Provider.</p>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Model</th><th>ORT 1.24.3 CPU</th><th>ORT 1.24.3 NPU</th><th>ailia CPU</th><th>ailia NPU</th></tr>
+      <tr><td>YOLOX-S</td><td class="num">263.5 ms</td><td class="num">26.6 ms</td><td class="num">213.1 ms</td><td class="num">19.74 ms</td></tr>
+      <tr><td>Detic</td><td class="num">4,227 ms</td><td class="num">3,910 ms</td><td class="num">4,268 ms</td><td class="num">156 ms</td></tr>
+      <tr><td>SAM 2.1 Tiny (1024)</td><td class="num">3,522 ms</td><td class="num">2,930 ms</td><td class="num">3,158 ms</td><td class="num">600 ms</td></tr>
+    </table>
+    </div>
+    <p>ailia on the NPU is the fastest for every model. For Detic and SAM 2.1 Tiny, ORT on the NPU is about as fast as the CPU, while ailia places most of the graph on the NPU and runs 5–27x faster than the CPU.</p>
     <p>The first inference takes longer because the Neuron Adapter compiles the model.</p>
     <p>ailia LLM and ailia Speech run on the NPU with precompiled <code>.neuron</code> packages. See the <a href="../../llm/neuron_adapter.html">ailia LLM NPU (Neuron Adapter) Guide</a> and the <a href="../../speech/neuron_adapter.html">ailia Speech NPU (Neuron Adapter) Guide</a>.</p>
 

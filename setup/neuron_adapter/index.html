@@ -40,6 +40,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .arch-split { display: flex; justify-content: center; align-items: flex-start; gap: 24px; flex-wrap: wrap; }
     .arch-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
     .arch-col .arch-box { min-width: 220px; max-width: 320px; }
+    .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
+    .table-wrap { overflow-x: auto; }
   </style>
 </head>
 <body>
@@ -170,11 +172,16 @@ net = ailia.Net("model.onnx.prototxt", "model.onnx", env_id=env_id)</code></pre>
     <p><code>ailiaSummary()</code> の <code>SegmentList</code> で、各セグメントが Neuron Adapter で実行されたか（<code>executed</code>）、CPU にフォールバックしたか（<code>layer fallback</code>）を確認できます。単独で Neuron Adapter で実行したレイヤーには <code>_Neuron</code> が付きます。</p>
 
     <h2>パフォーマンス</h2>
-    <p>MT6991（Neuron Runtime 8.2.26）での測定例です。</p>
-    <ul>
-      <li>YOLOX-S は 123 層を 1 セグメントで実行し、推論時間の中央値は 20.1 ms でした。</li>
-      <li>Whisper Large V3 Turbo のエンコーダは 550 層を 1 セグメントで実行し、2 回目以降の推論は 5.44 秒でした（初回はコンパイルを含みます）。</li>
-    </ul>
+    <p>MT6991 で、ONNX Runtime（ORT）1.24.3 と推論時間を比較した結果です。ORT の NPU は NeuroPilot Execution Provider を使用しています。</p>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>モデル</th><th>ORT 1.24.3 CPU</th><th>ORT 1.24.3 NPU</th><th>ailia CPU</th><th>ailia NPU</th></tr>
+      <tr><td>YOLOX-S</td><td class="num">263.5 ms</td><td class="num">26.6 ms</td><td class="num">213.1 ms</td><td class="num">19.74 ms</td></tr>
+      <tr><td>Detic</td><td class="num">4,227 ms</td><td class="num">3,910 ms</td><td class="num">4,268 ms</td><td class="num">156 ms</td></tr>
+      <tr><td>SAM 2.1 Tiny（1024）</td><td class="num">3,522 ms</td><td class="num">2,930 ms</td><td class="num">3,158 ms</td><td class="num">600 ms</td></tr>
+    </table>
+    </div>
+    <p>ailia の NPU はいずれのモデルでも最も高速です。Detic と SAM 2.1 Tiny では ORT の NPU は CPU とほぼ同じ速度ですが、ailia はグラフの大部分を NPU に配置できるため、CPU の 5〜27 倍高速になります。</p>
     <p>初回の推論では Neuron Adapter によるコンパイルが行われるため、時間がかかります。</p>
     <p>ailia LLM と ailia Speech では、事前にコンパイルした <code>.neuron</code> パッケージを使って NPU で推論できます。<a href="../../llm/neuron_adapter.html">ailia LLM NPU（Neuron Adapter）ガイド</a>、<a href="../../speech/neuron_adapter.html">ailia Speech NPU（Neuron Adapter）ガイド</a>を参照してください。</p>
 
