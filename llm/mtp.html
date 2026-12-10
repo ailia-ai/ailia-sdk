@@ -140,9 +140,13 @@ ailiaLLMOpenMtpModelFileA(llm, "gemma4-e2b-sm7635-int16-mtp-assistant.qnn", 3); 
       <tr><td rowspan="3">qcs6490<br>（Hexagon v68 / Int16）</td><td rowspan="3">QCS6490</td><td rowspan="3">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-qcs6490-int16-mtp.qnn">gemma4-e2b-qcs6490-int16-mtp.qnn</a></td><td>本体（AR-256 / AR-4 / AR-1）</td><td class="num">3.60 GB</td></tr>
       <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-qcs6490-int16-mtp-assistant.qnn">gemma4-e2b-qcs6490-int16-mtp-assistant.qnn</a></td><td>Assistant（ドラフトモデル）</td><td class="num">44.7 MB</td></tr>
       <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-qcs6490-int16-mmproj.qnn">gemma4-e2b-qcs6490-int16-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">0.63 GB</td></tr>
+      <tr><td rowspan="3">qcs9100<br>（Hexagon v73 / Int16）</td><td rowspan="3">QCS9075</td><td rowspan="3">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-qcs9100-int16-mtp.qnn">gemma4-e2b-qcs9100-int16-mtp.qnn</a></td><td>本体（AR-256 / AR-4 / AR-1）</td><td class="num">3.59 GB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-qcs9100-int16-mtp-assistant.qnn">gemma4-e2b-qcs9100-int16-mtp-assistant.qnn</a></td><td>Assistant（ドラフトモデル）</td><td class="num">46.7 MB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-qcs9100-int16-mmproj.qnn">gemma4-e2b-qcs9100-int16-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">0.58 GB</td></tr>
     </table>
     </div>
     <p>画像・音声入力には、本体と同じ SoC・モデル・精度の <code>-mmproj.qnn</code> を使用します。</p>
+    <p>QCS9075 は QNN で qcs9100 として認識されるため（<code>ailiaLLMGetQNNModelName</code> も <code>qcs9100</code> を返します）、ファイル名は <code>qcs9100</code> です。QCS9075 のモデルは ailia LLM 1.5.3 の Linux ARM64 ランタイム（Ubuntu 24.04）で動作を確認しています。</p>
     <p>MTP 対応の本体は、Assistant を開かなければ従来どおり AR-1 で 1 トークンずつ生成します。MTP の有無を切り替える場合でも、本体ファイルは MTP 対応版の 1 つで済みます。</p>
 
     <h3>CPU</h3>
@@ -204,7 +208,7 @@ int open_qnn_mtp_model(const char *model_dir, struct AILIALLM **out) {
     const char *soc = NULL;                                     /* ライブラリ所有。解放しない */
     int status = ailiaLLMGetQNNModelName(&amp;soc);
     if (status != AILIA_LLM_STATUS_SUCCESS) return status;
-    /* sm8475 / sc8380xp は FP16、sm7635 / qcs6490 は Int16 */
+    /* sm8475 / sc8380xp は FP16、sm7635 / qcs6490 / qcs9100 は Int16 */
     const char *precision =
         (strcmp(soc, "sm8475") == 0 || strcmp(soc, "sc8380xp") == 0) ? "fp16" : "int16";
     char target[512], assistant[512];
