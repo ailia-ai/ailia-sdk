@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-5Q579RMM');</script>
+<!-- End Google Tag Manager -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ailia LLM NPU（Neuron Adapter）ガイド</title>
+  <meta name="description" content="ailia LLM の Neuron Adapter バックエンドを使用して、MediaTek SoC の NPU で Gemma 4 を推論する方法を解説します。">
+  <link rel="canonical" href="https://docs.ailia.ai/llm/neuron_adapter.html">
+  <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/llm/neuron_adapter.html">
+  <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/llm/neuron_adapter.html">
+  <link rel="alternate" hreflang="x-default" href="https://docs.ailia.ai/en/llm/neuron_adapter.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:site_name" content="ailia Documentation">
+  <meta property="og:url" content="https://docs.ailia.ai/llm/neuron_adapter.html">
+  <meta property="og:title" content="ailia LLM NPU（Neuron Adapter）ガイド">
+  <meta property="og:description" content="ailia LLM の Neuron Adapter バックエンドを使用して、MediaTek SoC の NPU で Gemma 4 を推論する方法を解説します。">
+  <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ailia LLM NPU（Neuron Adapter）ガイド">
+  <meta name="twitter:description" content="ailia LLM の Neuron Adapter バックエンドを使用して、MediaTek SoC の NPU で Gemma 4 を推論する方法を解説します。">
+  <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <link rel="stylesheet" href="../css/common.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+  <style>
+    .arch-diagram { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 24px 0; }
+    .arch-box { background: var(--white); border: 1px solid var(--border); border-radius: 8px; padding: 10px 20px; text-align: center; min-width: 260px; max-width: 480px; }
+    .arch-box .arch-name { font-weight: 600; color: var(--primary); }
+    .arch-box .arch-desc { font-size: 13px; color: var(--text-light); }
+    .arch-arrow { color: var(--text-light); font-size: 18px; line-height: 1; }
+    .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
+    .table-wrap { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <a href="https://docs.ailia.ai/" class="logo-icon"><img src="../ailia_logo.png" alt="ailia"></a>
+        <a href="./" class="logo-text">ailia LLM Docs</a>
+      </div>
+      <button class="menu-toggle" aria-label="メニューを開く" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+      <div class="header-links">
+        <a href="../">Top</a>
+        <a href="../sdk/">SDK</a>
+        <a href="../tflite/">TFLite</a>
+        <a href="../llm/">LLM</a>
+        <a href="../speech/">Speech</a>
+        <a href="../voice/">Voice</a>
+        <a href="../tokenizer/">Tokenizer</a>
+        <a href="../tracker/">Tracker</a>
+        <a href="../js/">JS</a>
+        <a href="../mp/">MP</a>
+        <a href="../en/llm/neuron_adapter.html" hreflang="en" lang="en">EN</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>ailia LLM NPU（Neuron Adapter）ガイド</h1>
+    <p>ailia LLM の Neuron Adapter バックエンドを使用して、MediaTek SoC の NPU で LLM / VLM を推論する方法を説明します。</p>
+  </section>
+
+  <div class="guide-content">
+
+    <h2>概要</h2>
+    <p>ailia LLM 1.6.0 以降は、MediaTek SoC の NPU を MediaTek Neuron Adapter 経由で使用した推論に対応しています。<a href="qnn.html">Qualcomm SoC 向けの QNN バックエンド</a>と同じく、llama.cpp とは異なるアイリア社独自の実装で、Gemma 4 のテキスト・画像・音声入力を NPU で処理します。</p>
+    <p>ailia LLM では、llama.cpp のモデル形式である GGUF を PC（Linux x86_64）上で SoC 専用の Neuron パッケージ（<code>.neuron</code>）に変換し、端末上の ailia LLM で Neuron Adapter を使って実行します。端末には GGUF は不要で、<code>.neuron</code> のみを配置します。</p>
+    <div class="arch-diagram">
+      <div class="arch-box"><div class="arch-name">GGUF</div><div class="arch-desc">llama.cpp 互換のモデルファイル</div></div>
+      <div class="arch-arrow">↓</div>
+      <div class="arch-box"><div class="arch-name">ailia LLM Compiler（Linux x86_64）</div><div class="arch-desc">Neuron Adapter SDK でグラフを構築し、SoC 別の DLA を生成</div></div>
+      <div class="arch-arrow">↓</div>
+      <div class="arch-box"><div class="arch-name">Neuron パッケージ（.neuron）</div><div class="arch-desc">SoC 固有・自己完結のモデルファイル</div></div>
+      <div class="arch-arrow">↓</div>
+      <div class="arch-box"><div class="arch-name">ailia LLM（Device）</div><div class="arch-desc">ailia_llm_neuron プラグインが DLA と共有の重みを読み込み、Neuron Adapter で Prefill / MTP の検証 / Decode を実行</div></div>
+    </div>
+    <div class="note">
+      <strong>注意:</strong> Neuron Adapter バックエンドは ailia LLM 1.6.0 以降で利用できます。
+    </div>
+
+    <h2>対応プラットフォーム</h2>
+    <ul>
+      <li>Android ARM64（MT6991。OPPO CPH2651 で動作を確認しています）</li>
+      <li>Linux ARM64（Genio 520 / MT8371 などの MediaTek BSP）</li>
+    </ul>
+    <p>MT6991 用と Genio 520 用のモデルは、いずれも Neuron Adapter SDK 8.0.10 で変換しています。MT6991（Android）では MediaTek Express SDK 8.0.8 の Android 用 Neuron Adapter をアプリに同梱して使用します（<a href="#android">Android</a> を参照）。Genio 520 では Genio BSP の Neuron Adapter 8 ランタイムを使用します。端末の Neuron Adapter は、DLA の読み込み拡張（<code>com.mediatek.compiled_network</code>）と DMA-BUF（<code>/dev/dma_heap/system</code>）に対応している必要があります。</p>
+
+    <h2>対応モデル</h2>
+    <p>現在は <strong>Gemma 4 E2B</strong> と <strong>Gemma 4 E4B</strong>（いずれもテキスト・画像・音声入力）に対応しています。対応するモデルは SoC によって異なります。</p>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>SoC</th><th>OS</th><th>対応モデル</th><th>コンテキスト長</th><th>演算精度</th></tr>
+      <tr><td>MT6991</td><td>Android</td><td>Gemma 4 E2B / E4B</td><td>8K</td><td>Int16</td></tr>
+      <tr><td>Genio 520（MT8371）</td><td>Linux</td><td>Gemma 4 E2B</td><td>8K</td><td>Int16</td></tr>
+    </table>
+    </div>
+    <p>モデルは SoC ごとに本体・MTP Assistant・画像 / 音声エンコーダ（mmproj）の 3 ファイルで構成されます。3 ファイルとも同じモデル・SoC の組を使用してください。</p>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>ファイル</th><th>内容</th></tr>
+      <tr><td><code>gemma4-&lt;model&gt;-&lt;soc&gt;-int16-mtp.neuron</code></td><td>本体（Prefill + Decode）。Assistant を開かなければ MTP なしで動作します</td></tr>
+      <tr><td><code>gemma4-&lt;model&gt;-&lt;soc&gt;-int16-mtp-assistant.neuron</code></td><td>MTP 用の Assistant（ドラフトモデル）</td></tr>
+      <tr><td><code>gemma4-&lt;model&gt;-&lt;soc&gt;-int16-mmproj.neuron</code></td><td>画像 / 音声エンコーダ（mmproj）</td></tr>
+    </table>
+    </div>
+
+    <h3>モデルのダウンロード</h3>
+    <p>変換済みの Gemma 4 の Neuron パッケージは下記からダウンロードできます。いずれも ailia LLM 1.6.0 向けで、コンテキスト長は 8192、AR-256（Prefill）/ AR-4（MTP の検証）/ AR-1（Decode）構成です。画像は 768×768 で入力します。</p>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>SoC</th><th>端末の例</th><th>モデル</th><th>ファイル</th><th>内容</th><th>サイズ</th></tr>
+      <tr><td rowspan="6">mt6991<br>（Int16）</td><td rowspan="6">OPPO CPH2651</td><td rowspan="3">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e2b-mt6991-int16-mtp.neuron">gemma4-e2b-mt6991-int16-mtp.neuron</a></td><td>本体（AR-256 / AR-4 / AR-1）</td><td class="num">4.57 GB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e2b-mt6991-int16-mtp-assistant.neuron">gemma4-e2b-mt6991-int16-mtp-assistant.neuron</a></td><td>MTP Assistant（ドラフトモデル）</td><td class="num">80.6 MB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e2b-mt6991-int16-mmproj.neuron">gemma4-e2b-mt6991-int16-mmproj.neuron</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">0.85 GB</td></tr>
+      <tr><td rowspan="3">E4B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e4b-mt6991-int16-mtp.neuron">gemma4-e4b-mt6991-int16-mtp.neuron</a></td><td>本体（AR-256 / AR-4 / AR-1）</td><td class="num">7.55 GB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e4b-mt6991-int16-mtp-assistant.neuron">gemma4-e4b-mt6991-int16-mtp-assistant.neuron</a></td><td>MTP Assistant（ドラフトモデル）</td><td class="num">81.4 MB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e4b-mt6991-int16-mmproj.neuron">gemma4-e4b-mt6991-int16-mmproj.neuron</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">0.85 GB</td></tr>
+      <tr><td rowspan="3">mt8371<br>（Int16）</td><td rowspan="3">Genio 520（MT8371）</td><td rowspan="3">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e2b-mt8371-int16-mtp.neuron">gemma4-e2b-mt8371-int16-mtp.neuron</a></td><td>本体（AR-256 / AR-4 / AR-1）</td><td class="num">4.57 GB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e2b-mt8371-int16-mtp-assistant.neuron">gemma4-e2b-mt8371-int16-mtp-assistant.neuron</a></td><td>MTP Assistant（ドラフトモデル）</td><td class="num">80.6 MB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e2b-mt8371-int16-mmproj.neuron">gemma4-e2b-mt8371-int16-mmproj.neuron</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">0.84 GB</td></tr>
+    </table>
+    </div>
+    <p>SDK の <code>models/download_model.py</code> を使用すると、モデルと SoC を指定して 3 ファイルをまとめて取得できます。端末の SoC 名は <code>./ailia_llm_sample --model-name</code> で確認できます。</p>
+    <pre><code class="language-bash">python3 models/download_model.py models/neuron/v1.6.0 --neuron e2b --soc mt6991</code></pre>
+    <div class="note">
+      <strong>その他の SoC について:</strong> 現在モデルファイルを公開しているのは MT6991 と MT8371 です。その他の SoC 向けの変換については、対象の SoC（<code>ailiaLLMGetModelName</code> API で取得できる名称）を添えて <a href="https://ailia.ai/">ailia</a> までお問い合わせください。
+    </div>
+
+    <h2>プロジェクト設定</h2>
+    <p>以下はアプリで変換済みの <code>.neuron</code> を実行するための設定です。モデルを変換する手順ではありません。</p>
+
+    <h3 id="android">Android</h3>
+    <p><code>libailia_llm_neuron.so</code> を <code>libailia_llm.so</code> と同じ場所に配置し、同梱の GGML / llama.cpp の共有ライブラリと CPU variant も配置します。ailia LLM 1.6.0 の AAR には <code>libailia_llm_neuron.so</code> が含まれています。</p>
+    <p>プラグインは Android のローダー経由で <code>libneuronusdk_adapter.so</code>、<code>libneuronusdk_adapter.10.mtk.so</code>、<code>libneuronusdk_adapter.9.mtk.so</code>、<code>libneuronusdk_adapter.mtk.so</code> の順に Neuron Adapter を参照します。MT6991 の配布モデルは、MediaTek Express SDK 8.0.8 の Android 用 Adapter で動作を確認しています。この Adapter の arm64 版 <code>libneuronusdk_adapter.mtk.so</code> を <code>libneuronusdk_adapter.so</code> という名前で、アプリのネイティブライブラリのディレクトリ（<code>jniLibs/arm64-v8a/</code> など）に配置してください。ADB シェルからサンプルを実行する場合は、同じファイルをサンプルと同じ場所に置きます。</p>
+    <p><code>.neuron</code> は assets 内のパスを直接指定できません。アプリのプライベートストレージにコピーするかダウンロードし、その実ファイルパスを API に渡してください。</p>
+
+    <h3>Linux ARM64</h3>
+    <p><code>libailia_llm_neuron.so</code> を <code>libailia_llm.so</code> と同じビルドの GGML / llama.cpp のライブラリと一緒に配置します。Neuron Adapter は Linux BSP が提供する <code>libneuron_adapter.so</code>（メジャーバージョン 8・9・10 を含む）、または Genio の Ubuntu で使われる <code>libneuronusdk_adapter.mtk.so</code>、<code>libneuronusdk_adapter.mtk.so.8</code> のいずれかをローダーから参照できるようにします。SoC 名はデバイスツリーまたは <code>/sys/devices/soc0/soc_id</code> から取得します。</p>
+    <pre><code class="language-bash">export LD_LIBRARY_PATH=".${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+model_dir=/path/to/models
+stem=gemma4-e2b-mt8371-int16
+./ailia_llm_sample -m "$model_dir/$stem-mtp.neuron" --context 0 \
+  --mtp "$model_dir/$stem-mtp-assistant.neuron"
+./ailia_llm_multimodal_sample "$model_dir/$stem-mtp.neuron" \
+  "$model_dir/$stem-mmproj.neuron" /path/to/image.jpg</code></pre>
+    <p>別の場所にあるプラグインを使用する場合は、環境変数 <code>AILIA_LLM_NEURON_PLUGIN_PATH</code> でファイルを指定できます。</p>
+
+    <h2>コードサンプル：SoC 名の取得とモデルのオープン</h2>
+    <p>まず <code>ailiaLLMGetModelName</code> で SoC 名（例: <code>mt6991</code>）を取得し、同じ SoC 用の <code>.neuron</code> を選びます。返る文字列はファイル名全体ではなく SoC 名です。<code>.neuron</code> を <code>ailiaLLMOpenModelFileA</code> に渡すと Neuron Adapter バックエンドが自動で選択され、<code>n_ctx=0</code> でパッケージのコンテキスト長（8,192 トークン）を使用します。</p>
+    <p>MTP を使用する場合は、本体を開いた後、プロンプトを設定する前に <code>ailiaLLMOpenMtpModelFileA</code> で Assistant を開き、ドラフト数に 3 を指定します。画像・音声を入力する場合は <code>ailiaLLMOpenMultimodalProjectorFileA</code> で mmproj を開き、<code>ailiaLLMSetMultimodalPrompt</code> または <code>ailiaLLMSetPromptJson</code> でプロンプトを設定します。</p>
+    <div class="note">
+      <strong>注意:</strong> <code>ailiaLLMGetModelName</code> は QNN と Neuron Adapter の両方に対応しています。Qualcomm SoC では <code>ailiaLLMGetQNNModelName</code> と同じ SoC 名を返します。
+    </div>
+
+    <h3>C</h3>
+    <pre><code class="language-c">#include "ailia_llm.h"
+#include &lt;stdio.h&gt;
+
+/* model_dir: モデルを置いたディレクトリ。成功時は呼び出し側が Destroy する。 */
+int open_neuron_model(const char *model_dir, int use_mtp, struct AILIALLM **out) {
+    if (model_dir == NULL || out == NULL) return AILIA_LLM_STATUS_INVALID_ARGUMENT;
+    *out = NULL;
+    const char *soc = NULL;                     /* ライブラリ所有。解放しない（例: "mt6991"） */
+    int status = ailiaLLMGetModelName(&amp;soc);
+    if (status != AILIA_LLM_STATUS_SUCCESS) return status;
+    char target[512], assistant[512];
+    int n1 = snprintf(target, sizeof(target), "%s/gemma4-e2b-%s-int16-mtp.neuron", model_dir, soc);
+    int n2 = snprintf(assistant, sizeof(assistant), "%s/gemma4-e2b-%s-int16-mtp-assistant.neuron", model_dir, soc);
+    if (n1 &lt; 0 || (size_t)n1 &gt;= sizeof(target) || n2 &lt; 0 || (size_t)n2 &gt;= sizeof(assistant))
+        return AILIA_LLM_STATUS_INVALID_ARGUMENT;
+    struct AILIALLM *llm = NULL;
+    status = ailiaLLMCreate(&amp;llm);
+    if (status != AILIA_LLM_STATUS_SUCCESS) return status;
+    status = ailiaLLMOpenModelFileA(llm, target, 0);        /* 0: パッケージのコンテキスト長（8192） */
+    if (status == AILIA_LLM_STATUS_SUCCESS &amp;&amp; use_mtp)
+        status = ailiaLLMOpenMtpModelFileA(llm, assistant, 3); /* プロンプト設定の前に開く */
+    if (status != AILIA_LLM_STATUS_SUCCESS) { ailiaLLMDestroy(llm); return status; }
+    *out = llm;
+    return AILIA_LLM_STATUS_SUCCESS;
+}</code></pre>
+
+    <h3>Python</h3>
+    <pre><code class="language-python">from pathlib import Path
+import ailia_llm
+
+soc = ailia_llm.AiliaLLM.get_model_name()
+stem = Path("/path/to/models") / f"gemma4-e2b-{soc}-int16"
+llm = ailia_llm.AiliaLLM()
+llm.open(f"{stem}-mtp.neuron", n_ctx=0)
+llm.open_mtp_model(f"{stem}-mtp-assistant.neuron", 3)
+# 画像・音声を入力する場合
+llm.open_multimodal_projector(f"{stem}-mmproj.neuron")</code></pre>
+    <p>Linux ARM64 の端末では、SDK の <code>python/neuron_example.py</code> で、テキスト・画像・音声入力を試せます。</p>
+    <pre><code class="language-bash">python3 python/neuron_example.py models/neuron/v1.6.0 --mtp
+python3 python/neuron_example.py models/neuron/v1.6.0 --image /path/to/image.jpg
+python3 python/neuron_example.py models/neuron/v1.6.0 --audio /path/to/speech.wav</code></pre>
+    <p>E4B を使用する場合は、ダウンロード時に <code>--neuron e4b --soc mt6991</code>、サンプルに <code>--model e4b</code> を指定します。</p>
+
+    <h3>Flutter</h3>
+    <pre><code class="language-dart">import 'package:ailia_llm/ailia_llm_model.dart';
+
+final soc = AiliaLLMModel.getModelName();
+final stem = '$modelDirectory/gemma4-e2b-$soc-int16';
+final model = AiliaLLMModel();
+model.open('$stem-mtp.neuron', 0, backend: BACKEND_NEURON);
+model.openMtpModel('$stem-mtp-assistant.neuron', 3);
+// 画像・音声を入力する場合
+model.openMultimodalProjectorFile('$stem-mmproj.neuron');
+// 使用後は model.close();</code></pre>
+
+    <h3>JNI（Kotlin）</h3>
+    <pre><code class="language-kotlin">import axip.ailia_llm.AiliaLLM
+
+val soc = AiliaLLM.getModelName()
+val stem = "$modelDirectory/gemma4-e2b-$soc-int16"
+AiliaLLM().use { llm -&gt;
+    llm.openModelFile("$stem-mtp.neuron", 0)
+    llm.openMtpModel("$stem-mtp-assistant.neuron", 3)
+    // 画像・音声を入力する場合
+    llm.openMultimodalProjectorFile("$stem-mmproj.neuron")
+}</code></pre>
+
+    <h2>アーキテクチャ詳細</h2>
+    <p>Neuron パッケージには、Prefill 用の AR-256、MTP の検証用の AR-4、Decode 用の AR-1 のグラフと、GGUF のトークナイザ情報、トークン埋め込みと層別トークン埋め込み（PLE）のテーブルが含まれます。NPU では Transformer の各層、最後の RMSNorm、語彙への射影、ロジットのソフトキャップまでを実行し、CPU ではトークン埋め込みの読み出し、KV キャッシュの管理、サンプリングを行います。</p>
+    <p>活性値は Int16、重みは INT8 のレーンに格納しています。MT6991 の配布モデルでは、重みに QNN と同じ 4bit（W4、32 要素ごとのブロック量子化）のグリッドを使用しています。Attention の行列積、マスク、Softmax、GELU、KV キャッシュは Int16、RMSNorm、RoPE、残差加算、隠れ状態の受け渡しは FP16 で処理します。</p>
+    <ul>
+      <li><strong>E2B</strong>：Decoder の全層と出力ヘッドを幅ごとに 1 つの DLA にまとめています。隠れ状態と共有 KV はグラフ内に留まります。長いプロンプトの途中のバッチでは、後続のトークンが必要とする KV を求める 0〜14 層だけのグラフ（<code>prefill_kv</code>）を実行します。</li>
+      <li><strong>E4B</strong>：24 層目の後で 2 つの DLA に分割し、後半のグラフに最終層と出力ヘッドを含めています。</li>
+      <li><strong>重みの共有</strong>：AR-1・AR-4・AR-256 のグラフは重みを共有します。変換時に Decoder の区間ごとに重みを 1 つにまとめて格納し、モデルのオープン時にすべての幅のグラフを読み込んで、同じ重みのメモリ（DMA-BUF）を割り当てます。KV キャッシュもグラフを切り替える間 DMA-BUF に留まります。</li>
+      <li><strong>MTP</strong>：Assistant と検証の両方を NPU で実行します。本体は保留中のトークンと最大 3 個のドラフトを、AR-4 のグラフの 1 回の Adapter 実行で検証します。</li>
+      <li><strong>画像・音声</strong>：mmproj は Vision の 16 ブロックとプーリング・プロジェクタ、Audio の 12 Conformer ブロックを NPU で実行します。音声のデコード、メル特徴量の抽出、2 つのサブサンプリング畳み込みは CPU で実行します。</li>
+    </ul>
+
+    <h2>ベンチマーク</h2>
+    <p>MT6991 で Gemma 4 E2B / E4B を測定した Decode / Prefill スループット、VLM・音声入力の応答時間、CPU 使用率は <a href="neuron_adapter-bench.html">ailia LLM NPU（Neuron Adapter）ベンチマーク</a> を参照してください。</p>
+
+    <h2>制約</h2>
+    <ul>
+      <li>Neuron パッケージは SoC ごとに変換が必要で、他の SoC 向けのファイルは使用できません。</li>
+      <li>コンテキスト長（2〜8,192）と Prefill の幅（AR、2〜256）は変換時に決定され、実行時には小さいコンテキスト長のみ指定できます。</li>
+      <li>画像の解像度は変換時に固定されます（配布モデルは 768×768）。</li>
+      <li>E4B は MT6991 のみ対応です。</li>
+      <li><code>libailia_llm_neuron.so</code> と <code>libailia_llm.so</code> は同じビルドのものを使用してください。</li>
+      <li>本体と MTP Assistant は同じリリースの組を使用してください。Assistant は本体のマニフェストと埋め込みテーブルのチェックサムを記録しています。</li>
+    </ul>
+
+  </div>
+
+  <footer>
+    <p><a href="https://ailia.ai/" target="_blank">ailia Inc.</a></p>
+    <p class="footer-copy">&copy; ailia Inc. All rights reserved.</p>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/c.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/dart.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <script>
+    document.querySelectorAll('.menu-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const links = btn.parentElement.querySelector('.header-links');
+        const isOpen = links.classList.toggle('open');
+        btn.setAttribute('aria-expanded', isOpen);
+      });
+    });
+  </script>
+</body>
+</html>

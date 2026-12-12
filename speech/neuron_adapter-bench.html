@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-5Q579RMM');</script>
+<!-- End Google Tag Manager -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ailia Speech NPU（Neuron Adapter）ベンチマーク</title>
+  <meta name="description" content="ailia Speech の Neuron Adapter バックエンドを使用した、MediaTek MT6991 の NPU における Whisper の測定結果です。">
+  <link rel="canonical" href="https://docs.ailia.ai/speech/neuron_adapter-bench.html">
+  <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/speech/neuron_adapter-bench.html">
+  <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/speech/neuron_adapter-bench.html">
+  <link rel="alternate" hreflang="x-default" href="https://docs.ailia.ai/en/speech/neuron_adapter-bench.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:site_name" content="ailia Documentation">
+  <meta property="og:url" content="https://docs.ailia.ai/speech/neuron_adapter-bench.html">
+  <meta property="og:title" content="ailia Speech NPU（Neuron Adapter）ベンチマーク">
+  <meta property="og:description" content="ailia Speech の Neuron Adapter バックエンドを使用した、MediaTek MT6991 の NPU における Whisper の測定結果です。">
+  <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ailia Speech NPU（Neuron Adapter）ベンチマーク">
+  <meta name="twitter:description" content="ailia Speech の Neuron Adapter バックエンドを使用した、MediaTek MT6991 の NPU における Whisper の測定結果です。">
+  <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <link rel="stylesheet" href="../css/common.css">
+  <style>
+    .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
+    .table-wrap { overflow-x: auto; }
+    .bench-figure { margin: 24px 0; }
+    .bench-figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--white); }
+    .bench-figure figcaption { margin-top: 8px; font-size: 0.9em; color: #666; text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <a href="https://docs.ailia.ai/" class="logo-icon"><img src="../ailia_logo.png" alt="ailia"></a>
+        <a href="./" class="logo-text">ailia Speech Docs</a>
+      </div>
+      <button class="menu-toggle" aria-label="メニューを開く" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+      <div class="header-links">
+        <a href="../">Top</a>
+        <a href="../sdk/">SDK</a>
+        <a href="../tflite/">TFLite</a>
+        <a href="../llm/">LLM</a>
+        <a href="../speech/">Speech</a>
+        <a href="../voice/">Voice</a>
+        <a href="../tokenizer/">Tokenizer</a>
+        <a href="../tracker/">Tracker</a>
+        <a href="../js/">JS</a>
+        <a href="../mp/">MP</a>
+        <a href="../en/speech/neuron_adapter-bench.html" hreflang="en" lang="en">EN</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>ailia Speech NPU（Neuron Adapter）ベンチマーク</h1>
+    <p>ailia Speech の Neuron Adapter バックエンドで Whisper を MediaTek SoC の NPU で実行した測定結果を示します。</p>
+  </section>
+
+  <div class="guide-content">
+
+    <p>Neuron Adapter バックエンドの使い方は <a href="neuron_adapter.html">ailia Speech NPU（Neuron Adapter）ガイド</a> を参照してください。</p>
+    <ul>
+      <li><a href="#android">Android（MediaTek MT6991）</a></li>
+    </ul>
+
+    <h2 id="android">Android</h2>
+
+    <h3>測定条件</h3>
+    <p>2026 年 12 月 12 日に、OPPO CPH2651（MediaTek MT6991、Android 16、8 コア）で Whisper 6 モデルを測定した結果です。NPU は ailia Speech 1.7.0 の MT6991 向け INT16 の Neuron パッケージ（<code>.neuron</code>）を MediaTek Express SDK 8.0.8 の Android 用 Neuron Adapter で実行した値、CPU は同じ端末上で元の ONNX モデルを ailia SDK の CPU 経路で実行した値です。</p>
+    <ul>
+      <li>音声は約 39.7 秒の日本語音声（48 kHz、ステレオ、PCM16）で、<a href="qnn-bench.html">QNN ベンチマーク</a>と同じファイルです。</li>
+      <li>言語は自動判定、タスクは transcribe、greedy デコード（beam size 1）、VAD・話者分離なし、CPU スレッド数は AUTO です。</li>
+      <li>各経路でモデルを一度開き、1 回のウォームアップ後の 3 回を集計しています。モデルのオープン、WAV 読み込み、入力の push、ウォームアップは含みません。</li>
+      <li>処理時間と CPU 時間は同じ <code>ailiaSpeechTranscribe</code> 呼び出し区間で計測しています。</li>
+      <li>NPU 用のモデルは Neuron Adapter SDK 8.0.10 でコンパイルしています。</li>
+    </ul>
+
+    <h3>文字起こし速度</h3>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>端末</th><th>モデル</th><th>経路</th><th>処理時間（平均）</th><th>実時間比</th><th>NPU の効果</th></tr>
+      <tr><td rowspan="2">MT6991</td><td rowspan="2">Tiny</td><td>CPU（ONNX）</td><td class="num">5.594 秒</td><td class="num">7.10 倍</td><td rowspan="2" class="num">2.94 倍高速</td></tr>
+      <tr><td>NPU（Neuron Adapter）</td><td class="num">1.901 秒</td><td class="num">20.91 倍</td></tr>
+      <tr><td rowspan="2">MT6991</td><td rowspan="2">Base</td><td>CPU（ONNX）</td><td class="num">9.413 秒</td><td class="num">4.22 倍</td><td rowspan="2" class="num">3.91 倍高速</td></tr>
+      <tr><td>NPU（Neuron Adapter）</td><td class="num">2.406 秒</td><td class="num">16.52 倍</td></tr>
+      <tr><td rowspan="2">MT6991</td><td rowspan="2">Small</td><td>CPU（ONNX）</td><td class="num">22.588 秒</td><td class="num">1.76 倍</td><td rowspan="2" class="num">4.88 倍高速</td></tr>
+      <tr><td>NPU（Neuron Adapter）</td><td class="num">4.625 秒</td><td class="num">8.59 倍</td></tr>
+      <tr><td rowspan="2">MT6991</td><td rowspan="2">Medium</td><td>CPU（ONNX）</td><td class="num">66.262 秒</td><td class="num">0.60 倍</td><td rowspan="2" class="num">5.93 倍高速</td></tr>
+      <tr><td>NPU（Neuron Adapter）</td><td class="num">11.171 秒</td><td class="num">3.56 倍</td></tr>
+      <tr><td rowspan="2">MT6991</td><td rowspan="2">Large V3 Turbo</td><td>CPU（ONNX）</td><td class="num">40.841 秒</td><td class="num">0.97 倍</td><td rowspan="2" class="num">4.98 倍高速</td></tr>
+      <tr><td>NPU（Neuron Adapter）</td><td class="num">8.207 秒</td><td class="num">4.84 倍</td></tr>
+      <tr><td rowspan="2">MT6991</td><td rowspan="2">Large V3</td><td>CPU（ONNX）</td><td class="num">126.916 秒</td><td class="num">0.31 倍</td><td rowspan="2" class="num">7.09 倍高速</td></tr>
+      <tr><td>NPU（Neuron Adapter）</td><td class="num">17.902 秒</td><td class="num">2.22 倍</td></tr>
+    </table>
+    </div>
+    <ul>
+      <li>実時間比は <code>音声長 / 平均処理時間</code> で、1 倍を超えると音声長より短い時間で文字起こしできます。</li>
+    </ul>
+    <p>NPU は CPU に対して 2.9〜7.1 倍高速で、モデルが大きいほど効果が大きくなります。Large V3 Turbo の NPU 実行では、39.7 秒の音声を約 8.2 秒（実時間比 4.84 倍）で文字起こしできます。Large V3 も NPU では約 17.9 秒（実時間比 2.22 倍）で、CPU の約 126.9 秒から約 7.1 倍高速です。</p>
+
+    <figure class="bench-figure">
+      <img src="benchmark/transcription_speed_mt6991.png" alt="MT6991 の Whisper 6 モデルの文字起こし速度（CPU / NPU）" loading="lazy">
+      <figcaption>MT6991 の文字起こし速度（実時間比）</figcaption>
+    </figure>
+
+    <h3>CPU 使用率</h3>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>端末</th><th>モデル</th><th>CPU（ONNX）</th><th>NPU（Neuron Adapter）</th></tr>
+      <tr><td>MT6991</td><td>Tiny</td><td class="num">42.84%</td><td class="num">5.66%</td></tr>
+      <tr><td>MT6991</td><td>Base</td><td class="num">49.98%</td><td class="num">4.96%</td></tr>
+      <tr><td>MT6991</td><td>Small</td><td class="num">62.95%</td><td class="num">4.08%</td></tr>
+      <tr><td>MT6991</td><td>Medium</td><td class="num">69.32%</td><td class="num">3.01%</td></tr>
+      <tr><td>MT6991</td><td>Large V3 Turbo</td><td class="num">84.73%</td><td class="num">1.97%</td></tr>
+      <tr><td>MT6991</td><td>Large V3</td><td class="num">70.24%</td><td class="num">2.92%</td></tr>
+    </table>
+    </div>
+    <ul>
+      <li>CPU 使用率は <code>プロセス CPU 時間の合計 / 処理時間の合計 / 8 コア × 100</code> で、8 コアすべてを使い切った状態を 100% とします。</li>
+    </ul>
+    <p>NPU 実行時の CPU 使用率は 2〜6% 程度に収まるため、アプリケーション側の処理に CPU を残せます。CPU 実行では 43〜85% を使用します。</p>
+
+    <figure class="bench-figure">
+      <img src="benchmark/cpu_utilization_mt6991.png" alt="MT6991 の Whisper 6 モデルの文字起こし中の CPU 使用率（CPU / NPU）" loading="lazy">
+      <figcaption>MT6991 の文字起こし中のホストプロセス CPU 使用率（8 コア全体比）</figcaption>
+    </figure>
+
+  </div>
+
+  <footer>
+    <p><a href="https://ailia.ai/" target="_blank">ailia Inc.</a></p>
+    <p class="footer-copy">&copy; ailia Inc. All rights reserved.</p>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.menu-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const links = btn.parentElement.querySelector('.header-links');
+        const isOpen = links.classList.toggle('open');
+        btn.setAttribute('aria-expanded', isOpen);
+      });
+    });
+  </script>
+</body>
+</html>

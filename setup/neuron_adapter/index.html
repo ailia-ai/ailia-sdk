@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-5Q579RMM');</script>
+<!-- End Google Tag Manager -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neuron Adapter バックエンドガイド - ailia SDK</title>
+  <meta name="description" content="ailia SDK の Neuron Adapter バックエンドを使用して、MediaTek SoC の NPU で推論を行う方法を解説します。">
+  <link rel="canonical" href="https://docs.ailia.ai/setup/neuron_adapter/">
+  <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/setup/neuron_adapter/">
+  <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/setup/neuron_adapter/">
+  <link rel="alternate" hreflang="x-default" href="https://docs.ailia.ai/en/setup/neuron_adapter/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:site_name" content="ailia Documentation">
+  <meta property="og:url" content="https://docs.ailia.ai/setup/neuron_adapter/">
+  <meta property="og:title" content="Neuron Adapter バックエンドガイド - ailia SDK">
+  <meta property="og:description" content="ailia SDK の Neuron Adapter バックエンドを使用して、MediaTek SoC の NPU で推論を行う方法を解説します。">
+  <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Neuron Adapter バックエンドガイド - ailia SDK">
+  <meta name="twitter:description" content="ailia SDK の Neuron Adapter バックエンドを使用して、MediaTek SoC の NPU で推論を行う方法を解説します。">
+  <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <link rel="icon" type="image/png" href="../../favicon.png">
+  <link rel="stylesheet" href="../../css/common.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+  <style>
+    .arch-diagram { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 24px 0; }
+    .arch-box { background: var(--white); border: 1px solid var(--border); border-radius: 8px; padding: 10px 20px; text-align: center; min-width: 260px; max-width: 480px; }
+    .arch-box .arch-name { font-weight: 600; color: var(--primary); }
+    .arch-box .arch-desc { font-size: 13px; color: var(--text-light); }
+    .arch-arrow { color: var(--text-light); font-size: 18px; line-height: 1; }
+    .arch-split { display: flex; justify-content: center; align-items: flex-start; gap: 24px; flex-wrap: wrap; }
+    .arch-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .arch-col .arch-box { min-width: 220px; max-width: 320px; }
+    .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
+    .table-wrap { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <a href="https://docs.ailia.ai/" class="logo-icon"><img src="../../ailia_logo.png" alt="ailia"></a>
+        <a href="../../" class="logo-text">ailia SDK Docs</a>
+      </div>
+      <button class="menu-toggle" aria-label="メニューを開く" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+      <div class="header-links">
+        <a href="../../">Top</a>
+        <a href="../../sdk/">SDK</a>
+        <a href="../../tflite/">TFLite</a>
+        <a href="../../llm/">LLM</a>
+        <a href="../../speech/">Speech</a>
+        <a href="../../voice/">Voice</a>
+        <a href="../../tokenizer/">Tokenizer</a>
+        <a href="../../tracker/">Tracker</a>
+        <a href="../../js/">JS</a>
+        <a href="../../mp/">MP</a>
+        <a href="../../en/setup/neuron_adapter/" hreflang="en" lang="en">EN</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>Neuron Adapter バックエンドガイド</h1>
+    <p>ailia SDK の Neuron Adapter バックエンドを使用して、MediaTek SoC の NPU で推論を行う方法を説明します。</p>
+  </section>
+
+  <div class="guide-content">
+
+    <h2>概要</h2>
+    <p>Neuron Adapter は MediaTek が NeuroPilot で提供するバックエンド API です。NVIDIA の cuDNN、Qualcomm の <a href="../qnn/">QNN</a> に相当します。ailia の Neuron Adapter バックエンドを使用することで、MediaTek の SoC で NPU（APU）を使用することができます。</p>
+
+    <h2>対応プラットフォーム</h2>
+    <ul>
+      <li>Android arm64-v8a（Dimensity。MT6991 で動作を確認しています）</li>
+      <li>Linux arm64（Genio 520 / MT8371 の Yocto など。NeuroPilot 8、MDLA 5.3）</li>
+    </ul>
+    <div class="note">
+      <strong>注意:</strong> Neuron Adapter のランタイムは端末の OS が提供するものを使用します。同じ ailia のバイナリで Neuron Adapter 8 系と 9 系のランタイムを利用できます。対応する演算はランタイムとドライバーによって決まります。
+    </div>
+
+    <h2>使用方法</h2>
+    <p>Neuron Adapter は今後の ailia SDK で試験的に使用可能になる予定です。Neuron Adapter バックエンドは <code>libailia.so</code> に含まれるため、追加のライブラリを同梱する必要はありません。</p>
+
+    <h3>Android での使用方法</h3>
+    <p>ailia は実行時に端末の <code>libneuronusdk_adapter.mtk.so</code> と、バージョン番号付きの <code>libneuronusdk_adapter.8.mtk.so</code>、<code>libneuronusdk_adapter.9.mtk.so</code>、<code>libneuronusdk_adapter.10.mtk.so</code> を探索して読み込みます。</p>
+    <p>Android 12 以降をターゲットとするアプリでは、対象端末が公開しているライブラリ名を AndroidManifest.xml の <code>&lt;application&gt;</code> 内に記載する必要があります。</p>
+    <pre><code class="language-xml">&lt;uses-native-library android:name="libneuronusdk_adapter.mtk.so" android:required="false"/&gt;</code></pre>
+    <p>QNN と異なり、Neuron Adapter のランタイムを apk に同梱する必要はありません。</p>
+
+    <h3>Linux での使用方法</h3>
+    <p>ailia は実行時に OS が提供する <code>libneuron_adapter.so</code> を読み込みます。見つからない場合は <code>libneuron_adapter.so.9</code> と <code>libneuron_adapter.so.8</code> も探索します。Genio 520 では、Genio の BSP に含まれる Neuron Adapter 8 のランタイムを使用してください。</p>
+    <p><a href="https://genio.mediatek.com/doc/iot-aihub/ai_hub/related_resource.html" target="_blank">https://genio.mediatek.com/doc/iot-aihub/ai_hub/related_resource.html</a></p>
+
+    <h3>環境の選択</h3>
+    <p>ランタイムの読み込みとデバイスの検出に成功すると、<code>ailiaGetEnvironment()</code> の一覧に backend が <code>AILIA_ENVIRONMENT_BACKEND_NEURON_ADAPTER</code>、名前が <code>MediaTek-Neuron</code> の環境が現れます。その環境 ID を <code>ailiaCreate()</code> に渡します。</p>
+    <h4>C</h4>
+    <pre><code class="language-c">#include "ailia.h"
+
+/* Neuron Adapter の環境 ID を探す */
+int env_id = AILIA_ENVIRONMENT_ID_AUTO;
+unsigned int env_count = 0;
+ailiaGetEnvironmentCount(&amp;env_count);
+for (unsigned int i = 0; i &lt; env_count; i++) {
+    AILIAEnvironment *env = NULL;
+    ailiaGetEnvironment(&amp;env, i, AILIA_ENVIRONMENT_VERSION);
+    if (env-&gt;backend == AILIA_ENVIRONMENT_BACKEND_NEURON_ADAPTER) {
+        env_id = env-&gt;id; /* name は "MediaTek-Neuron" */
+        break;
+    }
+}
+
+struct AILIANetwork *net = NULL;
+ailiaCreate(&amp;net, env_id, AILIA_MULTITHREAD_AUTO);
+ailiaOpenStreamFileA(net, "model.onnx.prototxt");
+ailiaOpenWeightFileA(net, "model.onnx");</code></pre>
+    <h4>Python</h4>
+    <pre><code class="language-python">import ailia
+
+# Neuron Adapter の環境 ID を探す
+env_id = ailia.ENVIRONMENT_AUTO
+for env in ailia.get_environment_list():
+    if env.name == "MediaTek-Neuron":
+        env_id = env.id
+        break
+
+net = ailia.Net("model.onnx.prototxt", "model.onnx", env_id=env_id)</code></pre>
+
+    <h2>アーキテクチャ</h2>
+    <p>ailia SDK は ONNX を入力し、グラフをパースし、Neuron Adapter で実行できる連続した演算を<strong>セグメント</strong>にまとめます。セグメントは Neuron Adapter でコンパイルされ、MediaTek の APU（MDLA など）で実行されます。中間テンソルはセグメント内に置かれるため、CPU と NPU 間の転送やディスパッチが減ります。Neuron Adapter 非対応のオペレータは ailia_cpu で実行されます。演算は FP16 で行います。</p>
+    <div class="arch-diagram">
+      <div class="arch-box"><div class="arch-name">ONNX</div><div class="arch-desc">モデルファイル</div></div>
+      <div class="arch-arrow">↓</div>
+      <div class="arch-box"><div class="arch-name">ailia</div><div class="arch-desc">グラフ管理</div></div>
+      <div class="arch-arrow">↙ ↘</div>
+      <div class="arch-split">
+        <div class="arch-col">
+          <div class="arch-box"><div class="arch-name">ailia Neuron バックエンド</div><div class="arch-desc">セグメント管理</div></div>
+          <div class="arch-arrow">↓</div>
+          <div class="arch-box"><div class="arch-name">Neuron Adapter</div><div class="arch-desc">推論ランタイム（libneuronusdk_adapter.mtk.so / libneuron_adapter.so）</div></div>
+          <div class="arch-arrow">↓</div>
+          <div class="arch-box"><div class="arch-name">MediaTek APU</div><div class="arch-desc">MDLA（深層学習アクセラレータ）など</div></div>
+        </div>
+        <div class="arch-col">
+          <div class="arch-box"><div class="arch-name">ailia_cpu</div><div class="arch-desc">CPU レイヤー処理（Neuron Adapter 非対応オペレータのオフロード）</div></div>
+          <div class="arch-arrow">↓</div>
+          <div class="arch-box"><div class="arch-name">CPU</div><div class="arch-desc">Arm CPU</div></div>
+        </div>
+      </div>
+    </div>
+    <p>大きな MatMul、Attention、GELU などは、セグメント内でタイルに分割して実行します。実機で確認されたランタイムの制約（行数の上限や形状の組み合わせなど）は、ailia が演算の分割や形状の変換で自動的に回避します。</p>
+
+    <h3>主な対応演算</h3>
+    <ul>
+      <li>畳み込み（1D/2D/3D、グループ・深さ方向を含む）、転置畳み込み（1D/2D）、MatMul、Gemm、Attention、Einsum</li>
+      <li>プーリング、Resize（最近傍、バイリニア）、活性化、要素単位演算、Where、Softmax、正規化、集約、CumSum、TopK</li>
+      <li>Concat, Transpose, Reshape, Slice, Split, Gather, GatherElements, GatherND, ScatterElements, ScatterND, Pad, Expand, Tile, DepthToSpace, SpaceToDepth</li>
+      <li>INT8 / UINT8 の QuantizeLinear・DequantizeLinear と、Conv・MatMul・Gemm の QDQ</li>
+    </ul>
+
+    <h3>実行結果の確認</h3>
+    <p><code>ailiaSummary()</code> の <code>SegmentList</code> で、各セグメントが Neuron Adapter で実行されたか（<code>executed</code>）、CPU にフォールバックしたか（<code>layer fallback</code>）を確認できます。単独で Neuron Adapter で実行したレイヤーには <code>_Neuron</code> が付きます。</p>
+
+    <h2>パフォーマンス</h2>
+    <p>MT6991 で、ONNX Runtime（ORT）1.24.3 と推論時間を比較した結果です。ORT の NPU は NeuroPilot Execution Provider を使用しています。</p>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>モデル</th><th>ORT 1.24.3 CPU</th><th>ORT 1.24.3 NPU</th><th>ailia CPU</th><th>ailia NPU</th></tr>
+      <tr><td>YOLOX-S</td><td class="num">263.5 ms</td><td class="num">26.6 ms</td><td class="num">213.1 ms</td><td class="num">19.74 ms</td></tr>
+      <tr><td>Detic</td><td class="num">4,227 ms</td><td class="num">3,910 ms</td><td class="num">4,268 ms</td><td class="num">156 ms</td></tr>
+      <tr><td>SAM 2.1 Tiny（1024）</td><td class="num">3,522 ms</td><td class="num">2,930 ms</td><td class="num">3,158 ms</td><td class="num">600 ms</td></tr>
+    </table>
+    </div>
+    <p>ailia の NPU はいずれのモデルでも最も高速です。Detic と SAM 2.1 Tiny では ORT の NPU は CPU とほぼ同じ速度ですが、ailia はグラフの大部分を NPU に配置できるため、CPU の 5〜27 倍高速になります。</p>
+    <p>初回の推論では Neuron Adapter によるコンパイルが行われるため、時間がかかります。</p>
+    <p>ailia LLM と ailia Speech では、事前にコンパイルした <code>.neuron</code> パッケージを使って NPU で推論できます。<a href="../../llm/neuron_adapter.html">ailia LLM NPU（Neuron Adapter）ガイド</a>、<a href="../../speech/neuron_adapter.html">ailia Speech NPU（Neuron Adapter）ガイド</a>を参照してください。</p>
+
+    <h2>制約</h2>
+    <ul>
+      <li>セグメントは初回推論で確定した形状でコンパイルします。2 回目以降に入力形状が変わった場合、該当箇所は以降 CPU で実行します。形状が元に戻っても、同じモデルインスタンスでは再コンパイルしません。</li>
+      <li>入力値から形状が決まる NonZero などの演算は CPU で実行します。</li>
+      <li>演算は FP16 で行うため、FP16 の範囲（最大 65,504）を超える値や、FP16 の丸めで結果が変わる入力は CPU で処理します。ネイティブの INT64 テンソルが必要な演算も CPU で実行します。</li>
+    </ul>
+
+  </div>
+
+  <footer>
+    <p><a href="https://ailia.ai/" target="_blank">ailia Inc.</a></p>
+    <p class="footer-copy">&copy; ailia Inc. All rights reserved.</p>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/c.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <script>
+    document.querySelectorAll('.menu-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const links = btn.parentElement.querySelector('.header-links');
+        const isOpen = links.classList.toggle('open');
+        btn.setAttribute('aria-expanded', isOpen);
+      });
+    });
+  </script>
+</body>
+</html>

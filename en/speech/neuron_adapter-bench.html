@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-5Q579RMM');</script>
+<!-- End Google Tag Manager -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ailia Speech NPU (Neuron Adapter) Benchmark</title>
+  <meta name="description" content="Measured results for Whisper on the NPU of the MediaTek MT6991 using the Neuron Adapter backend of ailia Speech.">
+  <link rel="canonical" href="https://docs.ailia.ai/en/speech/neuron_adapter-bench.html">
+  <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/speech/neuron_adapter-bench.html">
+  <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/speech/neuron_adapter-bench.html">
+  <link rel="alternate" hreflang="x-default" href="https://docs.ailia.ai/en/speech/neuron_adapter-bench.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ja_JP">
+  <meta property="og:site_name" content="ailia Documentation">
+  <meta property="og:url" content="https://docs.ailia.ai/en/speech/neuron_adapter-bench.html">
+  <meta property="og:title" content="ailia Speech NPU (Neuron Adapter) Benchmark">
+  <meta property="og:description" content="Measured results for Whisper on the NPU of the MediaTek MT6991 using the Neuron Adapter backend of ailia Speech.">
+  <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ailia Speech NPU (Neuron Adapter) Benchmark">
+  <meta name="twitter:description" content="Measured results for Whisper on the NPU of the MediaTek MT6991 using the Neuron Adapter backend of ailia Speech.">
+  <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <link rel="icon" type="image/png" href="../../favicon.png">
+  <link rel="stylesheet" href="../../css/common.css">
+  <style>
+    .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
+    .table-wrap { overflow-x: auto; }
+    .bench-figure { margin: 24px 0; }
+    .bench-figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--white); }
+    .bench-figure figcaption { margin-top: 8px; font-size: 0.9em; color: #666; text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <a href="https://docs.ailia.ai/en/" class="logo-icon"><img src="../../ailia_logo.png" alt="ailia"></a>
+        <a href="./" class="logo-text">ailia Speech Docs</a>
+      </div>
+      <button class="menu-toggle" aria-label="Open menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+      <div class="header-links">
+        <a href="../">Top</a>
+        <a href="../sdk/">SDK</a>
+        <a href="../tflite/">TFLite</a>
+        <a href="../llm/">LLM</a>
+        <a href="../speech/">Speech</a>
+        <a href="../voice/">Voice</a>
+        <a href="../tokenizer/">Tokenizer</a>
+        <a href="../tracker/">Tracker</a>
+        <a href="../js/">JS</a>
+        <a href="../mp/">MP</a>
+        <a href="../../speech/neuron_adapter-bench.html" hreflang="ja" lang="ja">JA</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>ailia Speech NPU (Neuron Adapter) Benchmark</h1>
+    <p>Measured results for Whisper running on the NPU of MediaTek SoCs with the Neuron Adapter backend of ailia Speech.</p>
+  </section>
+
+  <div class="guide-content">
+
+    <p>For how to use the Neuron Adapter backend, see the <a href="neuron_adapter.html">ailia Speech NPU (Neuron Adapter) Guide</a>.</p>
+    <ul>
+      <li><a href="#android">Android (MediaTek MT6991)</a></li>
+    </ul>
+
+    <h2 id="android">Android</h2>
+
+    <h3>Test Conditions</h3>
+    <p>Results for six Whisper models measured on 2026-12-12 on an OPPO CPH2651 (MediaTek MT6991, Android 16, 8 cores). NPU values run the INT16 Neuron packages (<code>.neuron</code>) for MT6991 from ailia Speech 1.7.0 with the Android Neuron Adapter from MediaTek Express SDK 8.0.8, and CPU values run the original ONNX models on the same device through the ailia SDK CPU path.</p>
+    <ul>
+      <li>The audio is about 39.7 seconds of Japanese speech (48 kHz, stereo, PCM16), the same file as in the <a href="qnn-bench.html">QNN benchmark</a>.</li>
+      <li>Automatic language detection, transcribe task, greedy decoding (beam size 1), no VAD or diarization, and AUTO CPU threads.</li>
+      <li>Each path opens the model once and aggregates three runs after one warm-up. Model opening, WAV loading, input push and the warm-up are excluded.</li>
+      <li>Processing time and CPU time are measured over the same <code>ailiaSpeechTranscribe</code> calls.</li>
+      <li>The NPU models are compiled with Neuron Adapter SDK 8.0.10.</li>
+    </ul>
+
+    <h3>Transcription Speed</h3>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Device</th><th>Model</th><th>Path</th><th>Processing time (mean)</th><th>Realtime factor</th><th>NPU speedup</th></tr>
+      <tr><td rowspan="2">MT6991</td><td rowspan="2">Tiny</td><td>CPU (ONNX)</td><td class="num">5.594 s</td><td class="num">7.10x</td><td rowspan="2" class="num">2.94x faster</td></tr>
+      <tr><td>NPU (Neuron Adapter)</td><td class="num">1.901 s</td><td class="num">20.91x</td></tr>
+      <tr><td rowspan="2">MT6991</td><td rowspan="2">Base</td><td>CPU (ONNX)</td><td class="num">9.413 s</td><td class="num">4.22x</td><td rowspan="2" class="num">3.91x faster</td></tr>
+      <tr><td>NPU (Neuron Adapter)</td><td class="num">2.406 s</td><td class="num">16.52x</td></tr>
+      <tr><td rowspan="2">MT6991</td><td rowspan="2">Small</td><td>CPU (ONNX)</td><td class="num">22.588 s</td><td class="num">1.76x</td><td rowspan="2" class="num">4.88x faster</td></tr>
+      <tr><td>NPU (Neuron Adapter)</td><td class="num">4.625 s</td><td class="num">8.59x</td></tr>
+      <tr><td rowspan="2">MT6991</td><td rowspan="2">Medium</td><td>CPU (ONNX)</td><td class="num">66.262 s</td><td class="num">0.60x</td><td rowspan="2" class="num">5.93x faster</td></tr>
+      <tr><td>NPU (Neuron Adapter)</td><td class="num">11.171 s</td><td class="num">3.56x</td></tr>
+      <tr><td rowspan="2">MT6991</td><td rowspan="2">Large V3 Turbo</td><td>CPU (ONNX)</td><td class="num">40.841 s</td><td class="num">0.97x</td><td rowspan="2" class="num">4.98x faster</td></tr>
+      <tr><td>NPU (Neuron Adapter)</td><td class="num">8.207 s</td><td class="num">4.84x</td></tr>
+      <tr><td rowspan="2">MT6991</td><td rowspan="2">Large V3</td><td>CPU (ONNX)</td><td class="num">126.916 s</td><td class="num">0.31x</td><td rowspan="2" class="num">7.09x faster</td></tr>
+      <tr><td>NPU (Neuron Adapter)</td><td class="num">17.902 s</td><td class="num">2.22x</td></tr>
+    </table>
+    </div>
+    <ul>
+      <li>The realtime factor is <code>audio length / mean processing time</code>; above 1x, transcription finishes faster than the audio length.</li>
+    </ul>
+    <p>The NPU is 2.9–7.1x faster than the CPU, and the gain grows with model size. With Large V3 Turbo on the NPU, the 39.7-second recording is transcribed in about 8.2 seconds (4.84x realtime). Large V3 takes about 17.9 seconds on the NPU (2.22x realtime), about 7.1x faster than the CPU's 126.9 seconds.</p>
+
+    <figure class="bench-figure">
+      <img src="../../speech/benchmark/transcription_speed_mt6991.png" alt="Transcription speed of six Whisper models on MT6991 (CPU / NPU)" loading="lazy">
+      <figcaption>Transcription speed on MT6991 (realtime factor)</figcaption>
+    </figure>
+
+    <h3>CPU Usage</h3>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Device</th><th>Model</th><th>CPU (ONNX)</th><th>NPU (Neuron Adapter)</th></tr>
+      <tr><td>MT6991</td><td>Tiny</td><td class="num">42.84%</td><td class="num">5.66%</td></tr>
+      <tr><td>MT6991</td><td>Base</td><td class="num">49.98%</td><td class="num">4.96%</td></tr>
+      <tr><td>MT6991</td><td>Small</td><td class="num">62.95%</td><td class="num">4.08%</td></tr>
+      <tr><td>MT6991</td><td>Medium</td><td class="num">69.32%</td><td class="num">3.01%</td></tr>
+      <tr><td>MT6991</td><td>Large V3 Turbo</td><td class="num">84.73%</td><td class="num">1.97%</td></tr>
+      <tr><td>MT6991</td><td>Large V3</td><td class="num">70.24%</td><td class="num">2.92%</td></tr>
+    </table>
+    </div>
+    <ul>
+      <li>CPU usage is <code>total process CPU time / total processing time / 8 cores × 100</code>, where 100% means all eight cores are fully used.</li>
+    </ul>
+    <p>With the NPU, CPU usage stays at about 2–6%, leaving the CPU free for application work. The CPU path uses 43–85%.</p>
+
+    <figure class="bench-figure">
+      <img src="../../speech/benchmark/cpu_utilization_mt6991.png" alt="CPU usage during transcription of six Whisper models on MT6991 (CPU / NPU)" loading="lazy">
+      <figcaption>Host process CPU usage during transcription on MT6991 (relative to all 8 cores)</figcaption>
+    </figure>
+
+  </div>
+
+  <footer>
+    <p><a href="https://ailia.ai/" target="_blank">ailia Inc.</a></p>
+    <p class="footer-copy">&copy; ailia Inc. All rights reserved.</p>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.menu-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const links = btn.parentElement.querySelector('.header-links');
+        const isOpen = links.classList.toggle('open');
+        btn.setAttribute('aria-expanded', isOpen);
+      });
+    });
+  </script>
+</body>
+</html>
