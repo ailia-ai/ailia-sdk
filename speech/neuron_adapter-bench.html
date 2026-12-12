@@ -79,36 +79,37 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <h2 id="android">Android</h2>
 
     <h3>測定条件</h3>
-    <p>2026 年 12 月 10 日に、OPPO CPH2651（MediaTek MT6991、Android 16、8 コア）で Whisper 6 モデルを測定した結果です。NPU は ailia Speech 1.7.0 の MT6991 向け INT16 の Neuron パッケージ（<code>.neuron</code>）、CPU は同じ端末上で元の ONNX モデルを ailia SDK の CPU 経路で実行した値です。</p>
+    <p>2026 年 12 月 12 日に、OPPO CPH2651（MediaTek MT6991、Android 16、8 コア）で Whisper 6 モデルを測定した結果です。NPU は ailia Speech 1.7.0 の MT6991 向け INT16 の Neuron パッケージ（<code>.neuron</code>、v6 形式）を MediaTek Express SDK 8.0.8 の Android 用 Neuron Adapter で実行した値、CPU は同じ端末上で元の ONNX モデルを ailia SDK の CPU 経路で実行した値です。</p>
     <ul>
       <li>音声は約 39.7 秒の日本語音声（48 kHz、ステレオ、PCM16）で、<a href="qnn-bench.html">QNN ベンチマーク</a>と同じファイルです。</li>
       <li>言語は自動判定、タスクは transcribe、greedy デコード（beam size 1）、VAD・話者分離なし、CPU スレッド数は AUTO です。</li>
       <li>各経路でモデルを一度開き、1 回のウォームアップ後の 3 回を集計しています。モデルのオープン、WAV 読み込み、入力の push、ウォームアップは含みません。</li>
       <li>処理時間と CPU 時間は同じ <code>ailiaSpeechTranscribe</code> 呼び出し区間で計測しています。</li>
+      <li>NPU 用のモデルは Neuron Adapter SDK 8.0.10 で、低レイテンシーと Deep Fusion のヒント、<code>--opt=3</code> を有効にしてコンパイルしています。DLA の最適化は、エンコーダーが <code>--dla-opt=1</code>、重みを共有するデコーダーが <code>--dla-opt=0</code> です。</li>
     </ul>
 
     <h3>文字起こし速度</h3>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>端末</th><th>モデル</th><th>経路</th><th>処理時間（平均）</th><th>実時間比</th><th>NPU の効果</th></tr>
-      <tr><td rowspan="2">MT6991</td><td rowspan="2">Tiny</td><td>CPU（ONNX）</td><td class="num">5.577 秒</td><td class="num">7.13 倍</td><td rowspan="2" class="num">2.52 倍高速</td></tr>
-      <tr><td>NPU（Neuron Adapter）</td><td class="num">2.211 秒</td><td class="num">17.97 倍</td></tr>
-      <tr><td rowspan="2">MT6991</td><td rowspan="2">Base</td><td>CPU（ONNX）</td><td class="num">9.242 秒</td><td class="num">4.30 倍</td><td rowspan="2" class="num">3.62 倍高速</td></tr>
-      <tr><td>NPU（Neuron Adapter）</td><td class="num">2.550 秒</td><td class="num">15.59 倍</td></tr>
-      <tr><td rowspan="2">MT6991</td><td rowspan="2">Small</td><td>CPU（ONNX）</td><td class="num">22.288 秒</td><td class="num">1.78 倍</td><td rowspan="2" class="num">4.75 倍高速</td></tr>
-      <tr><td>NPU（Neuron Adapter）</td><td class="num">4.689 秒</td><td class="num">8.48 倍</td></tr>
-      <tr><td rowspan="2">MT6991</td><td rowspan="2">Medium</td><td>CPU（ONNX）</td><td class="num">63.038 秒</td><td class="num">0.63 倍</td><td rowspan="2" class="num">5.71 倍高速</td></tr>
-      <tr><td>NPU（Neuron Adapter）</td><td class="num">11.037 秒</td><td class="num">3.60 倍</td></tr>
-      <tr><td rowspan="2">MT6991</td><td rowspan="2">Large V3 Turbo</td><td>CPU（ONNX）</td><td class="num">38.667 秒</td><td class="num">1.03 倍</td><td rowspan="2" class="num">4.57 倍高速</td></tr>
-      <tr><td>NPU（Neuron Adapter）</td><td class="num">8.463 秒</td><td class="num">4.70 倍</td></tr>
-      <tr><td rowspan="2">MT6991</td><td rowspan="2">Large V3</td><td>CPU（ONNX）</td><td class="num">120.894 秒</td><td class="num">0.33 倍</td><td rowspan="2" class="num">6.97 倍高速</td></tr>
-      <tr><td>NPU（Neuron Adapter）</td><td class="num">17.337 秒</td><td class="num">2.29 倍</td></tr>
+      <tr><td rowspan="2">MT6991</td><td rowspan="2">Tiny</td><td>CPU（ONNX）</td><td class="num">5.594 秒</td><td class="num">7.10 倍</td><td rowspan="2" class="num">2.50 倍高速</td></tr>
+      <tr><td>NPU（Neuron Adapter）</td><td class="num">2.242 秒</td><td class="num">17.73 倍</td></tr>
+      <tr><td rowspan="2">MT6991</td><td rowspan="2">Base</td><td>CPU（ONNX）</td><td class="num">9.413 秒</td><td class="num">4.22 倍</td><td rowspan="2" class="num">3.55 倍高速</td></tr>
+      <tr><td>NPU（Neuron Adapter）</td><td class="num">2.655 秒</td><td class="num">14.97 倍</td></tr>
+      <tr><td rowspan="2">MT6991</td><td rowspan="2">Small</td><td>CPU（ONNX）</td><td class="num">22.588 秒</td><td class="num">1.76 倍</td><td rowspan="2" class="num">4.62 倍高速</td></tr>
+      <tr><td>NPU（Neuron Adapter）</td><td class="num">4.892 秒</td><td class="num">8.12 倍</td></tr>
+      <tr><td rowspan="2">MT6991</td><td rowspan="2">Medium</td><td>CPU（ONNX）</td><td class="num">66.262 秒</td><td class="num">0.60 倍</td><td rowspan="2" class="num">6.15 倍高速</td></tr>
+      <tr><td>NPU（Neuron Adapter）</td><td class="num">10.777 秒</td><td class="num">3.69 倍</td></tr>
+      <tr><td rowspan="2">MT6991</td><td rowspan="2">Large V3 Turbo</td><td>CPU（ONNX）</td><td class="num">40.841 秒</td><td class="num">0.97 倍</td><td rowspan="2" class="num">4.89 倍高速</td></tr>
+      <tr><td>NPU（Neuron Adapter）</td><td class="num">8.350 秒</td><td class="num">4.76 倍</td></tr>
+      <tr><td rowspan="2">MT6991</td><td rowspan="2">Large V3</td><td>CPU（ONNX）</td><td class="num">126.916 秒</td><td class="num">0.31 倍</td><td rowspan="2" class="num">6.53 倍高速</td></tr>
+      <tr><td>NPU（Neuron Adapter）</td><td class="num">19.440 秒</td><td class="num">2.04 倍</td></tr>
     </table>
     </div>
     <ul>
       <li>実時間比は <code>音声長 / 平均処理時間</code> で、1 倍を超えると音声長より短い時間で文字起こしできます。</li>
     </ul>
-    <p>NPU は CPU に対して 2.5〜7.0 倍高速で、モデルが大きいほど効果が大きくなります。Large V3 Turbo の NPU 実行では、39.7 秒の音声を約 8.5 秒（実時間比 4.70 倍）で文字起こしできます。Large V3 も NPU では約 17.3 秒（実時間比 2.29 倍）で、CPU の約 120.9 秒から約 7.0 倍高速です。</p>
+    <p>NPU は CPU に対して 2.5〜6.5 倍高速で、モデルが大きいほど効果が大きくなります。Large V3 Turbo の NPU 実行では、39.7 秒の音声を約 8.4 秒（実時間比 4.76 倍）で文字起こしできます。Large V3 も NPU では約 19.4 秒（実時間比 2.04 倍）で、CPU の約 126.9 秒から約 6.5 倍高速です。</p>
 
     <figure class="bench-figure">
       <img src="benchmark/transcription_speed_mt6991.png" alt="MT6991 の Whisper 6 モデルの文字起こし速度（CPU / NPU）" loading="lazy">
@@ -119,18 +120,18 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>端末</th><th>モデル</th><th>CPU（ONNX）</th><th>NPU（Neuron Adapter）</th></tr>
-      <tr><td>MT6991</td><td>Tiny</td><td class="num">43.14%</td><td class="num">6.32%</td></tr>
-      <tr><td>MT6991</td><td>Base</td><td class="num">50.85%</td><td class="num">5.70%</td></tr>
-      <tr><td>MT6991</td><td>Small</td><td class="num">63.52%</td><td class="num">4.20%</td></tr>
-      <tr><td>MT6991</td><td>Medium</td><td class="num">68.85%</td><td class="num">2.95%</td></tr>
-      <tr><td>MT6991</td><td>Large V3 Turbo</td><td class="num">85.63%</td><td class="num">2.18%</td></tr>
-      <tr><td>MT6991</td><td>Large V3</td><td class="num">70.95%</td><td class="num">2.44%</td></tr>
+      <tr><td>MT6991</td><td>Tiny</td><td class="num">42.84%</td><td class="num">6.54%</td></tr>
+      <tr><td>MT6991</td><td>Base</td><td class="num">49.98%</td><td class="num">5.65%</td></tr>
+      <tr><td>MT6991</td><td>Small</td><td class="num">62.95%</td><td class="num">4.48%</td></tr>
+      <tr><td>MT6991</td><td>Medium</td><td class="num">69.32%</td><td class="num">3.67%</td></tr>
+      <tr><td>MT6991</td><td>Large V3 Turbo</td><td class="num">84.73%</td><td class="num">2.25%</td></tr>
+      <tr><td>MT6991</td><td>Large V3</td><td class="num">70.24%</td><td class="num">3.34%</td></tr>
     </table>
     </div>
     <ul>
       <li>CPU 使用率は <code>プロセス CPU 時間の合計 / 処理時間の合計 / 8 コア × 100</code> で、8 コアすべてを使い切った状態を 100% とします。</li>
     </ul>
-    <p>NPU 実行時の CPU 使用率は 2〜7% 程度に収まるため、アプリケーション側の処理に CPU を残せます。CPU 実行では 43〜86% を使用します。</p>
+    <p>NPU 実行時の CPU 使用率は 2〜7% 程度に収まるため、アプリケーション側の処理に CPU を残せます。CPU 実行では 43〜85% を使用します。</p>
 
     <figure class="bench-figure">
       <img src="benchmark/cpu_utilization_mt6991.png" alt="MT6991 の Whisper 6 モデルの文字起こし中の CPU 使用率（CPU / NPU）" loading="lazy">

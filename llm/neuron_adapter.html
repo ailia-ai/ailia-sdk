@@ -84,7 +84,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <div class="arch-arrow">↓</div>
       <div class="arch-box"><div class="arch-name">Neuron パッケージ（.neuron）</div><div class="arch-desc">SoC 固有・自己完結のモデルファイル</div></div>
       <div class="arch-arrow">↓</div>
-      <div class="arch-box"><div class="arch-name">ailia LLM（Device）</div><div class="arch-desc">ailia_llm_neuron プラグインが DLA を復元し、Neuron Adapter で Prefill / Decode を実行</div></div>
+      <div class="arch-box"><div class="arch-name">ailia LLM（Device）</div><div class="arch-desc">ailia_llm_neuron プラグインが DLA と共有の重みを読み込み、Neuron Adapter で Prefill / MTP の検証 / Decode を実行</div></div>
     </div>
     <div class="note">
       <strong>注意:</strong> Neuron Adapter バックエンドは ailia LLM 1.6.0 以降で利用できます。
@@ -95,7 +95,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <li>Android ARM64（MT6991。OPPO CPH2651 で動作を確認しています）</li>
       <li>Linux ARM64（Genio 520 / MT8371 などの MediaTek BSP）</li>
     </ul>
-    <p>Neuron Adapter は端末の BSP が提供するものを使用します。MT6991 用のモデルは Neuron Adapter SDK 9.0.3、Genio 520 用のモデルは SDK 8.0.10 と Genio BSP の Neuron 8 ランタイムに合わせて変換しています。端末の Neuron Adapter で復元できるパッケージを選んでください。</p>
+    <p>MT6991 用と Genio 520 用のモデルは、いずれも Neuron Adapter SDK 8.0.10 で変換しています。MT6991（Android）では MediaTek Express SDK 8.0.8 の Android 用 Neuron Adapter をアプリに同梱して使用します（<a href="#android">Android</a> を参照）。Genio 520 では Genio BSP の Neuron Adapter 8 ランタイムを使用します。端末の Neuron Adapter は、DLA の読み込み拡張（<code>com.mediatek.compiled_network</code>）と DMA-BUF（<code>/dev/dma_heap/system</code>）に対応している必要があります。</p>
 
     <h2>対応モデル</h2>
     <p>現在は <strong>Gemma 4 E2B</strong> と <strong>Gemma 4 E4B</strong>（いずれもテキスト・画像・音声入力）に対応しています。対応するモデルは SoC によって異なります。</p>
@@ -117,19 +117,19 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
 
     <h3>モデルのダウンロード</h3>
-    <p>変換済みの Gemma 4 の Neuron パッケージは下記からダウンロードできます。いずれも ailia LLM 1.6.0 向けで、コンテキスト長は 8192、AR-8（Prefill）/ AR-1（Decode）構成です。画像は 768×768 で入力します。</p>
+    <p>変換済みの Gemma 4 の Neuron パッケージは下記からダウンロードできます。いずれも ailia LLM 1.6.0 向けで、コンテキスト長は 8192、AR-256（Prefill）/ AR-4（MTP の検証）/ AR-1（Decode）構成です。画像は 768×768 で入力します。</p>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>SoC</th><th>端末の例</th><th>モデル</th><th>ファイル</th><th>内容</th><th>サイズ</th></tr>
-      <tr><td rowspan="6">mt6991<br>（Int16）</td><td rowspan="6">OPPO CPH2651</td><td rowspan="3">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e2b-mt6991-int16-mtp.neuron">gemma4-e2b-mt6991-int16-mtp.neuron</a></td><td>本体（AR-8 / AR-1）</td><td class="num">4.58 GB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e2b-mt6991-int16-mtp-assistant.neuron">gemma4-e2b-mt6991-int16-mtp-assistant.neuron</a></td><td>MTP Assistant（ドラフトモデル）</td><td class="num">80.3 MB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e2b-mt6991-int16-mmproj.neuron">gemma4-e2b-mt6991-int16-mmproj.neuron</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">0.84 GB</td></tr>
-      <tr><td rowspan="3">E4B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e4b-mt6991-int16-mtp.neuron">gemma4-e4b-mt6991-int16-mtp.neuron</a></td><td>本体（AR-8 / AR-1）</td><td class="num">7.56 GB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e4b-mt6991-int16-mtp-assistant.neuron">gemma4-e4b-mt6991-int16-mtp-assistant.neuron</a></td><td>MTP Assistant（ドラフトモデル）</td><td class="num">81.1 MB</td></tr>
+      <tr><td rowspan="6">mt6991<br>（Int16）</td><td rowspan="6">OPPO CPH2651</td><td rowspan="3">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e2b-mt6991-int16-mtp.neuron">gemma4-e2b-mt6991-int16-mtp.neuron</a></td><td>本体（AR-256 / AR-4 / AR-1）</td><td class="num">4.57 GB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e2b-mt6991-int16-mtp-assistant.neuron">gemma4-e2b-mt6991-int16-mtp-assistant.neuron</a></td><td>MTP Assistant（ドラフトモデル）</td><td class="num">80.6 MB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e2b-mt6991-int16-mmproj.neuron">gemma4-e2b-mt6991-int16-mmproj.neuron</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">0.85 GB</td></tr>
+      <tr><td rowspan="3">E4B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e4b-mt6991-int16-mtp.neuron">gemma4-e4b-mt6991-int16-mtp.neuron</a></td><td>本体（AR-256 / AR-4 / AR-1）</td><td class="num">7.55 GB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e4b-mt6991-int16-mtp-assistant.neuron">gemma4-e4b-mt6991-int16-mtp-assistant.neuron</a></td><td>MTP Assistant（ドラフトモデル）</td><td class="num">81.4 MB</td></tr>
       <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e4b-mt6991-int16-mmproj.neuron">gemma4-e4b-mt6991-int16-mmproj.neuron</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">0.85 GB</td></tr>
-      <tr><td rowspan="3">mt8371<br>（Int16）</td><td rowspan="3">Genio 520（MT8371）</td><td rowspan="3">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e2b-mt8371-int16-mtp.neuron">gemma4-e2b-mt8371-int16-mtp.neuron</a></td><td>本体（AR-8 / AR-1）</td><td class="num">4.58 GB</td></tr>
+      <tr><td rowspan="3">mt8371<br>（Int16）</td><td rowspan="3">Genio 520（MT8371）</td><td rowspan="3">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e2b-mt8371-int16-mtp.neuron">gemma4-e2b-mt8371-int16-mtp.neuron</a></td><td>本体（AR-256 / AR-4 / AR-1）</td><td class="num">4.57 GB</td></tr>
       <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e2b-mt8371-int16-mtp-assistant.neuron">gemma4-e2b-mt8371-int16-mtp-assistant.neuron</a></td><td>MTP Assistant（ドラフトモデル）</td><td class="num">80.6 MB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e2b-mt8371-int16-mmproj.neuron">gemma4-e2b-mt8371-int16-mmproj.neuron</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">0.55 GB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e2b-mt8371-int16-mmproj.neuron">gemma4-e2b-mt8371-int16-mmproj.neuron</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">0.84 GB</td></tr>
     </table>
     </div>
     <p>SDK の <code>models/download_model.py</code> を使用すると、モデルと SoC を指定して 3 ファイルをまとめて取得できます。端末の SoC 名は <code>./ailia_llm_sample --model-name</code> で確認できます。</p>
@@ -141,13 +141,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <h2>プロジェクト設定</h2>
     <p>以下はアプリで変換済みの <code>.neuron</code> を実行するための設定です。モデルを変換する手順ではありません。</p>
 
-    <h3>Android</h3>
+    <h3 id="android">Android</h3>
     <p><code>libailia_llm_neuron.so</code> を <code>libailia_llm.so</code> と同じ場所に配置し、同梱の GGML / llama.cpp の共有ライブラリと CPU variant も配置します。ailia LLM 1.6.0 の AAR には <code>libailia_llm_neuron.so</code> が含まれています。</p>
-    <p>Neuron Adapter は端末のものを使用します。プラグインは Android のローダー経由で <code>libneuronusdk_adapter.so</code>、<code>libneuronusdk_adapter.9.mtk.so</code>、<code>libneuronusdk_adapter.mtk.so</code> の順に参照します。ADB シェルからサンプルを実行する場合で端末の Adapter が見えないときは、Neuron Adapter SDK の <code>usdk/lib64/libneuronusdk_adapter.so</code> をサンプルと同じ場所に置いてください。</p>
+    <p>プラグインは Android のローダー経由で <code>libneuronusdk_adapter.so</code>、<code>libneuronusdk_adapter.10.mtk.so</code>、<code>libneuronusdk_adapter.9.mtk.so</code>、<code>libneuronusdk_adapter.mtk.so</code> の順に Neuron Adapter を参照します。MT6991 の配布モデルは、MediaTek Express SDK 8.0.8 の Android 用 Adapter で動作を確認しています。この Adapter の arm64 版 <code>libneuronusdk_adapter.mtk.so</code> を <code>libneuronusdk_adapter.so</code> という名前で、アプリのネイティブライブラリのディレクトリ（<code>jniLibs/arm64-v8a/</code> など）に配置してください。ADB シェルからサンプルを実行する場合は、同じファイルをサンプルと同じ場所に置きます。</p>
     <p><code>.neuron</code> は assets 内のパスを直接指定できません。アプリのプライベートストレージにコピーするかダウンロードし、その実ファイルパスを API に渡してください。</p>
 
     <h3>Linux ARM64</h3>
-    <p><code>libailia_llm_neuron.so</code> を <code>libailia_llm.so</code> と同じビルドの GGML / llama.cpp のライブラリと一緒に配置します。Neuron Adapter は Linux BSP が提供する <code>libneuron_adapter.so</code>、<code>libneuron_adapter.so.9</code>、<code>libneuron_adapter.so.8</code> のいずれかをローダーから参照できるようにします。SoC 名はデバイスツリーまたは <code>/sys/devices/soc0/soc_id</code> から取得します。</p>
+    <p><code>libailia_llm_neuron.so</code> を <code>libailia_llm.so</code> と同じビルドの GGML / llama.cpp のライブラリと一緒に配置します。Neuron Adapter は Linux BSP が提供する <code>libneuron_adapter.so</code>（メジャーバージョン 8・9・10 を含む）、または Genio の Ubuntu で使われる <code>libneuronusdk_adapter.mtk.so</code>、<code>libneuronusdk_adapter.mtk.so.8</code> のいずれかをローダーから参照できるようにします。SoC 名はデバイスツリーまたは <code>/sys/devices/soc0/soc_id</code> から取得します。</p>
     <pre><code class="language-bash">export LD_LIBRARY_PATH=".${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 model_dir=/path/to/models
 stem=gemma4-e2b-mt8371-int16
@@ -233,13 +233,13 @@ AiliaLLM().use { llm -&gt;
 }</code></pre>
 
     <h2>アーキテクチャ詳細</h2>
-    <p>Neuron パッケージには、Prefill 用の AR-8 グラフと Decode 用の AR-1 グラフ、GGUF のトークナイザ情報、トークン埋め込みと層別トークン埋め込み（PLE）のテーブルが含まれます。NPU では Transformer の各層、最後の RMSNorm、語彙への射影、ロジットのソフトキャップまでを実行し、CPU ではトークン埋め込みの読み出し、KV キャッシュの管理、サンプリングを行います。</p>
+    <p>Neuron パッケージには、Prefill 用の AR-256、MTP の検証用の AR-4、Decode 用の AR-1 のグラフと、GGUF のトークナイザ情報、トークン埋め込みと層別トークン埋め込み（PLE）のテーブルが含まれます。NPU では Transformer の各層、最後の RMSNorm、語彙への射影、ロジットのソフトキャップまでを実行し、CPU ではトークン埋め込みの読み出し、KV キャッシュの管理、サンプリングを行います。</p>
     <p>活性値は Int16、重みは INT8 のレーンに格納しています。MT6991 の配布モデルでは、重みに QNN と同じ 4bit（W4、32 要素ごとのブロック量子化）のグリッドを使用しています。Attention の行列積、マスク、Softmax、GELU、KV キャッシュは Int16、RMSNorm、RoPE、残差加算、隠れ状態の受け渡しは FP16 で処理します。キャリブレーション値は QNN の Int16 モデル（Snapdragon 7s Gen 3 向け）と共通です。</p>
     <ul>
-      <li><strong>E2B</strong>：Decoder の全層と出力ヘッドを幅ごとに 1 つの DLA にまとめています。隠れ状態と共有 KV はグラフ内に留まります。</li>
+      <li><strong>E2B</strong>：Decoder の全層と出力ヘッドを幅ごとに 1 つの DLA にまとめています。隠れ状態と共有 KV はグラフ内に留まります。長いプロンプトの途中のバッチでは、後続のトークンが必要とする KV を求める 0〜14 層だけのグラフ（<code>prefill_kv</code>）を実行します。</li>
       <li><strong>E4B</strong>：24 層目の後で 2 つの DLA に分割し、後半のグラフに最終層と出力ヘッドを含めています。</li>
-      <li><strong>パッケージ容量</strong>：AR-1 の DLA を完全な形で格納し、AR-8 側は差分と共通部分への参照だけを格納します。Prefill や MTP の検証で必要になった時点で元の DLA を復元します。</li>
-      <li><strong>MTP</strong>：Assistant と検証の両方を NPU で実行します。本体は保留中のトークンと最大 3 個のドラフトを 1 回の Adapter 実行で検証します。</li>
+      <li><strong>重みの共有</strong>：AR-1・AR-4・AR-256 のグラフは重みを共有します。変換時に Decoder の区間ごとに重みを 1 つにまとめて格納し、モデルのオープン時にすべての幅のグラフを読み込んで、同じ重みのメモリ（DMA-BUF）を割り当てます。KV キャッシュもグラフを切り替える間 DMA-BUF に留まります。</li>
+      <li><strong>MTP</strong>：Assistant と検証の両方を NPU で実行します。本体は保留中のトークンと最大 3 個のドラフトを、AR-4 のグラフの 1 回の Adapter 実行で検証します。</li>
       <li><strong>画像・音声</strong>：mmproj は Vision の 16 ブロックとプーリング・プロジェクタ、Audio の 12 Conformer ブロックを NPU で実行します。音声のデコード、メル特徴量の抽出、2 つのサブサンプリング畳み込みは CPU で実行します。</li>
     </ul>
 
@@ -249,10 +249,11 @@ AiliaLLM().use { llm -&gt;
     <h2>制約</h2>
     <ul>
       <li>Neuron パッケージは SoC ごとに変換が必要で、他の SoC 向けのファイルは使用できません。</li>
-      <li>コンテキスト長（1〜8,192）と Prefill の幅（AR）は変換時に決定され、実行時には小さいコンテキスト長のみ指定できます。</li>
+      <li>コンテキスト長（2〜8,192）と Prefill の幅（AR、2〜256）は変換時に決定され、実行時には小さいコンテキスト長のみ指定できます。</li>
       <li>画像の解像度は変換時に固定されます（配布モデルは 768×768）。</li>
       <li>E4B は MT6991 のみ対応です。</li>
       <li>本体と MTP Assistant は同じリリースの組を使用してください。Assistant は本体のマニフェストと埋め込みテーブルのチェックサムを記録しています。</li>
+      <li>テキストモデルは、重みを共有するパッケージ形式 v12 の <code>.neuron</code> のみ読み込めます。</li>
     </ul>
 
   </div>

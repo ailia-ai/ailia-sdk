@@ -84,7 +84,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <div class="arch-arrow">↓</div>
       <div class="arch-box"><div class="arch-name">Neuron package (.neuron)</div><div class="arch-desc">SoC-specific, self-contained model file</div></div>
       <div class="arch-arrow">↓</div>
-      <div class="arch-box"><div class="arch-name">ailia LLM (device)</div><div class="arch-desc">The ailia_llm_neuron plug-in restores the DLAs and runs prefill / decode with the Neuron Adapter</div></div>
+      <div class="arch-box"><div class="arch-name">ailia LLM (device)</div><div class="arch-desc">The ailia_llm_neuron plug-in loads the DLAs and their shared weights and runs prefill / MTP verification / decode with the Neuron Adapter</div></div>
     </div>
     <div class="note">
       <strong>Note:</strong> The Neuron Adapter backend is available in ailia LLM 1.6.0 and later.
@@ -95,7 +95,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <li>Android ARM64 (MT6991, verified on an OPPO CPH2651)</li>
       <li>Linux ARM64 (MediaTek BSPs such as Genio 520 / MT8371)</li>
     </ul>
-    <p>Use the Neuron Adapter provided by the device BSP. The MT6991 models are compiled for Neuron Adapter SDK 9.0.3, and the Genio 520 models for SDK 8.0.10 and the Neuron 8 runtime in the Genio BSP. Choose packages that the device's Neuron Adapter can restore.</p>
+    <p>The MT6991 and Genio 520 models are both compiled with Neuron Adapter SDK 8.0.10. On MT6991 (Android), bundle the Android Neuron Adapter from MediaTek Express SDK 8.0.8 with the app (see <a href="#android">Android</a>). On Genio 520, use the Neuron Adapter 8 runtime in the Genio BSP. The device's Neuron Adapter must support the DLA loading extension (<code>com.mediatek.compiled_network</code>) and DMA-BUF (<code>/dev/dma_heap/system</code>).</p>
 
     <h2>Supported Models</h2>
     <p><strong>Gemma 4 E2B</strong> and <strong>Gemma 4 E4B</strong> are supported, each with text, image and audio input. The available models depend on the SoC.</p>
@@ -117,19 +117,19 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
 
     <h3>Model Downloads</h3>
-    <p>The converted Gemma 4 Neuron packages can be downloaded below. All target ailia LLM 1.6.0 with a context length of 8192 and an AR-8 (prefill) / AR-1 (decode) configuration. Images are input at 768×768.</p>
+    <p>The converted Gemma 4 Neuron packages can be downloaded below. All target ailia LLM 1.6.0 with a context length of 8192 and an AR-256 (prefill) / AR-4 (MTP verification) / AR-1 (decode) configuration. Images are input at 768×768.</p>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>SoC</th><th>Example device</th><th>Model</th><th>File</th><th>Contents</th><th>Size</th></tr>
-      <tr><td rowspan="6">mt6991<br>(Int16)</td><td rowspan="6">OPPO CPH2651</td><td rowspan="3">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e2b-mt6991-int16-mtp.neuron">gemma4-e2b-mt6991-int16-mtp.neuron</a></td><td>Main model (AR-8 / AR-1)</td><td class="num">4.58 GB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e2b-mt6991-int16-mtp-assistant.neuron">gemma4-e2b-mt6991-int16-mtp-assistant.neuron</a></td><td>MTP assistant (draft model)</td><td class="num">80.3 MB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e2b-mt6991-int16-mmproj.neuron">gemma4-e2b-mt6991-int16-mmproj.neuron</a></td><td>Image / audio encoder (mmproj)</td><td class="num">0.84 GB</td></tr>
-      <tr><td rowspan="3">E4B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e4b-mt6991-int16-mtp.neuron">gemma4-e4b-mt6991-int16-mtp.neuron</a></td><td>Main model (AR-8 / AR-1)</td><td class="num">7.56 GB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e4b-mt6991-int16-mtp-assistant.neuron">gemma4-e4b-mt6991-int16-mtp-assistant.neuron</a></td><td>MTP assistant (draft model)</td><td class="num">81.1 MB</td></tr>
+      <tr><td rowspan="6">mt6991<br>(Int16)</td><td rowspan="6">OPPO CPH2651</td><td rowspan="3">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e2b-mt6991-int16-mtp.neuron">gemma4-e2b-mt6991-int16-mtp.neuron</a></td><td>Main model (AR-256 / AR-4 / AR-1)</td><td class="num">4.57 GB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e2b-mt6991-int16-mtp-assistant.neuron">gemma4-e2b-mt6991-int16-mtp-assistant.neuron</a></td><td>MTP assistant (draft model)</td><td class="num">80.6 MB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e2b-mt6991-int16-mmproj.neuron">gemma4-e2b-mt6991-int16-mmproj.neuron</a></td><td>Image / audio encoder (mmproj)</td><td class="num">0.85 GB</td></tr>
+      <tr><td rowspan="3">E4B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e4b-mt6991-int16-mtp.neuron">gemma4-e4b-mt6991-int16-mtp.neuron</a></td><td>Main model (AR-256 / AR-4 / AR-1)</td><td class="num">7.55 GB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e4b-mt6991-int16-mtp-assistant.neuron">gemma4-e4b-mt6991-int16-mtp-assistant.neuron</a></td><td>MTP assistant (draft model)</td><td class="num">81.4 MB</td></tr>
       <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e4b-mt6991-int16-mmproj.neuron">gemma4-e4b-mt6991-int16-mmproj.neuron</a></td><td>Image / audio encoder (mmproj)</td><td class="num">0.85 GB</td></tr>
-      <tr><td rowspan="3">mt8371<br>(Int16)</td><td rowspan="3">Genio 520 (MT8371)</td><td rowspan="3">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e2b-mt8371-int16-mtp.neuron">gemma4-e2b-mt8371-int16-mtp.neuron</a></td><td>Main model (AR-8 / AR-1)</td><td class="num">4.58 GB</td></tr>
+      <tr><td rowspan="3">mt8371<br>(Int16)</td><td rowspan="3">Genio 520 (MT8371)</td><td rowspan="3">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e2b-mt8371-int16-mtp.neuron">gemma4-e2b-mt8371-int16-mtp.neuron</a></td><td>Main model (AR-256 / AR-4 / AR-1)</td><td class="num">4.57 GB</td></tr>
       <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e2b-mt8371-int16-mtp-assistant.neuron">gemma4-e2b-mt8371-int16-mtp-assistant.neuron</a></td><td>MTP assistant (draft model)</td><td class="num">80.6 MB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e2b-mt8371-int16-mmproj.neuron">gemma4-e2b-mt8371-int16-mmproj.neuron</a></td><td>Image / audio encoder (mmproj)</td><td class="num">0.55 GB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/neuron_adapter/v1.6.0/gemma4-e2b-mt8371-int16-mmproj.neuron">gemma4-e2b-mt8371-int16-mmproj.neuron</a></td><td>Image / audio encoder (mmproj)</td><td class="num">0.84 GB</td></tr>
     </table>
     </div>
     <p>The SDK's <code>models/download_model.py</code> downloads all three files for a model and SoC. Run <code>./ailia_llm_sample --model-name</code> on the device to see its SoC name.</p>
@@ -141,13 +141,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <h2>Project Setup</h2>
     <p>The following setup runs pre-converted <code>.neuron</code> files in your app. It does not cover converting models.</p>
 
-    <h3>Android</h3>
+    <h3 id="android">Android</h3>
     <p>Place <code>libailia_llm_neuron.so</code> next to <code>libailia_llm.so</code>, together with the bundled GGML / llama.cpp shared libraries and CPU variants. The ailia LLM 1.6.0 AAR includes <code>libailia_llm_neuron.so</code>.</p>
-    <p>Use the device's Neuron Adapter. The plug-in resolves <code>libneuronusdk_adapter.so</code>, <code>libneuronusdk_adapter.9.mtk.so</code> or <code>libneuronusdk_adapter.mtk.so</code> through the Android loader. When running the sample from an ADB shell and the device adapter is not visible, place the Neuron Adapter SDK's <code>usdk/lib64/libneuronusdk_adapter.so</code> next to the sample.</p>
+    <p>The plug-in resolves the Neuron Adapter as <code>libneuronusdk_adapter.so</code>, <code>libneuronusdk_adapter.10.mtk.so</code>, <code>libneuronusdk_adapter.9.mtk.so</code> or <code>libneuronusdk_adapter.mtk.so</code>, in that order, through the Android loader. The MT6991 released models were tested with the Android Adapter from MediaTek Express SDK 8.0.8. Place its arm64 <code>libneuronusdk_adapter.mtk.so</code> as <code>libneuronusdk_adapter.so</code> in the app's native library directory (such as <code>jniLibs/arm64-v8a/</code>). When running the sample from an ADB shell, place the same file next to the sample.</p>
     <p>A <code>.neuron</code> file cannot be opened from a path inside assets. Copy or download it to the app's private storage and pass that real file path to the API.</p>
 
     <h3>Linux ARM64</h3>
-    <p>Deploy <code>libailia_llm_neuron.so</code> with <code>libailia_llm.so</code> and the GGML / llama.cpp libraries from the same build. Make the Linux BSP's <code>libneuron_adapter.so</code>, <code>libneuron_adapter.so.9</code> or <code>libneuron_adapter.so.8</code> visible to the loader. The runtime reads the SoC name from the device tree or <code>/sys/devices/soc0/soc_id</code>.</p>
+    <p>Deploy <code>libailia_llm_neuron.so</code> with <code>libailia_llm.so</code> and the GGML / llama.cpp libraries from the same build. Make the Linux BSP's <code>libneuron_adapter.so</code> (including major versions 8, 9 and 10), or the Genio Ubuntu names <code>libneuronusdk_adapter.mtk.so</code> and <code>libneuronusdk_adapter.mtk.so.8</code>, visible to the loader. The runtime reads the SoC name from the device tree or <code>/sys/devices/soc0/soc_id</code>.</p>
     <pre><code class="language-bash">export LD_LIBRARY_PATH=".${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 model_dir=/path/to/models
 stem=gemma4-e2b-mt8371-int16
@@ -233,13 +233,13 @@ AiliaLLM().use { llm -&gt;
 }</code></pre>
 
     <h2>Architecture Details</h2>
-    <p>A Neuron package contains an AR-8 graph for prefill and an AR-1 graph for decode, the GGUF tokenizer metadata, and the token and per-layer embedding (PLE) tables. The NPU runs every transformer layer, the final RMSNorm, the vocabulary projection and the logit softcap. The CPU reads token embeddings, manages the KV cache and samples tokens.</p>
+    <p>A Neuron package contains an AR-256 graph for prefill, an AR-4 graph for MTP verification and an AR-1 graph for decode, the GGUF tokenizer metadata, and the token and per-layer embedding (PLE) tables. The NPU runs every transformer layer, the final RMSNorm, the vocabulary projection and the logit softcap. The CPU reads token embeddings, manages the KV cache and samples tokens.</p>
     <p>Activations are Int16 and weights are stored in INT8 lanes. The MT6991 released models use the same 4-bit weight grid as QNN (W4, block quantization over 32 elements). Attention matrix products, masking, Softmax, GELU and the KV cache use Int16, while RMSNorm, RoPE, residual additions and the hidden-state interface use FP16. The calibration values are shared with the QNN Int16 models (for Snapdragon 7s Gen 3).</p>
     <ul>
-      <li><strong>E2B</strong>: All decoder layers and the output head form one DLA per width. Hidden states and the shared KV stay inside the graph.</li>
+      <li><strong>E2B</strong>: All decoder layers and the output head form one DLA per width. Hidden states and the shared KV stay inside the graph. Intermediate batches of a long prompt run a graph of layers 0–14 only (<code>prefill_kv</code>), which produces the KV needed by later tokens.</li>
       <li><strong>E4B</strong>: Each width is split into two DLAs after layer 24, and the second graph includes the final layer and the output head.</li>
-      <li><strong>Package size</strong>: The AR-1 DLA is stored in full, and the AR-8 side stores only its unique bytes and references to the common ranges. The original DLA is reconstructed when prefill or MTP verification needs it.</li>
-      <li><strong>MTP</strong>: Both the assistant and verification run on the NPU. The main model verifies the pending token and up to three drafts in one Adapter execution.</li>
+      <li><strong>Shared weights</strong>: The AR-1, AR-4 and AR-256 graphs share their weights. Conversion stores one set of weights per decoder segment. Opening the model loads the graphs of every width and binds the same weight memory (DMA-BUF) to all of them. The KV cache also stays in DMA-BUF across graph switches.</li>
+      <li><strong>MTP</strong>: Both the assistant and verification run on the NPU. The main model verifies the pending token and up to three drafts in one Adapter execution of the AR-4 graph.</li>
       <li><strong>Image and audio</strong>: The mmproj runs the 16 vision blocks with pooling and projection, and the 12 audio Conformer blocks, on the NPU. Audio decoding, mel extraction and the two subsampling convolutions run on the CPU.</li>
     </ul>
 
@@ -249,10 +249,11 @@ AiliaLLM().use { llm -&gt;
     <h2>Limitations</h2>
     <ul>
       <li>A Neuron package must be converted for each SoC; files for other SoCs cannot be used.</li>
-      <li>The context length (1 to 8,192) and the prefill width (AR) are fixed at conversion. At run time you can only choose a smaller context length.</li>
+      <li>The context length (2 to 8,192) and the prefill width (AR, 2 to 256) are fixed at conversion. At run time you can only choose a smaller context length.</li>
       <li>The image resolution is fixed at conversion (768×768 for the released models).</li>
       <li>E4B is supported only on MT6991.</li>
       <li>Use the main model and the MTP assistant from the same release. The assistant records checksums of the main model's manifest and embedding table.</li>
+      <li>The text model loads only <code>.neuron</code> packages in format v12, which share their weights.</li>
     </ul>
 
   </div>
