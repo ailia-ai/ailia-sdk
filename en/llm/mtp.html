@@ -140,9 +140,13 @@ ailiaLLMOpenMtpModelFileA(llm, "gemma4-e2b-sm7635-int16-mtp-assistant.qnn", 3); 
       <tr><td rowspan="3">qcs6490<br>(Hexagon v68 / Int16)</td><td rowspan="3">QCS6490</td><td rowspan="3">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-qcs6490-int16-mtp.qnn">gemma4-e2b-qcs6490-int16-mtp.qnn</a></td><td>Main model (AR-256 / AR-4 / AR-1)</td><td class="num">3.60 GB</td></tr>
       <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-qcs6490-int16-mtp-assistant.qnn">gemma4-e2b-qcs6490-int16-mtp-assistant.qnn</a></td><td>Assistant (draft model)</td><td class="num">44.7 MB</td></tr>
       <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-qcs6490-int16-mmproj.qnn">gemma4-e2b-qcs6490-int16-mmproj.qnn</a></td><td>Image / audio encoder (mmproj)</td><td class="num">0.63 GB</td></tr>
+      <tr><td rowspan="3">qcs9100<br>(Hexagon v73 / Int16)</td><td rowspan="3">QCS9075</td><td rowspan="3">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-qcs9100-int16-mtp.qnn">gemma4-e2b-qcs9100-int16-mtp.qnn</a></td><td>Main model (AR-256 / AR-4 / AR-1)</td><td class="num">3.59 GB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-qcs9100-int16-mtp-assistant.qnn">gemma4-e2b-qcs9100-int16-mtp-assistant.qnn</a></td><td>Assistant (draft model)</td><td class="num">46.7 MB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-qcs9100-int16-mmproj.qnn">gemma4-e2b-qcs9100-int16-mmproj.qnn</a></td><td>Image / audio encoder (mmproj)</td><td class="num">0.58 GB</td></tr>
     </table>
     </div>
     <p>For image and audio input, use the <code>-mmproj.qnn</code> for the same SoC, model and precision as the main model.</p>
+    <p>QNN reports QCS9075 as qcs9100 (<code>ailiaLLMGetQNNModelName</code> also returns <code>qcs9100</code>), so its files are named <code>qcs9100</code>. The QCS9075 models have been verified with the ailia LLM 1.5.3 Linux ARM64 runtime (Ubuntu 24.04).</p>
     <p>If the assistant is not opened, the MTP-capable main model generates one token at a time with AR-1 as before. A single MTP-capable main model file is enough even if you switch MTP on and off.</p>
 
     <h3>CPU</h3>
@@ -204,7 +208,7 @@ int open_qnn_mtp_model(const char *model_dir, struct AILIALLM **out) {
     const char *soc = NULL;                                     /* owned by the library; do not free */
     int status = ailiaLLMGetQNNModelName(&amp;soc);
     if (status != AILIA_LLM_STATUS_SUCCESS) return status;
-    /* sm8475 / sc8380xp use FP16, sm7635 / qcs6490 use Int16 */
+    /* sm8475 / sc8380xp use FP16, sm7635 / qcs6490 / qcs9100 use Int16 */
     const char *precision =
         (strcmp(soc, "sm8475") == 0 || strcmp(soc, "sc8380xp") == 0) ? "fp16" : "int16";
     char target[512], assistant[512];

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-5Q579RMM');</script>
+<!-- End Google Tag Manager -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ailia LLM ベンチマーク</title>
+  <meta name="description" content="ailia LLM で Gemma 4 E2B を各プラットフォームの CPU・GPU・NPU で測定した結果のまとめです。">
+  <link rel="canonical" href="https://docs.ailia.ai/llm/benchmark.html">
+  <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/llm/benchmark.html">
+  <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/llm/benchmark.html">
+  <link rel="alternate" hreflang="x-default" href="https://docs.ailia.ai/en/llm/benchmark.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:site_name" content="ailia Documentation">
+  <meta property="og:url" content="https://docs.ailia.ai/llm/benchmark.html">
+  <meta property="og:title" content="ailia LLM ベンチマーク">
+  <meta property="og:description" content="ailia LLM で Gemma 4 E2B を各プラットフォームの CPU・GPU・NPU で測定した結果のまとめです。">
+  <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ailia LLM ベンチマーク">
+  <meta name="twitter:description" content="ailia LLM で Gemma 4 E2B を各プラットフォームの CPU・GPU・NPU で測定した結果のまとめです。">
+  <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <link rel="stylesheet" href="../css/common.css">
+  <style>
+    .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
+    .table-wrap { overflow-x: auto; }
+    .bench-figure { margin: 24px 0; }
+    .bench-figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--white); }
+    .bench-figure figcaption { margin-top: 8px; font-size: 0.9em; color: #666; text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <a href="https://docs.ailia.ai/" class="logo-icon"><img src="../ailia_logo.png" alt="ailia"></a>
+        <a href="./" class="logo-text">ailia LLM Docs</a>
+      </div>
+      <button class="menu-toggle" aria-label="メニューを開く" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+      <div class="header-links">
+        <a href="../">Top</a>
+        <a href="../sdk/">SDK</a>
+        <a href="../tflite/">TFLite</a>
+        <a href="../llm/">LLM</a>
+        <a href="../speech/">Speech</a>
+        <a href="../voice/">Voice</a>
+        <a href="../tokenizer/">Tokenizer</a>
+        <a href="../tracker/">Tracker</a>
+        <a href="../js/">JS</a>
+        <a href="../mp/">MP</a>
+        <a href="../en/llm/benchmark.html" hreflang="en" lang="en">EN</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>ailia LLM ベンチマーク</h1>
+    <p>ailia LLM で Gemma 4 E2B を各プラットフォームの CPU・GPU・NPU で測定した結果のまとめです。</p>
+  </section>
+
+  <div class="guide-content">
+
+    <p>ailia LLM の各プラットフォームでの測定結果をまとめています。測定条件と詳しい結果は <a href="mtp-bench.html">ailia LLM MTP ベンチマーク</a> と <a href="qnn-bench.html">ailia LLM NPU（QNN）ベンチマーク</a> を参照してください。</p>
+
+    <h2 id="summary">E2B プラットフォーム比較</h2>
+
+    <p>全プラットフォームの E2B の結果を、MTP ありの値で並べています。TPS は Decode スループット（1,000 トークン生成）、PPS（2048）は 2,048 トークン入力の Prefill スループットです。CPU / GPU は llama.cpp、NPU は ailia LLM の QNN モデルで実行しています。測定条件の詳細は <a href="mtp-bench.html">ailia LLM MTP ベンチマーク</a> の各プラットフォームの節を参照してください。Apple M2 は MacBook Air（Mac14,2、メモリ 24 GB）で 2026-12-12 に測定し、GPU は llama.cpp の Metal で実行しています。値は 2 回の中央値です。</p>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>端末名</th><th>演算精度</th><th>TPS（tokens/s）</th><th>PPS（2048）（tokens/s）</th></tr>
+      <tr><td rowspan="2"><a href="mtp-bench.html#sm8475">Snapdragon 8+ Gen 1（SM8475）</a><br>Android</td><td>CPU（Q4_K_M）</td><td class="num">8.658</td><td class="num">27.040</td></tr>
+      <tr><td>NPU（FP16）</td><td class="num">9.751</td><td class="num">300.197</td></tr>
+      <tr><td rowspan="2"><a href="mtp-bench.html#sm7635">Snapdragon 7s Gen 3（SM7635）</a><br>Android</td><td>CPU（Q4_K_M）</td><td class="num">11.336</td><td class="num">31.654</td></tr>
+      <tr><td>NPU（Int16）</td><td class="num">10.579</td><td class="num">129.264</td></tr>
+      <tr><td rowspan="3"><a href="mtp-bench.html#sc8380xp">Snapdragon X Plus（SC8380XP）</a><br>Windows</td><td>CPU（Q4_0）</td><td class="num">45.952</td><td class="num">159.733</td></tr>
+      <tr><td>GPU（Q4_0）</td><td class="num">7.956</td><td class="num">149.692</td></tr>
+      <tr><td>NPU（FP16）</td><td class="num">10.725</td><td class="num">549.844</td></tr>
+      <tr><td rowspan="2"><a href="mtp-bench.html#qcs6490">QCS6490</a><br>Windows</td><td>CPU（Q4_0）</td><td class="num">12.551</td><td class="num">54.221</td></tr>
+      <tr><td>NPU（Int16）</td><td class="num">7.131</td><td class="num">213.825</td></tr>
+      <tr><td rowspan="2"><a href="mtp-bench.html#qcs9075">QCS9075</a><br>Linux</td><td>CPU（Q4_0）</td><td class="num">16.674</td><td class="num">61.213</td></tr>
+      <tr><td>NPU（Int16）</td><td class="num">21.461</td><td class="num">420.533</td></tr>
+      <tr><td rowspan="2">Apple M2<br>macOS</td><td>CPU（Q4_0）</td><td class="num">50.797</td><td class="num">182.551</td></tr>
+      <tr><td>GPU（Q4_0、Metal）</td><td class="num">45.252</td><td class="num">554.451</td></tr>
+    </table>
+    </div>
+
+  </div>
+
+  <footer>
+    <p><a href="https://ailia.ai/" target="_blank">ailia Inc.</a></p>
+    <p class="footer-copy">&copy; ailia Inc. All rights reserved.</p>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.menu-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const links = btn.parentElement.querySelector('.header-links');
+        const isOpen = links.classList.toggle('open');
+        btn.setAttribute('aria-expanded', isOpen);
+      });
+    });
+  </script>
+</body>
+</html>

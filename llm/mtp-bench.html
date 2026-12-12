@@ -71,7 +71,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
   <div class="guide-content">
 
-    <p>MTP の仕組みと使い方は <a href="mtp.html">ailia LLM MTP ガイド</a> を参照してください。</p>
+    <p>MTP の仕組みと使い方は <a href="mtp.html">ailia LLM MTP ガイド</a> を参照してください。全プラットフォームの比較は <a href="benchmark.html">ailia LLM ベンチマーク</a> を参照してください。</p>
     <ul>
       <li><a href="#android">Android</a>
         <ul>
@@ -83,6 +83,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <ul>
           <li><a href="#sc8380xp">Snapdragon X Plus（SC8380XP）</a>：<a href="#sc8380xp-e2b">E2B</a> / <a href="#sc8380xp-e4b">E4B</a></li>
           <li><a href="#qcs6490">QCS6490</a>：<a href="#qcs6490-e2b">E2B</a></li>
+        </ul>
+      </li>
+      <li><a href="#linux">Linux</a>
+        <ul>
+          <li><a href="#qcs9075">QCS9075</a>：<a href="#qcs9075-e2b">E2B</a> / <a href="#qcs9075-e4b">E4B</a></li>
         </ul>
       </li>
     </ul>
@@ -644,6 +649,219 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <figure class="bench-figure">
       <img src="benchmark/mtp_media_cpu_qcs6490.png" alt="QCS6490 E2B の画像 / 音声入力の TTFT 中の CPU 使用率" loading="lazy">
       <figcaption>QCS6490（E2B / Int16）の画像（左）/ 音声入力（右）の TTFT 中のプロセス CPU 使用率</figcaption>
+    </figure>
+
+    <h2 id="linux">Linux</h2>
+
+    <h3>測定条件</h3>
+    <ul>
+      <li><strong>OS</strong>：Ubuntu 24.04.3 LTS です（Advantech AIR055 A1、Cortex-A78C 8 コア）。</li>
+      <li><strong>NPU</strong>：v1.5.1 の MTP 対応モデル（Int16）を ailia LLM 1.5.3 の Linux ARM64 ランタイムで実行しています。QAIRT 2.47、コンテキスト長 8192 です。QNN はこの SoC を QCS9100 として認識するため、モデルのファイル名は <code>qcs9100</code> です。</li>
+      <li><strong>CPU</strong>：同じ ailia LLM 1.5.3 のランタイムで、llama.cpp を 4 スレッドで実行しています。本体は QAT Q4_0、Assistant は Q4_0、mmproj は BF16 の GGUF です（QCS6490 と同じファイル）。Decode と Prefill は、ランタイムの自動設定（8 スレッド）でも測定しています。</li>
+      <li><strong>測定方法</strong>：greedy で、各構成 1 回の測定です。Decode・Prefill・受理率の条件は Android と同じです。</li>
+      <li><strong>画像・音声入力</strong>：画像は 768x768 の 1 枚（100 トークン出力）、音声は英語音声 1 件の書き起こし（33 トークン出力）です。エンコーダは CPU の構成では CPU、NPU の構成では NPU で実行しています。</li>
+      <li><strong>CPU 使用率</strong>：Decode 中のプロセス CPU 使用率で、8 コアすべてを使い切った状態を 100% とします。CPU は 4 スレッドで実行するため 50% 前後になります。</li>
+    </ul>
+
+    <h3 id="qcs9075">QCS9075（Hexagon v73）</h3>
+
+    <h4 id="qcs9075-e2b">E2B / Int16</h4>
+
+    <h5>Decode スループット</h5>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>経路</th><th>MTP なし</th><th>MTP あり</th><th>MTP の効果</th><th>受理率</th></tr>
+      <tr><td>CPU</td><td class="num">17.206 tokens/s</td><td class="num">16.674 tokens/s</td><td class="num">0.97 倍</td><td class="num">31.1%</td></tr>
+      <tr><td>NPU</td><td class="num">14.113 tokens/s</td><td class="num">21.461 tokens/s</td><td class="num">1.52 倍</td><td class="num">33.7%</td></tr>
+    </table>
+    </div>
+    <p>MTP なしでは CPU が NPU より高速ですが、MTP ありでは NPU が最も高速です。NPU は MTP により 1.52 倍になりました。CPU（4 スレッド）では受理率が約 31% と低く、MTP の検証の計算量を取り返せないため、MTP の効果はありませんでした。</p>
+    <figure class="bench-figure">
+      <img src="benchmark/mtp_text_tps_qcs9075.png" alt="QCS9075 E2B の Decode スループット（1000 トークン生成、CPU / NPU、MTP なし / あり）" loading="lazy">
+      <figcaption>QCS9075（E2B / Int16）の Decode スループット（1000 トークン生成）</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/mtp_text_tps_by_output_qcs9075.png" alt="QCS9075 E2B の Decode のトークンごとのスループット（1000 トークン生成、CPU / NPU、MTP なし / あり）" loading="lazy">
+      <figcaption>QCS9075（E2B / Int16）の Decode のトークンごとのスループット（1000 トークン生成）</figcaption>
+    </figure>
+
+    <h5>Prefill スループット</h5>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>経路</th><th>64</th><th>128</th><th>256</th><th>512</th><th>1024</th><th>2048</th></tr>
+      <tr><td>CPU（MTP なし）</td><td class="num">81.592</td><td class="num">79.069</td><td class="num">76.282</td><td class="num">72.104</td><td class="num">67.551</td><td class="num">62.472</td></tr>
+      <tr><td>CPU（MTP あり）</td><td class="num">71.671</td><td class="num">73.031</td><td class="num">72.721</td><td class="num">70.207</td><td class="num">66.367</td><td class="num">61.213</td></tr>
+      <tr><td>NPU（MTP なし）</td><td class="num">105.799</td><td class="num">212.232</td><td class="num">419.831</td><td class="num">424.708</td><td class="num">422.821</td><td class="num">420.095</td></tr>
+      <tr><td>NPU（MTP あり）</td><td class="num">105.907</td><td class="num">212.067</td><td class="num">419.228</td><td class="num">424.885</td><td class="num">422.652</td><td class="num">420.533</td></tr>
+    </table>
+    </div>
+    <p>すべての入力長で NPU が最も高速で、2,048 トークン入力では CPU（MTP なし）の 6.72 倍です。NPU は 256 トークン以上の入力で約 420 PPS で横ばいになります。MTP の有無で NPU の Prefill はほぼ同じです。</p>
+    <figure class="bench-figure">
+      <img src="benchmark/mtp_pps_qcs9075.png" alt="QCS9075 E2B の Prefill スループット（2,048 トークン入力、CPU / NPU、MTP なし / あり）" loading="lazy">
+      <figcaption>QCS9075（E2B / Int16）の Prefill スループット（2,048 トークン入力）</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/mtp_pps_by_input_qcs9075.png" alt="QCS9075 E2B の入力トークン数別の Prefill スループット（CPU / NPU、MTP なし / あり）" loading="lazy">
+      <figcaption>QCS9075（E2B / Int16）の入力トークン数別の Prefill スループット</figcaption>
+    </figure>
+
+    <h5>VLM（画像入力）・音声入力の応答時間</h5>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>入力</th><th>経路</th><th>TTFT</th><th>Decode</th><th>受理率</th></tr>
+      <tr><td>画像</td><td>CPU（MTP なし）</td><td class="num">82.10 秒</td><td class="num">17.543 tokens/s</td><td class="num">—</td></tr>
+      <tr><td>画像</td><td>CPU（MTP あり）</td><td class="num">82.21 秒</td><td class="num">19.711 tokens/s</td><td class="num">43.2%</td></tr>
+      <tr><td>画像</td><td>NPU（MTP なし）</td><td class="num">3.65 秒</td><td class="num">14.106 tokens/s</td><td class="num">—</td></tr>
+      <tr><td>画像</td><td>NPU（MTP あり）</td><td class="num">2.58 秒</td><td class="num">20.442 tokens/s</td><td class="num">30.1%</td></tr>
+      <tr><td>音声</td><td>CPU（MTP なし）</td><td class="num">34.56 秒</td><td class="num">17.275 tokens/s</td><td class="num">—</td></tr>
+      <tr><td>音声</td><td>CPU（MTP あり）</td><td class="num">34.63 秒</td><td class="num">33.808 tokens/s</td><td class="num">92.6%</td></tr>
+      <tr><td>音声</td><td>NPU（MTP なし）</td><td class="num">2.99 秒</td><td class="num">14.491 tokens/s</td><td class="num">—</td></tr>
+      <tr><td>音声</td><td>NPU（MTP あり）</td><td class="num">2.18 秒</td><td class="num">38.157 tokens/s</td><td class="num">92.6%</td></tr>
+    </table>
+    </div>
+    <p>NPU の TTFT は CPU（MTP なし）の 1/22.5（画像）、1/11.5（音声）です。CPU の TTFT は、ほぼ BF16 の mmproj をCPU で実行する時間です。MTP により、NPU の Decode は画像入力で 1.45 倍、音声入力で 2.63 倍、CPU の Decode は画像入力で 1.12 倍、音声入力で 1.96 倍になりました。</p>
+    <figure class="bench-figure">
+      <img src="benchmark/mtp_media_ttft_qcs9075.png" alt="QCS9075 E2B の VLM / 音声入力の TTFT 内訳（CPU / NPU、MTP なし / あり）" loading="lazy">
+      <figcaption>QCS9075（E2B / Int16）の VLM（左）/ 音声入力（右）の TTFT 内訳（エンコーダを含むプロンプト設定と、デコーダの Prefill + 最初のトークン）</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/mtp_media_tps_qcs9075.png" alt="QCS9075 E2B の VLM / 音声入力の Decode スループット（CPU / NPU、MTP なし / あり）" loading="lazy">
+      <figcaption>QCS9075（E2B / Int16）の VLM（左）/ 音声入力（右）の Decode スループット</figcaption>
+    </figure>
+
+    <h5>CPU 使用率</h5>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>入力</th><th>CPU（MTP なし）</th><th>CPU（MTP あり）</th><th>NPU（MTP なし）</th><th>NPU（MTP あり）</th></tr>
+      <tr><td>テキスト</td><td class="num">49.3%</td><td class="num">49.0%</td><td class="num">3.5%</td><td class="num">6.1%</td></tr>
+      <tr><td>画像</td><td class="num">49.3%</td><td class="num">48.9%</td><td class="num">3.5%</td><td class="num">6.1%</td></tr>
+      <tr><td>音声</td><td class="num">49.3%</td><td class="num">48.4%</td><td class="num">3.5%</td><td class="num">6.1%</td></tr>
+    </table>
+    </div>
+    <p>CPU は 4 スレッドで実行しているため、CPU の使用率は 50% 前後です。</p>
+    <figure class="bench-figure">
+      <img src="benchmark/mtp_cpu_qcs9075.png" alt="QCS9075 E2B のテキスト生成の Decode 中の CPU 使用率" loading="lazy">
+      <figcaption>QCS9075（E2B / Int16）のテキスト生成の Decode 中のプロセス CPU 使用率</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/mtp_pps_cpu_qcs9075.png" alt="QCS9075 E2B の Prefill 中の平均 CPU 使用率（64〜2,048 トークン入力の平均）" loading="lazy">
+      <figcaption>QCS9075（E2B / Int16）の Prefill 中の平均プロセス CPU 使用率（64〜2,048 トークン入力の平均）</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/mtp_media_cpu_qcs9075.png" alt="QCS9075 E2B の画像 / 音声入力の TTFT 中の CPU 使用率" loading="lazy">
+      <figcaption>QCS9075（E2B / Int16）の画像（左）/ 音声入力（右）の TTFT 中のプロセス CPU 使用率</figcaption>
+    </figure>
+
+    <h5>CPU のスレッド数</h5>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>経路</th><th>Decode（4 スレッド）</th><th>Decode（8 スレッド）</th><th>PPS（2048、4 スレッド）</th><th>PPS（2048、8 スレッド）</th><th>CPU 使用率（8 スレッド）</th></tr>
+      <tr><td>CPU（MTP なし）</td><td class="num">17.206 tokens/s</td><td class="num">22.245 tokens/s</td><td class="num">62.472</td><td class="num">120.754</td><td class="num">97.6%</td></tr>
+      <tr><td>CPU（MTP あり）</td><td class="num">16.674 tokens/s</td><td class="num">25.486 tokens/s</td><td class="num">61.213</td><td class="num">119.006</td><td class="num">96.0%</td></tr>
+    </table>
+    </div>
+    <p>ランタイムの自動設定（この端末では 8 スレッド）では、MTP なしの Decode が 4 スレッドの 1.29 倍、Prefill が 1.93 倍になり、MTP の効果も 1.15 倍になります。ただし CPU をほぼ使い切ります。NPU（MTP あり）は CPU 使用率 6.1% で 21.461 tokens/s です。</p>
+    <figure class="bench-figure">
+      <img src="benchmark/mtp_cpu_threads_qcs9075.png" alt="QCS9075 E2B の CPU スレッド数別の Decode / Prefill スループット" loading="lazy">
+      <figcaption>QCS9075（E2B / Int16）の CPU スレッド数別の Decode（左）/ Prefill（右）スループット（斜線は 8 スレッド）</figcaption>
+    </figure>
+
+    <h4 id="qcs9075-e4b">E4B（CPU のみ）</h4>
+
+    <div class="note">
+      <strong>注意:</strong> E4B の NPU（Int16）モデルは、本体のテキストコンテキスト（約 2.5 GB）をこの Ubuntu BSP の fastrpc が NPU にマップできず、ロードに失敗したため測定していません。E2B（約 1.3 GB）は動作します。
+    </div>
+
+    <h5>Decode スループット</h5>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>経路</th><th>MTP なし</th><th>MTP あり</th><th>MTP の効果</th><th>受理率</th></tr>
+      <tr><td>CPU</td><td class="num">9.927 tokens/s</td><td class="num">11.293 tokens/s</td><td class="num">1.14 倍</td><td class="num">43.3%</td></tr>
+    </table>
+    </div>
+    <p>MTP により CPU の Decode が 1.14 倍になりました。E2B より受理率が高く、MTP の効果が出ています。</p>
+    <figure class="bench-figure">
+      <img src="benchmark/mtp_text_tps_e4b_qcs9075.png" alt="QCS9075 E4B の Decode スループット（1000 トークン生成、CPU、MTP なし / あり）" loading="lazy">
+      <figcaption>QCS9075（E4B（CPU のみ））の Decode スループット（1000 トークン生成）</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/mtp_text_tps_by_output_e4b_qcs9075.png" alt="QCS9075 E4B の Decode のトークンごとのスループット（1000 トークン生成、CPU、MTP なし / あり）" loading="lazy">
+      <figcaption>QCS9075（E4B（CPU のみ））の Decode のトークンごとのスループット（1000 トークン生成）</figcaption>
+    </figure>
+
+    <h5>Prefill スループット</h5>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>経路</th><th>64</th><th>128</th><th>256</th><th>512</th><th>1024</th><th>2048</th></tr>
+      <tr><td>CPU（MTP なし）</td><td class="num">39.832</td><td class="num">38.993</td><td class="num">38.171</td><td class="num">36.830</td><td class="num">35.441</td><td class="num">33.778</td></tr>
+      <tr><td>CPU（MTP あり）</td><td class="num">35.366</td><td class="num">36.788</td><td class="num">37.111</td><td class="num">35.887</td><td class="num">34.592</td><td class="num">33.247</td></tr>
+    </table>
+    </div>
+    <p>CPU の Prefill は 2,048 トークン入力で約 33 PPS です。</p>
+    <figure class="bench-figure">
+      <img src="benchmark/mtp_pps_e4b_qcs9075.png" alt="QCS9075 E4B の Prefill スループット（2,048 トークン入力、CPU、MTP なし / あり）" loading="lazy">
+      <figcaption>QCS9075（E4B（CPU のみ））の Prefill スループット（2,048 トークン入力）</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/mtp_pps_by_input_e4b_qcs9075.png" alt="QCS9075 E4B の入力トークン数別の Prefill スループット（CPU、MTP なし / あり）" loading="lazy">
+      <figcaption>QCS9075（E4B（CPU のみ））の入力トークン数別の Prefill スループット</figcaption>
+    </figure>
+
+    <h5>VLM（画像入力）・音声入力の応答時間</h5>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>入力</th><th>経路</th><th>TTFT</th><th>Decode</th><th>受理率</th></tr>
+      <tr><td>画像</td><td>CPU（MTP なし）</td><td class="num">86.47 秒</td><td class="num">9.985 tokens/s</td><td class="num">—</td></tr>
+      <tr><td>画像</td><td>CPU（MTP あり）</td><td class="num">86.50 秒</td><td class="num">10.757 tokens/s</td><td class="num">37.6%</td></tr>
+      <tr><td>音声</td><td>CPU（MTP なし）</td><td class="num">41.04 秒</td><td class="num">10.007 tokens/s</td><td class="num">—</td></tr>
+      <tr><td>音声</td><td>CPU（MTP あり）</td><td class="num">41.36 秒</td><td class="num">19.669 tokens/s</td><td class="num">92.6%</td></tr>
+    </table>
+    </div>
+    <p>CPU の TTFT は、ほぼ BF16 の mmproj を CPU で実行する時間です。MTP により、CPU の Decode は画像入力で 1.08 倍、音声入力で 1.97 倍になりました。</p>
+    <figure class="bench-figure">
+      <img src="benchmark/mtp_media_ttft_e4b_qcs9075.png" alt="QCS9075 E4B の VLM / 音声入力の TTFT 内訳（CPU、MTP なし / あり）" loading="lazy">
+      <figcaption>QCS9075（E4B（CPU のみ））の VLM（左）/ 音声入力（右）の TTFT 内訳（エンコーダを含むプロンプト設定と、デコーダの Prefill + 最初のトークン）</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/mtp_media_tps_e4b_qcs9075.png" alt="QCS9075 E4B の VLM / 音声入力の Decode スループット（CPU、MTP なし / あり）" loading="lazy">
+      <figcaption>QCS9075（E4B（CPU のみ））の VLM（左）/ 音声入力（右）の Decode スループット</figcaption>
+    </figure>
+
+    <h5>CPU 使用率</h5>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>入力</th><th>CPU（MTP なし）</th><th>CPU（MTP あり）</th></tr>
+      <tr><td>テキスト</td><td class="num">49.6%</td><td class="num">49.4%</td></tr>
+      <tr><td>画像</td><td class="num">49.6%</td><td class="num">49.4%</td></tr>
+      <tr><td>音声</td><td class="num">49.6%</td><td class="num">49.0%</td></tr>
+    </table>
+    </div>
+    <p>CPU は 4 スレッドで実行しているため、CPU の使用率は 50% 前後です。</p>
+    <figure class="bench-figure">
+      <img src="benchmark/mtp_cpu_e4b_qcs9075.png" alt="QCS9075 E4B のテキスト生成の Decode 中の CPU 使用率" loading="lazy">
+      <figcaption>QCS9075（E4B（CPU のみ））のテキスト生成の Decode 中のプロセス CPU 使用率</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/mtp_pps_cpu_e4b_qcs9075.png" alt="QCS9075 E4B の Prefill 中の平均 CPU 使用率（64〜2,048 トークン入力の平均）" loading="lazy">
+      <figcaption>QCS9075（E4B（CPU のみ））の Prefill 中の平均プロセス CPU 使用率（64〜2,048 トークン入力の平均）</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/mtp_media_cpu_e4b_qcs9075.png" alt="QCS9075 E4B の画像 / 音声入力の TTFT 中の CPU 使用率" loading="lazy">
+      <figcaption>QCS9075（E4B（CPU のみ））の画像（左）/ 音声入力（右）の TTFT 中のプロセス CPU 使用率</figcaption>
+    </figure>
+
+    <h5>CPU のスレッド数</h5>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>経路</th><th>Decode（4 スレッド）</th><th>Decode（8 スレッド）</th><th>PPS（2048、4 スレッド）</th><th>PPS（2048、8 スレッド）</th><th>CPU 使用率（8 スレッド）</th></tr>
+      <tr><td>CPU（MTP なし）</td><td class="num">9.927 tokens/s</td><td class="num">12.543 tokens/s</td><td class="num">33.778</td><td class="num">65.451</td><td class="num">98.4%</td></tr>
+      <tr><td>CPU（MTP あり）</td><td class="num">11.293 tokens/s</td><td class="num">17.943 tokens/s</td><td class="num">33.247</td><td class="num">64.633</td><td class="num">97.5%</td></tr>
+    </table>
+    </div>
+    <p>ランタイムの自動設定（この端末では 8 スレッド）では、MTP なしの Decode が 4 スレッドの 1.26 倍、Prefill が 1.94 倍になり、MTP の効果は 1.43 倍になります。ただし CPU をほぼ使い切ります。</p>
+    <figure class="bench-figure">
+      <img src="benchmark/mtp_cpu_threads_e4b_qcs9075.png" alt="QCS9075 E4B の CPU スレッド数別の Decode / Prefill スループット" loading="lazy">
+      <figcaption>QCS9075（E4B（CPU のみ））の CPU スレッド数別の Decode（左）/ Prefill（右）スループット（斜線は 8 スレッド）</figcaption>
     </figure>
 
   </div>

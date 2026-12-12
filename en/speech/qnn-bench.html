@@ -73,10 +73,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
   <div class="guide-content">
 
-    <p>For how to use the QNN backend, see the <a href="qnn.html">ailia Speech NPU (QNN) Guide</a>.</p>
+    <p>For how to use the QNN backend, see the <a href="qnn.html">ailia Speech NPU (QNN) Guide</a>. For a comparison across all platforms, see the <a href="benchmark.html">ailia Speech Benchmark</a>.</p>
     <ul>
       <li><a href="#android">Android (Snapdragon 8+ Gen 1 / SM8475, Snapdragon 7s Gen 3 / SM7635)</a></li>
       <li><a href="#windows">Windows (Snapdragon X Plus / SC8380XP, QCS6490)</a></li>
+      <li><a href="#linux">Linux (QCS9075)</a></li>
     </ul>
 
     <h2 id="android">Android</h2>
@@ -203,6 +204,47 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <figure class="bench-figure">
       <img src="../../speech/benchmark/cpu_utilization_qcs6490.png" alt="Whisper Medium / Large V3 Turbo CPU usage during transcription on QCS6490 (CPU / NPU)" loading="lazy">
       <figcaption>Host process CPU usage during transcription on QCS6490 (relative to all 8 cores)</figcaption>
+    </figure>
+
+    <h2 id="linux">Linux</h2>
+
+    <h3>Test conditions</h3>
+    <p>Measured on a QCS9075 Linux board using the same audio, procedure and aggregation as on Android and Windows. The setup is an Advantech AIR055 A1 (QCS9075 / Hexagon v73, 8 cores; reported as QCS9100 by QNN) with Ubuntu 24.04.3 LTS, ailia Speech 1.6.1 (Linux arm64) and QAIRT 2.47.0.260601. The NPU uses the INT16 QNN Model built for QCS9075. The CPU results run the original ONNX models through the ailia SDK CPU path on the same board. Both use the same runtime.</p>
+    <ul>
+      <li>Processing time is measured with <code>CLOCK_MONOTONIC</code>, and CPU time with <code>CLOCK_PROCESS_CPUTIME_ID</code>, which includes all threads.</li>
+      <li>All six models (Tiny, Base, Small, Medium, Large V3 Turbo and Large V3) were also confirmed to transcribe on the NPU.</li>
+    </ul>
+
+    <h3>Transcription speed</h3>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Device</th><th>Model</th><th>Path</th><th>Time (mean)</th><th>Realtime factor</th><th>NPU speedup</th></tr>
+      <tr><td rowspan="2">QCS9075 (Hexagon v73)</td><td rowspan="2">Medium</td><td>CPU (ONNX)</td><td class="num">57.659 s</td><td class="num">0.69x</td><td rowspan="2" class="num">11.45x faster</td></tr>
+      <tr><td>NPU (QNN)</td><td class="num">5.035 s</td><td class="num">7.89x</td></tr>
+      <tr><td rowspan="2">QCS9075 (Hexagon v73)</td><td rowspan="2">Large V3 Turbo</td><td>CPU (ONNX)</td><td class="num">39.360 s</td><td class="num">1.01x</td><td rowspan="2" class="num">17.45x faster</td></tr>
+      <tr><td>NPU (QNN)</td><td class="num">2.255 s</td><td class="num">17.62x</td></tr>
+    </table>
+    </div>
+    <p>Compared with the CPU, the NPU is about 11.5x faster for Medium and 17.5x faster for Large V3 Turbo. With Large V3 Turbo on the NPU, 39.7 seconds of audio is transcribed in about 2.3 seconds. On the same audio, the NPU is 2.70x faster for Medium and 3.40x faster for Large V3 Turbo than on QCS6490 (Windows). The OS and runtime builds differ, so treat this as a reference.</p>
+
+    <figure class="bench-figure">
+      <img src="../../speech/benchmark/transcription_speed_qcs9075.png" alt="Whisper Medium / Large V3 Turbo transcription speed on QCS9075 (CPU / NPU)" loading="lazy">
+      <figcaption>Transcription speed on QCS9075 (realtime factor)</figcaption>
+    </figure>
+
+    <h3>CPU usage</h3>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Device</th><th>Model</th><th>CPU (ONNX)</th><th>NPU (QNN)</th></tr>
+      <tr><td>QCS9075 (Hexagon v73)</td><td>Medium</td><td class="num">68.30%</td><td class="num">7.88%</td></tr>
+      <tr><td>QCS9075 (Hexagon v73)</td><td>Large V3 Turbo</td><td class="num">82.02%</td><td class="num">9.53%</td></tr>
+    </table>
+    </div>
+    <p>CPU usage on the NPU is around 8–10%. Running on the CPU uses 68–82%.</p>
+
+    <figure class="bench-figure">
+      <img src="../../speech/benchmark/cpu_utilization_qcs9075.png" alt="Whisper Medium / Large V3 Turbo CPU usage during transcription on QCS9075 (CPU / NPU)" loading="lazy">
+      <figcaption>Host process CPU usage during transcription on QCS9075 (relative to all 8 cores)</figcaption>
     </figure>
 
   </div>
