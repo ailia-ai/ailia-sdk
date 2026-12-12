@@ -161,7 +161,7 @@ stem=gemma4-e2b-mt8371-int16
     <p>First get the SoC name (for example <code>mt6991</code>) with <code>ailiaLLMGetModelName</code> and choose the <code>.neuron</code> files for that SoC. The returned string is the SoC name, not the whole filename. Passing a <code>.neuron</code> file to <code>ailiaLLMOpenModelFileA</code> selects the Neuron Adapter backend automatically, and <code>n_ctx=0</code> uses the package context length (8,192 tokens).</p>
     <p>To use MTP, open the assistant with <code>ailiaLLMOpenMtpModelFileA</code> after opening the main model and before setting a prompt, with a draft count of 3. For image or audio input, open the mmproj with <code>ailiaLLMOpenMultimodalProjectorFileA</code> and set the prompt with <code>ailiaLLMSetMultimodalPrompt</code> or <code>ailiaLLMSetPromptJson</code>.</p>
     <div class="note">
-      <strong>Note:</strong> ailia LLM 1.6.0 adds <code>ailiaLLMGetModelName</code>, which supports both QNN and the Neuron Adapter. On Qualcomm SoCs it returns the same SoC name as <code>ailiaLLMGetQNNModelName</code>.
+      <strong>Note:</strong> <code>ailiaLLMGetModelName</code> supports both QNN and the Neuron Adapter. On Qualcomm SoCs it returns the same SoC name as <code>ailiaLLMGetQNNModelName</code>.
     </div>
 
     <h3>C</h3>
@@ -202,7 +202,7 @@ llm.open(f"{stem}-mtp.neuron", n_ctx=0)
 llm.open_mtp_model(f"{stem}-mtp-assistant.neuron", 3)
 # For image or audio input
 llm.open_multimodal_projector(f"{stem}-mmproj.neuron")</code></pre>
-    <p>The SDK's <code>python/neuron_example.py</code> runs text, image and audio prompts.</p>
+    <p>On a Linux ARM64 device, the SDK's <code>python/neuron_example.py</code> runs text, image and audio prompts.</p>
     <pre><code class="language-bash">python3 python/neuron_example.py models/neuron/v1.6.0 --mtp
 python3 python/neuron_example.py models/neuron/v1.6.0 --image /path/to/image.jpg
 python3 python/neuron_example.py models/neuron/v1.6.0 --audio /path/to/speech.wav</code></pre>
@@ -234,7 +234,7 @@ AiliaLLM().use { llm -&gt;
 
     <h2>Architecture Details</h2>
     <p>A Neuron package contains an AR-256 graph for prefill, an AR-4 graph for MTP verification and an AR-1 graph for decode, the GGUF tokenizer metadata, and the token and per-layer embedding (PLE) tables. The NPU runs every transformer layer, the final RMSNorm, the vocabulary projection and the logit softcap. The CPU reads token embeddings, manages the KV cache and samples tokens.</p>
-    <p>Activations are Int16 and weights are stored in INT8 lanes. The MT6991 released models use the same 4-bit weight grid as QNN (W4, block quantization over 32 elements). Attention matrix products, masking, Softmax, GELU and the KV cache use Int16, while RMSNorm, RoPE, residual additions and the hidden-state interface use FP16. The calibration values are shared with the QNN Int16 models (for Snapdragon 7s Gen 3).</p>
+    <p>Activations are Int16 and weights are stored in INT8 lanes. The MT6991 released models use the same 4-bit weight grid as QNN (W4, block quantization over 32 elements). Attention matrix products, masking, Softmax, GELU and the KV cache use Int16, while RMSNorm, RoPE, residual additions and the hidden-state interface use FP16.</p>
     <ul>
       <li><strong>E2B</strong>: All decoder layers and the output head form one DLA per width. Hidden states and the shared KV stay inside the graph. Intermediate batches of a long prompt run a graph of layers 0–14 only (<code>prefill_kv</code>), which produces the KV needed by later tokens.</li>
       <li><strong>E4B</strong>: Each width is split into two DLAs after layer 24, and the second graph includes the final layer and the output head.</li>
@@ -252,6 +252,7 @@ AiliaLLM().use { llm -&gt;
       <li>The context length (2 to 8,192) and the prefill width (AR, 2 to 256) are fixed at conversion. At run time you can only choose a smaller context length.</li>
       <li>The image resolution is fixed at conversion (768×768 for the released models).</li>
       <li>E4B is supported only on MT6991.</li>
+      <li>Use <code>libailia_llm_neuron.so</code> and <code>libailia_llm.so</code> from the same build.</li>
       <li>Use the main model and the MTP assistant from the same release. The assistant records checksums of the main model's manifest and embedding table.</li>
     </ul>
 

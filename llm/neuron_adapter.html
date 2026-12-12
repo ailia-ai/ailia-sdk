@@ -161,7 +161,7 @@ stem=gemma4-e2b-mt8371-int16
     <p>まず <code>ailiaLLMGetModelName</code> で SoC 名（例: <code>mt6991</code>）を取得し、同じ SoC 用の <code>.neuron</code> を選びます。返る文字列はファイル名全体ではなく SoC 名です。<code>.neuron</code> を <code>ailiaLLMOpenModelFileA</code> に渡すと Neuron Adapter バックエンドが自動で選択され、<code>n_ctx=0</code> でパッケージのコンテキスト長（8,192 トークン）を使用します。</p>
     <p>MTP を使用する場合は、本体を開いた後、プロンプトを設定する前に <code>ailiaLLMOpenMtpModelFileA</code> で Assistant を開き、ドラフト数に 3 を指定します。画像・音声を入力する場合は <code>ailiaLLMOpenMultimodalProjectorFileA</code> で mmproj を開き、<code>ailiaLLMSetMultimodalPrompt</code> または <code>ailiaLLMSetPromptJson</code> でプロンプトを設定します。</p>
     <div class="note">
-      <strong>注意:</strong> ailia LLM 1.6.0 では、QNN と Neuron Adapter の両方に対応する <code>ailiaLLMGetModelName</code> を追加しました。Qualcomm SoC では <code>ailiaLLMGetQNNModelName</code> と同じ SoC 名を返します。
+      <strong>注意:</strong> <code>ailiaLLMGetModelName</code> は QNN と Neuron Adapter の両方に対応しています。Qualcomm SoC では <code>ailiaLLMGetQNNModelName</code> と同じ SoC 名を返します。
     </div>
 
     <h3>C</h3>
@@ -202,7 +202,7 @@ llm.open(f"{stem}-mtp.neuron", n_ctx=0)
 llm.open_mtp_model(f"{stem}-mtp-assistant.neuron", 3)
 # 画像・音声を入力する場合
 llm.open_multimodal_projector(f"{stem}-mmproj.neuron")</code></pre>
-    <p>SDK の <code>python/neuron_example.py</code> で、テキスト・画像・音声入力を試せます。</p>
+    <p>Linux ARM64 の端末では、SDK の <code>python/neuron_example.py</code> で、テキスト・画像・音声入力を試せます。</p>
     <pre><code class="language-bash">python3 python/neuron_example.py models/neuron/v1.6.0 --mtp
 python3 python/neuron_example.py models/neuron/v1.6.0 --image /path/to/image.jpg
 python3 python/neuron_example.py models/neuron/v1.6.0 --audio /path/to/speech.wav</code></pre>
@@ -234,7 +234,7 @@ AiliaLLM().use { llm -&gt;
 
     <h2>アーキテクチャ詳細</h2>
     <p>Neuron パッケージには、Prefill 用の AR-256、MTP の検証用の AR-4、Decode 用の AR-1 のグラフと、GGUF のトークナイザ情報、トークン埋め込みと層別トークン埋め込み（PLE）のテーブルが含まれます。NPU では Transformer の各層、最後の RMSNorm、語彙への射影、ロジットのソフトキャップまでを実行し、CPU ではトークン埋め込みの読み出し、KV キャッシュの管理、サンプリングを行います。</p>
-    <p>活性値は Int16、重みは INT8 のレーンに格納しています。MT6991 の配布モデルでは、重みに QNN と同じ 4bit（W4、32 要素ごとのブロック量子化）のグリッドを使用しています。Attention の行列積、マスク、Softmax、GELU、KV キャッシュは Int16、RMSNorm、RoPE、残差加算、隠れ状態の受け渡しは FP16 で処理します。キャリブレーション値は QNN の Int16 モデル（Snapdragon 7s Gen 3 向け）と共通です。</p>
+    <p>活性値は Int16、重みは INT8 のレーンに格納しています。MT6991 の配布モデルでは、重みに QNN と同じ 4bit（W4、32 要素ごとのブロック量子化）のグリッドを使用しています。Attention の行列積、マスク、Softmax、GELU、KV キャッシュは Int16、RMSNorm、RoPE、残差加算、隠れ状態の受け渡しは FP16 で処理します。</p>
     <ul>
       <li><strong>E2B</strong>：Decoder の全層と出力ヘッドを幅ごとに 1 つの DLA にまとめています。隠れ状態と共有 KV はグラフ内に留まります。長いプロンプトの途中のバッチでは、後続のトークンが必要とする KV を求める 0〜14 層だけのグラフ（<code>prefill_kv</code>）を実行します。</li>
       <li><strong>E4B</strong>：24 層目の後で 2 つの DLA に分割し、後半のグラフに最終層と出力ヘッドを含めています。</li>
@@ -252,6 +252,7 @@ AiliaLLM().use { llm -&gt;
       <li>コンテキスト長（2〜8,192）と Prefill の幅（AR、2〜256）は変換時に決定され、実行時には小さいコンテキスト長のみ指定できます。</li>
       <li>画像の解像度は変換時に固定されます（配布モデルは 768×768）。</li>
       <li>E4B は MT6991 のみ対応です。</li>
+      <li><code>libailia_llm_neuron.so</code> と <code>libailia_llm.so</code> は同じビルドのものを使用してください。</li>
       <li>本体と MTP Assistant は同じリリースの組を使用してください。Assistant は本体のマニフェストと埋め込みテーブルのチェックサムを記録しています。</li>
     </ul>
 

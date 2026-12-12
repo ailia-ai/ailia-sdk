@@ -79,7 +79,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
     <h2 id="summary">Platform Comparison</h2>
 
-    <p>Results for each platform, using the with-MTP values. TPS is the decode throughput (1,000 generated tokens) and PPS (2048) is the prefill throughput with 2,048 input tokens. CPU runs with llama.cpp and NPU runs the ailia LLM Neuron Adapter model. See each platform's section for the detailed test conditions. For QNN results, see the <a href="mtp-bench.html#summary">ailia LLM MTP Benchmark</a>.</p>
+    <p>Results for each platform, using the with-MTP values. TPS is the decode throughput (1,000 generated tokens) and PPS (2048) is the prefill throughput with 2,048 input tokens. CPU runs with llama.cpp and NPU runs the ailia LLM Neuron Adapter model. See each platform's section for the detailed test conditions. For QNN results, see the <a href="mtp-bench.html">ailia LLM MTP Benchmark</a>.</p>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Device</th><th>Model</th><th>Precision</th><th>TPS (tokens/s)</th><th>PPS (2048) (tokens/s)</th></tr>
@@ -95,7 +95,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <h3>Test Conditions</h3>
     <ul>
       <li><strong>Device</strong>: OPPO CPH2651 (MT6991), Android 16 (<code>CPH2651_16.0.1.304(EX01)</code>).</li>
-      <li><strong>Runtime</strong>: ailia LLM 1.6.0 (Android arm64 Release build, API 34, OpenMP disabled). The NPU runs with the Android Neuron Adapter from MediaTek Express SDK 8.0.8 (built with NDK 28.2.13676358), and the CPU runs with llama.cpp (built with NDK 27.2.12479018, <code>libggml-cpu-android_armv9.0_1.so</code>). The NPU was measured on 2026-12-12 and the CPU on 2026-12-10.</li>
+      <li><strong>Runtime</strong>: ailia LLM 1.6.0. The NPU runs with the Android Neuron Adapter from MediaTek Express SDK 8.0.8, and the CPU runs with llama.cpp. The NPU was measured on 2026-12-12 and the CPU on 2026-12-10.</li>
       <li><strong>Models</strong>: The NPU uses the v1.6.0 Int16 packages compiled with Neuron Adapter SDK 8.0.10: the Int16 text model (context length 8192, AR-256 prefill / AR-4 MTP verification / AR-1 decode, with the weights shared by the three graphs), the MTP assistant compiled for that package, and the 768×768 image and audio encoder. AR-1, AR-4 and AR-256 are loaded when the model is opened. The CPU uses GGUF files: QAT Q4_0 for the main model, Q4_0 for the MTP assistant and BF16 for the image and audio projector.</li>
       <li><strong>MTP</strong>: "With MTP" opens the assistant (draft length 3).</li>
       <li><strong>Method</strong>: Greedy (temperature 0, top-k 1, top-p 1, seed 1234), 4 threads, KV context 8192. For both CPU and NPU, each workload runs without MTP → with → with → without, each in a new process with a pause of at least 20 seconds between trials. Values are the median of two trials.</li>
@@ -126,12 +126,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <p>With MTP, text decode runs at 17.80 tokens/s on the CPU and 15.61 tokens/s on the NPU. Text TTFT is also shorter on the CPU: 1.52 s on the CPU and 1.98 s on the NPU. For image and audio input, the NPU (with MTP) TTFT is 1/27.0 (image) and 1/8.9 (audio) of the CPU (without MTP). With MTP, NPU decode became 1.22x for text, 1.44x for image input and 2.05x for audio input. Generating 100 tokens after a 1,000-token input became 1.18x.</p>
     <figure class="bench-figure">
-      <img src="../../llm/benchmark/neuron_text_tps_mt6991.png" alt="MT6991 (E2B) decode throughput (1000 generated tokens, CPU / NPU, without / with MTP)" loading="lazy">
-      <figcaption>MT6991 (E2B) decode throughput (1000 generated tokens, CPU / NPU, without / with MTP)</figcaption>
+      <img src="../../llm/benchmark/neuron_text_tps_mt6991.png" alt="MT6991 (E2B) decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)" loading="lazy">
+      <figcaption>MT6991 (E2B) decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)</figcaption>
     </figure>
     <figure class="bench-figure">
-      <img src="../../llm/benchmark/neuron_text_tps_by_output_mt6991.png" alt="MT6991 (E2B) per-token decode throughput (1000 generated tokens, CPU / NPU, without / with MTP)" loading="lazy">
-      <figcaption>MT6991 (E2B) per-token decode throughput (1000 generated tokens, CPU / NPU, without / with MTP)</figcaption>
+      <img src="../../llm/benchmark/neuron_text_tps_by_output_mt6991.png" alt="MT6991 (E2B) per-token decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)" loading="lazy">
+      <figcaption>MT6991 (E2B) per-token decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/neuron_text_ttft_mt6991.png" alt="MT6991 (E2B) TTFT for text input (81 input tokens)" loading="lazy">
@@ -158,7 +158,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td class="num">2,048</td><td class="num">21.52</td><td class="num">20.75</td><td class="num">447.38</td><td class="num">464.58</td></tr>
     </table>
     </div>
-    <p>With 2,048 input tokens and MTP enabled, NPU prefill is 22.39x the CPU. CPU prefill slows down as the input grows. The NPU prefills in 256-token batches (AR-256), so inputs of up to 256 tokens take about the same time and PPS rises with longer inputs.</p>
+    <p>With 2,048 input tokens and MTP enabled, NPU prefill is 22.39x the CPU. CPU prefill slows down as the input grows. The NPU prefills in 256-token batches (AR-256), so without MTP, inputs of up to 256 tokens take about the same time and PPS rises with longer inputs. With MTP, PPS for 64- and 128-token inputs is lower than without MTP.</p>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/neuron_pps_mt6991.png" alt="MT6991 (E2B) prefill throughput (2,048 input tokens)" loading="lazy">
       <figcaption>MT6991 (E2B) prefill throughput (2,048 input tokens)</figcaption>
@@ -214,12 +214,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <p>With MTP, text decode runs at 10.57 tokens/s on the CPU and 8.24 tokens/s on the NPU. Text TTFT is also shorter on the CPU: 2.58 s on the CPU and 2.99 s on the NPU. For image and audio input, the NPU (with MTP) TTFT is 1/19.0 (image) and 1/7.3 (audio) of the CPU (without MTP). With MTP, NPU decode became 1.50x for text, 1.62x for image input and 2.41x for audio input. Generating 100 tokens after a 1,000-token input became 1.54x.</p>
     <figure class="bench-figure">
-      <img src="../../llm/benchmark/neuron_text_tps_e4b_mt6991.png" alt="MT6991 (E4B) decode throughput (1000 generated tokens, CPU / NPU, without / with MTP)" loading="lazy">
-      <figcaption>MT6991 (E4B) decode throughput (1000 generated tokens, CPU / NPU, without / with MTP)</figcaption>
+      <img src="../../llm/benchmark/neuron_text_tps_e4b_mt6991.png" alt="MT6991 (E4B) decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)" loading="lazy">
+      <figcaption>MT6991 (E4B) decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)</figcaption>
     </figure>
     <figure class="bench-figure">
-      <img src="../../llm/benchmark/neuron_text_tps_by_output_e4b_mt6991.png" alt="MT6991 (E4B) per-token decode throughput (1000 generated tokens, CPU / NPU, without / with MTP)" loading="lazy">
-      <figcaption>MT6991 (E4B) per-token decode throughput (1000 generated tokens, CPU / NPU, without / with MTP)</figcaption>
+      <img src="../../llm/benchmark/neuron_text_tps_by_output_e4b_mt6991.png" alt="MT6991 (E4B) per-token decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)" loading="lazy">
+      <figcaption>MT6991 (E4B) per-token decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/neuron_text_ttft_e4b_mt6991.png" alt="MT6991 (E4B) TTFT for text input (81 input tokens)" loading="lazy">
@@ -246,7 +246,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td class="num">2,048</td><td class="num">16.24</td><td class="num">15.02</td><td class="num">205.82</td><td class="num">208.03</td></tr>
     </table>
     </div>
-    <p>With 2,048 input tokens and MTP enabled, NPU prefill is 13.85x the CPU. CPU prefill slows down as the input grows. The NPU prefills in 256-token batches (AR-256), so inputs of up to 256 tokens take about the same time and PPS rises with longer inputs.</p>
+    <p>With 2,048 input tokens and MTP enabled, NPU prefill is 13.85x the CPU. CPU prefill slows down as the input grows. The NPU prefills in 256-token batches (AR-256), so without MTP, inputs of up to 256 tokens take about the same time and PPS rises with longer inputs. With MTP, PPS for 64- and 128-token inputs is lower than without MTP.</p>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/neuron_pps_e4b_mt6991.png" alt="MT6991 (E4B) prefill throughput (2,048 input tokens)" loading="lazy">
       <figcaption>MT6991 (E4B) prefill throughput (2,048 input tokens)</figcaption>
