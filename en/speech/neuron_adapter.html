@@ -93,7 +93,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <li>Android ARM64 (MT6991, verified on an OPPO CPH2651)</li>
       <li>Linux ARM64 (MediaTek BSPs such as Genio 520 / MT8371)</li>
     </ul>
-    <p>The MT6991 and Genio 520 models are both compiled with Neuron Adapter SDK 8.0.10. Use the Android Neuron Adapter from MediaTek Express SDK 8.0.8 on MT6991 and the Neuron Adapter 8 runtime in the Genio BSP on Genio 520. The device's Neuron Adapter must support the DLA loading extension (<code>com.mediatek.compiled_network</code>) and have access to <code>/dev/dma_heap/system</code>. Each SoC has its own Neuron package; models for other SoCs cannot be reused.</p>
+    <p>The MT6991 and Genio 520 models are both compiled with Neuron Adapter SDK 8.0.10. Both require a Neuron Adapter 8 runtime. Use the Neuron Adapter installed on the device on MT6991 and the Neuron Adapter 8 runtime in the Genio BSP on Genio 520. The device's Neuron Adapter must support the DLA loading extension (<code>com.mediatek.compiled_network</code>) and have access to <code>/dev/dma_heap/system</code>. Each SoC has its own Neuron package; models for other SoCs cannot be reused.</p>
 
     <h2>Supported Models</h2>
     <p>Six models are supported: <strong>Whisper Tiny / Base / Small / Medium / Large V3 / Large V3 Turbo</strong>. All are quantized to Int16, and the same models are available for both MT6991 and Genio 520.</p>
@@ -125,10 +125,18 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <h2>Project Setup</h2>
     <h3>Android</h3>
     <p>Place <code>libailia_speech_neuron.so</code> next to <code>libailia_speech.so</code> and the usual ailia libraries (for example in <code>jniLibs/arm64-v8a/</code>). The plug-in is loaded when a <code>.neuron</code> is opened. ONNX models work as usual without the plug-in.</p>
-    <p>The plug-in resolves <code>libneuronusdk_adapter.so</code>, <code>libneuronusdk_adapter.9.mtk.so</code> or <code>libneuronusdk_adapter.mtk.so</code> through the Android loader. On MT6991, use the Android Adapter from MediaTek Express SDK 8.0.8 and place its arm64 <code>libneuronusdk_adapter.mtk.so</code> in the app's native library directory. When running the sample from an ADB shell and the device adapter is not visible, place the Neuron Adapter SDK's <code>usdk/lib64/libneuronusdk_adapter.so</code> next to the sample.</p>
+    <p>The app uses the Neuron Adapter installed on the device, so it does not need to bundle one. The plug-in resolves <code>libneuronusdk_adapter.8.mtk.so</code> and then <code>libneuronusdk_adapter.mtk.so</code> through the Android loader. The released models require Neuron Adapter 8, which MT6991 provides as <code>libneuronusdk_adapter.mtk.so</code>.</p>
+    <p>Apps targeting API level 31 or later add the following inside <code>&lt;application&gt;</code> in <code>AndroidManifest.xml</code>. Devices expose different names, so both entries use <code>android:required="false"</code>. On devices where neither is available, use the ONNX models.</p>
+    <pre><code class="language-xml">&lt;uses-native-library
+    android:name="libneuronusdk_adapter.8.mtk.so"
+    android:required="false" /&gt;
+&lt;uses-native-library
+    android:name="libneuronusdk_adapter.mtk.so"
+    android:required="false" /&gt;</code></pre>
+    <p>When running the sample from an ADB shell and the device adapter is not visible, place a compatible Neuron Adapter SDK <code>libneuronusdk_adapter.so</code> next to the sample.</p>
     <p>A <code>.neuron</code> file cannot be opened from a path inside assets. Copy or download it to the app's private storage on first launch and pass that real file path to the API.</p>
     <h3>Linux ARM64</h3>
-    <p>Place the Linux build of <code>libailia_speech_neuron.so</code> next to <code>libailia_speech.so</code>. Make the Linux BSP's <code>libneuron_adapter.so</code> (including major versions 8, 9 and 10), or the Genio Ubuntu names <code>libneuronusdk_adapter.mtk.so</code> and <code>libneuronusdk_adapter.mtk.so.8</code>, visible to the dynamic loader.</p>
+    <p>Place the Linux build of <code>libailia_speech_neuron.so</code> next to <code>libailia_speech.so</code>. Make the Linux BSP's <code>libneuron_adapter.so.8</code>, or the Genio Ubuntu name <code>libneuronusdk_adapter.mtk.so.8</code>, visible to the loader. The plug-in also tries the unversioned names <code>libneuron_adapter.so</code> and <code>libneuronusdk_adapter.mtk.so</code>, and uses them only when they report major version 8.</p>
     <p>To use a plug-in from another location, set the <code>AILIA_SPEECH_NEURON_PLUGIN_PATH</code> environment variable to the file.</p>
 
     <h3>Running the Sample</h3>

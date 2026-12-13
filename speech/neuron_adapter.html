@@ -93,7 +93,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <li>Android ARM64（MT6991。OPPO CPH2651 で動作を確認しています）</li>
       <li>Linux ARM64（Genio 520 / MT8371 などの MediaTek BSP）</li>
     </ul>
-    <p>MT6991 用と Genio 520 用のモデルは、いずれも Neuron Adapter SDK 8.0.10 で変換しています。MT6991 では MediaTek Express SDK 8.0.8 の Android 用 Neuron Adapter、Genio 520 では Genio BSP の Neuron Adapter 8 ランタイムを使用してください。端末の Neuron Adapter は、DLA の読み込み拡張（<code>com.mediatek.compiled_network</code>）に対応し、<code>/dev/dma_heap/system</code> にアクセスできる必要があります。Neuron パッケージは SoC ごとに別ファイルになります。異なる SoC 向けのモデルは流用できません。</p>
+    <p>MT6991 用と Genio 520 用のモデルは、いずれも Neuron Adapter SDK 8.0.10 で変換しています。いずれも Neuron Adapter 8 系のランタイムが必要です。MT6991 では端末に搭載された Neuron Adapter、Genio 520 では Genio BSP の Neuron Adapter 8 ランタイムを使用してください。端末の Neuron Adapter は、DLA の読み込み拡張（<code>com.mediatek.compiled_network</code>）に対応し、<code>/dev/dma_heap/system</code> にアクセスできる必要があります。Neuron パッケージは SoC ごとに別ファイルになります。異なる SoC 向けのモデルは流用できません。</p>
 
     <h2>対応モデル</h2>
     <p><strong>Whisper Tiny / Base / Small / Medium / Large V3 / Large V3 Turbo</strong> の 6 モデルに対応しています。いずれも Int16 に量子化したモデルで、MT6991 と Genio 520 の両方で同じモデルを利用できます。</p>
@@ -125,10 +125,18 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <h2>プロジェクト設定</h2>
     <h3>Android</h3>
     <p><code>libailia_speech_neuron.so</code> を <code>libailia_speech.so</code> と通常の ailia のライブラリと同じ場所（<code>jniLibs/arm64-v8a/</code> など）に配置します。<code>.neuron</code> を開いた時点でプラグインが読み込まれます。プラグインがなくても、ONNX のモデルは通常どおり使用できます。</p>
-    <p>プラグインは Android のローダー経由で <code>libneuronusdk_adapter.so</code>、<code>libneuronusdk_adapter.9.mtk.so</code>、<code>libneuronusdk_adapter.mtk.so</code> を参照します。MT6991 では MediaTek Express SDK 8.0.8 の Android 用 Adapter を使用し、arm64 版の <code>libneuronusdk_adapter.mtk.so</code> をアプリのネイティブライブラリのディレクトリに配置してください。ADB シェルからサンプルを実行する場合で端末の Adapter が見えないときは、Neuron Adapter SDK の <code>usdk/lib64/libneuronusdk_adapter.so</code> をサンプルと同じ場所に置いてください。</p>
+    <p>Neuron Adapter は端末に搭載されたものを使用するため、アプリに同梱する必要はありません。プラグインは Android のローダー経由で <code>libneuronusdk_adapter.8.mtk.so</code>、<code>libneuronusdk_adapter.mtk.so</code> の順に Neuron Adapter を参照します。配布モデルには Neuron Adapter 8 系が必要で、MT6991 では <code>libneuronusdk_adapter.mtk.so</code> を使用します。</p>
+    <p>API レベル 31 以降を対象とするアプリでは、<code>AndroidManifest.xml</code> の <code>&lt;application&gt;</code> 内に下記を追加します。端末によって公開されている名前が異なるため、どちらも <code>android:required="false"</code> とします。どちらも利用できない端末では、ONNX のモデルを使用してください。</p>
+    <pre><code class="language-xml">&lt;uses-native-library
+    android:name="libneuronusdk_adapter.8.mtk.so"
+    android:required="false" /&gt;
+&lt;uses-native-library
+    android:name="libneuronusdk_adapter.mtk.so"
+    android:required="false" /&gt;</code></pre>
+    <p>ADB シェルからサンプルを実行する場合で端末の Adapter が見えないときは、互換性のある Neuron Adapter SDK の <code>libneuronusdk_adapter.so</code> をサンプルと同じ場所に置いてください。</p>
     <p><code>.neuron</code> は assets 内のパスを直接指定できません。初回起動時にアプリのプライベートストレージへコピーするかダウンロードし、その実ファイルパスを API に渡してください。</p>
     <h3>Linux ARM64</h3>
-    <p>Linux 版の <code>libailia_speech_neuron.so</code> を <code>libailia_speech.so</code> と同じ場所に配置します。Neuron Adapter は Linux BSP が提供する <code>libneuron_adapter.so</code>（メジャーバージョン 8・9・10 を含む）、または Genio の Ubuntu で使われる <code>libneuronusdk_adapter.mtk.so</code>、<code>libneuronusdk_adapter.mtk.so.8</code> のいずれかをローダーから参照できるようにします。</p>
+    <p>Linux 版の <code>libailia_speech_neuron.so</code> を <code>libailia_speech.so</code> と同じ場所に配置します。Neuron Adapter は Linux BSP が提供する <code>libneuron_adapter.so.8</code>、または Genio の Ubuntu で使われる <code>libneuronusdk_adapter.mtk.so.8</code> をローダーから参照できるようにします。末尾の <code>.8</code> がない <code>libneuron_adapter.so</code>、<code>libneuronusdk_adapter.mtk.so</code> も探索しますが、メジャーバージョン 8 の場合のみ使用します。</p>
     <p>別の場所にあるプラグインを使用する場合は、環境変数 <code>AILIA_SPEECH_NEURON_PLUGIN_PATH</code> でファイルを指定できます。</p>
 
     <h3>サンプルの実行</h3>

@@ -95,7 +95,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <li>Android ARM64 (MT6991, verified on an OPPO CPH2651)</li>
       <li>Linux ARM64 (MediaTek BSPs such as Genio 520 / MT8371)</li>
     </ul>
-    <p>The MT6991 and Genio 520 models are both compiled with Neuron Adapter SDK 8.0.10. On MT6991 (Android), bundle the Android Neuron Adapter from MediaTek Express SDK 8.0.8 with the app (see <a href="#android">Android</a>). On Genio 520, use the Neuron Adapter 8 runtime in the Genio BSP. The device's Neuron Adapter must support the DLA loading extension (<code>com.mediatek.compiled_network</code>) and DMA-BUF (<code>/dev/dma_heap/system</code>).</p>
+    <p>The MT6991 and Genio 520 models are both compiled with Neuron Adapter SDK 8.0.10. Both require a Neuron Adapter 8 runtime. On MT6991 (Android), use the Neuron Adapter installed on the device (see <a href="#android">Android</a>). On Genio 520, use the Neuron Adapter 8 runtime in the Genio BSP. The device's Neuron Adapter must support the DLA loading extension (<code>com.mediatek.compiled_network</code>) and DMA-BUF (<code>/dev/dma_heap/system</code>).</p>
 
     <h2>Supported Models</h2>
     <p><strong>Gemma 4 E2B</strong> and <strong>Gemma 4 E4B</strong> are supported, each with text, image and audio input. The available models depend on the SoC.</p>
@@ -143,11 +143,18 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
     <h3 id="android">Android</h3>
     <p>Place <code>libailia_llm_neuron.so</code> next to <code>libailia_llm.so</code>, together with the bundled GGML / llama.cpp shared libraries and CPU variants. The ailia LLM 1.6.0 AAR includes <code>libailia_llm_neuron.so</code>.</p>
-    <p>The plug-in resolves the Neuron Adapter as <code>libneuronusdk_adapter.so</code>, <code>libneuronusdk_adapter.10.mtk.so</code>, <code>libneuronusdk_adapter.9.mtk.so</code> or <code>libneuronusdk_adapter.mtk.so</code>, in that order, through the Android loader. The MT6991 released models were tested with the Android Adapter from MediaTek Express SDK 8.0.8. Place its arm64 <code>libneuronusdk_adapter.mtk.so</code> as <code>libneuronusdk_adapter.so</code> in the app's native library directory (such as <code>jniLibs/arm64-v8a/</code>). When running the sample from an ADB shell, place the same file next to the sample.</p>
+    <p>The app uses the Neuron Adapter installed on the device, so it does not need to bundle one. The plug-in resolves <code>libneuronusdk_adapter.8.mtk.so</code> and then <code>libneuronusdk_adapter.mtk.so</code> through the Android loader. The released models require Neuron Adapter 8, which MT6991 provides as <code>libneuronusdk_adapter.mtk.so</code>.</p>
+    <p>Apps targeting API level 31 or later add the following inside <code>&lt;application&gt;</code> in <code>app/src/main/AndroidManifest.xml</code>. The ailia LLM AAR and Flutter plug-in add these entries through manifest merging. Devices expose different names, so both entries use <code>android:required="false"</code>.</p>
+    <pre><code class="language-xml">&lt;uses-native-library
+    android:name="libneuronusdk_adapter.8.mtk.so"
+    android:required="false" /&gt;
+&lt;uses-native-library
+    android:name="libneuronusdk_adapter.mtk.so"
+    android:required="false" /&gt;</code></pre>
     <p>A <code>.neuron</code> file cannot be opened from a path inside assets. Copy or download it to the app's private storage and pass that real file path to the API.</p>
 
     <h3>Linux ARM64</h3>
-    <p>Deploy <code>libailia_llm_neuron.so</code> with <code>libailia_llm.so</code> and the GGML / llama.cpp libraries from the same build. Make the Linux BSP's <code>libneuron_adapter.so</code> (including major versions 8, 9 and 10), or the Genio Ubuntu names <code>libneuronusdk_adapter.mtk.so</code> and <code>libneuronusdk_adapter.mtk.so.8</code>, visible to the loader. The runtime reads the SoC name from the device tree or <code>/sys/devices/soc0/soc_id</code>.</p>
+    <p>Deploy <code>libailia_llm_neuron.so</code> with <code>libailia_llm.so</code> and the GGML / llama.cpp libraries from the same build. Make the Linux BSP's <code>libneuron_adapter.so.8</code>, or the Genio Ubuntu name <code>libneuronusdk_adapter.mtk.so.8</code>, visible to the loader. The plug-in also tries the unversioned names <code>libneuron_adapter.so</code> and <code>libneuronusdk_adapter.mtk.so</code>, and uses them only when they report major version 8. The runtime reads the SoC name from the device tree or <code>/sys/devices/soc0/soc_id</code>.</p>
     <pre><code class="language-bash">export LD_LIBRARY_PATH=".${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 model_dir=/path/to/models
 stem=gemma4-e2b-mt8371-int16
