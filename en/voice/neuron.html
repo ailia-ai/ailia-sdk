@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-5Q579RMM');</script>
+<!-- End Google Tag Manager -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ailia Voice NPU (Neuron Adapter) Guide</title>
+  <meta name="description" content="How to run Qwen3-TTS and GPT-SoVITS V2 Pro speech synthesis on the NPU of MediaTek SoCs using the Neuron Adapter backend of ailia Voice.">
+  <link rel="canonical" href="https://docs.ailia.ai/en/voice/neuron.html">
+  <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/voice/neuron.html">
+  <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/voice/neuron.html">
+  <link rel="alternate" hreflang="x-default" href="https://docs.ailia.ai/en/voice/neuron.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ja_JP">
+  <meta property="og:site_name" content="ailia Documentation">
+  <meta property="og:url" content="https://docs.ailia.ai/en/voice/neuron.html">
+  <meta property="og:title" content="ailia Voice NPU (Neuron Adapter) Guide">
+  <meta property="og:description" content="How to run Qwen3-TTS and GPT-SoVITS V2 Pro speech synthesis on the NPU of MediaTek SoCs using the Neuron Adapter backend of ailia Voice.">
+  <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ailia Voice NPU (Neuron Adapter) Guide">
+  <meta name="twitter:description" content="How to run Qwen3-TTS and GPT-SoVITS V2 Pro speech synthesis on the NPU of MediaTek SoCs using the Neuron Adapter backend of ailia Voice.">
+  <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <link rel="icon" type="image/png" href="../../favicon.png">
+  <link rel="stylesheet" href="../../css/common.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+  <style>
+    .arch-diagram { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 24px 0; }
+    .arch-box { background: var(--white); border: 1px solid var(--border); border-radius: 8px; padding: 10px 20px; text-align: center; min-width: 260px; max-width: 480px; }
+    .arch-box .arch-name { font-weight: 600; color: var(--primary); }
+    .arch-box .arch-desc { font-size: 13px; color: var(--text-light); }
+    .arch-arrow { color: var(--text-light); font-size: 18px; line-height: 1; }
+    .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
+    .table-wrap { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <a href="https://docs.ailia.ai/en/" class="logo-icon"><img src="../../ailia_logo.png" alt="ailia"></a>
+        <a href="./" class="logo-text">ailia Voice Docs</a>
+      </div>
+      <button class="menu-toggle" aria-label="Open menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+      <div class="header-links">
+        <a href="../">Top</a>
+        <a href="../sdk/">SDK</a>
+        <a href="../tflite/">TFLite</a>
+        <a href="../llm/">LLM</a>
+        <a href="../speech/">Speech</a>
+        <a href="../voice/">Voice</a>
+        <a href="../tokenizer/">Tokenizer</a>
+        <a href="../tracker/">Tracker</a>
+        <a href="../js/">JS</a>
+        <a href="../mp/">MP</a>
+        <a href="../../voice/neuron.html" hreflang="ja" lang="ja">JA</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>ailia Voice NPU (Neuron Adapter) Guide</h1>
+    <p>How to run Qwen3-TTS and GPT-SoVITS V2 Pro speech synthesis on the NPU of MediaTek SoCs using the Neuron Adapter backend of ailia Voice.</p>
+  </section>
+
+  <div class="guide-content">
+    <h2>Overview</h2>
+    <p>ailia Voice 1.7.0 and later support speech synthesis on the NPU of MediaTek SoCs through the MediaTek Neuron Adapter. The supported models are <strong>Qwen3-TTS Base 0.6B</strong> and <strong>GPT-SoVITS V2 Pro</strong>. Using the NPU, speech can be synthesized faster and with lower power consumption than on the CPU.</p>
+    <p>ailia Voice uses files in which the compute-heavy parts of each model are converted to SoC-specific Neuron packages (<code>.neuron</code>). As with <a href="qnn.html">QNN Models</a>, some models, such as the reference audio processing, run as ONNX on the CPU, so a model is opened with a combination of <code>.neuron</code> and ONNX files.</p>
+    <div class="arch-diagram">
+      <div class="arch-box"><div class="arch-name">Neuron package (.neuron) + ONNX</div><div class="arch-desc">SoC-specific DLA and ONNX models run on the CPU</div></div>
+      <div class="arch-arrow">↓</div>
+      <div class="arch-box"><div class="arch-name">ailia Voice</div><div class="arch-desc">A .neuron or ONNX file is passed for each component when opening the model</div></div>
+      <div class="arch-arrow">↓</div>
+      <div class="arch-box"><div class="arch-name">MediaTek NPU</div><div class="arch-desc">The ailia_voice_neuron plug-in runs the .neuron files with the Neuron Adapter</div></div>
+    </div>
+    <div class="note">
+      <strong>Note:</strong> Loading Neuron packages (<code>.neuron</code>) is available in ailia Voice 1.7.0 and later.
+    </div>
+
+    <h2>Supported Platforms</h2>
+    <ul>
+      <li>Android ARM64 (MT6991; verified on the OPPO CPH2651)</li>
+      <li>Linux ARM64 (MediaTek BSPs with Neuron Adapter 8)</li>
+    </ul>
+    <p>The distributed models are converted with Neuron Adapter SDK 8.0.10 and require a Neuron Adapter 8 runtime. On MT6991 (Android), the Neuron Adapter installed on the device is used. The device's Neuron Adapter must support the DLA loading extension (<code>com.mediatek.compiled_network</code>) and allow access to <code>/dev/dma_heap/system</code>. Neuron packages are separate files for each SoC. Models for a different SoC cannot be reused.</p>
+
+    <h2>Supported Models</h2>
+    <p>All parts that run on the NPU are quantized to INT16. The GPT-SoVITS V2 Pro Neuron packages are created from the standard (non-distilled) model.</p>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Model</th><th>Runs on the NPU (.neuron)</th><th>Runs on the CPU (ONNX)</th></tr>
+      <tr><td>Qwen3-TTS Base 0.6B</td><td>Prompt, Codec Embedding, Talker, Code Predictor, Window Decoder</td><td>Reference audio Encoder</td></tr>
+      <tr><td>GPT-SoVITS V2 Pro</td><td>T2S Decoder (<code>t2s_fsdec</code>), VITS (GE version, <code>vits_ge</code>)</td><td>T2S Encoder, CNHubert, SV</td></tr>
+    </table>
+    </div>
+
+    <h3>Downloading Models</h3>
+    <p>Converted Neuron packages can be downloaded below. File names are <code>&lt;model&gt;_&lt;soc&gt;_int16.neuron</code>. The parts that run as ONNX use the same files as the regular ONNX version (those fetched by <code>onnx/download_models.sh</code> and <code>onnx/download_models_qwen3tts.sh</code> in the SDK).</p>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Model</th><th>File (mt6991)</th><th>Size</th></tr>
+      <tr><td rowspan="5">Qwen3-TTS Base 0.6B</td><td><a href="https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/neuron_adapter/v1.7.0/qwen3_tts_prompt_0.6B_mt6991_int16.neuron">qwen3_tts_prompt_0.6B_mt6991_int16.neuron</a></td><td class="num">628.7 MB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/neuron_adapter/v1.7.0/qwen3_tts_codec_embedding_0.6B_mt6991_int16.neuron">qwen3_tts_codec_embedding_0.6B_mt6991_int16.neuron</a></td><td class="num">69.2 MB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/neuron_adapter/v1.7.0/qwen3_tts_talker_0.6B_static_mt6991_int16.neuron">qwen3_tts_talker_0.6B_static_mt6991_int16.neuron</a></td><td class="num">458.0 MB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/neuron_adapter/v1.7.0/qwen3_tts_code_predictor_0.6B_mt6991_int16.neuron">qwen3_tts_code_predictor_0.6B_mt6991_int16.neuron</a></td><td class="num">251.2 MB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/neuron_adapter/v1.7.0/qwen3_tts_decoder_window_0.6B_mt6991_int16.neuron">qwen3_tts_decoder_window_0.6B_mt6991_int16.neuron</a></td><td class="num">241.2 MB</td></tr>
+      <tr><td rowspan="2">GPT-SoVITS V2 Pro</td><td><a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/neuron_adapter/v1.7.0/t2s_fsdec_mt6991_int16.neuron">t2s_fsdec_mt6991_int16.neuron</a></td><td class="num">106.3 MB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/neuron_adapter/v1.7.0/vits_ge_mt6991_int16.neuron">vits_ge_mt6991_int16.neuron</a></td><td class="num">127.8 MB</td></tr>
+    </table>
+    </div>
+    <p>All files are for ailia Voice 1.7.0.</p>
+    <div class="note">
+      <strong>Other SoCs:</strong> Model files are currently published for MT6991. For conversion for other SoCs, contact <a href="https://ailia.ai/">ailia</a> with the target SoC (the name returned by the <code>ailiaVoiceGetModelName</code> API).
+    </div>
+
+    <h2>Project Setup</h2>
+    <h3>Android</h3>
+    <p>Place <code>libailia_voice_neuron.so</code> in the same location as <code>libailia_voice.so</code> and the regular ailia libraries (e.g. <code>jniLibs/arm64-v8a/</code>). The Unity and Flutter packages include it. The plug-in is loaded when a <code>.neuron</code> file is opened. ONNX models work as usual without the plug-in.</p>
+    <p>The Neuron Adapter installed on the device is used, so it does not need to be bundled with the app. The plug-in looks up the Neuron Adapter through the Android loader in the order <code>libneuronusdk_adapter.8.mtk.so</code>, then <code>libneuronusdk_adapter.mtk.so</code>. The distributed models require Neuron Adapter 8; MT6991 uses <code>libneuronusdk_adapter.mtk.so</code>.</p>
+    <p>For apps targeting API level 31 or higher, add the following inside <code>&lt;application&gt;</code> in <code>AndroidManifest.xml</code>. The exposed name differs between devices, so set <code>android:required="false"</code> for both. The Flutter plug-in adds them automatically through manifest merging. On devices where neither is available, use the ONNX models.</p>
+    <pre><code class="language-xml">&lt;uses-native-library
+    android:name="libneuronusdk_adapter.8.mtk.so"
+    android:required="false" /&gt;
+&lt;uses-native-library
+    android:name="libneuronusdk_adapter.mtk.so"
+    android:required="false" /&gt;</code></pre>
+    <p>When running a sample from the ADB shell, do not include <code>/vendor/lib64</code> in <code>LD_LIBRARY_PATH</code>. The vendor <code>libbinder.so</code> would be loaded and the device's Neuron Adapter would fail to load.</p>
+    <p><code>.neuron</code> files cannot be opened directly from assets. Copy or download them to the app's private storage on first launch and pass the real file paths to the API.</p>
+    <h3>Linux ARM64</h3>
+    <p>Place the Linux <code>libailia_voice_neuron.so</code> in the same location as <code>libailia_voice.so</code> and install Neuron Adapter 8. The plug-in looks for <code>libneuron_adapter.so.8</code>, then <code>libneuron_adapter.so</code>, and uses a library only if its major version is 8. To use a Neuron Adapter in a nonstandard location, specify it with the <code>AILIA_VOICE_NEURON_LIBRARY_PATH</code> environment variable.</p>
+
+    <h3>Running the Samples</h3>
+    <p>On Linux ARM64, <code>verify_voice_neuron</code> in <code>cpp/prebuilt/linux/arm64-v8a</code> of the SDK checks GPT-SoVITS V2 Pro synthesis. <code>ONNX</code> is the ONNX model folder, <code>PACKAGES</code> the <code>.neuron</code> folder, <code>REF</code> the reference audio (<code>reference_audio_girl.wav</code>) and <code>DICT</code> the Open JTalk dictionary folder.</p>
+    <pre><code class="language-bash">./verify_voice_neuron gpt-sovits "$ONNX" "$PACKAGES/vits_ge_mt6991_int16.neuron" \
+  "$REF" "$DICT" output.wav 'こんにちは。' \
+  "$PACKAGES/t2s_fsdec_mt6991_int16.neuron"</code></pre>
+    <p>In Python, <code>python/example_neuron.py</code> in the SDK checks synthesis with both models (e.g. <code>python3 example_neuron.py gpt-sovits models packages reference_audio_girl.wav --dictionary open_jtalk_dic_utf_8-1.11</code>).</p>
+
+    <h2>Code Sample: Getting the SoC Name and Opening Models</h2>
+    <p><code>ailiaVoiceGetModelName</code> returns the SoC name used in the distributed file names (e.g. <code>mt6991</code>). It can be called before opening a model. On non-MediaTek SoCs it returns the SoC name used in QNN file names (e.g. <code>sm7635</code>). The SoC name identifies the device; it does not indicate that a Neuron Adapter runtime or converted models are installed.</p>
+    <p>The model open APIs are the same as for ONNX when using Neuron packages. Pass a <code>.neuron</code> or ONNX path for each argument; the extension selects the backend for that component.</p>
+    <ul>
+      <li><strong>Qwen3-TTS</strong>: Pass <code>.neuron</code> files for Prompt, Codec Embedding, Talker, Code Predictor and Window Decoder, and NULL for the second Talker (<code>talker_1</code>). Use the same reference audio Encoder, <code>vocab.json</code> and <code>merges.txt</code> as the ONNX version. Each of the five components can also be replaced with its ONNX model.</li>
+      <li><strong>GPT-SoVITS V2 Pro</strong>: Pass the shared decoder <code>t2s_fsdec_&lt;soc&gt;_int16.neuron</code> as <code>decoder1</code>, NULL as <code>decoder2</code>, and the GE version <code>vits_ge_&lt;soc&gt;_int16.neuron</code> as <code>vits</code>. Use ONNX for the T2S Encoder, CNHubert and SV. VITS can also be ONNX.</li>
+    </ul>
+    <p>After the model is opened, the APIs for setting the reference audio and synthesizing are the same as with ONNX.</p>
+
+    <h3>C</h3>
+    <pre><code class="language-c">#include "ailia_voice.h"
+#include "ailia_voice_util.h"
+#include &lt;stdio.h&gt;
+
+const char *soc = NULL;
+ailiaVoiceGetModelName(&amp;soc); /* SoC name of the device (e.g. "mt6991"). Owned by the library; do not free */
+
+/* Create one instance per model */
+struct AILIAVoice *gpt = NULL, *qwen3 = NULL;
+ailiaVoiceCreate(&amp;gpt, AILIA_ENVIRONMENT_ID_AUTO, AILIA_MULTITHREAD_AUTO, memory_mode,
+                 AILIA_VOICE_FLAG_NONE, ailiaVoiceUtilGetCallback(), AILIA_VOICE_API_CALLBACK_VERSION);
+ailiaVoiceCreate(&amp;qwen3, AILIA_ENVIRONMENT_ID_AUTO, AILIA_MULTITHREAD_AUTO, memory_mode,
+                 AILIA_VOICE_FLAG_NONE, ailiaVoiceUtilGetCallback(), AILIA_VOICE_API_CALLBACK_VERSION);
+
+/* GPT-SoVITS V2 Pro: shared decoder as decoder1, NULL as decoder2, GE package as vits */
+char fsdec[512], vits[512];
+snprintf(fsdec, sizeof(fsdec), "%s/t2s_fsdec_%s_int16.neuron", model_dir, soc);
+snprintf(vits, sizeof(vits), "%s/vits_ge_%s_int16.neuron", model_dir, soc);
+ailiaVoiceOpenGPTSoVITSV2ProModelFileA(gpt, "t2s_encoder.onnx", fsdec, NULL,
+                                       "cnhubert.onnx", vits, "sv.onnx", NULL, NULL);
+
+/* Qwen3-TTS: ONNX for the reference Encoder, NULL as talker_1 */
+char prompt[512], codec[512], talker[512], predictor[512], decoder[512];
+snprintf(prompt, sizeof(prompt), "%s/qwen3_tts_prompt_0.6B_%s_int16.neuron", model_dir, soc);
+snprintf(codec, sizeof(codec), "%s/qwen3_tts_codec_embedding_0.6B_%s_int16.neuron", model_dir, soc);
+snprintf(talker, sizeof(talker), "%s/qwen3_tts_talker_0.6B_static_%s_int16.neuron", model_dir, soc);
+snprintf(predictor, sizeof(predictor), "%s/qwen3_tts_code_predictor_0.6B_%s_int16.neuron", model_dir, soc);
+snprintf(decoder, sizeof(decoder), "%s/qwen3_tts_decoder_window_0.6B_%s_int16.neuron", model_dir, soc);
+ailiaVoiceOpenQwen3TTSModelFileA(qwen3, "qwen3_tts_encoder_0.6B.onnx", prompt, codec, talker, NULL,
+                                 predictor, decoder, "vocab.json", "merges.txt");</code></pre>
+    <h3>Python</h3>
+    <pre><code class="language-python">import ailia_voice
+
+soc = ailia_voice.AiliaVoiceModel.get_model_name()
+
+# GPT-SoVITS V2 Pro
+gpt = ailia_voice.GPTSoVITSV2Pro()
+gpt.open("t2s_encoder.onnx", f"packages/t2s_fsdec_{soc}_int16.neuron", None,
+         "cnhubert.onnx", f"packages/vits_ge_{soc}_int16.neuron", "sv.onnx")
+
+# Qwen3-TTS (ONNX for the reference Encoder)
+qwen3 = ailia_voice.Qwen3TTS()
+qwen3.open("qwen3_tts_encoder_0.6B.onnx",
+           f"packages/qwen3_tts_prompt_0.6B_{soc}_int16.neuron",
+           f"packages/qwen3_tts_codec_embedding_0.6B_{soc}_int16.neuron",
+           f"packages/qwen3_tts_talker_0.6B_static_{soc}_int16.neuron",
+           f"packages/qwen3_tts_code_predictor_0.6B_{soc}_int16.neuron",
+           f"packages/qwen3_tts_decoder_window_0.6B_{soc}_int16.neuron",
+           "vocab.json", "merges.txt")</code></pre>
+    <h3>Unity (C#)</h3>
+    <pre><code class="language-csharp">using System.IO;
+using UnityEngine;
+using ailiaVoice;
+
+string soc = AiliaVoiceModel.GetModelName();
+string dir = Application.persistentDataPath;
+
+// GPT-SoVITS V2 Pro: null as decoder2
+var gpt = new AiliaVoiceModel();
+gpt.Create(envId, AiliaVoice.AILIA_VOICE_FLAG_NONE);
+gpt.OpenGPTSoVITSV2ProModelFile(
+    Path.Combine(dir, "t2s_encoder.onnx"),
+    Path.Combine(dir, $"t2s_fsdec_{soc}_int16.neuron"), null,
+    Path.Combine(dir, "cnhubert.onnx"),
+    Path.Combine(dir, $"vits_ge_{soc}_int16.neuron"),
+    Path.Combine(dir, "sv.onnx"), null, null);
+
+// Qwen3-TTS: null as talker_1
+var qwen3 = new AiliaVoiceModel();
+qwen3.Create(envId, AiliaVoice.AILIA_VOICE_FLAG_NONE);
+qwen3.OpenQwen3TTSModelFile(
+    Path.Combine(dir, "qwen3_tts_encoder_0.6B.onnx"),
+    Path.Combine(dir, $"qwen3_tts_prompt_0.6B_{soc}_int16.neuron"),
+    Path.Combine(dir, $"qwen3_tts_codec_embedding_0.6B_{soc}_int16.neuron"),
+    Path.Combine(dir, $"qwen3_tts_talker_0.6B_static_{soc}_int16.neuron"), null,
+    Path.Combine(dir, $"qwen3_tts_code_predictor_0.6B_{soc}_int16.neuron"),
+    Path.Combine(dir, $"qwen3_tts_decoder_window_0.6B_{soc}_int16.neuron"),
+    Path.Combine(dir, "vocab.json"), Path.Combine(dir, "merges.txt"));</code></pre>
+    <h3>Flutter</h3>
+    <pre><code class="language-dart">import 'package:ailia_voice/ailia_voice.dart' as ailia_voice;
+import 'package:ailia_voice/ailia_voice_model.dart';
+
+final soc = AiliaVoiceModel.getModelName();
+
+// GPT-SoVITS V2 Pro: null as decoder2
+final gpt = AiliaVoiceModel();
+gpt.openGPTSoVITSV2ProModel(
+  '$dir/t2s_encoder.onnx',
+  '$dir/t2s_fsdec_${soc}_int16.neuron', null,
+  '$dir/cnhubert.onnx',
+  '$dir/vits_ge_${soc}_int16.neuron',
+  '$dir/sv.onnx', null, null, ailia_voice.AILIA_ENVIRONMENT_ID_AUTO);
+
+// Qwen3-TTS: null as talker1
+final qwen3 = AiliaVoiceModel();
+qwen3.openQwen3TTSModel(
+  '$dir/qwen3_tts_encoder_0.6B.onnx',
+  '$dir/qwen3_tts_prompt_0.6B_${soc}_int16.neuron',
+  '$dir/qwen3_tts_codec_embedding_0.6B_${soc}_int16.neuron',
+  '$dir/qwen3_tts_talker_0.6B_static_${soc}_int16.neuron', null,
+  '$dir/qwen3_tts_code_predictor_0.6B_${soc}_int16.neuron',
+  '$dir/qwen3_tts_decoder_window_0.6B_${soc}_int16.neuron',
+  '$dir/vocab.json', '$dir/merges.txt', ailia_voice.AILIA_ENVIRONMENT_ID_AUTO);</code></pre>
+    <h3>JNI (Kotlin)</h3>
+    <p><code>context</code> is the Android Activity or Application Context.</p>
+    <pre><code class="language-kotlin">val soc = AiliaVoice.getModelName()
+val dir = context.filesDir
+
+// GPT-SoVITS V2 Pro: null as decoder2
+val gpt = AiliaVoice(envId = -1)
+gpt.openGPTSoVITSV2ProModelFile(
+    encoder = "$dir/t2s_encoder.onnx",
+    decoder1 = "$dir/t2s_fsdec_${soc}_int16.neuron",
+    decoder2 = null,
+    ssl = "$dir/cnhubert.onnx",
+    vits = "$dir/vits_ge_${soc}_int16.neuron",
+    sv = "$dir/sv.onnx",
+)
+
+// Qwen3-TTS: talker1 defaults to null
+val qwen3 = AiliaVoice(envId = -1)
+qwen3.openQwen3TTSModelFile(
+    encoder = "$dir/qwen3_tts_encoder_0.6B.onnx",
+    prompt = "$dir/qwen3_tts_prompt_0.6B_${soc}_int16.neuron",
+    codecEmbedding = "$dir/qwen3_tts_codec_embedding_0.6B_${soc}_int16.neuron",
+    talker = "$dir/qwen3_tts_talker_0.6B_static_${soc}_int16.neuron",
+    codePredictor = "$dir/qwen3_tts_code_predictor_0.6B_${soc}_int16.neuron",
+    decoder = "$dir/qwen3_tts_decoder_window_0.6B_${soc}_int16.neuron",
+    vocab = "$dir/vocab.json",
+    merges = "$dir/merges.txt",
+)</code></pre>
+
+    <h3>Saving and restoring reference data</h3>
+    <p>With the GE version of VITS, GPT-SoVITS V2 Pro can save the data created from the reference audio with <code>ailiaVoiceGetReferenceData</code> and restore it with <code>ailiaVoiceSetReferenceData</code>. The saved data uses the same format as the ONNX <code>vits_ge.onnx</code>. CNHubert and SV can be omitted when synthesizing from restored data.</p>
+
+    <h2>Architecture Details</h2>
+    <ul>
+      <li><strong>GPT-SoVITS V2 Pro</strong>: In the T2S Decoder, the prompt-processing graph and the token-by-token decoding graph share one weight buffer (DMA-BUF). The GE version of VITS contains the graphs that create the conditioning from the reference audio and the Text, Features and waveform graphs, all of which run on the NPU.</li>
+      <li><strong>Qwen3-TTS</strong>: The Talker's single-token graph and multi-token graph share the weight buffer. The Prompt and Codec Embedding tables are read through read-only memory mappings of the files.</li>
+    </ul>
+
+    <h2>Benchmark</h2>
+    <p>For measured results on the MT6991, see the <a href="neuron-bench.html">ailia Voice NPU (Neuron Adapter) Benchmark</a>.</p>
+
+    <h2>Limitations</h2>
+    <ul>
+      <li>Neuron packages must be converted for each SoC; files for other SoCs cannot be used.</li>
+      <li>GPT-SoVITS V2 Pro cannot combine Neuron packages with <a href="qnn.html">QNN Models</a>.</li>
+    </ul>
+
+  </div>
+
+  <footer>
+    <p><a href="https://ailia.ai/" target="_blank">ailia Inc.</a></p>
+    <p class="footer-copy">&copy; ailia Inc. All rights reserved.</p>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/c.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/dart.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/csharp.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <script>
+    document.querySelectorAll('.menu-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const links = btn.parentElement.querySelector('.header-links');
+        const isOpen = links.classList.toggle('open');
+        btn.setAttribute('aria-expanded', isOpen);
+      });
+    });
+  </script>
+</body>
+</html>

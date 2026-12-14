@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-5Q579RMM');</script>
+<!-- End Google Tag Manager -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ailia Voice NPU (QNN) Benchmark</title>
+  <meta name="description" content="Measured results for Qwen3-TTS and GPT-SoVITS V2 Pro on the NPU of Qualcomm SoCs using the QNN backend of ailia Voice.">
+  <link rel="canonical" href="https://docs.ailia.ai/en/voice/qnn-bench.html">
+  <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/voice/qnn-bench.html">
+  <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/voice/qnn-bench.html">
+  <link rel="alternate" hreflang="x-default" href="https://docs.ailia.ai/en/voice/qnn-bench.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ja_JP">
+  <meta property="og:site_name" content="ailia Documentation">
+  <meta property="og:url" content="https://docs.ailia.ai/en/voice/qnn-bench.html">
+  <meta property="og:title" content="ailia Voice NPU (QNN) Benchmark">
+  <meta property="og:description" content="Measured results for Qwen3-TTS and GPT-SoVITS V2 Pro on the NPU of Qualcomm SoCs using the QNN backend of ailia Voice.">
+  <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ailia Voice NPU (QNN) Benchmark">
+  <meta name="twitter:description" content="Measured results for Qwen3-TTS and GPT-SoVITS V2 Pro on the NPU of Qualcomm SoCs using the QNN backend of ailia Voice.">
+  <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <link rel="icon" type="image/png" href="../../favicon.png">
+  <link rel="stylesheet" href="../../css/common.css">
+  <style>
+    .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
+    .table-wrap { overflow-x: auto; }
+    .bench-figure { margin: 24px 0; }
+    .bench-figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--white); }
+    .bench-figure figcaption { margin-top: 8px; font-size: 0.9em; color: #666; text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <a href="https://docs.ailia.ai/en/" class="logo-icon"><img src="../../ailia_logo.png" alt="ailia"></a>
+        <a href="./" class="logo-text">ailia Voice Docs</a>
+      </div>
+      <button class="menu-toggle" aria-label="Open menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+      <div class="header-links">
+        <a href="../">Top</a>
+        <a href="../sdk/">SDK</a>
+        <a href="../tflite/">TFLite</a>
+        <a href="../llm/">LLM</a>
+        <a href="../speech/">Speech</a>
+        <a href="../voice/">Voice</a>
+        <a href="../tokenizer/">Tokenizer</a>
+        <a href="../tracker/">Tracker</a>
+        <a href="../js/">JS</a>
+        <a href="../mp/">MP</a>
+        <a href="../../voice/qnn-bench.html" hreflang="ja" lang="ja">JA</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>ailia Voice NPU (QNN) Benchmark</h1>
+    <p>Measured results for Qwen3-TTS and GPT-SoVITS V2 Pro running on the NPU of Qualcomm SoCs with the QNN backend of ailia Voice.</p>
+  </section>
+
+  <div class="guide-content">
+    <p>For how to use the QNN backend, see the <a href="qnn.html">ailia Voice NPU (QNN) Guide</a>.</p>
+    <ul>
+      <li><a href="#android">Android (Snapdragon 7s Gen 3 / SM7635)</a></li>
+      <li><a href="#linux">Linux (QCS9075, reference)</a></li>
+    </ul>
+
+    <h2 id="android">Android</h2>
+
+    <h3>Measurement Conditions</h3>
+    <p>Measured on December 11, 2026 (the GPT-SoVITS V2 Pro NPU result on December 14) on a SHARP SH-M33 (Snapdragon 7s Gen 3 / SM7635, Hexagon v73, Android 17, 8 cores, about 7.3 GiB of memory). NPU values use the ailia Voice 1.7.0 INT16 QNN Models for sm7635 (QAIRT 2.47); CPU values run the ONNX models on the same device with the ailia SDK CPU path (thread count AUTO).</p>
+    <ul>
+      <li>The input is one reference audio (<code>reference_audio_girl.wav</code> with the transcript 「水をマレーシアから買わなくてはならない。」) and three Japanese sentences (short, medium and long).</li>
+      <li>Each sentence and model runs in a separate process: after loading the model and setting the reference audio, one warm-up run and five synthesis runs are performed. Model loading, reference setup and the warm-up are excluded.</li>
+      <li>RTF is the time of Japanese G2P (GPT-SoVITS only) and <code>ailiaVoiceInference</code> divided by the duration of the generated audio. Weighted RTF is the total synthesis time divided by the total audio duration.</li>
+      <li>In the NPU runs, the T2S Encoder, CNHubert and SV (GPT-SoVITS V2 Pro) and the reference audio Encoder (Qwen3-TTS) still run as ONNX on the CPU.</li>
+    </ul>
+
+    <h3>Synthesis Speed</h3>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Model</th><th>Path</th><th>Weighted RTF</th><th>NPU effect</th></tr>
+      <tr><td rowspan="2">GPT-SoVITS V2 Pro (standard)</td><td>CPU (ONNX)</td><td class="num">3.965</td><td rowspan="2" class="num">4.51x faster</td></tr>
+      <tr><td>NPU (QNN)</td><td class="num">0.880</td></tr>
+      <tr><td>GPT-SoVITS V2 Pro (distill small)</td><td>CPU (ONNX)</td><td class="num">2.149</td><td class="num">—</td></tr>
+      <tr><td>GPT-SoVITS V2 Pro (distill tiny)</td><td>CPU (ONNX)</td><td class="num">1.196</td><td class="num">—</td></tr>
+      <tr><td>Qwen3-TTS Base 0.6B</td><td>NPU (QNN)</td><td class="num">3.006</td><td class="num">—</td></tr>
+    </table>
+    </div>
+    <ul>
+      <li>Lower RTF is faster; below 1, speech is synthesized in less time than its duration.</li>
+      <li>The QNN Models are created from the standard model. The distilled models are different trained models, so their speed is shown for reference.</li>
+    </ul>
+    <p>On the NPU, GPT-SoVITS V2 Pro is about 4.5x faster than the same standard model on the CPU and synthesizes in less time than the audio duration (weighted RTF 0.880). On the CPU, even the lightest distill tiny has an RTF of 1.196. Qwen3-TTS has an RTF of 3.006 even on the NPU, taking about three times the audio duration.</p>
+
+    <h3>RTF per Sentence (NPU)</h3>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th rowspan="2">Sentence</th><th colspan="2">GPT-SoVITS V2 Pro</th><th colspan="2">Qwen3-TTS Base 0.6B</th></tr>
+      <tr><th>Audio duration</th><th>Weighted RTF</th><th>Audio duration</th><th>Weighted RTF</th></tr>
+      <tr><td>Short (こんにちは。今日はいい天気ですね。)</td><td class="num">2.56 s</td><td class="num">0.985</td><td class="num">3.04 s</td><td class="num">3.282</td></tr>
+      <tr><td>Medium (こんにちは。今日は新しいAIエンジンであるアイリアSDKを紹介します。)</td><td class="num">5.48 s</td><td class="num">0.893</td><td class="num">6.40 s</td><td class="num">2.982</td></tr>
+      <tr><td>Long (two sentences starting with 音声合成は、テキストから自然な音声を生成する技術です。)</td><td class="num">10.00 s</td><td class="num">0.845</td><td class="num">9.28 s</td><td class="num">2.932</td></tr>
+    </table>
+    </div>
+    <p>For both models, longer sentences have a lower RTF. Qwen3-TTS takes about 12 seconds to load, with a maximum RSS of 2.22 GiB.</p>
+
+    <figure class="bench-figure">
+      <img src="../../voice/benchmark/rtf_sm7635.png" alt="Synthesis RTF of GPT-SoVITS V2 Pro and Qwen3-TTS on SM7635 (CPU / NPU)" loading="lazy">
+      <figcaption>Synthesis RTF on SM7635 (lower is faster)</figcaption>
+    </figure>
+
+    <h2 id="linux">Linux (Reference)</h2>
+
+    <h3>Measurement Conditions</h3>
+    <p>Measured on December 10 and 11, 2026 on an Advantech AIR055 (QCS9075, SoC name qcs9100 in QNN, Hexagon v73, Ubuntu 24.04, 8 cores, 34 GiB of memory). NPU values run INT16 QNN Models converted for qcs9100 with the same calibration as sm7635, using the Linux ARM64 QNN plug-in; CPU values run the ONNX models with <code>ailia_voice</code> 1.5.3 from PyPI. The input and procedure are the same as on Android.</p>
+    <div class="note">
+      <strong>Note:</strong> The Linux ARM64 QNN plug-in and QNN Models for qcs9100 are not currently distributed. GPT-SoVITS V2 Pro was measured with the decoder split into two files, unlike the distributed version.
+    </div>
+
+    <h3>Synthesis Speed</h3>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Model</th><th>Path</th><th>Weighted RTF</th><th>NPU effect</th></tr>
+      <tr><td rowspan="2">GPT-SoVITS V2 Pro (standard)</td><td>CPU (ONNX)</td><td class="num">1.837</td><td rowspan="2" class="num">4.37x faster</td></tr>
+      <tr><td>NPU (QNN)</td><td class="num">0.420</td></tr>
+      <tr><td>GPT-SoVITS V2 Pro (distill small)</td><td>CPU (ONNX)</td><td class="num">1.064</td><td class="num">—</td></tr>
+      <tr><td>GPT-SoVITS V2 Pro (distill tiny)</td><td>CPU (ONNX)</td><td class="num">0.840</td><td class="num">—</td></tr>
+      <tr><td>Qwen3-TTS Base 0.6B</td><td>NPU (QNN)</td><td class="num">0.976</td><td class="num">—</td></tr>
+    </table>
+    </div>
+    <p>On the NPU, GPT-SoVITS V2 Pro is about 4.4x faster than the same standard model on the CPU. Qwen3-TTS has an RTF of 0.976 on the NPU and synthesizes the medium and long sentences in less time than their duration (1.071 for the short sentence).</p>
+
+    <h3>RTF per Sentence (NPU)</h3>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th rowspan="2">Sentence</th><th colspan="2">GPT-SoVITS V2 Pro</th><th colspan="2">Qwen3-TTS Base 0.6B</th></tr>
+      <tr><th>Audio duration</th><th>Weighted RTF</th><th>Audio duration</th><th>Weighted RTF</th></tr>
+      <tr><td>Short (こんにちは。今日はいい天気ですね。)</td><td class="num">about 2.3 s</td><td class="num">0.492</td><td class="num">3.04 s</td><td class="num">1.071</td></tr>
+      <tr><td>Medium (こんにちは。今日は新しいAIエンジンであるアイリアSDKを紹介します。)</td><td class="num">about 5.3 s</td><td class="num">0.421</td><td class="num">6.40 s</td><td class="num">0.971</td></tr>
+      <tr><td>Long (two sentences starting with 音声合成は、テキストから自然な音声を生成する技術です。)</td><td class="num">about 10.4 s</td><td class="num">0.403</td><td class="num">9.28 s</td><td class="num">0.949</td></tr>
+    </table>
+    </div>
+
+    <figure class="bench-figure">
+      <img src="../../voice/benchmark/rtf_qcs9075.png" alt="Synthesis RTF of GPT-SoVITS V2 Pro and Qwen3-TTS on QCS9075 (CPU / NPU)" loading="lazy">
+      <figcaption>Synthesis RTF on QCS9075 (lower is faster)</figcaption>
+    </figure>
+
+  </div>
+
+  <footer>
+    <p><a href="https://ailia.ai/" target="_blank">ailia Inc.</a></p>
+    <p class="footer-copy">&copy; ailia Inc. All rights reserved.</p>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.menu-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const links = btn.parentElement.querySelector('.header-links');
+        const isOpen = links.classList.toggle('open');
+        btn.setAttribute('aria-expanded', isOpen);
+      });
+    });
+  </script>
+</body>
+</html>

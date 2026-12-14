@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-5Q579RMM');</script>
+<!-- End Google Tag Manager -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ailia Voice NPU (Neuron Adapter) Benchmark</title>
+  <meta name="description" content="Measured results for Qwen3-TTS and GPT-SoVITS V2 Pro on the NPU of the MediaTek MT6991 using the Neuron Adapter backend of ailia Voice.">
+  <link rel="canonical" href="https://docs.ailia.ai/en/voice/neuron-bench.html">
+  <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/voice/neuron-bench.html">
+  <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/voice/neuron-bench.html">
+  <link rel="alternate" hreflang="x-default" href="https://docs.ailia.ai/en/voice/neuron-bench.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ja_JP">
+  <meta property="og:site_name" content="ailia Documentation">
+  <meta property="og:url" content="https://docs.ailia.ai/en/voice/neuron-bench.html">
+  <meta property="og:title" content="ailia Voice NPU (Neuron Adapter) Benchmark">
+  <meta property="og:description" content="Measured results for Qwen3-TTS and GPT-SoVITS V2 Pro on the NPU of the MediaTek MT6991 using the Neuron Adapter backend of ailia Voice.">
+  <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ailia Voice NPU (Neuron Adapter) Benchmark">
+  <meta name="twitter:description" content="Measured results for Qwen3-TTS and GPT-SoVITS V2 Pro on the NPU of the MediaTek MT6991 using the Neuron Adapter backend of ailia Voice.">
+  <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <link rel="icon" type="image/png" href="../../favicon.png">
+  <link rel="stylesheet" href="../../css/common.css">
+  <style>
+    .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
+    .table-wrap { overflow-x: auto; }
+    .bench-figure { margin: 24px 0; }
+    .bench-figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--white); }
+    .bench-figure figcaption { margin-top: 8px; font-size: 0.9em; color: #666; text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <a href="https://docs.ailia.ai/en/" class="logo-icon"><img src="../../ailia_logo.png" alt="ailia"></a>
+        <a href="./" class="logo-text">ailia Voice Docs</a>
+      </div>
+      <button class="menu-toggle" aria-label="Open menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+      <div class="header-links">
+        <a href="../">Top</a>
+        <a href="../sdk/">SDK</a>
+        <a href="../tflite/">TFLite</a>
+        <a href="../llm/">LLM</a>
+        <a href="../speech/">Speech</a>
+        <a href="../voice/">Voice</a>
+        <a href="../tokenizer/">Tokenizer</a>
+        <a href="../tracker/">Tracker</a>
+        <a href="../js/">JS</a>
+        <a href="../mp/">MP</a>
+        <a href="../../voice/neuron-bench.html" hreflang="ja" lang="ja">JA</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>ailia Voice NPU (Neuron Adapter) Benchmark</h1>
+    <p>Measured results for Qwen3-TTS and GPT-SoVITS V2 Pro running on the NPU of MediaTek SoCs with the Neuron Adapter backend of ailia Voice.</p>
+  </section>
+
+  <div class="guide-content">
+    <p>For how to use the Neuron Adapter backend, see the <a href="neuron.html">ailia Voice NPU (Neuron Adapter) Guide</a>.</p>
+    <ul>
+      <li><a href="#android">Android (MediaTek MT6991)</a></li>
+    </ul>
+
+    <h2 id="android">Android</h2>
+
+    <h3>Measurement Conditions</h3>
+    <p>Measured on December 13 and 14, 2026 on an OPPO CPH2651 (MediaTek MT6991, Android 16). The seven ailia Voice 1.7.0 INT16 Neuron packages for MT6991 run on the Neuron Adapter installed on the device (8.2.26).</p>
+    <ul>
+      <li>The input is one reference audio (<code>reference_audio_girl.wav</code> with the transcript 「水をマレーシアから買わなくてはならない。」) and three Japanese sentences (short, medium and long).</li>
+      <li>Each sentence and model runs in a separate process: after loading the model and setting the reference audio, one warm-up run and five synthesis runs are performed. Model loading, reference setup and the warm-up are excluded.</li>
+      <li>RTF is the time of Japanese G2P (GPT-SoVITS only) and <code>ailiaVoiceInference</code> divided by the duration of the generated audio. Weighted RTF is the total synthesis time divided by the total audio duration.</li>
+      <li>The input and procedure are the same as in the <a href="qnn-bench.html">QNN benchmark</a>. Synthesis uses the non-streaming C API.</li>
+      <li>The T2S Encoder, CNHubert and SV (GPT-SoVITS V2 Pro) and the reference audio Encoder (Qwen3-TTS) run as ONNX on the CPU (2 threads).</li>
+      <li>The NPU models are compiled with Neuron Adapter SDK 8.0.10.</li>
+    </ul>
+
+    <h3>Synthesis Speed</h3>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Model</th><th>Sentence</th><th>Audio duration</th><th>Weighted RTF (min–max of 5 runs)</th></tr>
+      <tr><td rowspan="4">GPT-SoVITS V2 Pro</td><td>Short (こんにちは。今日はいい天気ですね。)</td><td class="num">2.32 s</td><td class="num">0.515 (0.510–0.522)</td></tr>
+      <tr><td>Medium (こんにちは。今日は新しいAIエンジンであるアイリアSDKを紹介します。)</td><td class="num">6.12 s</td><td class="num">0.423 (0.421–0.426)</td></tr>
+      <tr><td>Long (two sentences starting with 音声合成は、テキストから自然な音声を生成する技術です。)</td><td class="num">9.84 s</td><td class="num">0.407 (0.405–0.411)</td></tr>
+      <tr><td><strong>All</strong></td><td class="num">—</td><td class="num"><strong>0.426</strong></td></tr>
+      <tr><td rowspan="4">Qwen3-TTS Base 0.6B</td><td>Short (こんにちは。今日はいい天気ですね。)</td><td class="num">2.96 s</td><td class="num">1.021 (1.007–1.033)</td></tr>
+      <tr><td>Medium (こんにちは。今日は新しいAIエンジンであるアイリアSDKを紹介します。)</td><td class="num">5.52 s</td><td class="num">1.032 (1.011–1.045)</td></tr>
+      <tr><td>Long (two sentences starting with 音声合成は、テキストから自然な音声を生成する技術です。)</td><td class="num">9.92 s</td><td class="num">1.031 (1.010–1.044)</td></tr>
+      <tr><td><strong>All</strong></td><td class="num">—</td><td class="num"><strong>1.030</strong></td></tr>
+    </table>
+    </div>
+    <ul>
+      <li>Lower RTF is faster; below 1, speech is synthesized in less time than its duration.</li>
+    </ul>
+    <p>GPT-SoVITS V2 Pro has a weighted RTF of 0.426 and synthesizes in less than half the audio duration. Qwen3-TTS has a weighted RTF of 1.030, taking about as long as the audio duration. For reference, the weighted RTF for the same input with <a href="qnn-bench.html">QNN on SM7635</a> is 0.880 for GPT-SoVITS V2 Pro and 3.006 for Qwen3-TTS.</p>
+    <p>Model loading takes about 2.2 seconds for GPT-SoVITS V2 Pro and 13.7–15.0 seconds for Qwen3-TTS. The maximum RSS of Qwen3-TTS is 2.70 GiB.</p>
+
+    <figure class="bench-figure">
+      <img src="../../voice/benchmark/rtf_mt6991.png" alt="Synthesis RTF per sentence of GPT-SoVITS V2 Pro and Qwen3-TTS on MT6991 (NPU)" loading="lazy">
+      <figcaption>Synthesis RTF per sentence on MT6991 (lower is faster)</figcaption>
+    </figure>
+
+  </div>
+
+  <footer>
+    <p><a href="https://ailia.ai/" target="_blank">ailia Inc.</a></p>
+    <p class="footer-copy">&copy; ailia Inc. All rights reserved.</p>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.menu-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const links = btn.parentElement.querySelector('.header-links');
+        const isOpen = links.classList.toggle('open');
+        btn.setAttribute('aria-expanded', isOpen);
+      });
+    });
+  </script>
+</body>
+</html>
