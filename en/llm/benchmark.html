@@ -11,7 +11,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ailia LLM Benchmark</title>
-  <meta name="description" content="Summary of Gemma 4 E2B results measured with ailia LLM on the CPU, GPU and NPU of each platform.">
+  <meta name="description" content="A summary of Gemma 4 E2B results on the CPU, GPU and NPU of each platform with ailia LLM 1.6.0 and 1.5.1.">
   <link rel="canonical" href="https://docs.ailia.ai/en/llm/benchmark.html">
   <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/llm/benchmark.html">
   <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/llm/benchmark.html">
@@ -22,11 +22,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta property="og:site_name" content="ailia Documentation">
   <meta property="og:url" content="https://docs.ailia.ai/en/llm/benchmark.html">
   <meta property="og:title" content="ailia LLM Benchmark">
-  <meta property="og:description" content="Summary of Gemma 4 E2B results measured with ailia LLM on the CPU, GPU and NPU of each platform.">
+  <meta property="og:description" content="A summary of Gemma 4 E2B results on the CPU, GPU and NPU of each platform with ailia LLM 1.6.0 and 1.5.1.">
   <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="ailia LLM Benchmark">
-  <meta name="twitter:description" content="Summary of Gemma 4 E2B results measured with ailia LLM on the CPU, GPU and NPU of each platform.">
+  <meta name="twitter:description" content="A summary of Gemma 4 E2B results on the CPU, GPU and NPU of each platform with ailia LLM 1.6.0 and 1.5.1.">
   <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
   <link rel="icon" type="image/png" href="../../favicon.png">
   <link rel="stylesheet" href="../../css/common.css">
@@ -66,16 +66,37 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
   <section class="hero">
     <h1>ailia LLM Benchmark</h1>
-    <p>Summary of Gemma 4 E2B results measured with ailia LLM on the CPU, GPU and NPU of each platform.</p>
+    <p>A summary of Gemma 4 E2B results on the CPU, GPU and NPU of each platform with ailia LLM 1.6.0 and 1.5.1.</p>
   </section>
 
   <div class="guide-content">
 
-    <p>A summary of ailia LLM results on each platform. For the test conditions and detailed results, see the <a href="mtp-bench.html">ailia LLM MTP Benchmark</a>, the <a href="qnn-bench.html">ailia LLM NPU (QNN) Benchmark</a> and the <a href="neuron_adapter-bench.html">ailia LLM NPU (Neuron Adapter) Benchmark</a>.</p>
+    <p>A summary of Gemma 4 E2B results on each platform, by ailia LLM version. For the test conditions and detailed results, see the <a href="mtp-bench-v1.6.0.html">ailia LLM MTP Benchmark (v1.6.0)</a> and the <a href="neuron_adapter-bench.html">ailia LLM NPU (Neuron Adapter) Benchmark</a> for v1.6.0, and the <a href="mtp-bench.html">ailia LLM MTP Benchmark</a> and the <a href="qnn-bench.html">ailia LLM NPU (QNN) Benchmark</a> for v1.5.1.</p>
+    <ul>
+      <li><a href="#v1-6-0">v1.6.0</a></li>
+      <li><a href="#summary">v1.5.1</a></li>
+    </ul>
 
-    <h2 id="summary">E2B Platform Comparison</h2>
+    <h2 id="v1-6-0">v1.6.0</h2>
 
-    <p>E2B results for all platforms, using the with-MTP values. TPS is the decode throughput (1,000 generated tokens) and PPS (2048) is the prefill throughput with 2,048 input tokens. CPU / GPU run with llama.cpp and NPU runs the ailia LLM QNN model (the Neuron Adapter model on MT6991). See each platform's section of the <a href="mtp-bench.html">ailia LLM MTP Benchmark</a> for the detailed test conditions (for MT6991, the <a href="neuron_adapter-bench.html">ailia LLM NPU (Neuron Adapter) Benchmark</a>). Apple M2 was measured on 2026-12-12 on a MacBook Air (Mac14,2, 24 GB memory), with the GPU running llama.cpp on Metal. Values are the median of two trials.</p>
+    <p>E2B results measured with the v1.6.0 models, using the with-MTP values. TPS is the decode throughput (1,000 generated tokens) and PPS (2048) is the prefill throughput with 2,048 input tokens. NPU prefill is faster in v1.6.0 than in v1.5.1. The NPU runs the ailia LLM QNN model (the Neuron Adapter model on MT6991) and was measured on 2026-12-15. The CPU runs with llama.cpp; the SM8475, SM7635 and QCS9100 values are the same measurements as for v1.5.1, and the MT6991 values were measured on 2026-12-10. For SC8380XP, QCS6490 and Apple M2, see the v1.5.1 table.</p>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Device</th><th>Precision</th><th>TPS (tokens/s)</th><th>PPS (2048) (tokens/s)</th></tr>
+      <tr><td rowspan="2"><a href="mtp-bench-v1.6.0.html#sm8475">Snapdragon 8+ Gen 1 (SM8475)</a><br>Android</td><td>CPU (Q4_K_M)</td><td class="num">8.66</td><td class="num">27.04</td></tr>
+      <tr><td>NPU (FP16)</td><td class="num">10.14</td><td class="num">947.26</td></tr>
+      <tr><td rowspan="2"><a href="mtp-bench-v1.6.0.html#sm7635">Snapdragon 7s Gen 3 (SM7635)</a><br>Android</td><td>CPU (Q4_K_M)</td><td class="num">11.34</td><td class="num">31.65</td></tr>
+      <tr><td>NPU (Int16)</td><td class="num">9.71</td><td class="num">336.57</td></tr>
+      <tr><td rowspan="2"><a href="neuron_adapter-bench.html#mt6991">MediaTek MT6991</a><br>Android</td><td>CPU (Q4_0)</td><td class="num">17.80</td><td class="num">20.75</td></tr>
+      <tr><td>NPU (Int16)</td><td class="num">16.59</td><td class="num">545.33</td></tr>
+      <tr><td rowspan="2"><a href="mtp-bench-v1.6.0.html#qcs9100">QCS9100</a><br>Linux</td><td>CPU (Q4_0)</td><td class="num">16.67</td><td class="num">61.21</td></tr>
+      <tr><td>NPU (Int16)</td><td class="num">21.99</td><td class="num">969.51</td></tr>
+    </table>
+    </div>
+
+    <h2 id="summary">v1.5.1</h2>
+
+    <p>E2B results measured with the v1.5.1 models, using the with-MTP values. TPS is the decode throughput (1,000 generated tokens) and PPS (2048) is the prefill throughput with 2,048 input tokens. CPU / GPU run with llama.cpp and NPU runs the ailia LLM QNN model. See each platform's section of the <a href="mtp-bench.html">ailia LLM MTP Benchmark</a> for the detailed test conditions. Apple M2 was measured on 2026-12-12 on a MacBook Air (Mac14,2, 24 GB memory), with the GPU running llama.cpp on Metal. Values are the median of two trials.</p>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Device</th><th>Precision</th><th>TPS (tokens/s)</th><th>PPS (2048) (tokens/s)</th></tr>
@@ -83,8 +104,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU (FP16)</td><td class="num">9.751</td><td class="num">300.197</td></tr>
       <tr><td rowspan="2"><a href="mtp-bench.html#sm7635">Snapdragon 7s Gen 3 (SM7635)</a><br>Android</td><td>CPU (Q4_K_M)</td><td class="num">11.336</td><td class="num">31.654</td></tr>
       <tr><td>NPU (Int16)</td><td class="num">10.579</td><td class="num">129.264</td></tr>
-      <tr><td rowspan="2"><a href="neuron_adapter-bench.html#mt6991">MediaTek MT6991</a><br>Android</td><td>CPU (Q4_0)</td><td class="num">17.80</td><td class="num">20.75</td></tr>
-      <tr><td>NPU (Int16)</td><td class="num">15.33</td><td class="num">439.36</td></tr>
       <tr><td rowspan="3"><a href="mtp-bench.html#sc8380xp">Snapdragon X Plus (SC8380XP)</a><br>Windows</td><td>CPU (Q4_0)</td><td class="num">45.952</td><td class="num">159.733</td></tr>
       <tr><td>GPU (Q4_0)</td><td class="num">7.956</td><td class="num">149.692</td></tr>
       <tr><td>NPU (FP16)</td><td class="num">10.725</td><td class="num">549.844</td></tr>

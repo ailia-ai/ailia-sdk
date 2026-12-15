@@ -11,7 +11,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ailia LLM ベンチマーク</title>
-  <meta name="description" content="ailia LLM で Gemma 4 E2B を各プラットフォームの CPU・GPU・NPU で測定した結果のまとめです。">
+  <meta name="description" content="ailia LLM 1.6.0 と 1.5.1 で Gemma 4 E2B を各プラットフォームの CPU・GPU・NPU で測定した結果のまとめです。">
   <link rel="canonical" href="https://docs.ailia.ai/llm/benchmark.html">
   <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/llm/benchmark.html">
   <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/llm/benchmark.html">
@@ -22,11 +22,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta property="og:site_name" content="ailia Documentation">
   <meta property="og:url" content="https://docs.ailia.ai/llm/benchmark.html">
   <meta property="og:title" content="ailia LLM ベンチマーク">
-  <meta property="og:description" content="ailia LLM で Gemma 4 E2B を各プラットフォームの CPU・GPU・NPU で測定した結果のまとめです。">
+  <meta property="og:description" content="ailia LLM 1.6.0 と 1.5.1 で Gemma 4 E2B を各プラットフォームの CPU・GPU・NPU で測定した結果のまとめです。">
   <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="ailia LLM ベンチマーク">
-  <meta name="twitter:description" content="ailia LLM で Gemma 4 E2B を各プラットフォームの CPU・GPU・NPU で測定した結果のまとめです。">
+  <meta name="twitter:description" content="ailia LLM 1.6.0 と 1.5.1 で Gemma 4 E2B を各プラットフォームの CPU・GPU・NPU で測定した結果のまとめです。">
   <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
   <link rel="icon" type="image/png" href="../favicon.png">
   <link rel="stylesheet" href="../css/common.css">
@@ -66,16 +66,37 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
   <section class="hero">
     <h1>ailia LLM ベンチマーク</h1>
-    <p>ailia LLM で Gemma 4 E2B を各プラットフォームの CPU・GPU・NPU で測定した結果のまとめです。</p>
+    <p>ailia LLM 1.6.0 と 1.5.1 で Gemma 4 E2B を各プラットフォームの CPU・GPU・NPU で測定した結果のまとめです。</p>
   </section>
 
   <div class="guide-content">
 
-    <p>ailia LLM の各プラットフォームでの測定結果をまとめています。測定条件と詳しい結果は <a href="mtp-bench.html">ailia LLM MTP ベンチマーク</a>、<a href="qnn-bench.html">ailia LLM NPU（QNN）ベンチマーク</a>、<a href="neuron_adapter-bench.html">ailia LLM NPU（Neuron Adapter）ベンチマーク</a> を参照してください。</p>
+    <p>ailia LLM の各プラットフォームで Gemma 4 E2B を測定した結果を、バージョンごとにまとめています。測定条件と詳しい結果は、v1.6.0 は <a href="mtp-bench-v1.6.0.html">ailia LLM MTP ベンチマーク（v1.6.0）</a> と <a href="neuron_adapter-bench.html">ailia LLM NPU（Neuron Adapter）ベンチマーク</a>、v1.5.1 は <a href="mtp-bench.html">ailia LLM MTP ベンチマーク</a> と <a href="qnn-bench.html">ailia LLM NPU（QNN）ベンチマーク</a> を参照してください。</p>
+    <ul>
+      <li><a href="#v1-6-0">v1.6.0</a></li>
+      <li><a href="#summary">v1.5.1</a></li>
+    </ul>
 
-    <h2 id="summary">E2B プラットフォーム比較</h2>
+    <h2 id="v1-6-0">v1.6.0</h2>
 
-    <p>全プラットフォームの E2B の結果を、MTP ありの値で並べています。TPS は Decode スループット（1,000 トークン生成）、PPS（2048）は 2,048 トークン入力の Prefill スループットです。CPU / GPU は llama.cpp、NPU は ailia LLM の QNN モデル（MT6991 は Neuron Adapter モデル）で実行しています。測定条件の詳細は <a href="mtp-bench.html">ailia LLM MTP ベンチマーク</a> の各プラットフォームの節を参照してください（MT6991 は <a href="neuron_adapter-bench.html">ailia LLM NPU（Neuron Adapter）ベンチマーク</a>）。Apple M2 は MacBook Air（Mac14,2、メモリ 24 GB）で 2026-12-12 に測定し、GPU は llama.cpp の Metal で実行しています。値は 2 回の中央値です。</p>
+    <p>v1.6.0 のモデルで測定した E2B の結果を、MTP ありの値で並べています。TPS は Decode スループット（1,000 トークン生成）、PPS（2048）は 2,048 トークン入力の Prefill スループットです。v1.6.0 では NPU の Prefill が v1.5.1 より高速になっています。NPU は ailia LLM の QNN モデル（MT6991 は Neuron Adapter モデル）で、2026-12-15 に測定しています。CPU は llama.cpp で、SM8475・SM7635・QCS9100 は v1.5.1 と同じ測定値、MT6991 は 2026-12-10 の測定値です。SC8380XP・QCS6490・Apple M2 は v1.5.1 の表を参照してください。</p>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>端末名</th><th>演算精度</th><th>TPS（tokens/s）</th><th>PPS（2048）（tokens/s）</th></tr>
+      <tr><td rowspan="2"><a href="mtp-bench-v1.6.0.html#sm8475">Snapdragon 8+ Gen 1（SM8475）</a><br>Android</td><td>CPU（Q4_K_M）</td><td class="num">8.66</td><td class="num">27.04</td></tr>
+      <tr><td>NPU（FP16）</td><td class="num">10.14</td><td class="num">947.26</td></tr>
+      <tr><td rowspan="2"><a href="mtp-bench-v1.6.0.html#sm7635">Snapdragon 7s Gen 3（SM7635）</a><br>Android</td><td>CPU（Q4_K_M）</td><td class="num">11.34</td><td class="num">31.65</td></tr>
+      <tr><td>NPU（Int16）</td><td class="num">9.71</td><td class="num">336.57</td></tr>
+      <tr><td rowspan="2"><a href="neuron_adapter-bench.html#mt6991">MediaTek MT6991</a><br>Android</td><td>CPU（Q4_0）</td><td class="num">17.80</td><td class="num">20.75</td></tr>
+      <tr><td>NPU（Int16）</td><td class="num">16.59</td><td class="num">545.33</td></tr>
+      <tr><td rowspan="2"><a href="mtp-bench-v1.6.0.html#qcs9100">QCS9100</a><br>Linux</td><td>CPU（Q4_0）</td><td class="num">16.67</td><td class="num">61.21</td></tr>
+      <tr><td>NPU（Int16）</td><td class="num">21.99</td><td class="num">969.51</td></tr>
+    </table>
+    </div>
+
+    <h2 id="summary">v1.5.1</h2>
+
+    <p>v1.5.1 のモデルで測定した E2B の結果を、MTP ありの値で並べています。TPS は Decode スループット（1,000 トークン生成）、PPS（2048）は 2,048 トークン入力の Prefill スループットです。CPU / GPU は llama.cpp、NPU は ailia LLM の QNN モデルで実行しています。測定条件の詳細は <a href="mtp-bench.html">ailia LLM MTP ベンチマーク</a> の各プラットフォームの節を参照してください。Apple M2 は MacBook Air（Mac14,2、メモリ 24 GB）で 2026-12-12 に測定し、GPU は llama.cpp の Metal で実行しています。値は 2 回の中央値です。</p>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>端末名</th><th>演算精度</th><th>TPS（tokens/s）</th><th>PPS（2048）（tokens/s）</th></tr>
@@ -83,8 +104,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU（FP16）</td><td class="num">9.751</td><td class="num">300.197</td></tr>
       <tr><td rowspan="2"><a href="mtp-bench.html#sm7635">Snapdragon 7s Gen 3（SM7635）</a><br>Android</td><td>CPU（Q4_K_M）</td><td class="num">11.336</td><td class="num">31.654</td></tr>
       <tr><td>NPU（Int16）</td><td class="num">10.579</td><td class="num">129.264</td></tr>
-      <tr><td rowspan="2"><a href="neuron_adapter-bench.html#mt6991">MediaTek MT6991</a><br>Android</td><td>CPU（Q4_0）</td><td class="num">17.80</td><td class="num">20.75</td></tr>
-      <tr><td>NPU（Int16）</td><td class="num">15.33</td><td class="num">439.36</td></tr>
       <tr><td rowspan="3"><a href="mtp-bench.html#sc8380xp">Snapdragon X Plus（SC8380XP）</a><br>Windows</td><td>CPU（Q4_0）</td><td class="num">45.952</td><td class="num">159.733</td></tr>
       <tr><td>GPU（Q4_0）</td><td class="num">7.956</td><td class="num">149.692</td></tr>
       <tr><td>NPU（FP16）</td><td class="num">10.725</td><td class="num">549.844</td></tr>
