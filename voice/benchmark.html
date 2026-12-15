@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-5Q579RMM');</script>
+<!-- End Google Tag Manager -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ailia Voice ベンチマーク</title>
+  <meta name="description" content="ailia Voice で GPT-SoVITS V2 Pro と Qwen3-TTS を各プラットフォームの CPU と NPU で測定した結果のまとめです。">
+  <link rel="canonical" href="https://docs.ailia.ai/voice/benchmark.html">
+  <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/voice/benchmark.html">
+  <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/voice/benchmark.html">
+  <link rel="alternate" hreflang="x-default" href="https://docs.ailia.ai/en/voice/benchmark.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:site_name" content="ailia Documentation">
+  <meta property="og:url" content="https://docs.ailia.ai/voice/benchmark.html">
+  <meta property="og:title" content="ailia Voice ベンチマーク">
+  <meta property="og:description" content="ailia Voice で GPT-SoVITS V2 Pro と Qwen3-TTS を各プラットフォームの CPU と NPU で測定した結果のまとめです。">
+  <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ailia Voice ベンチマーク">
+  <meta name="twitter:description" content="ailia Voice で GPT-SoVITS V2 Pro と Qwen3-TTS を各プラットフォームの CPU と NPU で測定した結果のまとめです。">
+  <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <link rel="stylesheet" href="../css/common.css">
+  <style>
+    .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
+    .table-wrap { overflow-x: auto; }
+    .bench-figure { margin: 24px 0; }
+    .bench-figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--white); }
+    /* Single-panel chart (1260px) drawn at the same scale as the two-panel charts (2196px) */
+    .bench-figure.single img { width: 57.4%; margin: 0 auto; }
+    .bench-figure figcaption { margin-top: 8px; font-size: 0.9em; color: #666; text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <a href="https://docs.ailia.ai/" class="logo-icon"><img src="../ailia_logo.png" alt="ailia"></a>
+        <a href="./" class="logo-text">ailia Voice Docs</a>
+      </div>
+      <button class="menu-toggle" aria-label="メニューを開く" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+      <div class="header-links">
+        <a href="../">Top</a>
+        <a href="../sdk/">SDK</a>
+        <a href="../tflite/">TFLite</a>
+        <a href="../llm/">LLM</a>
+        <a href="../speech/">Speech</a>
+        <a href="../voice/">Voice</a>
+        <a href="../tokenizer/">Tokenizer</a>
+        <a href="../tracker/">Tracker</a>
+        <a href="../js/">JS</a>
+        <a href="../mp/">MP</a>
+        <a href="../en/voice/benchmark.html" hreflang="en" lang="en">EN</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>ailia Voice ベンチマーク</h1>
+    <p>ailia Voice で GPT-SoVITS V2 Pro と Qwen3-TTS を各プラットフォームの CPU と NPU で測定した結果のまとめです。</p>
+  </section>
+
+  <div class="guide-content">
+
+    <p>ailia Voice の各プラットフォームでの測定結果をまとめています。測定条件と詳しい結果は <a href="qnn-bench.html">ailia Voice NPU（QNN）ベンチマーク</a> と <a href="neuron-bench.html">ailia Voice NPU（Neuron Adapter）ベンチマーク</a> を参照してください。</p>
+
+    <h2 id="summary">プラットフォーム比較</h2>
+
+    <p>GPT-SoVITS V2 Pro（通常版）と Qwen3-TTS Base 0.6B の加重 RTF を端末ごとにまとめています。入力はリファレンス音声 1 つと日本語の 3 文で、1 回のウォームアップの後の 5 回の合成を集計しています。加重 RTF は合成時間の合計を生成した音声の長さの合計で割った値で、小さいほど速く、1 未満なら音声の長さより短い時間で合成できます。NPU は各 SoC 向けの INT16 の QNN Model（MT6991 は Neuron Adapter 向けの INT16 の Neuron パッケージ）、CPU は ONNX のモデルを ailia SDK の CPU 経路で実行しています。測定条件の詳細は各ベンチマークの節を参照してください。</p>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>端末名</th><th>経路</th><th>GPT-SoVITS V2 Pro（加重 RTF）</th><th>Qwen3-TTS Base 0.6B（加重 RTF）</th></tr>
+      <tr><td rowspan="2"><a href="qnn-bench.html#android">SM7635</a><br>Android</td><td>CPU（ONNX）</td><td class="num">3.965</td><td class="num">—</td></tr>
+      <tr><td>NPU（QNN、Int16）</td><td class="num">0.880</td><td class="num">3.006</td></tr>
+      <tr><td><a href="neuron-bench.html#android">MT6991</a><br>Android</td><td>NPU（Neuron Adapter、Int16）</td><td class="num">0.426</td><td class="num">1.030</td></tr>
+      <tr><td rowspan="2"><a href="qnn-bench.html#linux">QCS9100</a><br>Linux（参考値）</td><td>CPU（ONNX）</td><td class="num">1.837</td><td class="num">—</td></tr>
+      <tr><td>NPU（QNN、Int16）</td><td class="num">0.420</td><td class="num">0.976</td></tr>
+    </table>
+    </div>
+    <ul>
+      <li>Qwen3-TTS の CPU 実行と、MT6991 の CPU 実行は測定していません。</li>
+      <li>GPT-SoVITS V2 Pro の distill small / tiny の CPU の値は <a href="qnn-bench.html">ailia Voice NPU（QNN）ベンチマーク</a> を参照してください。</li>
+      <li>QCS9100 は参考値です。Linux ARM64 版の QNN プラグインと QCS9100 向けの QNN Model は現在配布しておらず、CPU は PyPI の <code>ailia_voice</code> 1.5.3 で測定しています。</li>
+    </ul>
+    <p>GPT-SoVITS V2 Pro の NPU 実行では、QCS9100 で RTF 0.420、MT6991 で 0.426、SM7635 で 0.880 と、どの端末でも音声の長さより短い時間で合成できます。</p>
+
+    <h2 id="details">詳細なベンチマーク</h2>
+
+    <ul>
+      <li><a href="qnn-bench.html">ailia Voice NPU（QNN）ベンチマーク</a>：SM7635 と QCS9100 での GPT-SoVITS V2 Pro / Qwen3-TTS の CPU / NPU 比較と文ごとの RTF の詳細</li>
+      <li><a href="neuron-bench.html">ailia Voice NPU（Neuron Adapter）ベンチマーク</a>：MT6991 での GPT-SoVITS V2 Pro / Qwen3-TTS の文ごとの RTF の詳細</li>
+    </ul>
+
+  </div>
+
+  <footer>
+    <p><a href="https://ailia.ai/" target="_blank">ailia Inc.</a></p>
+    <p class="footer-copy">&copy; ailia Inc. All rights reserved.</p>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.menu-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const links = btn.parentElement.querySelector('.header-links');
+        const isOpen = links.classList.toggle('open');
+        btn.setAttribute('aria-expanded', isOpen);
+      });
+    });
+  </script>
+</body>
+</html>
