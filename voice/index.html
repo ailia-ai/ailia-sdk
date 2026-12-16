@@ -98,6 +98,8 @@ python3 example_ailia_voice.py</code></pre>
             <a href="https://github.com/ailia-ai/ailia-models/blob/master/audio_processing/gpt-sovits/example_ailia_voice.py" target="_blank" class="card-link">example_ailia_voice.py (GPT-SoVITS)</a>
             <p>蒸留モデル (GPT-SoVITS v2 Pro) を使用する場合は下記のスクリプトを使用してください。</p>
             <a href="https://github.com/ailia-ai/ailia-models/blob/master/audio_processing/gpt-sovits-v2-pro/example_ailia_voice.py" target="_blank" class="card-link">example_ailia_voice.py (GPT-SoVITS v2 Pro)</a>
+            <p>Qwen3-TTS を使用する場合は下記のスクリプトを使用してください。<code>streaming = True</code> にすると、少しずつ届くテキストを届いた分から音声にするストリーミング合成を試せます。</p>
+            <a href="https://github.com/ailia-ai/ailia-models/blob/master/audio_processing/qwen3-tts-streaming/example_ailia_voice.py" target="_blank" class="card-link">example_ailia_voice.py (Qwen3-TTS)</a>
           </div>
         </div>
       </div>
@@ -258,9 +260,9 @@ git submodule update --init --recursive</code></pre>
         <h3>対応モデル</h3>
         <ul>
           <li>Tacotron2 (英語)</li>
-          <li>GPT-SoVITS v1 / v2 / v2-pro / v3</li>
-          <li>各バージョンに JA / EN / ZH 版あり</li>
-          <li>出力: 32 kHz モノラル</li>
+          <li>GPT-SoVITS v1 / v2 / v2-pro / v3 (各バージョンに JA / EN / ZH 版あり)</li>
+          <li>Qwen3-TTS (10 言語)</li>
+          <li>出力: 32 kHz モノラル (Qwen3-TTS は 24 kHz)</li>
         </ul>
       </div>
       <div class="req-card">
@@ -269,6 +271,7 @@ git submodule update --init --recursive</code></pre>
           <li>Japanese (G2P_TYPE_GPT_SOVITS_JA)</li>
           <li>English (G2P_TYPE_GPT_SOVITS_EN)</li>
           <li>Chinese (G2P_TYPE_GPT_SOVITS_ZH)</li>
+          <li>Qwen3-TTS: 中国語・英語・日本語・韓国語・ドイツ語・フランス語・ロシア語・ポルトガル語・スペイン語・イタリア語</li>
         </ul>
       </div>
     </div>
@@ -285,6 +288,9 @@ git submodule update --init --recursive</code></pre>
           <ul>
             <li>Tacotron2 — 高速な英語ベースライン</li>
             <li>GPT-SoVITS v1 / v2 / v2-pro / v3</li>
+            <li>Qwen3-TTS — 10 言語の多言語ゼロショット音声合成</li>
+            <li>Qwen3-TTS のストリーミング合成 (LLM の出力のように少しずつ届くテキストを、届いた分から音声化)</li>
+            <li>macOS / iOS では Qwen3-TTS を Core ML で Neural Engine 推論</li>
           </ul>
         </div>
         <div class="req-card">
@@ -293,6 +299,7 @@ git submodule update --init --recursive</code></pre>
             <li>10 秒程度のリファレンス音声から任意の声を再現</li>
             <li>リファレンス音声と書き起こしテキストのペアで指定</li>
             <li>話者照合の埋め込み (v2-pro)</li>
+            <li>Qwen3-TTS もリファレンス音声から任意の声を再現</li>
           </ul>
         </div>
         <div class="req-card">
@@ -533,8 +540,9 @@ val result = voice.synthesizeVoice(feature)</code></pre>
 
         <details class="faq-item">
           <summary>対応している TTS モデルは?</summary>
-          <p>2 系統あります: <strong>Tacotron2</strong> (英語のベースライン) と <strong>GPT-SoVITS</strong> (ゼロショット ボイスクローン)。</p>
+          <p>3 系統あります: <strong>Tacotron2</strong> (英語のベースライン)、<strong>GPT-SoVITS</strong> (ゼロショット ボイスクローン)、<strong>Qwen3-TTS</strong> (10 言語の多言語ゼロショット音声合成)。</p>
           <p>GPT-SoVITS には v1 / v2 / v2-pro / v3 の 4 バージョンがあり、それぞれに日本語・英語・中国語の派生があります。CLI 引数 (<code>tacotron2</code> / <code>gpt-sovits</code> / <code>gpt-sovits-v2-en</code> など) でサンプルを選択します。</p>
+          <p>Qwen3-TTS はテキストをそのまま入力するため、OpenJTalk などの辞書は使用せず、テキストのトークン化に ailia Tokenizer を使用します。ストリーミング合成に対応しており、macOS / iOS では Core ML で Neural Engine を使用できます。</p>
         </details>
 
         <details class="faq-item">
@@ -548,6 +556,7 @@ val result = voice.synthesizeVoice(feature)</code></pre>
         <details class="faq-item">
           <summary>「リファレンス音声」とは何で、なぜ必要なのですか?</summary>
           <p>GPT-SoVITS は約 10 秒の高品質なリファレンス音声と、その書き起こしテキストの組から話者の声の特徴を再現します。<code>synthesize_voice()</code> を呼ぶ前に両方を <code>set_reference_audio()</code> へ渡してください。</p>
+          <p>Qwen3-TTS もリファレンス音声から声の特徴を再現します。リファレンス音声から計算した結果は <code>GetReferenceData</code> で保存し、<code>SetReferenceData</code> で復元できます。</p>
           <p>Tacotron2 はリファレンス音声を必要とせず、固定の声で読み上げます。</p>
         </details>
 
@@ -562,6 +571,7 @@ pyopenjtalk.mecab_dict_index("userdic.csv", "userdic.dic")</code></pre>
         <details class="faq-item">
           <summary>合成できる言語は?</summary>
           <p>日本語・英語・中国語に対応しており、<code>set_reference_audio()</code> と <code>synthesize_voice()</code> に渡す <code>AILIA_VOICE_G2P_TYPE_GPT_SOVITS_JA</code> / <code>_EN</code> / <code>_ZH</code> 定数で切り替えます。</p>
+          <p>Qwen3-TTS は中国語・英語・日本語・韓国語・ドイツ語・フランス語・ロシア語・ポルトガル語・スペイン語・イタリア語の 10 言語に対応しており、C では <code>ailiaVoiceSetLanguage</code> に <code>"ja"</code> などの言語コードを指定します。</p>
         </details>
 
         <details class="faq-item">
