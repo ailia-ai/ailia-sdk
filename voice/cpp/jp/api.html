@@ -22,7 +22,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">ailia_voice
-   &#160;<span id="projectnumber">1.5.3.0</span>
+   &#160;<span id="projectnumber">1.6.0.0</span>
    </div>
   </td>
  </tr>
@@ -70,257 +70,191 @@ $(function() {
 ailia AI VoiceのAPIの概要</h1>
 <h2><a class="anchor" id="autotoc_md1"></a>
 基本的な使用方法</h2>
-<p>C++を使用して音声合成をする例です。AILIAVoiceのインスタンスを作成し、ailiaVoiceOpenModelFileでモデルを開き、ailiaVoiceGraphemeToPhonemeで音素を取得、ailiaVoiceInferenceで音声合成、ailiaVoiceGetWaveで波形を取得可能です。GPT-SoVITSを使用する場合は、ailiaVoiceInferenceの前に、リファレンスとなる音声ファイルをailiaVoiceSetReferenceで与えます。GPT-SoVITS v3を使用する場合は、ailiaVoiceOpenGPTSoVITSV3ModelFileAでモデルを開きます。GPT-SoVITS v2-proを使用する場合は、ailiaVoiceOpenGPTSoVITSV2ProModelFileAでモデルを開きます。ailiaVoiceSetSampleStepsでCFMのサンプリングステップ数を変更することもできます（v3のみ）。中国語を使用する場合、V2/V3/V2-ProではG2P_CNとG2PWの両方の辞書を読み込む必要があります。</p>
-<div class="fragment"><div class="line"><span class="preprocessor">#include &quot;<a class="code" href="ailia__voice_8h.html">ailia_voice.h</a>&quot;</span></div>
-<div class="line"><span class="preprocessor">#include &quot;ailia_voice_util.h&quot;</span></div>
+<p>ailia AI Voiceの音声合成には、テキスト全体を一度に合成する方法と、LLMの出力のように少しずつ届くテキストを届いた分から合成するストリーミング（Qwen3-TTSのみ）があります。どちらも、 <a class="el" href="ailia__voice_8h.html#a6f807d69708ee2d64230fc575253a07b">ailiaVoiceCreate</a> でインスタンスを作成し、モデルを開き、リファレンスを設定してから合成します。各APIはステータスを返しますが、以下ではエラー処理を省略しています。エラー処理を含むサンプルは、パッケージのcpp/ailia_voice_sample.cpp（ストリーミングを使用しない音声合成、すべてのモデル）とcpp/ailia_voice_streaming_sample.cpp（ストリーミング）を参照してください。</p>
+<h2><a class="anchor" id="autotoc_md2"></a>
+ストリーミングを使用しない音声合成</h2>
+<p><a class="el" href="ailia__voice_8h.html#a3f013aceead50fef4ab3ecb69703001e">ailiaVoiceInference</a> でテキスト全体を合成し、 <a class="el" href="ailia__voice_8h.html#a4c66d0f4b691cb5055dec12bbb6f9f59">ailiaVoiceGetWave</a> で波形を取得します。</p>
+<h3><a class="anchor" id="autotoc_md3"></a>
+GPT-SoVITS</h3>
+<p>GPT-SoVITSでは、テキストを <a class="el" href="ailia__voice_8h.html#a03c8e8a9d2a51be435f5a1ef92079e12">ailiaVoiceGraphemeToPhoneme</a> で音素に変換してから与えます。リファレンス音声とそのテキストは <a class="el" href="ailia__voice_8h.html#a105feca995cea741ff4ad5918bc20937">ailiaVoiceSetReference</a> で設定します。ref_pcmはリファレンス音声のPCM（float）です。</p>
+<div class="fragment"><div class="line">AILIAVoice *net = NULL;</div>
+<div class="line"><a class="code" href="ailia__voice_8h.html#a6f807d69708ee2d64230fc575253a07b">ailiaVoiceCreate</a>(&amp;net, AILIA_ENVIRONMENT_ID_AUTO, AILIA_MULTITHREAD_AUTO,</div>
+<div class="line">    AILIA_MEMORY_REDUCE_CONSTANT | AILIA_MEMORY_REDUCE_CONSTANT_WITH_INPUT_INITIALIZER | AILIA_MEMORY_REUSE_INTERSTAGE,</div>
+<div class="line">    <a class="code" href="ailia__voice_8h.html#a7a6bb7d45bcfee6705b622f30a33a246">AILIA_VOICE_FLAG_NONE</a>, ailiaVoiceUtilGetCallback(), <a class="code" href="ailia__voice_8h.html#ab2eb40be42730f1dd254b377b87fe516">AILIA_VOICE_API_CALLBACK_VERSION</a>);</div>
 <div class="line"> </div>
-<div class="line"><span class="preprocessor">#include &lt;stdio.h&gt;</span></div>
-<div class="line"><span class="preprocessor">#include &lt;vector&gt;</span></div>
-<div class="line"><span class="preprocessor">#include &lt;string&gt;</span></div>
-<div class="line"><span class="preprocessor">#include &lt;string.h&gt;</span></div>
+<div class="line"><span class="comment">// G2Pの辞書（日本語）</span></div>
+<div class="line"><a class="code" href="ailia__voice_8h.html#a9dfa5dcce326c5101e95ffe17b2bd22a">ailiaVoiceOpenDictionaryFileA</a>(net, <span class="stringliteral">&quot;open_jtalk_dic_utf_8-1.11&quot;</span>, <a class="code" href="ailia__voice_8h.html#a167cea63ac188c2b1a6f7a2fd7793165">AILIA_VOICE_DICTIONARY_TYPE_OPEN_JTALK</a>);</div>
 <div class="line"> </div>
-<div class="line"><span class="preprocessor">#include &quot;wave_reader.h&quot;</span></div>
-<div class="line"><span class="preprocessor">#include &quot;wave_writer.h&quot;</span></div>
+<div class="line"><span class="comment">// モデル（GPT-SoVITS V2）</span></div>
+<div class="line"><a class="code" href="ailia__voice_8h.html#a829a2bf5cdf58eb8891d5973c4b7c9e3">ailiaVoiceOpenGPTSoVITSV2ModelFileA</a>(net, <span class="stringliteral">&quot;t2s_encoder.onnx&quot;</span>, <span class="stringliteral">&quot;t2s_fsdec.onnx&quot;</span>, <span class="stringliteral">&quot;t2s_sdec.opt.onnx&quot;</span>,</div>
+<div class="line">    <span class="stringliteral">&quot;vits.onnx&quot;</span>, <span class="stringliteral">&quot;cnhubert.onnx&quot;</span>, <span class="stringliteral">&quot;chinese-roberta.onnx&quot;</span>, <span class="stringliteral">&quot;vocab.txt&quot;</span>);</div>
 <div class="line"> </div>
-<div class="line"><span class="keywordtype">int</span> main(<span class="keywordtype">int</span> argc, <span class="keywordtype">char</span> *argv[]){</div>
-<div class="line">    <a class="code" href="struct__AILIAVoiceApiCallback.html">AILIAVoiceApiCallback</a> callback = ailiaVoiceUtilGetCallback();</div>
+<div class="line"><span class="comment">// テキストを音素に変換する</span></div>
+<div class="line"><span class="keyword">auto</span> g2p = [&amp;](<span class="keyword">const</span> <span class="keywordtype">char</span> *text){</div>
+<div class="line">    <a class="code" href="ailia__voice_8h.html#a03c8e8a9d2a51be435f5a1ef92079e12">ailiaVoiceGraphemeToPhoneme</a>(net, text, <a class="code" href="ailia__voice_8h.html#a00bb8376e344f90bee5cd28cfe5d92e1">AILIA_VOICE_G2P_TYPE_GPT_SOVITS_JA</a>);</div>
+<div class="line">    <span class="keywordtype">unsigned</span> <span class="keywordtype">int</span> len = 0;</div>
+<div class="line">    <a class="code" href="ailia__voice_8h.html#a49bb73dacbc04ee17ceb86d59059b75c">ailiaVoiceGetFeatureLength</a>(net, &amp;len);</div>
+<div class="line">    std::vector&lt;char&gt; features(len);</div>
+<div class="line">    <a class="code" href="ailia__voice_8h.html#a94b599cdaa8af2ed98a8352bbedaa21d">ailiaVoiceGetFeatures</a>(net, features.data(), len);</div>
+<div class="line">    <span class="keywordflow">return</span> std::string(features.data());</div>
+<div class="line">};</div>
 <div class="line"> </div>
-<div class="line">    printf(<span class="stringliteral">&quot;Usage : ailia_voice_sample [tacotron2/gpt-sovits/gpt-sovits-en/gpt-sovits-zh/gpt-sovits-v2/gpt-sovits-v2-en/gpt-sovits-v2-zh/gpt-sovits-v3/gpt-sovits-v3-en/gpt-sovits-v3-zh/gpt-sovits-v2-pro/gpt-sovits-v2-pro-en/gpt-sovits-v2-pro-zh] [input_text]\n&quot;</span>);</div>
+<div class="line"><span class="comment">// リファレンス音声とそのテキスト</span></div>
+<div class="line">std::string ref_features = g2p(u8<span class="stringliteral">&quot;水をマレーシアから買わなくてはならない。&quot;</span>);</div>
+<div class="line"><a class="code" href="ailia__voice_8h.html#a105feca995cea741ff4ad5918bc20937">ailiaVoiceSetReference</a>(net, ref_pcm.data(), ref_pcm.size() * <span class="keyword">sizeof</span>(<span class="keywordtype">float</span>), ref_channels, ref_sampling_rate,</div>
+<div class="line">    ref_features.c_str());</div>
 <div class="line"> </div>
-<div class="line">    <span class="keyword">const</span> <span class="keywordtype">char</span> * input_text = <span class="stringliteral">&quot;&quot;</span>;</div>
-<div class="line">    <span class="keyword">const</span> <span class="keywordtype">char</span> * lang = <span class="stringliteral">&quot;&quot;</span>;</div>
-<div class="line">    <span class="keyword">const</span> <span class="keywordtype">char</span> * model = <span class="stringliteral">&quot;tacotron2&quot;</span>;</div>
+<div class="line"><span class="comment">// 音声合成</span></div>
+<div class="line">std::string features = g2p(u8<span class="stringliteral">&quot;こんにちは。&quot;</span>);</div>
+<div class="line"><a class="code" href="ailia__voice_8h.html#a3f013aceead50fef4ab3ecb69703001e">ailiaVoiceInference</a>(net, features.c_str());</div>
 <div class="line"> </div>
-<div class="line">    <span class="keywordflow">if</span> (argc &gt;= 2){</div>
-<div class="line">        model = argv[1];</div>
-<div class="line">        <span class="keywordflow">if</span> (!(strcmp(model, <span class="stringliteral">&quot;tacotron2&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-en&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-zh&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v2&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v2-en&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v2-zh&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v3&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v3-en&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v3-zh&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v2-pro&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v2-pro-en&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v2-pro-zh&quot;</span>) == 0)){</div>
-<div class="line">            printf(<span class="stringliteral">&quot;model must be tacotron2, gpt-sovits, gpt-sovits-en, gpt-sovits-zh, gpt-sovits-v2, gpt-sovits-v2-en, gpt-sovits-v2-zh, gpt-sovits-v3, gpt-sovits-v3-en, gpt-sovits-v3-zh, gpt-sovits-v2-pro, gpt-sovits-v2-pro-en or gpt-sovits-v2-pro-zh\n&quot;</span>);</div>
-<div class="line">            <span class="keywordflow">return</span> -1;</div>
-<div class="line">        }</div>
-<div class="line">    }</div>
-<div class="line">    <span class="keywordflow">if</span> (argc &gt;= 3){</div>
-<div class="line">        input_text = argv[2];</div>
-<div class="line">    }</div>
+<div class="line"><span class="comment">// 波形の取得</span></div>
+<div class="line"><span class="keywordtype">unsigned</span> <span class="keywordtype">int</span> samples = 0, channels = 0, sampling_rate = 0;</div>
+<div class="line"><a class="code" href="ailia__voice_8h.html#a5cb48189e1a778dd9f20f2346a9d9d40">ailiaVoiceGetWaveInfo</a>(net, &amp;samples, &amp;channels, &amp;sampling_rate);</div>
+<div class="line">std::vector&lt;float&gt; wave(samples * channels);</div>
+<div class="line"><a class="code" href="ailia__voice_8h.html#a4c66d0f4b691cb5055dec12bbb6f9f59">ailiaVoiceGetWave</a>(net, wave.data(), wave.size() * <span class="keyword">sizeof</span>(<span class="keywordtype">float</span>));</div>
 <div class="line"> </div>
-<div class="line">    <span class="keywordflow">if</span> (strcmp(model, <span class="stringliteral">&quot;tacotron2&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-en&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v2-en&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v3-en&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v2-pro-en&quot;</span>) == 0){</div>
-<div class="line">        <span class="keywordflow">if</span> (strlen(input_text) == 0){</div>
-<div class="line">            input_text = u8<span class="stringliteral">&quot;Hello world.&quot;</span>;</div>
-<div class="line">        }</div>
-<div class="line">        lang = <span class="stringliteral">&quot;en&quot;</span>;</div>
-<div class="line">    }<span class="keywordflow">else</span> <span class="keywordflow">if</span> (strcmp(model, <span class="stringliteral">&quot;gpt-sovits-zh&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v2-zh&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v3-zh&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v2-pro-zh&quot;</span>) == 0){</div>
-<div class="line">        <span class="keywordflow">if</span> (strlen(input_text) == 0){</div>
-<div class="line">            input_text = u8<span class="stringliteral">&quot;你好，世界。今天天气真好。&quot;</span>;</div>
-<div class="line">        }</div>
-<div class="line">        lang = <span class="stringliteral">&quot;zh&quot;</span>;</div>
-<div class="line">    }<span class="keywordflow">else</span>{</div>
-<div class="line">        <span class="keywordflow">if</span> (strlen(input_text) == 0){</div>
-<div class="line">            input_text = u8<span class="stringliteral">&quot;こんにちは。今日は新しいAIエンジンであるアイリアSDKを紹介します。&quot;</span>;</div>
-<div class="line">        }</div>
-<div class="line">        lang = <span class="stringliteral">&quot;ja&quot;</span>;</div>
-<div class="line">    }</div>
-<div class="line"> </div>
-<div class="line">    printf(<span class="stringliteral">&quot;Model : %s\n&quot;</span>, model);</div>
-<div class="line">    printf(<span class="stringliteral">&quot;Input text : %s\n&quot;</span>, input_text);</div>
-<div class="line">    printf(<span class="stringliteral">&quot;Language : %s\n&quot;</span>, lang);</div>
-<div class="line"> </div>
-<div class="line">    AILIAVoice *net;</div>
-<div class="line">    <span class="keywordtype">int</span> env_id = AILIA_ENVIRONMENT_ID_AUTO;</div>
-<div class="line">    <span class="keywordtype">int</span> num_thread = AILIA_MULTITHREAD_AUTO;</div>
-<div class="line">    <span class="keywordtype">int</span> memory_mode = AILIA_MEMORY_REDUCE_CONSTANT | AILIA_MEMORY_REDUCE_CONSTANT_WITH_INPUT_INITIALIZER | AILIA_MEMORY_REUSE_INTERSTAGE;</div>
-<div class="line">    <span class="keywordtype">bool</span> enable_user_dictionary = <span class="keyword">true</span>;</div>
-<div class="line">    <span class="keywordtype">int</span> status = <a class="code" href="ailia__voice_8h.html#a6f807d69708ee2d64230fc575253a07b">ailiaVoiceCreate</a>(&amp;net, env_id, num_thread, memory_mode, <a class="code" href="ailia__voice_8h.html#a7a6bb7d45bcfee6705b622f30a33a246">AILIA_VOICE_FLAG_NONE</a>, callback, <a class="code" href="ailia__voice_8h.html#ab2eb40be42730f1dd254b377b87fe516">AILIA_VOICE_API_CALLBACK_VERSION</a>);</div>
-<div class="line">    <span class="keywordflow">if</span> (status != AILIA_STATUS_SUCCESS){</div>
-<div class="line">        printf(<span class="stringliteral">&quot;ailiaVoiceCreate error %d\n&quot;</span>, status);</div>
-<div class="line">        <span class="keywordflow">return</span> -1;</div>
-<div class="line">    }</div>
-<div class="line">    <span class="keywordflow">if</span> (strcmp(model, <span class="stringliteral">&quot;gpt-sovits&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-en&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v2&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v2-en&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v3&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v3-en&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v2-pro&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v2-pro-en&quot;</span>) == 0){</div>
-<div class="line">        <span class="keywordflow">if</span> (enable_user_dictionary){</div>
-<div class="line">            status = <a class="code" href="ailia__voice_8h.html#a29f757ec57dd2a1680942d171de29f5a">ailiaVoiceSetUserDictionaryFileA</a>(net, <span class="stringliteral">&quot;./userdic/userdic.dic&quot;</span>, <a class="code" href="ailia__voice_8h.html#a167cea63ac188c2b1a6f7a2fd7793165">AILIA_VOICE_DICTIONARY_TYPE_OPEN_JTALK</a>);</div>
-<div class="line">            <span class="keywordflow">if</span> (status != AILIA_STATUS_SUCCESS){</div>
-<div class="line">                printf(<span class="stringliteral">&quot;ailiaVoiceSetUserDictionaryFileA error %d\n&quot;</span>, status);</div>
-<div class="line">                <span class="keywordflow">return</span> -1;</div>
-<div class="line">            }</div>
-<div class="line">        }</div>
-<div class="line">        status = <a class="code" href="ailia__voice_8h.html#a9dfa5dcce326c5101e95ffe17b2bd22a">ailiaVoiceOpenDictionaryFileA</a>(net, <span class="stringliteral">&quot;./open_jtalk_dic_utf_8-1.11&quot;</span>, <a class="code" href="ailia__voice_8h.html#a167cea63ac188c2b1a6f7a2fd7793165">AILIA_VOICE_DICTIONARY_TYPE_OPEN_JTALK</a>);</div>
-<div class="line">        <span class="keywordflow">if</span> (status != AILIA_STATUS_SUCCESS){</div>
-<div class="line">            printf(<span class="stringliteral">&quot;ailiaVoiceOpenDictionaryFileA error %d\n&quot;</span>, status);</div>
-<div class="line">            <span class="keywordflow">return</span> -1;</div>
-<div class="line">        }</div>
-<div class="line">    }</div>
-<div class="line">    <span class="keywordflow">if</span> (strcmp(model, <span class="stringliteral">&quot;gpt-sovits-en&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v2-en&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v3-en&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v2-pro-en&quot;</span>) == 0){</div>
-<div class="line">        status = <a class="code" href="ailia__voice_8h.html#a9dfa5dcce326c5101e95ffe17b2bd22a">ailiaVoiceOpenDictionaryFileA</a>(net, <span class="stringliteral">&quot;../onnx/g2p_en&quot;</span>, <a class="code" href="ailia__voice_8h.html#aaaa63379372f4c0497289609b9c46586">AILIA_VOICE_DICTIONARY_TYPE_G2P_EN</a>);</div>
-<div class="line">        <span class="keywordflow">if</span> (status != AILIA_STATUS_SUCCESS){</div>
-<div class="line">            printf(<span class="stringliteral">&quot;ailiaVoiceOpenDictionaryFileA g2p_en error %d\n&quot;</span>, status);</div>
-<div class="line">            <span class="keywordflow">return</span> -1;</div>
-<div class="line">        }</div>
-<div class="line">    }</div>
-<div class="line">    <span class="keywordflow">if</span> (strcmp(model, <span class="stringliteral">&quot;gpt-sovits-zh&quot;</span>) == 0){</div>
-<div class="line">        status = <a class="code" href="ailia__voice_8h.html#a9dfa5dcce326c5101e95ffe17b2bd22a">ailiaVoiceOpenDictionaryFileA</a>(net, <span class="stringliteral">&quot;../onnx/g2p_cn&quot;</span>, <a class="code" href="ailia__voice_8h.html#a81325387fe4b944facadf5d368eeebf4">AILIA_VOICE_DICTIONARY_TYPE_G2P_CN</a>);</div>
-<div class="line">        <span class="keywordflow">if</span> (status != AILIA_STATUS_SUCCESS){</div>
-<div class="line">            printf(<span class="stringliteral">&quot;ailiaVoiceOpenDictionaryFileA g2p_cn error %d\n&quot;</span>, status);</div>
-<div class="line">            <span class="keywordflow">return</span> -1;</div>
-<div class="line">        }</div>
-<div class="line">    }</div>
-<div class="line">    <span class="keywordflow">if</span> (strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v2-zh&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v3-zh&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v2-pro-zh&quot;</span>) == 0){</div>
-<div class="line">        status = <a class="code" href="ailia__voice_8h.html#a9dfa5dcce326c5101e95ffe17b2bd22a">ailiaVoiceOpenDictionaryFileA</a>(net, <span class="stringliteral">&quot;../onnx/g2p_cn&quot;</span>, <a class="code" href="ailia__voice_8h.html#a81325387fe4b944facadf5d368eeebf4">AILIA_VOICE_DICTIONARY_TYPE_G2P_CN</a>);</div>
-<div class="line">        <span class="keywordflow">if</span> (status != AILIA_STATUS_SUCCESS){</div>
-<div class="line">            printf(<span class="stringliteral">&quot;ailiaVoiceOpenDictionaryFileA g2p_cn error %d\n&quot;</span>, status);</div>
-<div class="line">            <span class="keywordflow">return</span> -1;</div>
-<div class="line">        }</div>
-<div class="line">        status = <a class="code" href="ailia__voice_8h.html#a9dfa5dcce326c5101e95ffe17b2bd22a">ailiaVoiceOpenDictionaryFileA</a>(net, <span class="stringliteral">&quot;../onnx/g2pw&quot;</span>, <a class="code" href="ailia__voice_8h.html#ad542056ed8b5b365f20a8a56949d453f">AILIA_VOICE_DICTIONARY_TYPE_G2PW</a>);</div>
-<div class="line">        <span class="keywordflow">if</span> (status != AILIA_STATUS_SUCCESS){</div>
-<div class="line">            printf(<span class="stringliteral">&quot;ailiaVoiceOpenDictionaryFileA g2pw error %d\n&quot;</span>, status);</div>
-<div class="line">            <span class="keywordflow">return</span> -1;</div>
-<div class="line">        }</div>
-<div class="line">    }</div>
-<div class="line">    <span class="keywordflow">if</span> (strcmp(model, <span class="stringliteral">&quot;tacotron2&quot;</span>) == 0){</div>
-<div class="line">        status = <a class="code" href="ailia__voice_8h.html#a96d660be4a60318d2f29c43db349fef3">ailiaVoiceOpenTacotron2ModelFileA</a>(net, <span class="stringliteral">&quot;../onnx/nvidia/encoder.onnx&quot;</span>, <span class="stringliteral">&quot;../onnx/nvidia/decoder_iter.onnx&quot;</span>, <span class="stringliteral">&quot;../onnx/nvidia/postnet.onnx&quot;</span>, <span class="stringliteral">&quot;../onnx/nvidia/waveglow.onnx&quot;</span>, <a class="code" href="ailia__voice_8h.html#afdc53effb97f51637b01ecaa426f1cf8">AILIA_VOICE_CLEANER_TYPE_BASIC</a>);</div>
-<div class="line">    }<span class="keywordflow">else</span> <span class="keywordflow">if</span> (strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v3&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v3-en&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v3-zh&quot;</span>) == 0){</div>
-<div class="line">        status = <a class="code" href="ailia__voice_8h.html#aaf38e9b784a1dc434aeb7dcd07a01552">ailiaVoiceOpenGPTSoVITSV3ModelFileA</a>(net, <span class="stringliteral">&quot;../onnx/gpt-sovits-v3/t2s_encoder.onnx&quot;</span>, <span class="stringliteral">&quot;../onnx/gpt-sovits-v3/t2s_fsdec.onnx&quot;</span>, <span class="stringliteral">&quot;../onnx/gpt-sovits-v3/t2s_sdec.onnx&quot;</span>, <span class="stringliteral">&quot;../onnx/gpt-sovits-v3/cnhubert.onnx&quot;</span>, <span class="stringliteral">&quot;../onnx/gpt-sovits-v3/vq_model.onnx&quot;</span>, <span class="stringliteral">&quot;../onnx/gpt-sovits-v3/vq_cfm.onnx&quot;</span>, <span class="stringliteral">&quot;../onnx/gpt-sovits-v3/bigvgan_model.onnx&quot;</span>, <span class="stringliteral">&quot;../onnx/gpt-sovits-v3/chinese-roberta.onnx&quot;</span>, <span class="stringliteral">&quot;../onnx/gpt-sovits-v3/vocab.txt&quot;</span>);</div>
-<div class="line">    }<span class="keywordflow">else</span> <span class="keywordflow">if</span> (strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v2-pro&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v2-pro-en&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v2-pro-zh&quot;</span>) == 0){</div>
-<div class="line">        status = <a class="code" href="ailia__voice_8h.html#a42d03b6900af0b481330ed310405b27b">ailiaVoiceOpenGPTSoVITSV2ProModelFileA</a>(net, <span class="stringliteral">&quot;../onnx/gpt-sovits-v3/t2s_encoder.onnx&quot;</span>, <span class="stringliteral">&quot;../onnx/gpt-sovits-v3/t2s_fsdec.onnx&quot;</span>, <span class="stringliteral">&quot;../onnx/gpt-sovits-v3/t2s_sdec.opt.onnx&quot;</span>, <span class="stringliteral">&quot;../onnx/gpt-sovits-v3/cnhubert.onnx&quot;</span>, <span class="stringliteral">&quot;../onnx/gpt-sovits-v2-pro/vits.onnx&quot;</span>, <span class="stringliteral">&quot;../onnx/gpt-sovits-v2-pro/sv.onnx&quot;</span>, <span class="stringliteral">&quot;../onnx/gpt-sovits-v2-pro/chinese-roberta.onnx&quot;</span>, <span class="stringliteral">&quot;../onnx/gpt-sovits-v2-pro/vocab.txt&quot;</span>);</div>
-<div class="line">    }<span class="keywordflow">else</span> <span class="keywordflow">if</span> (strcmp(model, <span class="stringliteral">&quot;gpt-sovits-zh&quot;</span>) == 0){</div>
-<div class="line">        status = <a class="code" href="ailia__voice_8h.html#a3303d00091acada3db1731c37e80c782">ailiaVoiceOpenGPTSoVITSV1ModelFileA</a>(net, <span class="stringliteral">&quot;../onnx/gpt-sovits-zh/t2s_encoder.onnx&quot;</span>, <span class="stringliteral">&quot;../onnx/gpt-sovits-zh/t2s_fsdec.onnx&quot;</span>, <span class="stringliteral">&quot;../onnx/gpt-sovits-zh/t2s_sdec.opt3.onnx&quot;</span>, <span class="stringliteral">&quot;../onnx/gpt-sovits-zh/vits.onnx&quot;</span>, <span class="stringliteral">&quot;../onnx/gpt-sovits-zh/cnhubert.onnx&quot;</span>);</div>
-<div class="line">    }<span class="keywordflow">else</span> <span class="keywordflow">if</span> (strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v2&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v2-en&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v2-zh&quot;</span>) == 0){</div>
-<div class="line">        status = <a class="code" href="ailia__voice_8h.html#a829a2bf5cdf58eb8891d5973c4b7c9e3">ailiaVoiceOpenGPTSoVITSV2ModelFileA</a>(net, <span class="stringliteral">&quot;../onnx/gpt-sovits-v2/t2s_encoder.onnx&quot;</span>, <span class="stringliteral">&quot;../onnx/gpt-sovits-v2/t2s_fsdec.onnx&quot;</span>, <span class="stringliteral">&quot;../onnx/gpt-sovits-v2/t2s_sdec.onnx&quot;</span>, <span class="stringliteral">&quot;../onnx/gpt-sovits-v2/vits.onnx&quot;</span>, <span class="stringliteral">&quot;../onnx/gpt-sovits-v2/cnhubert.onnx&quot;</span>, <span class="stringliteral">&quot;../onnx/gpt-sovits-v2/chinese-roberta.onnx&quot;</span>, <span class="stringliteral">&quot;../onnx/gpt-sovits-v2/vocab.txt&quot;</span>);</div>
-<div class="line">    }<span class="keywordflow">else</span>{</div>
-<div class="line">        status = <a class="code" href="ailia__voice_8h.html#a3303d00091acada3db1731c37e80c782">ailiaVoiceOpenGPTSoVITSV1ModelFileA</a>(net, <span class="stringliteral">&quot;../onnx/gpt-sovits/t2s_encoder.onnx&quot;</span>, <span class="stringliteral">&quot;../onnx/gpt-sovits/t2s_fsdec.onnx&quot;</span>, <span class="stringliteral">&quot;../onnx/gpt-sovits/t2s_sdec.opt3.onnx&quot;</span>, <span class="stringliteral">&quot;../onnx/gpt-sovits/vits.onnx&quot;</span>, <span class="stringliteral">&quot;../onnx/gpt-sovits/cnhubert.onnx&quot;</span>);</div>
-<div class="line">    }</div>
-<div class="line">    <span class="keywordflow">if</span> (status != AILIA_STATUS_SUCCESS){</div>
-<div class="line">        printf(<span class="stringliteral">&quot;ailiaVoiceOpenModelFileA error %d\n&quot;</span>, status);</div>
-<div class="line">        <span class="keywordflow">return</span> -1;</div>
-<div class="line">    }</div>
-<div class="line"> </div>
-<div class="line">    <span class="keywordflow">if</span> (strcmp(model, <span class="stringliteral">&quot;gpt-sovits&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-en&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-zh&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v2&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v2-en&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v2-zh&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v3&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v3-en&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v3-zh&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v2-pro&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v2-pro-en&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v2-pro-zh&quot;</span>) == 0){</div>
-<div class="line">        <span class="keywordtype">int</span> sampleRate, nChannels, nSamples;</div>
-<div class="line">        <span class="keyword">const</span> <span class="keywordtype">char</span> *ref_audio = <span class="stringliteral">&quot;../onnx/gpt-sovits/reference_audio_girl.wav&quot;</span>;</div>
-<div class="line">        <span class="keyword">const</span> <span class="keywordtype">char</span> *ref_text;</div>
-<div class="line">        <span class="keywordtype">int</span> ref_g2p_type;</div>
-<div class="line">        ref_text = u8<span class="stringliteral">&quot;水をマレーシアから買わなくてはならない。&quot;</span>;</div>
-<div class="line">        ref_g2p_type = <a class="code" href="ailia__voice_8h.html#a00bb8376e344f90bee5cd28cfe5d92e1">AILIA_VOICE_G2P_TYPE_GPT_SOVITS_JA</a>;</div>
-<div class="line">        std::vector&lt;float&gt; wave = read_wave_file(ref_audio, &amp;sampleRate, &amp;nChannels, &amp;nSamples);</div>
-<div class="line"> </div>
-<div class="line">        status = <a class="code" href="ailia__voice_8h.html#a03c8e8a9d2a51be435f5a1ef92079e12">ailiaVoiceGraphemeToPhoneme</a>(net, ref_text, ref_g2p_type);</div>
-<div class="line">        <span class="keywordflow">if</span> (status != AILIA_STATUS_SUCCESS){</div>
-<div class="line">            printf(<span class="stringliteral">&quot;ailiaVoiceGraphemeToPhoneme error %d\n&quot;</span>, status);</div>
-<div class="line">            <span class="keywordflow">return</span> -1;</div>
-<div class="line">        }</div>
-<div class="line">        <span class="keywordtype">unsigned</span> <span class="keywordtype">int</span> len = 0;</div>
-<div class="line">        status = <a class="code" href="ailia__voice_8h.html#a49bb73dacbc04ee17ceb86d59059b75c">ailiaVoiceGetFeatureLength</a>(net, &amp;len);</div>
-<div class="line">        <span class="keywordflow">if</span> (status != AILIA_STATUS_SUCCESS){</div>
-<div class="line">            printf(<span class="stringliteral">&quot;ailiaVoiceGetFeatureLength error %d\n&quot;</span>, status);</div>
-<div class="line">            <span class="keywordflow">return</span> -1;</div>
-<div class="line">        }</div>
-<div class="line">        std::vector&lt;char&gt; ref_features;</div>
-<div class="line">        ref_features.resize(len);</div>
-<div class="line">        status = <a class="code" href="ailia__voice_8h.html#a94b599cdaa8af2ed98a8352bbedaa21d">ailiaVoiceGetFeatures</a>(net, &amp;ref_features[0], len);</div>
-<div class="line">        <span class="keywordflow">if</span> (status != AILIA_STATUS_SUCCESS){</div>
-<div class="line">            printf(<span class="stringliteral">&quot;ailiaVoiceGetFeatures error %d\n&quot;</span>, status);</div>
-<div class="line">            <span class="keywordflow">return</span> -1;</div>
-<div class="line">        }</div>
-<div class="line">        printf(<span class="stringliteral">&quot;Reference Features : %s\n&quot;</span>, &amp;ref_features[0]);</div>
-<div class="line"> </div>
-<div class="line">        status = <a class="code" href="ailia__voice_8h.html#a105feca995cea741ff4ad5918bc20937">ailiaVoiceSetReference</a>(net, &amp;wave[0], wave.size() * <span class="keyword">sizeof</span>(<span class="keywordtype">float</span>), nChannels, sampleRate, &amp;ref_features[0]);</div>
-<div class="line">        <span class="keywordflow">if</span> (status != AILIA_STATUS_SUCCESS){</div>
-<div class="line">            printf(<span class="stringliteral">&quot;ailiaVoiceSetReference error %d\n&quot;</span>, status);</div>
-<div class="line">            <span class="keywordflow">return</span> -1;</div>
-<div class="line">        }</div>
-<div class="line">    }</div>
-<div class="line"> </div>
-<div class="line">    std::vector&lt;char&gt; features;</div>
-<div class="line"> </div>
-<div class="line">    <span class="keywordflow">if</span> (strcmp(model, <span class="stringliteral">&quot;tacotron2&quot;</span>) == 0){</div>
-<div class="line">        status = <a class="code" href="ailia__voice_8h.html#a3f013aceead50fef4ab3ecb69703001e">ailiaVoiceInference</a>(net, input_text);</div>
-<div class="line">    }<span class="keywordflow">else</span>{</div>
-<div class="line">        <span class="keywordflow">if</span> (strcmp(model, <span class="stringliteral">&quot;gpt-sovits&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v2&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v3&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v2-pro&quot;</span>) == 0){</div>
-<div class="line">            status = <a class="code" href="ailia__voice_8h.html#a03c8e8a9d2a51be435f5a1ef92079e12">ailiaVoiceGraphemeToPhoneme</a>(net, input_text, <a class="code" href="ailia__voice_8h.html#a00bb8376e344f90bee5cd28cfe5d92e1">AILIA_VOICE_G2P_TYPE_GPT_SOVITS_JA</a>);</div>
-<div class="line">        }<span class="keywordflow">else</span> <span class="keywordflow">if</span> (strcmp(model, <span class="stringliteral">&quot;gpt-sovits-zh&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v2-zh&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v3-zh&quot;</span>) == 0 || strcmp(model, <span class="stringliteral">&quot;gpt-sovits-v2-pro-zh&quot;</span>) == 0){</div>
-<div class="line">            status = <a class="code" href="ailia__voice_8h.html#a03c8e8a9d2a51be435f5a1ef92079e12">ailiaVoiceGraphemeToPhoneme</a>(net, input_text, <a class="code" href="ailia__voice_8h.html#a6aff6578df8de4aa838b28a8a4c4328a">AILIA_VOICE_G2P_TYPE_GPT_SOVITS_ZH</a>);</div>
-<div class="line">        }<span class="keywordflow">else</span>{</div>
-<div class="line">            status = <a class="code" href="ailia__voice_8h.html#a03c8e8a9d2a51be435f5a1ef92079e12">ailiaVoiceGraphemeToPhoneme</a>(net, input_text, <a class="code" href="ailia__voice_8h.html#a28bdb94212ceabcc41331072375e5d2e">AILIA_VOICE_G2P_TYPE_GPT_SOVITS_EN</a>);</div>
-<div class="line">        }</div>
-<div class="line">        <span class="keywordflow">if</span> (status != AILIA_STATUS_SUCCESS){</div>
-<div class="line">            printf(<span class="stringliteral">&quot;ailiaVoiceGraphemeToPhoneme error %d\n&quot;</span>, status);</div>
-<div class="line">            <span class="keywordflow">return</span> -1;</div>
-<div class="line">        }</div>
-<div class="line">        <span class="keywordtype">unsigned</span> <span class="keywordtype">int</span> len = 0;</div>
-<div class="line">        status = <a class="code" href="ailia__voice_8h.html#a49bb73dacbc04ee17ceb86d59059b75c">ailiaVoiceGetFeatureLength</a>(net, &amp;len);</div>
-<div class="line">        <span class="keywordflow">if</span> (status != AILIA_STATUS_SUCCESS){</div>
-<div class="line">            printf(<span class="stringliteral">&quot;ailiaVoiceGetFeatureLength error %d\n&quot;</span>, status);</div>
-<div class="line">            <span class="keywordflow">return</span> -1;</div>
-<div class="line">        }</div>
-<div class="line">        features.resize(len);</div>
-<div class="line">        status = <a class="code" href="ailia__voice_8h.html#a94b599cdaa8af2ed98a8352bbedaa21d">ailiaVoiceGetFeatures</a>(net, &amp;features[0], len);</div>
-<div class="line">        <span class="keywordflow">if</span> (status != AILIA_STATUS_SUCCESS){</div>
-<div class="line">            printf(<span class="stringliteral">&quot;ailiaVoiceGetFeatures error %d\n&quot;</span>, status);</div>
-<div class="line">            <span class="keywordflow">return</span> -1;</div>
-<div class="line">        }</div>
-<div class="line">        printf(<span class="stringliteral">&quot;Features : %s\n&quot;</span>, &amp;features[0]);</div>
-<div class="line">        status = <a class="code" href="ailia__voice_8h.html#a3f013aceead50fef4ab3ecb69703001e">ailiaVoiceInference</a>(net, &amp;features[0]);</div>
-<div class="line">    }</div>
-<div class="line"> </div>
-<div class="line">    <span class="keywordflow">if</span> (status != AILIA_STATUS_SUCCESS){</div>
-<div class="line">        printf(<span class="stringliteral">&quot;ailiaVoiceInference error %d\n&quot;</span>, status);</div>
-<div class="line">        <span class="keywordflow">return</span> -1;</div>
-<div class="line">    }</div>
-<div class="line"> </div>
-<div class="line">    <span class="keywordtype">unsigned</span> <span class="keywordtype">int</span> samples, channels, sampling_rate;</div>
-<div class="line">    status = <a class="code" href="ailia__voice_8h.html#a5cb48189e1a778dd9f20f2346a9d9d40">ailiaVoiceGetWaveInfo</a>(net, &amp;samples, &amp;channels, &amp;sampling_rate);</div>
-<div class="line">    <span class="keywordflow">if</span> (status != AILIA_STATUS_SUCCESS){</div>
-<div class="line">        printf(<span class="stringliteral">&quot;ailiaVoiceGetWaveInfo error %d\n&quot;</span>, status);</div>
-<div class="line">        <span class="keywordflow">return</span> -1;</div>
-<div class="line">    }</div>
-<div class="line"> </div>
-<div class="line">    std::vector&lt;float&gt; buf(samples * channels);</div>
-<div class="line">    status = <a class="code" href="ailia__voice_8h.html#a4c66d0f4b691cb5055dec12bbb6f9f59">ailiaVoiceGetWave</a>(net, &amp;buf[0], buf.size() * <span class="keyword">sizeof</span>(<span class="keywordtype">float</span>));</div>
-<div class="line">    <span class="keywordflow">if</span> (status != AILIA_STATUS_SUCCESS){</div>
-<div class="line">        printf(<span class="stringliteral">&quot;ailiaVoiceGetWave error %d\n&quot;</span>, status);</div>
-<div class="line">        <span class="keywordflow">return</span> -1;</div>
-<div class="line">    }</div>
-<div class="line"> </div>
-<div class="line">    printf(<span class="stringliteral">&quot;Wave samples : %d\nWave channles : %d\nWave sampling rate : %d\n&quot;</span>, samples, channels, sampling_rate);</div>
-<div class="line"> </div>
-<div class="line">    write_wave_file(<span class="stringliteral">&quot;output.wav&quot;</span>, buf, sampling_rate);</div>
-<div class="line"> </div>
-<div class="line">    <a class="code" href="ailia__voice_8h.html#ae80dc9a146c34216c0b89a6011b03290">ailiaVoiceDestroy</a>(net);</div>
-<div class="line">    <span class="keywordflow">return</span> 0;</div>
-<div class="line">}</div>
-<div class="ttc" id="aailia__voice_8h_html"><div class="ttname"><a href="ailia__voice_8h.html">ailia_voice.h</a></div><div class="ttdoc">ailia Voice ライブラリ</div></div>
-<div class="ttc" id="aailia__voice_8h_html_a00bb8376e344f90bee5cd28cfe5d92e1"><div class="ttname"><a href="ailia__voice_8h.html#a00bb8376e344f90bee5cd28cfe5d92e1">AILIA_VOICE_G2P_TYPE_GPT_SOVITS_JA</a></div><div class="ttdeci">#define AILIA_VOICE_G2P_TYPE_GPT_SOVITS_JA</div><div class="ttdoc">GPT_SOVITSの日本語向けの処理</div><div class="ttdef"><b>Definition:</b> ailia_voice.h:198</div></div>
+<div class="line"><a class="code" href="ailia__voice_8h.html#ae80dc9a146c34216c0b89a6011b03290">ailiaVoiceDestroy</a>(net);</div>
+<div class="ttc" id="aailia__voice_8h_html_a00bb8376e344f90bee5cd28cfe5d92e1"><div class="ttname"><a href="ailia__voice_8h.html#a00bb8376e344f90bee5cd28cfe5d92e1">AILIA_VOICE_G2P_TYPE_GPT_SOVITS_JA</a></div><div class="ttdeci">#define AILIA_VOICE_G2P_TYPE_GPT_SOVITS_JA</div><div class="ttdoc">GPT_SOVITSの日本語向けの処理</div><div class="ttdef"><b>Definition:</b> ailia_voice.h:474</div></div>
 <div class="ttc" id="aailia__voice_8h_html_a03c8e8a9d2a51be435f5a1ef92079e12"><div class="ttname"><a href="ailia__voice_8h.html#a03c8e8a9d2a51be435f5a1ef92079e12">ailiaVoiceGraphemeToPhoneme</a></div><div class="ttdeci">int AILIA_API ailiaVoiceGraphemeToPhoneme(struct AILIAVoice *net, const char *utf8, int g2p_type)</div><div class="ttdoc">G2Pを行います。</div></div>
 <div class="ttc" id="aailia__voice_8h_html_a105feca995cea741ff4ad5918bc20937"><div class="ttname"><a href="ailia__voice_8h.html#a105feca995cea741ff4ad5918bc20937">ailiaVoiceSetReference</a></div><div class="ttdeci">int AILIA_API ailiaVoiceSetReference(struct AILIAVoice *net, float *buf, unsigned int buf_size, unsigned int channels, unsigned int sampling_rate, const char *features)</div><div class="ttdoc">0ショット音声合成のリファレンスとなる波形とテキストを設定します。</div></div>
-<div class="ttc" id="aailia__voice_8h_html_a167cea63ac188c2b1a6f7a2fd7793165"><div class="ttname"><a href="ailia__voice_8h.html#a167cea63ac188c2b1a6f7a2fd7793165">AILIA_VOICE_DICTIONARY_TYPE_OPEN_JTALK</a></div><div class="ttdeci">#define AILIA_VOICE_DICTIONARY_TYPE_OPEN_JTALK</div><div class="ttdoc">OpenJtalk形式</div><div class="ttdef"><b>Definition:</b> ailia_voice.h:43</div></div>
-<div class="ttc" id="aailia__voice_8h_html_a28bdb94212ceabcc41331072375e5d2e"><div class="ttname"><a href="ailia__voice_8h.html#a28bdb94212ceabcc41331072375e5d2e">AILIA_VOICE_G2P_TYPE_GPT_SOVITS_EN</a></div><div class="ttdeci">#define AILIA_VOICE_G2P_TYPE_GPT_SOVITS_EN</div><div class="ttdoc">GPT_SOVITSの英語向けの処理</div><div class="ttdef"><b>Definition:</b> ailia_voice.h:187</div></div>
-<div class="ttc" id="aailia__voice_8h_html_a29f757ec57dd2a1680942d171de29f5a"><div class="ttname"><a href="ailia__voice_8h.html#a29f757ec57dd2a1680942d171de29f5a">ailiaVoiceSetUserDictionaryFileA</a></div><div class="ttdeci">int AILIA_API ailiaVoiceSetUserDictionaryFileA(struct AILIAVoice *net, const char *dictionary_path, int dictionary_type)</div><div class="ttdoc">ユーザ辞書を指定します。(MBSC)</div></div>
-<div class="ttc" id="aailia__voice_8h_html_a3303d00091acada3db1731c37e80c782"><div class="ttname"><a href="ailia__voice_8h.html#a3303d00091acada3db1731c37e80c782">ailiaVoiceOpenGPTSoVITSV1ModelFileA</a></div><div class="ttdeci">int AILIA_API ailiaVoiceOpenGPTSoVITSV1ModelFileA(struct AILIAVoice *net, const char *encoder, const char *decoder1, const char *decoder2, const char *wave, const char *ssl)</div><div class="ttdoc">GPT-SoVITS V1向けのモデルを指定します。(MBSC)</div></div>
+<div class="ttc" id="aailia__voice_8h_html_a167cea63ac188c2b1a6f7a2fd7793165"><div class="ttname"><a href="ailia__voice_8h.html#a167cea63ac188c2b1a6f7a2fd7793165">AILIA_VOICE_DICTIONARY_TYPE_OPEN_JTALK</a></div><div class="ttdeci">#define AILIA_VOICE_DICTIONARY_TYPE_OPEN_JTALK</div><div class="ttdoc">OpenJtalk形式</div><div class="ttdef"><b>Definition:</b> ailia_voice.h:44</div></div>
 <div class="ttc" id="aailia__voice_8h_html_a3f013aceead50fef4ab3ecb69703001e"><div class="ttname"><a href="ailia__voice_8h.html#a3f013aceead50fef4ab3ecb69703001e">ailiaVoiceInference</a></div><div class="ttdeci">int AILIA_API ailiaVoiceInference(struct AILIAVoice *net, const char *utf8)</div><div class="ttdoc">推論を行います。</div></div>
-<div class="ttc" id="aailia__voice_8h_html_a42d03b6900af0b481330ed310405b27b"><div class="ttname"><a href="ailia__voice_8h.html#a42d03b6900af0b481330ed310405b27b">ailiaVoiceOpenGPTSoVITSV2ProModelFileA</a></div><div class="ttdeci">int AILIA_API ailiaVoiceOpenGPTSoVITSV2ProModelFileA(struct AILIAVoice *net, const char *encoder, const char *decoder1, const char *decoder2, const char *ssl, const char *vits, const char *sv, const char *chinese_bert, const char *vocab)</div><div class="ttdoc">GPT-SoVITS V2-Pro向けのモデルを指定します。(MBSC)</div></div>
 <div class="ttc" id="aailia__voice_8h_html_a49bb73dacbc04ee17ceb86d59059b75c"><div class="ttname"><a href="ailia__voice_8h.html#a49bb73dacbc04ee17ceb86d59059b75c">ailiaVoiceGetFeatureLength</a></div><div class="ttdeci">int AILIA_API ailiaVoiceGetFeatureLength(struct AILIAVoice *net, unsigned int *len)</div><div class="ttdoc">フィーチャーの長さを取得します。(NULL文字含む)</div></div>
 <div class="ttc" id="aailia__voice_8h_html_a4c66d0f4b691cb5055dec12bbb6f9f59"><div class="ttname"><a href="ailia__voice_8h.html#a4c66d0f4b691cb5055dec12bbb6f9f59">ailiaVoiceGetWave</a></div><div class="ttdeci">int AILIA_API ailiaVoiceGetWave(struct AILIAVoice *net, float *buf, unsigned int buf_size)</div><div class="ttdoc">波形を取得します。</div></div>
 <div class="ttc" id="aailia__voice_8h_html_a5cb48189e1a778dd9f20f2346a9d9d40"><div class="ttname"><a href="ailia__voice_8h.html#a5cb48189e1a778dd9f20f2346a9d9d40">ailiaVoiceGetWaveInfo</a></div><div class="ttdeci">int AILIA_API ailiaVoiceGetWaveInfo(struct AILIAVoice *net, unsigned int *samples, unsigned int *channels, unsigned int *sampling_rate)</div><div class="ttdoc">波形の情報を取得します。</div></div>
-<div class="ttc" id="aailia__voice_8h_html_a6aff6578df8de4aa838b28a8a4c4328a"><div class="ttname"><a href="ailia__voice_8h.html#a6aff6578df8de4aa838b28a8a4c4328a">AILIA_VOICE_G2P_TYPE_GPT_SOVITS_ZH</a></div><div class="ttdeci">#define AILIA_VOICE_G2P_TYPE_GPT_SOVITS_ZH</div><div class="ttdoc">GPT_SOVITSの中国語向けの処理</div><div class="ttdef"><b>Definition:</b> ailia_voice.h:209</div></div>
 <div class="ttc" id="aailia__voice_8h_html_a6f807d69708ee2d64230fc575253a07b"><div class="ttname"><a href="ailia__voice_8h.html#a6f807d69708ee2d64230fc575253a07b">ailiaVoiceCreate</a></div><div class="ttdeci">int AILIA_API ailiaVoiceCreate(struct AILIAVoice **net, int env_id, int num_thread, int memory_mode, int flags, AILIAVoiceApiCallback callback, int version)</div><div class="ttdoc">ボイスオブジェクトを作成します。</div></div>
-<div class="ttc" id="aailia__voice_8h_html_a7a6bb7d45bcfee6705b622f30a33a246"><div class="ttname"><a href="ailia__voice_8h.html#a7a6bb7d45bcfee6705b622f30a33a246">AILIA_VOICE_FLAG_NONE</a></div><div class="ttdeci">#define AILIA_VOICE_FLAG_NONE</div><div class="ttdoc">フラグを設定しません</div><div class="ttdef"><b>Definition:</b> ailia_voice.h:172</div></div>
-<div class="ttc" id="aailia__voice_8h_html_a81325387fe4b944facadf5d368eeebf4"><div class="ttname"><a href="ailia__voice_8h.html#a81325387fe4b944facadf5d368eeebf4">AILIA_VOICE_DICTIONARY_TYPE_G2P_CN</a></div><div class="ttdeci">#define AILIA_VOICE_DICTIONARY_TYPE_G2P_CN</div><div class="ttdoc">G2P_CN形式</div><div class="ttdef"><b>Definition:</b> ailia_voice.h:65</div></div>
+<div class="ttc" id="aailia__voice_8h_html_a7a6bb7d45bcfee6705b622f30a33a246"><div class="ttname"><a href="ailia__voice_8h.html#a7a6bb7d45bcfee6705b622f30a33a246">AILIA_VOICE_FLAG_NONE</a></div><div class="ttdeci">#define AILIA_VOICE_FLAG_NONE</div><div class="ttdoc">フラグを設定しません</div><div class="ttdef"><b>Definition:</b> ailia_voice.h:184</div></div>
 <div class="ttc" id="aailia__voice_8h_html_a829a2bf5cdf58eb8891d5973c4b7c9e3"><div class="ttname"><a href="ailia__voice_8h.html#a829a2bf5cdf58eb8891d5973c4b7c9e3">ailiaVoiceOpenGPTSoVITSV2ModelFileA</a></div><div class="ttdeci">int AILIA_API ailiaVoiceOpenGPTSoVITSV2ModelFileA(struct AILIAVoice *net, const char *encoder, const char *decoder1, const char *decoder2, const char *wave, const char *ssl, const char *chinese_bert, const char *vocab)</div><div class="ttdoc">GPT-SoVITS V2向けのモデルを指定します。(MBSC)</div></div>
 <div class="ttc" id="aailia__voice_8h_html_a94b599cdaa8af2ed98a8352bbedaa21d"><div class="ttname"><a href="ailia__voice_8h.html#a94b599cdaa8af2ed98a8352bbedaa21d">ailiaVoiceGetFeatures</a></div><div class="ttdeci">int AILIA_API ailiaVoiceGetFeatures(struct AILIAVoice *net, char *features, unsigned int len)</div><div class="ttdoc">フィーチャーを取得します。</div></div>
-<div class="ttc" id="aailia__voice_8h_html_a96d660be4a60318d2f29c43db349fef3"><div class="ttname"><a href="ailia__voice_8h.html#a96d660be4a60318d2f29c43db349fef3">ailiaVoiceOpenTacotron2ModelFileA</a></div><div class="ttdeci">int AILIA_API ailiaVoiceOpenTacotron2ModelFileA(struct AILIAVoice *net, const char *encoder, const char *decoder1, const char *decoder2, const char *wave, int cleaner_type)</div><div class="ttdoc">Tacotron2向けのモデルを指定します。(MBSC)</div></div>
 <div class="ttc" id="aailia__voice_8h_html_a9dfa5dcce326c5101e95ffe17b2bd22a"><div class="ttname"><a href="ailia__voice_8h.html#a9dfa5dcce326c5101e95ffe17b2bd22a">ailiaVoiceOpenDictionaryFileA</a></div><div class="ttdeci">int AILIA_API ailiaVoiceOpenDictionaryFileA(struct AILIAVoice *net, const char *dictionary_path, int dictionary_type)</div><div class="ttdoc">辞書を指定します。(MBSC)</div></div>
-<div class="ttc" id="aailia__voice_8h_html_aaaa63379372f4c0497289609b9c46586"><div class="ttname"><a href="ailia__voice_8h.html#aaaa63379372f4c0497289609b9c46586">AILIA_VOICE_DICTIONARY_TYPE_G2P_EN</a></div><div class="ttdeci">#define AILIA_VOICE_DICTIONARY_TYPE_G2P_EN</div><div class="ttdoc">G2P_EN形式</div><div class="ttdef"><b>Definition:</b> ailia_voice.h:54</div></div>
-<div class="ttc" id="aailia__voice_8h_html_aaf38e9b784a1dc434aeb7dcd07a01552"><div class="ttname"><a href="ailia__voice_8h.html#aaf38e9b784a1dc434aeb7dcd07a01552">ailiaVoiceOpenGPTSoVITSV3ModelFileA</a></div><div class="ttdeci">int AILIA_API ailiaVoiceOpenGPTSoVITSV3ModelFileA(struct AILIAVoice *net, const char *encoder, const char *decoder1, const char *decoder2, const char *ssl, const char *vq, const char *cfm, const char *bigvgan, const char *chinese_bert, const char *vocab)</div><div class="ttdoc">GPT-SoVITS V3向けのモデルを指定します。(MBSC)</div></div>
-<div class="ttc" id="aailia__voice_8h_html_ab2eb40be42730f1dd254b377b87fe516"><div class="ttname"><a href="ailia__voice_8h.html#ab2eb40be42730f1dd254b377b87fe516">AILIA_VOICE_API_CALLBACK_VERSION</a></div><div class="ttdeci">#define AILIA_VOICE_API_CALLBACK_VERSION</div><div class="ttdoc">構造体バージョン</div><div class="ttdef"><b>Definition:</b> ailia_voice.h:260</div></div>
-<div class="ttc" id="aailia__voice_8h_html_ad542056ed8b5b365f20a8a56949d453f"><div class="ttname"><a href="ailia__voice_8h.html#ad542056ed8b5b365f20a8a56949d453f">AILIA_VOICE_DICTIONARY_TYPE_G2PW</a></div><div class="ttdeci">#define AILIA_VOICE_DICTIONARY_TYPE_G2PW</div><div class="ttdoc">G2PW形式（中国語多音字対応）</div><div class="ttdef"><b>Definition:</b> ailia_voice.h:76</div></div>
+<div class="ttc" id="aailia__voice_8h_html_ab2eb40be42730f1dd254b377b87fe516"><div class="ttname"><a href="ailia__voice_8h.html#ab2eb40be42730f1dd254b377b87fe516">AILIA_VOICE_API_CALLBACK_VERSION</a></div><div class="ttdeci">#define AILIA_VOICE_API_CALLBACK_VERSION</div><div class="ttdoc">構造体バージョン</div><div class="ttdef"><b>Definition:</b> ailia_voice.h:545</div></div>
 <div class="ttc" id="aailia__voice_8h_html_ae80dc9a146c34216c0b89a6011b03290"><div class="ttname"><a href="ailia__voice_8h.html#ae80dc9a146c34216c0b89a6011b03290">ailiaVoiceDestroy</a></div><div class="ttdeci">void AILIA_API ailiaVoiceDestroy(struct AILIAVoice *net)</div><div class="ttdoc">ボイスオブジェクトを破棄します。</div></div>
-<div class="ttc" id="aailia__voice_8h_html_afdc53effb97f51637b01ecaa426f1cf8"><div class="ttname"><a href="ailia__voice_8h.html#afdc53effb97f51637b01ecaa426f1cf8">AILIA_VOICE_CLEANER_TYPE_BASIC</a></div><div class="ttdeci">#define AILIA_VOICE_CLEANER_TYPE_BASIC</div><div class="ttdoc">BasicCleaner</div><div class="ttdef"><b>Definition:</b> ailia_voice.h:146</div></div>
-<div class="ttc" id="astruct__AILIAVoiceApiCallback_html"><div class="ttname"><a href="struct__AILIAVoiceApiCallback.html">_AILIAVoiceApiCallback</a></div><div class="ttdef"><b>Definition:</b> ailia_voice.h:263</div></div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md2"></a>
+</div><!-- fragment --><p>モデルや言語によって、次の点が変わります。</p>
+<ul>
+<li>GPT-SoVITS V1は <a class="el" href="ailia__voice_8h.html#a3303d00091acada3db1731c37e80c782">ailiaVoiceOpenGPTSoVITSV1ModelFileA</a> 、V3は <a class="el" href="ailia__voice_8h.html#aaf38e9b784a1dc434aeb7dcd07a01552">ailiaVoiceOpenGPTSoVITSV3ModelFileA</a> 、V2 Proは <a class="el" href="ailia__voice_8h.html#a42d03b6900af0b481330ed310405b27b">ailiaVoiceOpenGPTSoVITSV2ProModelFileA</a> でモデルを開きます。V3では、 <a class="el" href="ailia__voice_8h.html#af7d061917aa90b37b2b278aca0e7a234">ailiaVoiceSetSampleSteps</a> でCFMのサンプリングステップ数を変更できます。</li>
+<li>英語では、AILIA_VOICE_DICTIONARY_TYPE_G2P_ENの辞書を開き、AILIA_VOICE_G2P_TYPE_GPT_SOVITS_ENで変換します。</li>
+<li>中国語では、AILIA_VOICE_G2P_TYPE_GPT_SOVITS_ZHで変換します。辞書は、V1ではAILIA_VOICE_DICTIONARY_TYPE_G2P_CN、V2、V3、V2 ProではG2P_CNとAILIA_VOICE_DICTIONARY_TYPE_G2PWの両方を開きます。</li>
+<li>Tacotron2は <a class="el" href="ailia__voice_8h.html#a96d660be4a60318d2f29c43db349fef3">ailiaVoiceOpenTacotron2ModelFileA</a> でモデルを開き、英語のテキストをそのまま <a class="el" href="ailia__voice_8h.html#a3f013aceead50fef4ab3ecb69703001e">ailiaVoiceInference</a> に与えます。リファレンスは使用しません。</li>
+</ul>
+<h3><a class="anchor" id="autotoc_md4"></a>
+Qwen3-TTS</h3>
+<p>Qwen3-TTSはG2Pを使用しません。 <a class="el" href="ailia__voice_8h.html#ad0c7f04265ee8f0bc41b7cdcda414789">ailiaVoiceOpenQwen3TTSModelFileA</a> でモデルを開き、リファレンスのテキストと合成するテキストをそのまま与え、言語を <a class="el" href="ailia__voice_8h.html#a663d3758b68a216df95ea7035e802220">ailiaVoiceSetLanguage</a> で指定します。G2Pの辞書は不要ですが、 <a class="el" href="ailia__voice_8h.html#a6f807d69708ee2d64230fc575253a07b">ailiaVoiceCreate</a> のコールバックにailia Tokenizerが必要です（ailiaVoiceUtilGetCallbackに含まれます）。インスタンスの作成と波形の取得は、GPT-SoVITSと同じです。</p>
+<div class="fragment"><div class="line"><a class="code" href="ailia__voice_8h.html#ad0c7f04265ee8f0bc41b7cdcda414789">ailiaVoiceOpenQwen3TTSModelFileA</a>(net, <span class="stringliteral">&quot;qwen3_tts_encoder_0.6B.onnx&quot;</span>, <span class="stringliteral">&quot;qwen3_tts_prompt_0.6B_fp16.onnx&quot;</span>,</div>
+<div class="line">    <span class="stringliteral">&quot;qwen3_tts_codec_embedding_0.6B_fp16.onnx&quot;</span>, <span class="stringliteral">&quot;qwen3_tts_talker_0.6B_static_fp16.onnx&quot;</span>, NULL,</div>
+<div class="line">    <span class="stringliteral">&quot;qwen3_tts_code_predictor_0.6B_fp16.onnx&quot;</span>, <span class="stringliteral">&quot;qwen3_tts_decoder_window_0.6B_fp16.onnx&quot;</span>, <span class="stringliteral">&quot;vocab.json&quot;</span>, <span class="stringliteral">&quot;merges.txt&quot;</span>);</div>
+<div class="line"> </div>
+<div class="line"><span class="comment">// リファレンス音声とそのテキスト（G2Pは不要）</span></div>
+<div class="line"><a class="code" href="ailia__voice_8h.html#a105feca995cea741ff4ad5918bc20937">ailiaVoiceSetReference</a>(net, ref_pcm.data(), ref_pcm.size() * <span class="keyword">sizeof</span>(<span class="keywordtype">float</span>), ref_channels, ref_sampling_rate,</div>
+<div class="line">    u8<span class="stringliteral">&quot;水をマレーシアから買わなくてはならない。&quot;</span>);</div>
+<div class="line"> </div>
+<div class="line"><a class="code" href="ailia__voice_8h.html#a663d3758b68a216df95ea7035e802220">ailiaVoiceSetLanguage</a>(net, <span class="stringliteral">&quot;ja&quot;</span>);</div>
+<div class="line"><a class="code" href="ailia__voice_8h.html#a3f013aceead50fef4ab3ecb69703001e">ailiaVoiceInference</a>(net, u8<span class="stringliteral">&quot;こんにちは。&quot;</span>);</div>
+<div class="ttc" id="aailia__voice_8h_html_a663d3758b68a216df95ea7035e802220"><div class="ttname"><a href="ailia__voice_8h.html#a663d3758b68a216df95ea7035e802220">ailiaVoiceSetLanguage</a></div><div class="ttdeci">int AILIA_API ailiaVoiceSetLanguage(struct AILIAVoice *net, const char *language)</div><div class="ttdoc">音声合成する言語を設定します。</div></div>
+<div class="ttc" id="aailia__voice_8h_html_ad0c7f04265ee8f0bc41b7cdcda414789"><div class="ttname"><a href="ailia__voice_8h.html#ad0c7f04265ee8f0bc41b7cdcda414789">ailiaVoiceOpenQwen3TTSModelFileA</a></div><div class="ttdeci">int AILIA_API ailiaVoiceOpenQwen3TTSModelFileA(struct AILIAVoice *net, const char *encoder, const char *prompt, const char *codec_embedding, const char *talker, const char *talker_1, const char *code_predictor, const char *decoder, const char *vocab, const char *merges)</div><div class="ttdoc">Qwen3-TTS向けのモデルを指定します。(MBSC)</div></div>
+</div><!-- fragment --><p><a class="el" href="ailia__voice_8h.html#a116e38e12ae7a8083ad611e48537c45d">AILIA_VOICE_STATUS_EOS_NOT_REACHED</a> については、 <a class="el" href="feature.html">機能</a> の「Qwen3-TTSの使用」の「生成が終わらない場合」を参照してください。</p>
+<h2><a class="anchor" id="autotoc_md5"></a>
+ストリーミングを使用する音声合成（Qwen3-TTS）</h2>
+<p>Qwen3-TTSでは、LLMの出力のように少しずつ届くテキストを、届いた分から音声にできます。ストリーミングはテキストの追加と計算を分けて行います。</p>
+<ul>
+<li><a class="el" href="ailia__voice_8h.html#a6750088d965f6cb84a79c9c33491a8b7">ailiaVoiceStreamingPushText</a> : テキストを追加します。計算は行わずにすぐ戻ります。空文字列や、文字の途中で分割されたUTF-8もそのまま渡せます。</li>
+<li><a class="el" href="ailia__voice_8h.html#aca380a536bb9fd0dfc1b7ec467d4df36">ailiaVoiceStreamingFlush</a> : それまでに追加したテキストで文章（発話）を終えます。これも計算は行いません。</li>
+<li><a class="el" href="ailia__voice_8h.html#a85a0fec42364410d2db8eeb02e6eaf68">ailiaVoiceStreamingCompute</a> : 1回の呼び出しで最大8音声フレーム（0.64秒）分の音声を生成します。生成した音声は <a class="el" href="ailia__voice_8h.html#a5cb48189e1a778dd9f20f2346a9d9d40">ailiaVoiceGetWaveInfo</a> と <a class="el" href="ailia__voice_8h.html#a4c66d0f4b691cb5055dec12bbb6f9f59">ailiaVoiceGetWave</a> で取得します。moreが1の間は続けて呼び、0になったらテキストの追加を待ちます。</li>
+<li><a class="el" href="ailia__voice_8h.html#a4903f87efebcc75ea816e1c15e26ec44">ailiaVoiceStreamingEnd</a> : 計算は行わずにすぐにストリーミングを終了し、通常の推論に戻ります。計算していないテキストと生成中の文章は捨てます。</li>
+</ul>
+<p>Flushの後も、Computeを呼ぶたびに音声が少しずつ生成されます。同じインスタンスのAPIはスレッドセーフではないため、PushTextとFlushも含めて、同じスレッドから呼び出してください。ストリーミング中は <a class="el" href="ailia__voice_8h.html#a3f013aceead50fef4ab3ecb69703001e">ailiaVoiceInference</a> を使用できません。</p>
+<div class="fragment"><div class="line"><span class="comment">// モデルを開き、リファレンス音声と言語を設定してから開始する</span></div>
+<div class="line"><a class="code" href="ailia__voice_8h.html#a105feca995cea741ff4ad5918bc20937">ailiaVoiceSetReference</a>(net, ref_pcm.data(), ref_pcm.size() * <span class="keyword">sizeof</span>(<span class="keywordtype">float</span>), ref_channels, ref_sampling_rate,</div>
+<div class="line">    u8<span class="stringliteral">&quot;水をマレーシアから買わなくてはならない。&quot;</span>);</div>
+<div class="line"><a class="code" href="ailia__voice_8h.html#a663d3758b68a216df95ea7035e802220">ailiaVoiceSetLanguage</a>(net, <span class="stringliteral">&quot;ja&quot;</span>);</div>
+<div class="line"><a class="code" href="ailia__voice_8h.html#ae90ce571e49e01faded0fb798f801226">ailiaVoiceStreamingStart</a>(net);</div>
+<div class="line"> </div>
+<div class="line"><span class="comment">// 音声を生成できるだけ生成し、再生キューに追加する</span></div>
+<div class="line"><span class="keyword">auto</span> compute_all = [&amp;](){</div>
+<div class="line">    <span class="keywordtype">unsigned</span> <span class="keywordtype">int</span> more = 1;</div>
+<div class="line">    <span class="keywordflow">while</span> (more){</div>
+<div class="line">        <a class="code" href="ailia__voice_8h.html#a85a0fec42364410d2db8eeb02e6eaf68">ailiaVoiceStreamingCompute</a>(net, &amp;more);</div>
+<div class="line">        <span class="keywordtype">unsigned</span> <span class="keywordtype">int</span> samples = 0, channels = 0, sampling_rate = 0;</div>
+<div class="line">        <a class="code" href="ailia__voice_8h.html#a5cb48189e1a778dd9f20f2346a9d9d40">ailiaVoiceGetWaveInfo</a>(net, &amp;samples, &amp;channels, &amp;sampling_rate);</div>
+<div class="line">        std::vector&lt;float&gt; pcm(samples * channels);</div>
+<div class="line">        <a class="code" href="ailia__voice_8h.html#a4c66d0f4b691cb5055dec12bbb6f9f59">ailiaVoiceGetWave</a>(net, pcm.empty() ? NULL : pcm.data(), pcm.size() * <span class="keyword">sizeof</span>(<span class="keywordtype">float</span>));</div>
+<div class="line">        play_or_queue(pcm); <span class="comment">// 0サンプルの場合もある</span></div>
+<div class="line">    }</div>
+<div class="line">};</div>
+<div class="line"> </div>
+<div class="line"><span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keywordtype">char</span> *delta : {u8<span class="stringliteral">&quot;今日は&quot;</span>, u8<span class="stringliteral">&quot;いい天気&quot;</span>, u8<span class="stringliteral">&quot;ですね。&quot;</span>}){ <span class="comment">// LLMの出力の差分</span></div>
+<div class="line">    <a class="code" href="ailia__voice_8h.html#a6750088d965f6cb84a79c9c33491a8b7">ailiaVoiceStreamingPushText</a>(net, delta);</div>
+<div class="line">    compute_all();</div>
+<div class="line">}</div>
+<div class="line"><a class="code" href="ailia__voice_8h.html#aca380a536bb9fd0dfc1b7ec467d4df36">ailiaVoiceStreamingFlush</a>(net); <span class="comment">// 応答の終わり</span></div>
+<div class="line">compute_all();                 <span class="comment">// 文章の残りを少しずつ、moreが0になるまで生成する</span></div>
+<div class="line"> </div>
+<div class="line"><a class="code" href="ailia__voice_8h.html#a4903f87efebcc75ea816e1c15e26ec44">ailiaVoiceStreamingEnd</a>(net);   <span class="comment">// 通常の推論に戻る</span></div>
+<div class="ttc" id="aailia__voice_8h_html_a4903f87efebcc75ea816e1c15e26ec44"><div class="ttname"><a href="ailia__voice_8h.html#a4903f87efebcc75ea816e1c15e26ec44">ailiaVoiceStreamingEnd</a></div><div class="ttdeci">int AILIA_API ailiaVoiceStreamingEnd(struct AILIAVoice *net)</div><div class="ttdoc">ストリーミングを終了し、通常推論モードに戻ります。</div></div>
+<div class="ttc" id="aailia__voice_8h_html_a6750088d965f6cb84a79c9c33491a8b7"><div class="ttname"><a href="ailia__voice_8h.html#a6750088d965f6cb84a79c9c33491a8b7">ailiaVoiceStreamingPushText</a></div><div class="ttdeci">int AILIA_API ailiaVoiceStreamingPushText(struct AILIAVoice *net, const char *utf8)</div><div class="ttdoc">ストリーミングにテキストを追加します。</div></div>
+<div class="ttc" id="aailia__voice_8h_html_a85a0fec42364410d2db8eeb02e6eaf68"><div class="ttname"><a href="ailia__voice_8h.html#a85a0fec42364410d2db8eeb02e6eaf68">ailiaVoiceStreamingCompute</a></div><div class="ttdeci">int AILIA_API ailiaVoiceStreamingCompute(struct AILIAVoice *net, unsigned int *more)</div><div class="ttdoc">追加されたテキストから音声を少しずつ生成します。</div></div>
+<div class="ttc" id="aailia__voice_8h_html_aca380a536bb9fd0dfc1b7ec467d4df36"><div class="ttname"><a href="ailia__voice_8h.html#aca380a536bb9fd0dfc1b7ec467d4df36">ailiaVoiceStreamingFlush</a></div><div class="ttdeci">int AILIA_API ailiaVoiceStreamingFlush(struct AILIAVoice *net)</div><div class="ttdoc">それまでに追加したテキストで文章を終えます。</div></div>
+<div class="ttc" id="aailia__voice_8h_html_ae90ce571e49e01faded0fb798f801226"><div class="ttname"><a href="ailia__voice_8h.html#ae90ce571e49e01faded0fb798f801226">ailiaVoiceStreamingStart</a></div><div class="ttdeci">int AILIA_API ailiaVoiceStreamingStart(struct AILIAVoice *net)</div><div class="ttdoc">Qwen3-TTSのテキスト入力ストリーミングを開始します。</div></div>
+</div><!-- fragment --><p>開いている文章の末尾の数文字と、短い文章の音声は、後続のテキストかFlushを待ってから生成されます。</p>
+<p>Flushは、テキストの終わり（LLMの応答の終わり）に1回だけ呼んでください。句読点を気にせずにテキストを追加すれば、長いテキストは文の終わり（長い文では読点や空白）で自動的に区切って生成します。文の終わりごとにFlushすると短い文章を単独で生成することになり、読む位置を見失って崩れた音声が続く場合があります。</p>
+<p>テキストの最後まで合成するには、Flushの後にmoreが0になるまでComputeを呼んでからEndを呼びます。途中で止めるときもEndを呼びます。</p>
+<p>Flushの後に、文章の終わり（EOS）を生成しないまま生成の上限に達した文章が終わると、Computeが <a class="el" href="ailia__voice_8h.html#a116e38e12ae7a8083ad611e48537c45d">AILIA_VOICE_STATUS_EOS_NOT_REACHED</a> を1回返します。失敗ではないため、その呼び出しの音声も取得でき、ストリーミングは次の文章へ続きます（詳細は <a class="el" href="feature.html">機能</a> ）。</p>
+<h2><a class="anchor" id="autotoc_md6"></a>
 ユーザ辞書の使用</h2>
-<p>pyopenjtalkで作成したuserdic.dicは、ailiaVoiceOpenDictionaryFile APIの前にailiaVoiceSetUserDictionaryFile APIを実行することで読み込ませることが可能です。</p>
-<div class="fragment"><div class="line">ailiaVoiceSetUserDictionaryFileA(net, &quot;./userdic/userdic.dic&quot;, AILIA_VOICE_DICTIONARY_TYPE_OPEN_JTALK);</div>
-<div class="line">ailiaVoiceOpenDictionaryFileA(net, &quot;./open_jtalk_dic_utf_8-1.11&quot;, AILIA_VOICE_DICTIONARY_TYPE_OPEN_JTALK);</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md3"></a>
+<p>pyopenjtalkで作成したuserdic.dicは、 <a class="el" href="ailia__voice_8h.html#a9dfa5dcce326c5101e95ffe17b2bd22a">ailiaVoiceOpenDictionaryFileA</a> の前に <a class="el" href="ailia__voice_8h.html#a29f757ec57dd2a1680942d171de29f5a">ailiaVoiceSetUserDictionaryFileA</a> で読み込めます。</p>
+<div class="fragment"><div class="line"><a class="code" href="ailia__voice_8h.html#a29f757ec57dd2a1680942d171de29f5a">ailiaVoiceSetUserDictionaryFileA</a>(net, <span class="stringliteral">&quot;./userdic/userdic.dic&quot;</span>, <a class="code" href="ailia__voice_8h.html#a167cea63ac188c2b1a6f7a2fd7793165">AILIA_VOICE_DICTIONARY_TYPE_OPEN_JTALK</a>);</div>
+<div class="line"><a class="code" href="ailia__voice_8h.html#a9dfa5dcce326c5101e95ffe17b2bd22a">ailiaVoiceOpenDictionaryFileA</a>(net, <span class="stringliteral">&quot;./open_jtalk_dic_utf_8-1.11&quot;</span>, <a class="code" href="ailia__voice_8h.html#a167cea63ac188c2b1a6f7a2fd7793165">AILIA_VOICE_DICTIONARY_TYPE_OPEN_JTALK</a>);</div>
+<div class="ttc" id="aailia__voice_8h_html_a29f757ec57dd2a1680942d171de29f5a"><div class="ttname"><a href="ailia__voice_8h.html#a29f757ec57dd2a1680942d171de29f5a">ailiaVoiceSetUserDictionaryFileA</a></div><div class="ttdeci">int AILIA_API ailiaVoiceSetUserDictionaryFileA(struct AILIAVoice *net, const char *dictionary_path, int dictionary_type)</div><div class="ttdoc">ユーザ辞書を指定します。(MBSC)</div></div>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md7"></a>
+リファレンスの保存と復元</h2>
+<p>Qwen3-TTSでは、 <a class="el" href="ailia__voice_8h.html#a105feca995cea741ff4ad5918bc20937">ailiaVoiceSetReference</a> で設定したリファレンス音声からモデルが計算した結果（リファレンスデータ）を、 <a class="el" href="ailia__voice_8h.html#a260c26ec61ac77be5172221fbb0ef5c7">ailiaVoiceGetReferenceData</a> で取得できます。保存したリファレンスデータを <a class="el" href="ailia__voice_8h.html#ac44bf23cf3a6545610114fe848512b5d">ailiaVoiceSetReferenceData</a> で設定すると、リファレンス音声なしで同じ声の音声合成ができ、リファレンス音声の計算も省けます。</p>
+<div class="fragment"><div class="line"><span class="comment">// 保存</span></div>
+<div class="line"><a class="code" href="ailia__voice_8h.html#a105feca995cea741ff4ad5918bc20937">ailiaVoiceSetReference</a>(net, ref_pcm.data(), ref_pcm.size() * <span class="keyword">sizeof</span>(<span class="keywordtype">float</span>), ref_channels, ref_sampling_rate,</div>
+<div class="line">    u8<span class="stringliteral">&quot;水をマレーシアから買わなくてはならない。&quot;</span>);</div>
+<div class="line"><span class="keywordtype">unsigned</span> <span class="keywordtype">int</span> size = 0;</div>
+<div class="line"><a class="code" href="ailia__voice_8h.html#a8598dd150fe362d16e3e4a51d35a8f6b">ailiaVoiceGetReferenceDataSize</a>(net, &amp;size);</div>
+<div class="line">std::vector&lt;unsigned char&gt; data(size);</div>
+<div class="line"><a class="code" href="ailia__voice_8h.html#a260c26ec61ac77be5172221fbb0ef5c7">ailiaVoiceGetReferenceData</a>(net, data.data(), size);</div>
+<div class="line"> </div>
+<div class="line"><span class="comment">// 復元</span></div>
+<div class="line"><a class="code" href="ailia__voice_8h.html#ac44bf23cf3a6545610114fe848512b5d">ailiaVoiceSetReferenceData</a>(net, data.data(), (<span class="keywordtype">unsigned</span> <span class="keywordtype">int</span>)data.size());</div>
+<div class="line"><a class="code" href="ailia__voice_8h.html#a3f013aceead50fef4ab3ecb69703001e">ailiaVoiceInference</a>(net, u8<span class="stringliteral">&quot;こんにちは。&quot;</span>);</div>
+<div class="ttc" id="aailia__voice_8h_html_a260c26ec61ac77be5172221fbb0ef5c7"><div class="ttname"><a href="ailia__voice_8h.html#a260c26ec61ac77be5172221fbb0ef5c7">ailiaVoiceGetReferenceData</a></div><div class="ttdeci">int AILIA_API ailiaVoiceGetReferenceData(struct AILIAVoice *net, void *buf, unsigned int buf_size)</div><div class="ttdoc">リファレンスデータを取得します。</div></div>
+<div class="ttc" id="aailia__voice_8h_html_a8598dd150fe362d16e3e4a51d35a8f6b"><div class="ttname"><a href="ailia__voice_8h.html#a8598dd150fe362d16e3e4a51d35a8f6b">ailiaVoiceGetReferenceDataSize</a></div><div class="ttdeci">int AILIA_API ailiaVoiceGetReferenceDataSize(struct AILIAVoice *net, unsigned int *size)</div><div class="ttdoc">リファレンスデータのサイズを取得します。</div></div>
+<div class="ttc" id="aailia__voice_8h_html_ac44bf23cf3a6545610114fe848512b5d"><div class="ttname"><a href="ailia__voice_8h.html#ac44bf23cf3a6545610114fe848512b5d">ailiaVoiceSetReferenceData</a></div><div class="ttdeci">int AILIA_API ailiaVoiceSetReferenceData(struct AILIAVoice *net, const void *buf, unsigned int buf_size)</div><div class="ttdoc">ailiaVoiceGetReferenceDataで取得したリファレンスデータを、0ショット音声合成のリファレンスとして設定します。</div></div>
+</div><!-- fragment --><p>リファレンスデータは、同じサイズのQwen3-TTSのモデルで使用できます。GPT-SoVITSでは、 <a class="el" href="ailia__voice_8h.html#a260c26ec61ac77be5172221fbb0ef5c7">ailiaVoiceGetReferenceData</a> と <a class="el" href="ailia__voice_8h.html#ac44bf23cf3a6545610114fe848512b5d">ailiaVoiceSetReferenceData</a> は AILIA_VOICE_STATUS_UNIMPLEMENTEDを返します。リファレンスデータに含まれる情報は <a class="el" href="feature.html">機能</a> を参照してください。</p>
+<h2><a class="anchor" id="autotoc_md8"></a>
 GPUの使用</h2>
-<p>GPUを使用するには、ailiaVoiceCreateのenv_id引数にGPUのenv_idを指定します。 デフォルトでは、AILIA_ENVIRONMENT_ID_AUTOが指定されており、CPUで推論が行われます。 GPUのenv_idを取得する方法は、ailia_voice_sample.cppを参照してください。 </p>
+<p>GPUを使用するには、 <a class="el" href="ailia__voice_8h.html#a6f807d69708ee2d64230fc575253a07b">ailiaVoiceCreate</a> のenv_id引数にGPUのenv_idを指定します。既定のAILIA_ENVIRONMENT_ID_AUTOではCPUで推論します。GPUのenv_idは、ailia SDKのailiaGetEnvironmentCountとailiaGetEnvironmentで取得できます。</p>
+<div class="fragment"><div class="line"><span class="comment">// GPUのenv_idを探す</span></div>
+<div class="line"><span class="keywordtype">int</span> env_id = AILIA_ENVIRONMENT_ID_AUTO;</div>
+<div class="line"><span class="keywordtype">unsigned</span> <span class="keywordtype">int</span> env_count = 0;</div>
+<div class="line">ailiaGetEnvironmentCount(&amp;env_count);</div>
+<div class="line"><span class="keywordflow">for</span> (<span class="keywordtype">unsigned</span> <span class="keywordtype">int</span> i = 0; i &lt; env_count; i++){</div>
+<div class="line">    AILIAEnvironment *env = NULL;</div>
+<div class="line">    ailiaGetEnvironment(&amp;env, i, AILIA_ENVIRONMENT_VERSION);</div>
+<div class="line">    <span class="keywordflow">if</span> (env-&gt;type == AILIA_ENVIRONMENT_TYPE_GPU){</div>
+<div class="line">        env_id = env-&gt;id;</div>
+<div class="line">        <span class="keywordflow">break</span>;</div>
+<div class="line">    }</div>
+<div class="line">}</div>
+<div class="line"><a class="code" href="ailia__voice_8h.html#a6f807d69708ee2d64230fc575253a07b">ailiaVoiceCreate</a>(&amp;net, env_id, AILIA_MULTITHREAD_AUTO,</div>
+<div class="line">    AILIA_MEMORY_REDUCE_CONSTANT | AILIA_MEMORY_REDUCE_CONSTANT_WITH_INPUT_INITIALIZER | AILIA_MEMORY_REUSE_INTERSTAGE,</div>
+<div class="line">    <a class="code" href="ailia__voice_8h.html#a7a6bb7d45bcfee6705b622f30a33a246">AILIA_VOICE_FLAG_NONE</a>, ailiaVoiceUtilGetCallback(), <a class="code" href="ailia__voice_8h.html#ab2eb40be42730f1dd254b377b87fe516">AILIA_VOICE_API_CALLBACK_VERSION</a>);</div>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md9"></a>
+Qwen3-TTSのCore ML（macOS / iOS）</h2>
+<p>macOS 15以降とiOS 18以降では、 <a class="el" href="ailia__voice_8h.html#ad0c7f04265ee8f0bc41b7cdcda414789">ailiaVoiceOpenQwen3TTSModelFileA</a> に.mlmodelcディレクトリを指定するとCore MLで推論します。Core MLのTalkerは2つに分割されているため、talkerに_0.mlmodelc、talker_1に_1.mlmodelcを指定します（ONNXのTalkerではtalker_1にNULLを指定します）。リファレンス音声のEncoderはONNXを使用します。Core MLのモデルは <a href="https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/coreml/">https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/coreml/</a> にzipで置かれています（例: qwen3_tts_prompt_0.6B.mlmodelc.zip）。</p>
+<div class="fragment"><div class="line"><span class="comment">// 初回はOSがモデルをコンパイルするため1分程度かかる。UIスレッドから呼ばない</span></div>
+<div class="line"><span class="keywordtype">int</span> status = <a class="code" href="ailia__voice_8h.html#ad0c7f04265ee8f0bc41b7cdcda414789">ailiaVoiceOpenQwen3TTSModelFileA</a>(net,</div>
+<div class="line">    <span class="stringliteral">&quot;qwen3_tts_encoder_0.6B.onnx&quot;</span>,</div>
+<div class="line">    <span class="stringliteral">&quot;qwen3_tts_prompt_0.6B.mlmodelc&quot;</span>,</div>
+<div class="line">    <span class="stringliteral">&quot;qwen3_tts_codec_embedding_0.6B.mlmodelc&quot;</span>,</div>
+<div class="line">    <span class="stringliteral">&quot;qwen3_tts_talker_0.6B_0.mlmodelc&quot;</span>,        <span class="comment">// talker: Talkerの前半</span></div>
+<div class="line">    <span class="stringliteral">&quot;qwen3_tts_talker_0.6B_1.mlmodelc&quot;</span>,        <span class="comment">// talker_1: Talkerの後半（ONNXの場合はNULL）</span></div>
+<div class="line">    <span class="stringliteral">&quot;qwen3_tts_code_predictor_0.6B.mlmodelc&quot;</span>,</div>
+<div class="line">    <span class="stringliteral">&quot;qwen3_tts_decoder_window_0.6B.mlmodelc&quot;</span>,</div>
+<div class="line">    <span class="stringliteral">&quot;vocab.json&quot;</span>, <span class="stringliteral">&quot;merges.txt&quot;</span>);</div>
+</div><!-- fragment --><p>コンパイル結果のキャッシュ、再コンパイルされる条件、アプリでの対応方法は <a class="el" href="feature.html">機能</a> の「Qwen3-TTSの使用」の「Core ML（macOS / iOS）」を参照してください。 </p>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->
 <!-- start footer part -->

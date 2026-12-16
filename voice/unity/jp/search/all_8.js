@@ -1,10 +1,11 @@
 var searchData=
 [
-  ['setmodeltype_138',['SetModelType',['../classailiaVoice_1_1AiliaVoiceModel.html#a8c55431b1431ace76b82e540539d3f1c',1,'ailiaVoice::AiliaVoiceModel']]],
-  ['setreference_139',['SetReference',['../classailiaVoice_1_1AiliaVoiceModel.html#a14fbcd3e736f540d99fb55adfc8a2056',1,'ailiaVoice::AiliaVoiceModel']]],
-  ['setsamplesteps_140',['SetSampleSteps',['../classailiaVoice_1_1AiliaVoiceModel.html#a0f0e16c837f79be713be5322e9e5a5af',1,'ailiaVoice::AiliaVoiceModel']]],
-  ['setspeed_141',['SetSpeed',['../classailiaVoice_1_1AiliaVoiceModel.html#a73741a83a4dd5671820f2749bb11a0dd',1,'ailiaVoice::AiliaVoiceModel']]],
-  ['setup_142',['setup',['../md_md_csharp_setup.html',1,'']]],
-  ['setup_2emd_143',['setup.md',['../setup_8md.html',1,'']]],
-  ['setuserdictionary_144',['SetUserDictionary',['../classailiaVoice_1_1AiliaVoiceModel.html#a345465cb2b9d6490ef7739937d10a147',1,'ailiaVoice::AiliaVoiceModel']]]
+  ['opendictionary_192',['OpenDictionary',['../classailiaVoice_1_1AiliaVoiceModel.html#ae1002ebfc738484276a88be4704cd373',1,'ailiaVoice::AiliaVoiceModel']]],
+  ['opengptsovitsv1modelfile_193',['OpenGPTSoVITSV1ModelFile',['../classailiaVoice_1_1AiliaVoiceModel.html#a5c064eac58b1754c3895a89a827f5106',1,'ailiaVoice::AiliaVoiceModel']]],
+  ['opengptsovitsv2modelfile_194',['OpenGPTSoVITSV2ModelFile',['../classailiaVoice_1_1AiliaVoiceModel.html#aeb94aa727919dec9f752387fa631dad0',1,'ailiaVoice::AiliaVoiceModel']]],
+  ['opengptsovitsv2promodelfile_195',['OpenGPTSoVITSV2ProModelFile',['../classailiaVoice_1_1AiliaVoiceModel.html#ae1d26846bf4b7716a25340468e2877a5',1,'ailiaVoice::AiliaVoiceModel']]],
+  ['opengptsovitsv3modelfile_196',['OpenGPTSoVITSV3ModelFile',['../classailiaVoice_1_1AiliaVoiceModel.html#a76ba6cca130c6f1013fadec567443352',1,'ailiaVoice::AiliaVoiceModel']]],
+  ['openmodel_197',['OpenModel',['../classailiaVoice_1_1AiliaVoiceModel.html#a7812f943d11c70acff3b58dccae1b234',1,'ailiaVoice::AiliaVoiceModel']]],
+  ['openqwen3ttsmodelfile_198',['OpenQwen3TTSModelFile',['../classailiaVoice_1_1AiliaVoiceModel.html#aa23f11d001a46c5de21578c1eb620e2c',1,'ailiaVoice::AiliaVoiceModel']]],
+  ['opentacotron2modelfile_199',['OpenTacotron2ModelFile',['../classailiaVoice_1_1AiliaVoiceModel.html#aab121d9ce8a3e36cc53acb7b146163a0',1,'ailiaVoice::AiliaVoiceModel']]]
 ];
