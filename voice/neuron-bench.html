@@ -78,39 +78,45 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <h2 id="android">Android</h2>
 
     <h3>測定条件</h3>
-    <p>2026 年 12 月 13・14 日に、OPPO CPH2651（MediaTek MT6991、Android 16）で測定した結果です。ailia Voice 1.7.0 の MT6991 向け INT16 の Neuron パッケージ 7 個を、端末に搭載された Neuron Adapter（8.2.26）で実行しています。</p>
+    <p>2026 年 12 月 16 日に OPPO CPH2651（MediaTek MT6991、Android 16）で測定しました。NPU には端末内蔵の Neuron Adapter 8.2.26 を使用しました。ailia Voice 1.7.0 の非ストリーミング C API を使用し、CPU では ONNX（スレッド数 AUTO）、NPU ではモデルごとに 1 ファイルの INT16 統合版を実行しました。</p>
     <ul>
       <li>入力はリファレンス音声 1 つ（<code>reference_audio_girl.wav</code> と「水をマレーシアから買わなくてはならない。」）と、日本語の 3 文（短文・中文・長文）です。</li>
       <li>文とモデルごとに別のプロセスで、モデルのロードとリファレンス音声の設定の後、1 回のウォームアップと 5 回の合成を行っています。モデルのロード、リファレンス音声の設定、ウォームアップは含みません。</li>
       <li>RTF は、日本語の G2P（GPT-SoVITS のみ）と <code>ailiaVoiceInference</code> の時間を、生成した音声の長さで割った値です。加重 RTF は、合成時間の合計を音声の長さの合計で割った値です。</li>
       <li>入力と手順は <a href="qnn-bench.html">QNN ベンチマーク</a>と同じです。非ストリーミングの C API で合成しています。</li>
-      <li>T2S Encoder、CNHubert、SV（GPT-SoVITS V2 Pro）とリファレンス音声の Encoder（Qwen3-TTS）は CPU で ONNX を実行しています（2 スレッド）。</li>
+      <li>NPU 実行時も、T2S Encoder、CNHubert、SV（GPT-SoVITS V2 Pro）とリファレンス音声の Encoder（Qwen3-TTS）には CPU を使用します（2 スレッド）。</li>
       <li>NPU 用のモデルは Neuron Adapter SDK 8.0.10 でコンパイルしています。</li>
     </ul>
 
     <h3>合成速度</h3>
     <div class="table-wrap">
     <table class="version-table">
-      <tr><th>モデル</th><th>合成した文</th><th>音声の長さ</th><th>加重 RTF（5 回の最小〜最大）</th></tr>
-      <tr><td rowspan="4">GPT-SoVITS V2 Pro</td><td>短文（こんにちは。今日はいい天気ですね。）</td><td class="num">2.32 秒</td><td class="num">0.515（0.510〜0.522）</td></tr>
-      <tr><td>中文（こんにちは。今日は新しいAIエンジンであるアイリアSDKを紹介します。）</td><td class="num">6.12 秒</td><td class="num">0.423（0.421〜0.426）</td></tr>
-      <tr><td>長文（音声合成は、テキストから自然な音声を生成する技術です。…の 2 文）</td><td class="num">9.84 秒</td><td class="num">0.407（0.405〜0.411）</td></tr>
-      <tr><td><strong>全体</strong></td><td class="num">—</td><td class="num"><strong>0.426</strong></td></tr>
-      <tr><td rowspan="4">Qwen3-TTS Base 0.6B</td><td>短文（こんにちは。今日はいい天気ですね。）</td><td class="num">2.96 秒</td><td class="num">1.021（1.007〜1.033）</td></tr>
-      <tr><td>中文（こんにちは。今日は新しいAIエンジンであるアイリアSDKを紹介します。）</td><td class="num">5.52 秒</td><td class="num">1.032（1.011〜1.045）</td></tr>
-      <tr><td>長文（音声合成は、テキストから自然な音声を生成する技術です。…の 2 文）</td><td class="num">9.92 秒</td><td class="num">1.031（1.010〜1.044）</td></tr>
-      <tr><td><strong>全体</strong></td><td class="num">—</td><td class="num"><strong>1.030</strong></td></tr>
+      <tr><th>モデル</th><th>経路</th><th>加重 RTF</th><th>NPU の効果</th></tr>
+      <tr><td rowspan="2">GPT-SoVITS V2 Pro（通常版）</td><td>CPU（ONNX）</td><td class="num">2.283</td><td rowspan="2" class="num">5.73 倍</td></tr>
+      <tr><td>NPU（Neuron Adapter）</td><td class="num">0.399</td></tr>
+      <tr><td>GPT-SoVITS V2 Pro（distill small）</td><td>CPU（ONNX）</td><td class="num">1.224</td><td class="num">—</td></tr>
+      <tr><td>GPT-SoVITS V2 Pro（distill tiny）</td><td>CPU（ONNX）</td><td class="num">0.802</td><td class="num">—</td></tr>
+      <tr><td rowspan="2">Qwen3-TTS Base 0.6B</td><td>CPU（ONNX）</td><td class="num">8.009</td><td rowspan="2" class="num">7.62 倍</td></tr>
+      <tr><td>NPU（Neuron Adapter）</td><td class="num">1.050</td></tr>
     </table>
     </div>
-    <ul>
-      <li>RTF は小さいほど速く、1 未満なら音声の長さより短い時間で合成できます。</li>
-    </ul>
-    <p>GPT-SoVITS V2 Pro は加重 RTF 0.426 で、音声の長さの半分以下の時間で合成できます。Qwen3-TTS は加重 RTF 1.030 で、ほぼ音声の長さと同じ時間で合成できます。参考として、同じ入力を <a href="qnn-bench.html">SM7635 の QNN</a> で合成した加重 RTF は GPT-SoVITS V2 Pro が 0.880、Qwen3-TTS が 3.006 です。</p>
-    <p>モデルのロードは GPT-SoVITS V2 Pro が約 2.2 秒、Qwen3-TTS が 13.7〜15.0 秒です。Qwen3-TTS の最大 RSS は 2.70 GiB です。</p>
+    <p>RTF は小さいほど速く、1 未満なら生成音声の長さより短い時間で合成できます。GPT-SoVITS の NPU の倍率は通常版の CPU 実行と比較しています。distill は異なる重みを使うため参考値です。</p>
+
+    <h3>文ごとの RTF（NPU）</h3>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th rowspan="2">合成した文</th><th colspan="2">GPT-SoVITS V2 Pro</th><th colspan="2">Qwen3-TTS Base 0.6B</th></tr>
+      <tr><th>平均音声長</th><th>加重 RTF（最小〜最大）</th><th>平均音声長</th><th>加重 RTF（最小〜最大）</th></tr>
+      <tr><td>短文（こんにちは。今日はいい天気ですね。）</td><td class="num">2.32 秒</td><td class="num">0.485（0.478〜0.495）</td><td class="num">2.96 秒</td><td class="num">1.064（1.062〜1.069）</td></tr>
+      <tr><td>中文（こんにちは。今日は新しいAIエンジンであるアイリアSDKを紹介します。）</td><td class="num">6.12 秒</td><td class="num">0.401（0.397〜0.403）</td><td class="num">5.52 秒</td><td class="num">1.051（1.032〜1.059）</td></tr>
+      <tr><td>長文（音声合成は、テキストから自然な音声を生成する技術です。…の 2 文）</td><td class="num">9.84 秒</td><td class="num">0.377（0.374〜0.380）</td><td class="num">9.92 秒</td><td class="num">1.046（1.031〜1.052）</td></tr>
+    </table>
+    </div>
+    <p>NPU 実行時の平均モデルロード時間は GPT-SoVITS V2 Pro が 1.46 秒、Qwen3-TTS が 6.67 秒でした。Qwen3-TTS の最大 RSS は 1.39 GiB です。</p>
 
     <figure class="bench-figure">
-      <img src="benchmark/rtf_mt6991.png" alt="MT6991 の GPT-SoVITS V2 Pro と Qwen3-TTS の文ごとの合成 RTF（NPU）" loading="lazy">
-      <figcaption>MT6991 の文ごとの合成 RTF（小さいほど高速）</figcaption>
+      <img src="benchmark/rtf_mt6991.png" alt="MT6991 の GPT-SoVITS V2 Pro と Qwen3-TTS の合成 RTF（CPU / NPU）" loading="lazy">
+      <figcaption>MT6991 の合成 RTF（小さいほど高速）</figcaption>
     </figure>
 
   </div>
