@@ -64,8 +64,12 @@
     
 <section class="desc markdown">
   <p>Runs speech synthesis inference.</p>
-<p><code>inputFeature</code> is the phoneme feature string to synthesize.
-Returns an <a href="../../ailia_voice_model/AiliaVoiceResult-class.html">AiliaVoiceResult</a> containing the generated PCM audio data.</p>
+<p><code>inputFeature</code> is the phoneme feature string to synthesize. For Qwen3-TTS,
+pass the text as it is. While streaming (after <a href="../../ailia_voice_model/AiliaVoiceModel/streamingStart.html">streamingStart</a>), use
+<a href="../../ailia_voice_model/AiliaVoiceModel/streamingPushText.html">streamingPushText</a> and <a href="../../ailia_voice_model/AiliaVoiceModel/streamingCompute.html">streamingCompute</a> instead.
+Returns an <a href="../../ailia_voice_model/AiliaVoiceResult-class.html">AiliaVoiceResult</a> containing the generated PCM audio data.
+Throws when Qwen3-TTS does not reach the end of the sentence (EOS); see
+<a href="../../ailia_voice_model/AiliaVoiceModel/eosNotReached.html">eosNotReached</a>.</p>
 </section>
 
 
@@ -88,62 +92,17 @@ Returns an <a href="../../ailia_voice_model/AiliaVoiceResult-class.html">AiliaVo
     print(&quot;ailiaVoiceInference&quot;);
   }
 
-  &#47;&#47; The arena releases the input text and the wave buffers on every path,
-  &#47;&#47; including the ones where throwError throws.
-  return using((arena) {
+  &#47;&#47; The arena releases the input text on every path, including the one where
+  &#47;&#47; throwError throws.
+  using((arena) {
     int status = ailiaVoice.ailiaVoiceInference(
         ppAilia!.value, inputFeature.toNativeUtf8(allocator: arena).cast&lt;ffi.Char&gt;());
+    eosNotReached =
+        status == ailia_voice_dart.AILIA_VOICE_STATUS_EOS_NOT_REACHED;
     throwError(&quot;ailiaVoiceInference&quot;, status);
-
-    if (debug){
-      print(&quot;ailiaVoiceGetWaveInfo&quot;);
-    }
-
-    final ffi.Pointer&lt;ffi.UnsignedInt&gt; samples = arena&lt;ffi.UnsignedInt&gt;();
-    final ffi.Pointer&lt;ffi.UnsignedInt&gt; channels = arena&lt;ffi.UnsignedInt&gt;();
-    final ffi.Pointer&lt;ffi.UnsignedInt&gt; samplingRate = arena&lt;ffi.UnsignedInt&gt;();
-
-    status = ailiaVoice.ailiaVoiceGetWaveInfo(
-      ppAilia!.value,
-      samples,
-      channels,
-      samplingRate,
-    );
-    throwError(&quot;ailiaVoiceGetWaveInfo&quot;, status);
-
-    if (debug){
-      print(&quot;ailiaVoiceGetWaves&quot;);
-    }
-
-    final ffi.Pointer&lt;ffi.Float&gt; buf =
-        arena&lt;ffi.Float&gt;(samples.value * channels.value);
-
-    int sizeofFloat = 4;
-    status = ailiaVoice.ailiaVoiceGetWave(
-      ppAilia!.value,
-      buf,
-      samples.value * channels.value * sizeofFloat,
-    );
-    throwError(&quot;ailiaVoiceGetWaves&quot;, status);
-
-    List&lt;double&gt; pcm = List&lt;double&gt;.empty(growable: true);
-    for (int i = 0; i &lt; samples.value * channels.value; i++) {
-      pcm.add(buf[i]);
-    }
-
-    AiliaVoiceResult resultPcm = AiliaVoiceResult(
-      sampleRate: samplingRate.value,
-      nChannels: channels.value,
-      pcm: pcm,
-    );
-
-    if (debug){
-      print(
-          &quot;ailiaVoice output ${samples.value} ${samplingRate.value} ${channels.value}&quot;);
-    }
-
-    return resultPcm;
   }, malloc);
+
+  return _getWave();
 }</code></pre>
 </section>
 
@@ -172,7 +131,7 @@ Returns an <a href="../../ailia_voice_model/AiliaVoiceResult-class.html">AiliaVo
 <footer>
   <span class="no-break">
     ailia_voice
-      1.5.3
+      1.6.0
   </span>
   
 </footer>

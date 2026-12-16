@@ -22,7 +22,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">ailia_voice
-   &#160;<span id="projectnumber">1.5.3.0</span>
+   &#160;<span id="projectnumber">1.6.0.0</span>
    </div>
   </td>
  </tr>
@@ -66,9 +66,10 @@ $(function() {
 <div class="title">API Usage </div>  </div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><h1><a class="anchor" id="autotoc_md6"></a>
+<div class="textblock"><h1><a class="anchor" id="autotoc_md9"></a>
 Basic Usage</h1>
-<p>Here is an example of speech synthesis using C#. You can obtain an AudioClip by creating an AiliaVoiceModel, loading the AI model with model-specific open functions (OpenTacotron2ModelFile, OpenGPTSoVITSV1ModelFile, OpenGPTSoVITSV2ModelFile, OpenGPTSoVITSV3ModelFile, OpenGPTSoVITSV2ProModelFile), converting to phonemes with G2P, and calling Inference. In the case of GPT-SoVITS, you provide a reference AudioClip with SetReference before calling Inference. You can also change the CFM sampling steps with SetSampleSteps (v3 only).</p>
+<p>Here is an example of speech synthesis using C#. Create an AiliaVoiceModel, open the models with the open function of the model (OpenTacotron2ModelFile, OpenGPTSoVITSV1ModelFile, OpenGPTSoVITSV2ModelFile, OpenGPTSoVITSV3ModelFile, OpenGPTSoVITSV2ProModelFile, OpenQwen3TTSModelFile), and call Inference to obtain an AudioClip. GPT-SoVITS takes text converted into phonemes by G2P. For GPT-SoVITS and Qwen3-TTS, give the AudioClip of the reference audio with SetReference before calling Inference. For V3, SetSampleSteps also changes the number of CFM sampling steps.</p>
+<p>Qwen3-TTS does not use G2P: pass the text to synthesize and the transcript of the reference audio as they are, and select the language with SetLanguage using a language code such as "ja". OpenQwen3TTSModelFile loads the models and the BPE vocabulary files (vocab.json, merges.txt). The ailia Tokenizer package is required.</p>
 <div class="fragment"><div class="line">void Initialize(){</div>
 <div class="line">    bool status = voice.Create(Ailia.AILIA_ENVIRONMENT_ID_AUTO, AiliaVoice.AILIA_VOICE_FLAG_NONE);</div>
 <div class="line"> </div>
@@ -93,6 +94,9 @@ Basic Usage</h1>
 <div class="line">    case MODEL_GPT_SOVITS_V2_PRO_JAPANESE:</div>
 <div class="line">        status = voice.OpenGPTSoVITSV2ProModelFile(path+&quot;onnx/gpt-sovits-v3/t2s_encoder.onnx&quot;, path+&quot;onnx/gpt-sovits-v3/t2s_fsdec.onnx&quot;, path+&quot;onnx/gpt-sovits-v3/t2s_sdec.opt.onnx&quot;, path+&quot;onnx/gpt-sovits-v3/cnhubert.onnx&quot;, path+&quot;onnx/gpt-sovits-v2-pro/vits.onnx&quot;, path+&quot;onnx/gpt-sovits-v2-pro/sv.onnx&quot;, path+&quot;onnx/gpt-sovits-v2-pro/chinese-roberta.onnx&quot;, path+&quot;onnx/gpt-sovits-v2-pro/vocab.txt&quot;);</div>
 <div class="line">        break;</div>
+<div class="line">    case MODEL_QWEN3_TTS:</div>
+<div class="line">        status = voice.OpenQwen3TTSModelFile(path+&quot;onnx/qwen3-tts-streaming/qwen3_tts_encoder_0.6B.onnx&quot;, path+&quot;onnx/qwen3-tts-streaming/qwen3_tts_prompt_0.6B_fp16.onnx&quot;, path+&quot;onnx/qwen3-tts-streaming/qwen3_tts_codec_embedding_0.6B_fp16.onnx&quot;, path+&quot;onnx/qwen3-tts-streaming/qwen3_tts_talker_0.6B_static_fp16.onnx&quot;, null, path+&quot;onnx/qwen3-tts-streaming/qwen3_tts_code_predictor_0.6B_fp16.onnx&quot;, path+&quot;onnx/qwen3-tts-streaming/qwen3_tts_decoder_window_0.6B_fp16.onnx&quot;, path+&quot;onnx/qwen3-tts-streaming/vocab.json&quot;, path+&quot;onnx/qwen3-tts-streaming/merges.txt&quot;);</div>
+<div class="line">        break;</div>
 <div class="line">    }</div>
 <div class="line"> }</div>
 <div class="line"> </div>
@@ -112,6 +116,11 @@ Basic Usage</h1>
 <div class="line">        string ref_text = voice.G2P(&quot;水をマレーシアから買わなくてはならない。&quot;, AiliaVoice.AILIA_VOICE_G2P_TYPE_GPT_SOVITS_JA);</div>
 <div class="line">        voice.SetReference(ref_clip, ref_text);</div>
 <div class="line">    }</div>
+<div class="line">    if (model == MODEL_QWEN3_TTS){</div>
+<div class="line">        // No G2P: the text is passed as it is</div>
+<div class="line">        voice.SetReference(ref_clip, &quot;水をマレーシアから買わなくてはならない。&quot;);</div>
+<div class="line">        voice.SetLanguage(&quot;ja&quot;);</div>
+<div class="line">    }</div>
 <div class="line"> </div>
 <div class="line">    bool status = voice.Inference(text);</div>
 <div class="line"> </div>
@@ -122,40 +131,94 @@ Basic Usage</h1>
 <div class="line">void Uninitialize(){</div>
 <div class="line">    voice.Close();</div>
 <div class="line">}</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md7"></a>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md10"></a>
 Using the User Dictionary</h1>
-<p>The userdic.dic created with pyopenjtalk can be loaded by executing the SetUserDictionary API before the OpenDictionary API.</p>
+<p>The userdic.dic created with pyopenjtalk can be loaded with SetUserDictionary before OpenDictionary.</p>
 <div class="fragment"><div class="line">voice.SetUserDictionary(path + &quot;/userdic.dic&quot;, AiliaVoice.AILIA_VOICE_DICTIONARY_TYPE_OPEN_JTALK);</div>
 <div class="line">voice.OpenDictionary(path, AiliaVoice.AILIA_VOICE_DICTIONARY_TYPE_OPEN_JTALK);</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md8"></a>
-Using a GPU</h1>
-<p>To use a GPU, specify the GPU's env_id in the env_id argument of AiliaVoice.Open. If you specify AILIA_ENVIRONMENT_ID_AUTO, the inference will be performed on the CPU. For how to obtain the GPU's env_id, please refer to GetEnvId() in AiliaSpeechSample.cs. In the example below, the environment is enumerated using the ailia API, and the GPU's env_id is obtained when env_type is 1.</p>
-<div class="fragment"><div class="line">private int GetEnvId(int env_type){</div>
-<div class="line">    int env_id = Ailia.AILIA_ENVIRONMENT_ID_AUTO;</div>
-<div class="line">    if (env_type == 1) { // GPU</div>
-<div class="line">        int count = 0;</div>
-<div class="line">        Ailia.ailiaGetEnvironmentCount(ref count);</div>
-<div class="line">        for (int i = 0; i &lt; count; i++){</div>
-<div class="line">            IntPtr env_ptr = IntPtr.Zero;</div>
-<div class="line">            Ailia.ailiaGetEnvironment(ref env_ptr, (uint)i, Ailia.AILIA_ENVIRONMENT_VERSION);</div>
-<div class="line">            Ailia.AILIAEnvironment env = (Ailia.AILIAEnvironment)Marshal.PtrToStructure(env_ptr, typeof(Ailia.AILIAEnvironment));</div>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md11"></a>
+Saving and Restoring the Reference</h1>
+<p>With Qwen3-TTS, GetReferenceData returns what the model computed from the reference audio set with SetReference (the reference data). Set with SetReferenceData, saved reference data synthesizes the same voice without the reference audio, and the reference audio is not computed again.</p>
+<div class="fragment"><div class="line">// Save</div>
+<div class="line">voice.SetReference(ref_clip, ref_text);</div>
+<div class="line">byte[] data = voice.GetReferenceData();</div>
+<div class="line">System.IO.File.WriteAllBytes(Application.persistentDataPath + &quot;/reference.bin&quot;, data);</div>
 <div class="line"> </div>
-<div class="line">            if (env.backend == Ailia.AILIA_ENVIRONMENT_BACKEND_MPS || env.backend == Ailia.AILIA_ENVIRONMENT_BACKEND_CUDA || env.backend == Ailia.AILIA_ENVIRONMENT_BACKEND_VULKAN){</div>
-<div class="line">                env_id = env.id;</div>
-<div class="line">                env_name = Marshal.PtrToStringAnsi(env.name);</div>
-<div class="line">            }</div>
-<div class="line">        }</div>
-<div class="line">    } else {</div>
-<div class="line">        env_name = &quot;cpu&quot;;</div>
+<div class="line">// Restore</div>
+<div class="line">voice.SetReferenceData(System.IO.File.ReadAllBytes(Application.persistentDataPath + &quot;/reference.bin&quot;));</div>
+</div><!-- fragment --><p>The reference data is for a Qwen3-TTS model of the same size. With GPT-SoVITS, GetReferenceData returns null and SetReferenceData returns false.</p>
+<p>See <a class="el" href="feature.html">Features</a> for what the reference data contains.</p>
+<h1><a class="anchor" id="autotoc_md12"></a>
+Using a GPU</h1>
+<p>To use a GPU, specify the GPU's env_id in the env_id argument of AiliaVoiceModel.Create. With AILIA_ENVIRONMENT_ID_AUTO, the inference runs on the CPU. GetEnvironmentId(true) returns the GPU's env_id. AiliaVoiceSample.cs gets the env_id this way.</p>
+<div class="fragment"><div class="line">int env_id = voice.GetEnvironmentId(true); // GPU</div>
+<div class="line">bool status = voice.Create(env_id, AiliaVoice.AILIA_VOICE_FLAG_NONE);</div>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md13"></a>
+Qwen3-TTS Streaming</h1>
+<p>Text that arrives a little at a time, such as LLM output, can be turned into speech as it arrives. StreamingPushText and StreamingFlush only add text without computing; StreamingCompute generates up to 8 audio frames (0.64 s) of audio per call. Call it again while more is true, and wait for more text when it is false. After StreamingFlush, each StreamingCompute call still generates the audio a little at a time.</p>
+<p>Call StreamingFlush once, at the end of the text (the end of an LLM response). Add the text without regard to punctuation, and long text is split automatically at the ends of sentences and the like. Flushing at every sentence end generates short sentences on their own, which may lose their place and go on with garbled audio.</p>
+<p>The APIs of one instance are not thread-safe: call them all from either the main thread or a worker thread, StreamingPushText and StreamingFlush included.</p>
+<p>Inference is unavailable while streaming; StreamingEnd restores normal inference.</p>
+<p>Take the generated audio as PCM with GetAudioData (an empty array for 0 samples). GetAudioData uses no Unity API, so it can be called from a worker thread. Playing each chunk as its own AudioClip can break the sound at the seams between chunks, so output it as one stream. The sample's AiliaVoiceStreamPlayer plays it this way. Its Write and End may be called from a worker thread.</p>
+<div class="fragment"><div class="line">public AiliaVoiceStreamPlayer player; // AiliaVoiceStreamPlayer of the sample</div>
+<div class="line"> </div>
+<div class="line">// Call player.Begin() on the main thread, then run this on a worker thread, e.g. Task.Run(() =&gt; Speak(deltas))</div>
+<div class="line">void Speak(IEnumerable&lt;string&gt; deltas){</div>
+<div class="line">    voice.StreamingStart();</div>
+<div class="line">    foreach (string delta in deltas){ // LLM output deltas</div>
+<div class="line">        voice.StreamingPushText(delta);</div>
+<div class="line">        ComputeAll();</div>
 <div class="line">    }</div>
-<div class="line">    return env_id;</div>
+<div class="line">    voice.StreamingFlush();   // end of the response</div>
+<div class="line">    ComputeAll();             // the rest of the sentence, chunk by chunk, until more is false</div>
+<div class="line">    voice.StreamingEnd();     // back to normal inference</div>
+<div class="line">    player.End();             // play the remaining audio to the end</div>
 <div class="line">}</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md9"></a>
+<div class="line"> </div>
+<div class="line">void ComputeAll(){</div>
+<div class="line">    bool more = true;</div>
+<div class="line">    while (more){</div>
+<div class="line">        voice.StreamingCompute(out more);</div>
+<div class="line">        Collect();</div>
+<div class="line">    }</div>
+<div class="line">}</div>
+<div class="line"> </div>
+<div class="line">void Collect(){</div>
+<div class="line">    float[] pcm = voice.GetAudioData(out int channels, out int sampling_rate); // the audio of this call</div>
+<div class="line">    if (pcm.Length &gt; 0) player.Write(pcm, channels, sampling_rate);</div>
+<div class="line">}</div>
+</div><!-- fragment --><p>To stop midway, stop the sound at once with player.Stop(), and stop the synthesis by calling StreamingEnd. The Stop button of the sample stops this way.</p>
+<p>When a sentence that reached the generation limit without generating the end of the sentence (EOS) ends after StreamingFlush, EosNotReached becomes true after StreamingCompute. The call succeeds with its audio, and streaming goes on with the next sentence (see EosNotReached).</p>
+<h1><a class="anchor" id="autotoc_md14"></a>
+Core ML for Qwen3-TTS (macOS / iOS)</h1>
+<p>On macOS 15+ and iOS 18+, giving .mlmodelc directories to OpenQwen3TTSModelFile selects Core ML. The Core ML Talker is split in two: pass _0.mlmodelc as talker and _1.mlmodelc as talker_1 (pass null as talker_1 for the ONNX Talker). The reference audio encoder uses ONNX.</p>
+<p>When Core ML opens a model, the OS compiles it for the device, so the first open takes about a minute. OpenQwen3TTSModelFile does not return until the compilation finishes, so calling it on the main thread leaves the app unresponsive meanwhile. Open the models on a worker thread as in the example below, and show a message only when it takes long. The license check inside OpenQwen3TTSModelFile uses a Unity API the first time, so call AiliaLicense.CheckAndDownloadLicense on the main thread beforehand. See <a class="el" href="feature.html">Features</a> for the cache and the cases in which the models are compiled again.</p>
+<div class="fragment"><div class="line">IEnumerator OpenCoreML(string path){</div>
+<div class="line">    AiliaLicense.CheckAndDownloadLicense(); // uses a Unity API the first time, so call it on the main thread first</div>
+<div class="line">    float start = Time.realtimeSinceStartup;</div>
+<div class="line">    bool status = false;</div>
+<div class="line">    Task task = Task.Run(() =&gt; {</div>
+<div class="line">        status = voice.OpenQwen3TTSModelFile(path + &quot;qwen3_tts_encoder_0.6B.onnx&quot;,</div>
+<div class="line">            path + &quot;qwen3_tts_prompt_0.6B.mlmodelc&quot;, path + &quot;qwen3_tts_codec_embedding_0.6B.mlmodelc&quot;,</div>
+<div class="line">            path + &quot;qwen3_tts_talker_0.6B_0.mlmodelc&quot;, path + &quot;qwen3_tts_talker_0.6B_1.mlmodelc&quot;,</div>
+<div class="line">            path + &quot;qwen3_tts_code_predictor_0.6B.mlmodelc&quot;,</div>
+<div class="line">            path + &quot;qwen3_tts_decoder_window_0.6B.mlmodelc&quot;, path + &quot;vocab.json&quot;, path + &quot;merges.txt&quot;);</div>
+<div class="line">    });</div>
+<div class="line">    while (!task.IsCompleted){</div>
+<div class="line">        // With the cache the models open in one or two seconds, so show the message only when it takes long</div>
+<div class="line">        if (Time.realtimeSinceStartup - start &gt;= 2){</div>
+<div class="line">            message.text = &quot;Optimizing the model, first time only (about a minute)&quot;;</div>
+<div class="line">        }</div>
+<div class="line">        yield return null;</div>
+<div class="line">    }</div>
+<div class="line">}</div>
+</div><!-- fragment --><p>Do not call other APIs on the same instance while the models are opening. AiliaVoiceSample.cs lets you select the Core ML models on macOS and opens them this way.</p>
+<h1><a class="anchor" id="autotoc_md15"></a>
 Notes by Platform</h1>
-<h2><a class="anchor" id="autotoc_md10"></a>
+<h2><a class="anchor" id="autotoc_md16"></a>
 iOS</h2>
 <p>When operating on iOS, please specify Increased Memory Limit in Capability.</p>
-<h2><a class="anchor" id="autotoc_md11"></a>
+<h2><a class="anchor" id="autotoc_md17"></a>
 Android</h2>
 <p>Since direct access to StreamingAssets files is not possible on Android, the model file is transferred to TemporaryCachePath at startup. </p>
 </div></div><!-- contents -->

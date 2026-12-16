@@ -22,7 +22,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">ailia_voice
-   &#160;<span id="projectnumber">1.5.3.0</span>
+   &#160;<span id="projectnumber">1.6.0.0</span>
    </div>
   </td>
  </tr>
@@ -66,20 +66,20 @@ $(function() {
 <div class="title">機能 </div>  </div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><h1><a class="anchor" id="autotoc_md62"></a>
+<div class="textblock"><h1><a class="anchor" id="autotoc_md82"></a>
 ailia AI Voiceの機能</h1>
-<p>本ページでは、CとC#で共通に使用できる機能を解説します。</p>
-<h2><a class="anchor" id="autotoc_md63"></a>
+<p>本ページでは、CとC#で共通に使用できる機能を解説します。APIはC#の名前で表記します。Cでは名前の先頭にailiaVoiceが付きます（例: SetLanguageはailiaVoiceSetLanguage）。APIの使い方は <a class="el" href="api.html">APIの使用方法</a> を参照してください。</p>
+<h2><a class="anchor" id="autotoc_md83"></a>
 音声合成</h2>
-<h3><a class="anchor" id="autotoc_md64"></a>
+<h3><a class="anchor" id="autotoc_md84"></a>
 音声合成モデル</h3>
-<p>ailia AI Voiceでは、音声合成のアルゴリズムにTacotron2とGPT-SoVITS（v1/v2/v2-pro/v3）を使用することができます。</p>
-<h3><a class="anchor" id="autotoc_md65"></a>
+<p>ailia AI Voiceでは、音声合成のアルゴリズムにTacotron2、GPT-SoVITS（V1/V2/V3/V2 Pro）、Qwen3-TTSを使用できます。</p>
+<h3><a class="anchor" id="autotoc_md85"></a>
 GPT-SoVITSモデルの比較</h3>
 <p>GPT-SoVITSには複数のバージョンがあり、用途に応じて選択できます。</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
-<th class="markdownTableHeadNone">項目   </th><th class="markdownTableHeadNone">v1   </th><th class="markdownTableHeadNone">v2   </th><th class="markdownTableHeadNone">v3   </th><th class="markdownTableHeadNone">v2-pro    </th></tr>
+<th class="markdownTableHeadNone">項目   </th><th class="markdownTableHeadNone">V1   </th><th class="markdownTableHeadNone">V2   </th><th class="markdownTableHeadNone">V3   </th><th class="markdownTableHeadNone">V2 Pro    </th></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">特徴   </td><td class="markdownTableBodyNone">初期モデル   </td><td class="markdownTableBodyNone">アクセント対応を追加   </td><td class="markdownTableBodyNone">高精度な音声合成   </td><td class="markdownTableBodyNone">高速性と精度を両立    </td></tr>
 <tr class="markdownTableRowEven">
@@ -96,38 +96,108 @@ GPT-SoVITSモデルの比較</h3>
 <td class="markdownTableBodyNone">出力サンプリングレート   </td><td class="markdownTableBodyNone">32kHz   </td><td class="markdownTableBodyNone">32kHz   </td><td class="markdownTableBodyNone">32kHz   </td><td class="markdownTableBodyNone">32kHz   </td></tr>
 </table>
 <ul>
-<li><b>v1/v2</b> : 軽量で高速に動作するため、リアルタイム性が求められる用途に適しています。v2ではv1に比べて日本語のアクセント（高低）の再現性が向上しています。</li>
-<li><b>v3</b> : 拡散モデル（CFM+DiT）とBigVGANを使用した最高精度のモデルです。音質は最も高いですが、推論に時間がかかります。</li>
-<li><b>v2-pro</b> : GPT-SoVITSの最新モデルです。v3と同じテキスト解析（T2S）パイプラインを使用しつつ、v2ベースの高速なボコーダに話者ベクトル（Speaker Verification）を組み合わせることで、高速な推論と高い音質を両立しています。速度と品質のバランスを重視する場合に推奨されます。</li>
+<li><b>V1/V2</b> : 軽量で高速に動作するため、リアルタイム性が求められる用途に適しています。V2ではV1に比べて日本語のアクセント（高低）の再現性が向上しています。</li>
+<li><b>V3</b> : 拡散モデル（CFM+DiT）とBigVGANを使用した最高精度のモデルです。音質は最も高いですが、推論に時間がかかります。</li>
+<li><b>V2 Pro</b> : GPT-SoVITSの最新モデルです。V3と同じテキスト解析（T2S）パイプラインを使用しつつ、V2ベースの高速なボコーダに話者ベクトル（Speaker Verification）を組み合わせることで、高速な推論と高い音質を両立しています。速度と品質のバランスを重視する場合に推奨されます。</li>
 </ul>
-<h3><a class="anchor" id="autotoc_md66"></a>
+<h3><a class="anchor" id="autotoc_md86"></a>
+Qwen3-TTS</h3>
+<p>Qwen3-TTSは、テキストをそのまま入力する多言語のゼロショット音声合成モデルです。音素への変換を行わないため、OpenJTalkやG2P_ENなどの辞書を必要としません。ailia Tokenizerが必要です。</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">項目   </th><th class="markdownTableHeadNone">Qwen3-TTS    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">モデルサイズ   </td><td class="markdownTableBodyNone">0.6B / 1.7B    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">対応言語   </td><td class="markdownTableBodyNone">中国語、英語、日本語、韓国語、ドイツ語、フランス語、ロシア語、ポルトガル語、スペイン語、イタリア語、自動判定    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">G2P   </td><td class="markdownTableBodyNone">不要    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">出力サンプリングレート   </td><td class="markdownTableBodyNone">24kHz   </td></tr>
+</table>
+<h3><a class="anchor" id="autotoc_md87"></a>
 日本語の音声合成</h3>
-<p>日本語を音声合成するには、日本語のテキストを音素に変換する必要があり、音素への変換にはOpenJtalkを使用しています。OpenJtalkはailia AI Voiceのライブラリに内蔵しています。</p>
-<h3><a class="anchor" id="autotoc_md67"></a>
+<p>GPT-SoVITSで日本語を音声合成するには、日本語のテキストを音素に変換する必要があり、音素への変換にはOpenJTalkを使用しています。OpenJTalkはailia AI Voiceのライブラリに内蔵しています。Qwen3-TTSはテキストをそのまま入力するため、OpenJTalkを使用しません。</p>
+<h3><a class="anchor" id="autotoc_md88"></a>
 任意の声色での音声合成</h3>
-<p>GPT-SoVITSを使用した場合、10秒程度の音声ファイルを与えることで、任意の声色で音声合成を行うことが可能です。</p>
-<h3><a class="anchor" id="autotoc_md68"></a>
+<p>GPT-SoVITSでは、10秒程度のリファレンス音声を与えることで、任意の声色で音声合成ができます。</p>
+<p>Qwen3-TTSでも、リファレンス音声を与えることで、任意の声色で音声合成ができます。リファレンスデータの保存と復元は、「Qwen3-TTSの使用」を参照してください。</p>
+<h3><a class="anchor" id="autotoc_md89"></a>
 ユーザ辞書</h3>
-<p>ユーザ辞書を定義することで日本語の発音を補正することが可能です。GPT-SoVITS v3の標準のユーザ辞書を使用することも可能です。</p>
+<p>GPT-SoVITSでは、ユーザ辞書を定義することで、日本語の発音を補正できます。GPT-SoVITS V3の標準のユーザ辞書を使用することもできます。ユーザ辞書はOpenJTalkの辞書のため、Qwen3-TTSでは使用されません。</p>
 <ul>
-<li><a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v3/user.dict">GPT-SoVTS v3の標準のユーザ辞書</a></li>
+<li><a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v3/user.dict">GPT-SoVITS V3の標準のユーザ辞書</a></li>
 </ul>
-<h2><a class="anchor" id="autotoc_md69"></a>
+<h2><a class="anchor" id="autotoc_md90"></a>
 GPUの使用</h2>
-<p>WindowsとLinux環境ではcuDNNを使用したGPU推論が可能です。 cuDNNを使用するには、NVIDIAのサイトから、CUDA ToolkitとcuDNNをインストールする必要があります。</p>
+<p>WindowsとLinux環境では、cuDNNを使用したGPU推論ができます。cuDNNを使用するには、NVIDIAのサイトから、CUDA ToolkitとcuDNNをインストールする必要があります。</p>
 <ul>
 <li><a href="https://developer.nvidia.com/cuda-downloads">CUDA Toolkit</a></li>
 <li><a href="https://developer.nvidia.com/cudnn">cuDNN</a></li>
 </ul>
 <p>CUDA Toolkitはインストーラに沿ってインストールしてください。cuDNNはダウンロード後に、環境変数のPATHに通してください。cuDNNのダウンロードにはNVIDIAのデベロッパー登録が必要です。</p>
-<h2><a class="anchor" id="autotoc_md70"></a>
+<h2><a class="anchor" id="autotoc_md91"></a>
 ユーザ辞書の作成</h2>
 <p>ユーザ辞書を作成するには、下記のようなuserdic.csvを準備します。後半の0/5は、音数が5で、アクセントが0番目にあることを示しています。</p>
 <div class="fragment"><div class="line">超電磁砲,,,1,名詞,固有名詞,一般,*,*,*,超電磁砲,レールガン,レールガン,0/5,*</div>
 </div><!-- fragment --><p>ユーザ辞書は、pyopenjtalkを使用してcsvからdicファイルに変換します。</p>
 <div class="fragment"><div class="line">import pyopenjtalk</div>
 <div class="line">pyopenjtalk.mecab_dict_index(&quot;userdic.csv&quot;, &quot;userdic.dic&quot;)</div>
-</div><!-- fragment --><p>変換したdicファイルはailiaVoiceSetUserDictionary APIを実行することで読み込み可能です。 </p>
+</div><!-- fragment --><p>変換したdicファイルは、SetUserDictionary（CではailiaVoiceSetUserDictionaryFileA）で読み込めます。</p>
+<h2><a class="anchor" id="autotoc_md92"></a>
+Qwen3-TTSの使用</h2>
+<h3><a class="anchor" id="autotoc_md93"></a>
+言語の指定</h3>
+<p>言語は、SetLanguageで"ja"などの言語コードを指定します。</p>
+<h3><a class="anchor" id="autotoc_md94"></a>
+乱数のシードとサンプリング</h3>
+<p>生成は乱数でサンプリングしますが、乱数のシードは既定で0に固定されており、生成のたびにシードから乱数を始めるため、同じ入力と設定からは同じ音声になります。別の音声にしたい場合は、SetSeedでシードを変更してください。サンプリングのパラメータ（temperature、top_k、top_p、repetition_penalty）は、SetSamplingParametersで変更できます。</p>
+<h3><a class="anchor" id="autotoc_md95"></a>
+ストリーミング</h3>
+<p>LLMの出力のように少しずつ届くテキストは、ストリーミングで届いた分から音声にできます。StreamingPushTextとStreamingFlushでテキストを追加し、StreamingComputeを呼ぶたびに最大0.64秒分の音声を生成します。StreamingFlushはテキストの終わりに1回だけ呼びます。詳細は <a class="el" href="api.html">APIの使用方法</a> を参照してください。</p>
+<h3><a class="anchor" id="autotoc_md96"></a>
+生成が終わらない場合</h3>
+<p>Qwen3-TTSは、文章の終わり（EOS）を表すトークンを生成すると音声の生成を終えます。生成は確率的に行われるため、EOSを生成しないまま、読む位置を見失って崩れた音声や、読み終えた後の無音が続く場合があります。これはモデルの特性で、公式の実装でも発生することが報告されています（<a href="https://github.com/vllm-project/vllm-omni/issues/6158">vLLM-Omni Issue #6158</a>）。発生頻度は文章によって異なり、多くの文章ではまれですが、文章によっては1割程度の生成で発生します。</p>
+<p>ailia AI Voiceでは、この問題を自動リトライによって抑制しています。具体的には次のように処理します。</p>
+<ul>
+<li>生成するフレーム数に上限を設け、上限までにEOSを生成しなかった生成を検出します。上限は既定でテキストのトークン数の12倍と192フレーム（約15秒）のうち多い方で、SetMaxNewTokensで変更できます。</li>
+<li>Inferenceでは、EOSに達しなかった生成をシードを変えて最初から生成し直します。既定では3回まで生成し直し、SetMaxRetryCountで変更できます。生成し直すたびに、その文章の生成時間が追加でかかります。生成し直す回数も、同じ入力と設定では毎回同じです。生成し直してもEOSに達しなかった場合は、そのことを通知します（CではAILIA_VOICE_STATUS_EOS_NOT_REACHED、C#ではEosNotReached）。最後の生成の音声は取得できます。</li>
+<li>ストリーミングでは、音声を少しずつ返すため生成し直しません。文章は上限で終わり、StreamingFlushを呼んだ後に終わった文章であれば、StreamingComputeが同じように通知して、次の文章へ続きます。</li>
+</ul>
+<p>repetition_penaltyの既定値は、短い文章でEOSに達しない頻度を下げるため1.5で、直近に生成した64トークンに適用します。</p>
+<h3><a class="anchor" id="autotoc_md97"></a>
+リファレンスデータの保存</h3>
+<p>Qwen3-TTSでは、リファレンス音声からモデルが計算した結果（リファレンスデータ）をGetReferenceDataで取得して保存し、SetReferenceDataで復元できます。復元するとリファレンス音声なしで同じ声の音声合成ができます。リファレンスデータは、リファレンス音声を符号化したコードと話者埋め込みで、リファレンス音声は含みません。</p>
+<h3><a class="anchor" id="autotoc_md98"></a>
+Core ML（macOS / iOS）</h3>
+<p>macOS 15以降とiOS 18以降では、Qwen3-TTSのモデルにCore MLのモデル（.mlmodelcディレクトリ）を指定でき、Neural Engineで推論します。リファレンス音声のEncoderはONNXを使用します。</p>
+<p>Core MLは、モデルを開くときにOSがモデルをその端末向けにコンパイルします。このコンパイルに時間がかかるため、初回はモデルを開くのに1分程度かかります。</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone"></th><th class="markdownTableHeadNone">モデルを開く時間（Apple M2、0.6B）    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">初回（コンパイルあり）   </td><td class="markdownTableBodyNone">約77秒    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">2回目以降（OSのキャッシュを使用）   </td><td class="markdownTableBodyNone">約1.4秒   </td></tr>
+</table>
+<ul>
+<li>コンパイル結果はOSがアプリごとにキャッシュします。キャッシュの場所と保持期間はOSが管理しており、アプリからは制御できません。</li>
+<li>次の場合は再度コンパイルされます。<ul>
+<li>アプリで初めてモデルを開いたとき</li>
+<li>OSをアップデートした後（キャッシュはOSのビルドごとに分かれます）</li>
+<li>別のアプリで同じモデルを開いたとき</li>
+<li>OSがキャッシュを削除した後（空き容量が少ない場合などに削除されることがあります）</li>
+</ul>
+</li>
+<li>Core MLには、コンパイルが必要かどうかや、コンパイルの進捗を取得するAPIはありません。また、Neural Engineを使用したままコンパイル時間を短くする設定もありません。</li>
+</ul>
+<p>アプリでは次のように対応してください。</p>
+<ul>
+<li>モデルを開く処理はUIスレッド以外で行ってください。モデルを開くAPIは、コンパイルが終わるまで戻りません。</li>
+<li>キャッシュがある場合は1〜2秒で開けるため、数秒以上かかった場合に「初回のみモデルを最適化しています（1分程度）」などのメッセージを表示してください。</li>
+<li>モデルのダウンロード直後やアプリの起動時など、音声合成を行う前にモデルを開いておくと、初回の待ち時間が目立たなくなります。</li>
+<li>Core MLのモデルを複数のスレッドで同時に開かないでください。Neural Engine向けのコンパイルが並列に実行され、OSが応答しなくなることがあります。 </li>
+</ul>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->
 <!-- start footer part -->
