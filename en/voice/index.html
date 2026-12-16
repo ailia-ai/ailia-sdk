@@ -98,6 +98,8 @@ python3 example_ailia_voice.py</code></pre>
             <a href="https://github.com/ailia-ai/ailia-models/blob/master/audio_processing/gpt-sovits/example_ailia_voice.py" target="_blank" class="card-link">example_ailia_voice.py (GPT-SoVITS)</a>
             <p>To use the distilled model (GPT-SoVITS v2 Pro), use the script below instead.</p>
             <a href="https://github.com/ailia-ai/ailia-models/blob/master/audio_processing/gpt-sovits-v2-pro/example_ailia_voice.py" target="_blank" class="card-link">example_ailia_voice.py (GPT-SoVITS v2 Pro)</a>
+            <p>To use Qwen3-TTS, use the script below instead. Set <code>streaming = True</code> to try streaming synthesis, which speaks text that arrives a little at a time as it arrives.</p>
+            <a href="https://github.com/ailia-ai/ailia-models/blob/master/audio_processing/qwen3-tts-streaming/example_ailia_voice.py" target="_blank" class="card-link">example_ailia_voice.py (Qwen3-TTS)</a>
           </div>
         </div>
       </div>
@@ -258,9 +260,9 @@ git submodule update --init --recursive</code></pre>
         <h3>Supported Models</h3>
         <ul>
           <li>Tacotron2 (English)</li>
-          <li>GPT-SoVITS v1 / v2 / v2-pro / v3</li>
-          <li>JA / EN / ZH variants per version</li>
-          <li>Output: 32 kHz mono</li>
+          <li>GPT-SoVITS v1 / v2 / v2-pro / v3 (JA / EN / ZH variants per version)</li>
+          <li>Qwen3-TTS (10 languages)</li>
+          <li>Output: 32 kHz mono (24 kHz for Qwen3-TTS)</li>
         </ul>
       </div>
       <div class="req-card">
@@ -269,6 +271,7 @@ git submodule update --init --recursive</code></pre>
           <li>Japanese (G2P_TYPE_GPT_SOVITS_JA)</li>
           <li>English (G2P_TYPE_GPT_SOVITS_EN)</li>
           <li>Chinese (G2P_TYPE_GPT_SOVITS_ZH)</li>
+          <li>Qwen3-TTS: Chinese, English, Japanese, Korean, German, French, Russian, Portuguese, Spanish, Italian</li>
         </ul>
       </div>
     </div>
@@ -285,6 +288,9 @@ git submodule update --init --recursive</code></pre>
           <ul>
             <li>Tacotron2 — fast English baseline</li>
             <li>GPT-SoVITS v1 / v2 / v2-pro / v3</li>
+            <li>Qwen3-TTS — multilingual zero-shot TTS in 10 languages</li>
+            <li>Qwen3-TTS streaming (speaks text that arrives a little at a time, such as LLM output, as it arrives)</li>
+            <li>Qwen3-TTS on the Neural Engine with Core ML on macOS / iOS</li>
           </ul>
         </div>
         <div class="req-card">
@@ -293,6 +299,7 @@ git submodule update --init --recursive</code></pre>
             <li>Clone any timbre from ~10 s reference audio</li>
             <li>Reference audio + transcript pairing</li>
             <li>Speaker Verification embeddings (v2-pro)</li>
+            <li>Qwen3-TTS also clones a voice from reference audio</li>
           </ul>
         </div>
         <div class="req-card">
@@ -512,8 +519,9 @@ val result = voice.synthesizeVoice(feature)</code></pre>
 
         <details class="faq-item">
           <summary>Which TTS models are supported?</summary>
-          <p>Two families: <strong>Tacotron2</strong> (English baseline) and <strong>GPT-SoVITS</strong> (zero-shot voice cloning).</p>
+          <p>Three families: <strong>Tacotron2</strong> (English baseline), <strong>GPT-SoVITS</strong> (zero-shot voice cloning), and <strong>Qwen3-TTS</strong> (multilingual zero-shot TTS in 10 languages).</p>
           <p>GPT-SoVITS comes in four versions — v1, v2, v2-pro, and v3 — each with Japanese, English, and Chinese variants. Pick a sample model with the CLI argument (<code>tacotron2</code>, <code>gpt-sovits</code>, <code>gpt-sovits-v2-en</code>, etc.).</p>
+          <p>Qwen3-TTS takes the text as it is, so it uses no dictionary such as OpenJTalk, and it tokenizes the text with ailia Tokenizer. It supports streaming synthesis, and on macOS / iOS it can use the Neural Engine with Core ML.</p>
         </details>
 
         <details class="faq-item">
@@ -527,6 +535,7 @@ val result = voice.synthesizeVoice(feature)</code></pre>
         <details class="faq-item">
           <summary>What does "reference audio" mean and why is it required?</summary>
           <p>GPT-SoVITS clones the voice characteristics of a target speaker from about 10 seconds of clean reference audio plus the matching transcript. Pass both to <code>set_reference_audio()</code> before calling <code>synthesize_voice()</code>.</p>
+          <p>Qwen3-TTS also reproduces a voice from reference audio. What it computes from the reference audio can be saved with <code>GetReferenceData</code> and restored with <code>SetReferenceData</code>.</p>
           <p>Tacotron2 does not require reference audio — it speaks in a fixed voice.</p>
         </details>
 
@@ -541,6 +550,7 @@ pyopenjtalk.mecab_dict_index("userdic.csv", "userdic.dic")</code></pre>
         <details class="faq-item">
           <summary>Which languages can I synthesize?</summary>
           <p>Japanese, English, and Chinese, selected via the <code>AILIA_VOICE_G2P_TYPE_GPT_SOVITS_JA</code> / <code>_EN</code> / <code>_ZH</code> constants passed to <code>set_reference_audio()</code> and <code>synthesize_voice()</code>.</p>
+          <p>Qwen3-TTS supports 10 languages — Chinese, English, Japanese, Korean, German, French, Russian, Portuguese, Spanish, and Italian. In C, pass a language code such as <code>"ja"</code> to <code>ailiaVoiceSetLanguage</code>.</p>
         </details>
 
         <details class="faq-item">
