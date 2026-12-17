@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-5Q579RMM');</script>
+<!-- End Google Tag Manager -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ailia LLM NPU（Neutron）ベンチマーク</title>
+  <meta name="description" content="ailia LLM の Neutron バックエンドで、NXP i.MX 95 の NPU における Gemma 4 E2B / E4B を CPU と比較して測定した結果です。">
+  <link rel="canonical" href="https://docs.ailia.ai/llm/neutron-bench.html">
+  <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/llm/neutron-bench.html">
+  <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/llm/neutron-bench.html">
+  <link rel="alternate" hreflang="x-default" href="https://docs.ailia.ai/en/llm/neutron-bench.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:site_name" content="ailia Documentation">
+  <meta property="og:url" content="https://docs.ailia.ai/llm/neutron-bench.html">
+  <meta property="og:title" content="ailia LLM NPU（Neutron）ベンチマーク">
+  <meta property="og:description" content="ailia LLM の Neutron バックエンドで、NXP i.MX 95 の NPU における Gemma 4 E2B / E4B を CPU と比較して測定した結果です。">
+  <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ailia LLM NPU（Neutron）ベンチマーク">
+  <meta name="twitter:description" content="ailia LLM の Neutron バックエンドで、NXP i.MX 95 の NPU における Gemma 4 E2B / E4B を CPU と比較して測定した結果です。">
+  <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <link rel="stylesheet" href="../css/common.css">
+  <style>
+    .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
+    .table-wrap { overflow-x: auto; }
+    .bench-figure { margin: 24px 0; }
+    .bench-figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--white); }
+    .bench-figure figcaption { margin-top: 8px; font-size: 0.9em; color: #666; text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <a href="https://docs.ailia.ai/" class="logo-icon"><img src="../ailia_logo.png" alt="ailia"></a>
+        <a href="./" class="logo-text">ailia LLM Docs</a>
+      </div>
+      <button class="menu-toggle" aria-label="メニューを開く" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+      <div class="header-links">
+        <a href="../">Top</a>
+        <a href="../sdk/">SDK</a>
+        <a href="../tflite/">TFLite</a>
+        <a href="../llm/">LLM</a>
+        <a href="../speech/">Speech</a>
+        <a href="../voice/">Voice</a>
+        <a href="../tokenizer/">Tokenizer</a>
+        <a href="../tracker/">Tracker</a>
+        <a href="../js/">JS</a>
+        <a href="../mp/">MP</a>
+        <a href="../en/llm/neutron-bench.html" hreflang="en" lang="en">EN</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>ailia LLM NPU（Neutron）ベンチマーク</h1>
+    <p>ailia LLM 1.6.0 の Neutron バックエンドで、NXP i.MX 95 の NPU における Gemma 4 E2B / E4B を、CPU（llama.cpp）と比較して測定した結果です。</p>
+  </section>
+
+  <div class="guide-content">
+
+    <p>Neutron バックエンドの使い方は <a href="neutron.html">ailia LLM NPU（Neutron）ガイド</a> を参照してください。</p>
+    <ul>
+      <li><a href="#summary">結果の概要</a></li>
+      <li><a href="#imx95">i.MX 95</a>：<a href="#imx95-e2b">E2B</a> / <a href="#imx95-e4b">E4B</a></li>
+    </ul>
+
+    <h2 id="summary">結果の概要</h2>
+    <p>TPS は Decode スループット（81 トークン入力・1,000 トークン生成）、PPS（2048）は 2,048 トークン入力の Prefill スループット（MTP なし）で、単位はいずれも tokens/s です。CPU は llama.cpp、NPU は ailia LLM の Neutron バックエンドで、どちらも同じ GGUF（Q4_K_M）を使用しています。</p>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>モデル</th><th>演算精度</th><th>TPS（MTP なし）</th><th>TPS（MTP あり）</th><th>PPS（2048）</th></tr>
+      <tr><td rowspan="2"><a href="#imx95-e2b">E2B</a></td><td>CPU（Q4_K_M）</td><td class="num">2.88</td><td class="num">2.01</td><td class="num">5.49</td></tr>
+      <tr><td>NPU（Int8）</td><td class="num">3.33</td><td class="num">2.14</td><td class="num">89.31</td></tr>
+      <tr><td rowspan="2"><a href="#imx95-e4b">E4B</a></td><td>CPU（Q4_K_M）</td><td class="num">1.58</td><td class="num">1.12</td><td class="num">2.84</td></tr>
+      <tr><td>NPU（Int8）</td><td class="num">2.01</td><td class="num">1.44</td><td class="num">33.68</td></tr>
+    </table>
+    </div>
+    <p>NPU は CPU と比べて、Decode が 1.16〜1.27 倍、2,048 トークン入力の Prefill が 11.9〜16.3 倍です。i.MX 95 では、テキスト生成は MTP なしの方が高速です。</p>
+
+    <h2 id="imx95">i.MX 95（Linux）</h2>
+
+    <h3>測定条件</h3>
+    <ul>
+      <li><strong>端末</strong>：NXP FRDM i.MX 95（Arm Cortex-A55 6 コア、eIQ Neutron NPU）、Yocto Linux です。ボードのセットアップは <a href="../sdk/neutron.html">NXP i.MX 95 セットアップガイド</a> を参照してください。</li>
+      <li><strong>ランタイム</strong>：ailia LLM 1.6.0 の i.MX 95 向けライブラリです。CPU は llama.cpp、NPU は Neutron バックエンド（NPU と CPU の NEON を併用）で実行しています。測定日は 2026-12-16 です。</li>
+      <li><strong>モデル</strong>：本体は Gemma 4 E2B / E4B IT の Q4_K_M、MTP Assistant は Q4_0、画像・音声プロジェクタは BF16 の GGUF です。CPU と NPU で同じファイルを使用しています。</li>
+      <li><strong>MTP</strong>：「MTP あり」は Assistant を開いた値（ドラフト長 3）です。</li>
+      <li><strong>測定方法</strong>：ailia LLM のベンチマークツール <code>ailia_llm_bench</code> で、greedy、スレッド数 4、KV コンテキスト 8192 で実行しました。各条件を 1 回ずつ、毎回新しいプロセスで測定し、試行の前に 60 秒待機しています。</li>
+      <li><strong>Decode</strong>：81 トークン入力・1,000 トークン生成です。Decode スループットは最初の出力を除きます。</li>
+      <li><strong>Prefill</strong>：64〜2,048 トークン入力・1 トークン生成です。ウォームアップ後に計測しています。PPS は入力トークン数を、最初のトークンを生成するまでの時間で割った値です。</li>
+      <li><strong>画像・音声入力</strong>：画像は vision-04（100 トークン出力）、音声は英語音声 17.54 秒の書き起こし（自然終了、33 トークン出力）です。画像は CPU が mtmd の既定の解像度、NPU が 384×240 で処理しています。TTFT はプロンプト設定と最初のトークンの生成を含み、モデルとプロジェクタのオープンは含みません。音声入力は、音声用の重みの初回の準備を含みます。</li>
+      <li><strong>生成結果</strong>：音声の書き起こしは、CPU / NPU と MTP なし / ありの 4 条件で一致しました。</li>
+      <li><strong>CPU 使用率</strong>：プロセス CPU 使用率で、6 コアすべてを使い切った状態を 100% とします。</li>
+    </ul>
+
+    <h3 id="imx95-e2b">E2B / Q4_K_M</h3>
+
+    <h4>Decode スループットと TTFT</h4>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>入力</th><th>入力トークン数</th><th>出力トークン数</th><th>経路</th><th>MTP なし</th><th>MTP あり</th><th>MTP の効果</th><th>MTP 受理率</th><th>TTFT（MTP なし）</th><th>TTFT（MTP あり）</th></tr>
+      <tr><td rowspan="2">テキスト</td><td class="num" rowspan="2">81</td><td class="num" rowspan="2">1,000</td><td>CPU</td><td class="num">2.88 tokens/s</td><td class="num">2.01 tokens/s</td><td class="num">0.70 倍</td><td class="num">32.2%</td><td class="num">12.89 秒</td><td class="num">13.32 秒</td></tr>
+      <tr><td>NPU</td><td class="num">3.33 tokens/s</td><td class="num">2.14 tokens/s</td><td class="num">0.64 倍</td><td class="num">31.8%</td><td class="num">1.25 秒</td><td class="num">1.25 秒</td></tr>
+      <tr><td rowspan="2">画像（vision-04）</td><td class="num">318</td><td class="num" rowspan="2">100</td><td>CPU</td><td class="num">3.04 tokens/s</td><td class="num">2.22 tokens/s</td><td class="num">0.73 倍</td><td class="num">37.6%</td><td class="num">358.98 秒</td><td class="num">358.89 秒</td></tr>
+      <tr><td class="num">102</td><td>NPU</td><td class="num">3.67 tokens/s</td><td class="num">2.20 tokens/s</td><td class="num">0.60 倍</td><td class="num">24.6%</td><td class="num">3.52 秒</td><td class="num">3.44 秒</td></tr>
+      <tr><td rowspan="2">音声（en_us-0、17.54 秒）</td><td class="num" rowspan="2">471</td><td class="num" rowspan="2">33</td><td>CPU</td><td class="num">3.02 tokens/s</td><td class="num">3.24 tokens/s</td><td class="num">1.07 倍</td><td class="num">80.0%</td><td class="num">186.31 秒</td><td class="num">185.58 秒</td></tr>
+      <tr><td>NPU</td><td class="num">3.28 tokens/s</td><td class="num">3.49 tokens/s</td><td class="num">1.06 倍</td><td class="num">76.7%</td><td class="num">17.52 秒</td><td class="num">9.78 秒</td></tr>
+    </table>
+    </div>
+    <p>MTP なしの Decode は、テキストで CPU が 2.88 tokens/s、NPU が 3.33 tokens/s（CPU の 1.16 倍）です。テキストの TTFT は CPU が 12.89 秒、NPU が 1.25 秒です。画像・音声入力の TTFT は、NPU が CPU の 1/101.8（画像）、1/10.6（音声）です（いずれも MTP なし）。MTP の受理率が高い音声入力では、MTP により NPU の Decode が 1.06 倍になりました。受理率が 40% 未満のテキストと画像入力では、MTP なしの方が Decode が速くなっています。</p>
+    <p>画像入力は、CPU（llama.cpp）が mtmd の既定の解像度（318 トークン入力）、NPU が 384×240（102 トークン入力）で処理しており、入力トークン数が異なります。</p>
+    <figure class="bench-figure">
+      <img src="benchmark/neutron_text_tps_imx95.png" alt="i.MX 95（E2B）の Decode スループット（81 トークン入力・1,000 トークン生成、CPU / NPU、MTP なし / あり）" loading="lazy">
+      <figcaption>i.MX 95（E2B）の Decode スループット（81 トークン入力・1,000 トークン生成、CPU / NPU、MTP なし / あり）</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/neutron_media_ttft_imx95.png" alt="i.MX 95（E2B）の画像（VLM）/ 音声入力（ALM）の TTFT" loading="lazy">
+      <figcaption>i.MX 95（E2B）の画像（VLM）/ 音声入力（ALM）の TTFT</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/neutron_media_tps_imx95.png" alt="i.MX 95（E2B）の画像（VLM）/ 音声入力（ALM）の Decode スループット" loading="lazy">
+      <figcaption>i.MX 95（E2B）の画像（VLM）/ 音声入力（ALM）の Decode スループット</figcaption>
+    </figure>
+
+    <h4>Prefill スループット</h4>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>入力トークン数</th><th>CPU（MTP なし）</th><th>CPU（MTP あり）</th><th>NPU（MTP なし）</th><th>NPU（MTP あり）</th></tr>
+      <tr><td class="num">64</td><td class="num">6.58</td><td class="num">6.15</td><td class="num">57.17</td><td class="num">59.44</td></tr>
+      <tr><td class="num">128</td><td class="num">6.62</td><td class="num">6.28</td><td class="num">79.00</td><td class="num">83.82</td></tr>
+      <tr><td class="num">256</td><td class="num">6.49</td><td class="num">6.29</td><td class="num">90.99</td><td class="num">95.62</td></tr>
+      <tr><td class="num">512</td><td class="num">6.18</td><td class="num">6.07</td><td class="num">97.69</td><td class="num">97.96</td></tr>
+      <tr><td class="num">1,024</td><td class="num">5.89</td><td class="num">5.81</td><td class="num">93.32</td><td class="num">93.03</td></tr>
+      <tr><td class="num">2,048</td><td class="num">5.49</td><td class="num">5.47</td><td class="num">89.31</td><td class="num">88.65</td></tr>
+    </table>
+    </div>
+    <p>2,048 トークン入力の Prefill は、MTP なしで NPU が 89.31 tokens/s、CPU が 5.49 tokens/s で、NPU が CPU の 16.26 倍です。</p>
+    <figure class="bench-figure">
+      <img src="benchmark/neutron_pps_imx95.png" alt="i.MX 95（E2B）の入力トークン数別の Prefill スループット" loading="lazy">
+      <figcaption>i.MX 95（E2B）の入力トークン数別の Prefill スループット</figcaption>
+    </figure>
+
+    <h4>CPU 使用率</h4>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>入力</th><th>CPU（MTP なし）</th><th>CPU（MTP あり）</th><th>NPU（MTP なし）</th><th>NPU（MTP あり）</th></tr>
+      <tr><td>テキスト</td><td class="num">53.7%</td><td class="num">60.9%</td><td class="num">50.4%</td><td class="num">52.7%</td></tr>
+      <tr><td>画像</td><td class="num">54.5%</td><td class="num">60.6%</td><td class="num">48.6%</td><td class="num">51.9%</td></tr>
+      <tr><td>音声</td><td class="num">56.2%</td><td class="num">60.7%</td><td class="num">50.2%</td><td class="num">53.1%</td></tr>
+    </table>
+    </div>
+    <p>Decode 中のプロセス CPU 使用率で、6 コアすべてを使い切った状態を 100% とします。Neutron バックエンドは NPU と CPU（NEON）を併用するため、NPU 実行でも CPU を使用します。</p>
+    <figure class="bench-figure">
+      <img src="benchmark/neutron_cpu_imx95.png" alt="i.MX 95（E2B）の Decode 中のプロセス CPU 使用率" loading="lazy">
+      <figcaption>i.MX 95（E2B）の Decode 中のプロセス CPU 使用率</figcaption>
+    </figure>
+
+    <h3 id="imx95-e4b">E4B / Q4_K_M</h3>
+
+    <h4>Decode スループットと TTFT</h4>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>入力</th><th>入力トークン数</th><th>出力トークン数</th><th>経路</th><th>MTP なし</th><th>MTP あり</th><th>MTP の効果</th><th>MTP 受理率</th><th>TTFT（MTP なし）</th><th>TTFT（MTP あり）</th></tr>
+      <tr><td rowspan="2">テキスト</td><td class="num" rowspan="2">81</td><td class="num" rowspan="2">1,000</td><td>CPU</td><td class="num">1.58 tokens/s</td><td class="num">1.12 tokens/s</td><td class="num">0.71 倍</td><td class="num">33.9%</td><td class="num">26.61 秒</td><td class="num">27.60 秒</td></tr>
+      <tr><td>NPU</td><td class="num">2.01 tokens/s</td><td class="num">1.44 tokens/s</td><td class="num">0.72 倍</td><td class="num">39.4%</td><td class="num">2.62 秒</td><td class="num">2.66 秒</td></tr>
+      <tr><td rowspan="2">画像（vision-04）</td><td class="num">318</td><td class="num" rowspan="2">100</td><td>CPU</td><td class="num">1.65 tokens/s</td><td class="num">1.12 tokens/s</td><td class="num">0.68 倍</td><td class="num">32.7%</td><td class="num">415.41 秒</td><td class="num">414.80 秒</td></tr>
+      <tr><td class="num">102</td><td>NPU</td><td class="num">2.07 tokens/s</td><td class="num">1.54 tokens/s</td><td class="num">0.74 倍</td><td class="num">36.9%</td><td class="num">7.04 秒</td><td class="num">6.62 秒</td></tr>
+      <tr><td rowspan="2">音声（en_us-0、17.54 秒）</td><td class="num" rowspan="2">471</td><td class="num" rowspan="2">33</td><td>CPU</td><td class="num">1.63 tokens/s</td><td class="num">1.94 tokens/s</td><td class="num">1.19 倍</td><td class="num">88.9%</td><td class="num">269.46 秒</td><td class="num">267.48 秒</td></tr>
+      <tr><td>NPU</td><td class="num">1.81 tokens/s</td><td class="num">2.28 tokens/s</td><td class="num">1.26 倍</td><td class="num">88.9%</td><td class="num">28.63 秒</td><td class="num">28.16 秒</td></tr>
+    </table>
+    </div>
+    <p>MTP なしの Decode は、テキストで CPU が 1.58 tokens/s、NPU が 2.01 tokens/s（CPU の 1.27 倍）です。テキストの TTFT は CPU が 26.61 秒、NPU が 2.62 秒です。画像・音声入力の TTFT は、NPU が CPU の 1/59.0（画像）、1/9.4（音声）です（いずれも MTP なし）。MTP の受理率が高い音声入力では、MTP により NPU の Decode が 1.26 倍になりました。受理率が 40% 未満のテキストと画像入力では、MTP なしの方が Decode が速くなっています。</p>
+    <p>画像入力は、CPU（llama.cpp）が mtmd の既定の解像度（318 トークン入力）、NPU が 384×240（102 トークン入力）で処理しており、入力トークン数が異なります。</p>
+    <figure class="bench-figure">
+      <img src="benchmark/neutron_text_tps_e4b_imx95.png" alt="i.MX 95（E4B）の Decode スループット（81 トークン入力・1,000 トークン生成、CPU / NPU、MTP なし / あり）" loading="lazy">
+      <figcaption>i.MX 95（E4B）の Decode スループット（81 トークン入力・1,000 トークン生成、CPU / NPU、MTP なし / あり）</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/neutron_media_ttft_e4b_imx95.png" alt="i.MX 95（E4B）の画像（VLM）/ 音声入力（ALM）の TTFT" loading="lazy">
+      <figcaption>i.MX 95（E4B）の画像（VLM）/ 音声入力（ALM）の TTFT</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/neutron_media_tps_e4b_imx95.png" alt="i.MX 95（E4B）の画像（VLM）/ 音声入力（ALM）の Decode スループット" loading="lazy">
+      <figcaption>i.MX 95（E4B）の画像（VLM）/ 音声入力（ALM）の Decode スループット</figcaption>
+    </figure>
+
+    <h4>Prefill スループット</h4>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>入力トークン数</th><th>CPU（MTP なし）</th><th>CPU（MTP あり）</th><th>NPU（MTP なし）</th><th>NPU（MTP あり）</th></tr>
+      <tr><td class="num">64</td><td class="num">3.10</td><td class="num">2.90</td><td class="num">30.41</td><td class="num">30.84</td></tr>
+      <tr><td class="num">128</td><td class="num">3.12</td><td class="num">2.97</td><td class="num">35.85</td><td class="num">35.91</td></tr>
+      <tr><td class="num">256</td><td class="num">3.09</td><td class="num">3.00</td><td class="num">36.22</td><td class="num">37.17</td></tr>
+      <tr><td class="num">512</td><td class="num">3.02</td><td class="num">2.96</td><td class="num">36.53</td><td class="num">36.93</td></tr>
+      <tr><td class="num">1,024</td><td class="num">2.94</td><td class="num">2.89</td><td class="num">35.13</td><td class="num">35.23</td></tr>
+      <tr><td class="num">2,048</td><td class="num">2.84</td><td class="num">2.80</td><td class="num">33.68</td><td class="num">33.65</td></tr>
+    </table>
+    </div>
+    <p>2,048 トークン入力の Prefill は、MTP なしで NPU が 33.68 tokens/s、CPU が 2.84 tokens/s で、NPU が CPU の 11.87 倍です。</p>
+    <figure class="bench-figure">
+      <img src="benchmark/neutron_pps_e4b_imx95.png" alt="i.MX 95（E4B）の入力トークン数別の Prefill スループット" loading="lazy">
+      <figcaption>i.MX 95（E4B）の入力トークン数別の Prefill スループット</figcaption>
+    </figure>
+
+    <h4>CPU 使用率</h4>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>入力</th><th>CPU（MTP なし）</th><th>CPU（MTP あり）</th><th>NPU（MTP なし）</th><th>NPU（MTP あり）</th></tr>
+      <tr><td>テキスト</td><td class="num">56.4%</td><td class="num">62.1%</td><td class="num">55.5%</td><td class="num">56.6%</td></tr>
+      <tr><td>画像</td><td class="num">57.2%</td><td class="num">61.8%</td><td class="num">53.2%</td><td class="num">56.6%</td></tr>
+      <tr><td>音声</td><td class="num">58.5%</td><td class="num">61.7%</td><td class="num">51.1%</td><td class="num">55.8%</td></tr>
+    </table>
+    </div>
+    <p>Decode 中のプロセス CPU 使用率で、6 コアすべてを使い切った状態を 100% とします。Neutron バックエンドは NPU と CPU（NEON）を併用するため、NPU 実行でも CPU を使用します。</p>
+    <figure class="bench-figure">
+      <img src="benchmark/neutron_cpu_e4b_imx95.png" alt="i.MX 95（E4B）の Decode 中のプロセス CPU 使用率" loading="lazy">
+      <figcaption>i.MX 95（E4B）の Decode 中のプロセス CPU 使用率</figcaption>
+    </figure>
+
+  </div>
+
+  <footer>
+    <p><a href="https://ailia.ai/" target="_blank">ailia Inc.</a></p>
+    <p class="footer-copy">&copy; ailia Inc. All rights reserved.</p>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.menu-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const links = btn.parentElement.querySelector('.header-links');
+        const isOpen = links.classList.toggle('open');
+        btn.setAttribute('aria-expanded', isOpen);
+      });
+    });
+  </script>
+</body>
+</html>
