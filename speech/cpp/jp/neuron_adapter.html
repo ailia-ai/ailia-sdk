@@ -1,0 +1,100 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ailia_speech: MediaTek Neuron Adapterでの実行</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">ailia_speech
+   &#160;<span id="projectnumber">1.7.0.0</span>
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+</div><!-- top -->
+<div class="PageDoc"><div class="header">
+  <div class="headertitle">
+<div class="title">MediaTek Neuron Adapterでの実行 </div>  </div>
+</div><!--header-->
+<div class="contents">
+<div class="textblock"><p>ailia Speech 1.7.0 は、Android ARM64 と Linux ARM64 で MediaTek NPU を使った Whisper の推論に対応しています。</p>
+<h2><a class="anchor" id="autotoc_md22"></a>
+モデルを用意する</h2>
+<p>端末の SoC に合った、デコーダーの重みを共有する v6 のコンパイル済み <code>.neuron</code> パッケージを使用します。1ファイルにエンコーダーとデコーダーが含まれます。</p>
+<p>配布ファイル名は <code>whisper-&lt;model&gt;-&lt;soc&gt;-int16.neuron</code> です。モデルは Tiny、Base、Small、Medium、Large V3 Turbo、Large V3 から選べます。</p>
+<h2><a class="anchor" id="autotoc_md23"></a>
+ライブラリを配置する</h2>
+<p>Android では、<code>libailia_speech.so</code> と <code>libailia_speech_neuron.so</code> を他の ailia ライブラリと一緒に <code>jniLibs/arm64-v8a/</code> に配置します。MediaTek の Neuron Adapter は端末内蔵のものを使用するため、APK への同梱は不要です。 APK に含めた <code>.neuron</code> は端末内のファイルにコピーしてから開きます。</p>
+<p>Linux ARM64 では、<code>libailia_speech_neuron.so</code> を <code>libailia_speech.so</code> と同じ場所に配置し、 端末の BSP に対応する Neuron ランタイムをシステムのライブラリ検索パスに配置します。</p>
+<h2><a class="anchor" id="autotoc_md24"></a>
+AndroidManifest.xml の設定</h2>
+<p>Android 12（API レベル 31）以降を対象とするアプリでは、<code>AndroidManifest.xml</code> の <code>&lt;application&gt;</code> 直下に次の 2 つの要素を追加します。</p>
+<div class="fragment"><div class="line">&lt;<span class="keywordtype">uses-native-library</span></div>
+<div class="line">    <span class="keyword">android:name</span>=<span class="stringliteral">&quot;libneuronusdk_adapter.8.mtk.so&quot;</span></div>
+<div class="line">    <span class="keyword">android:required</span>=<span class="stringliteral">&quot;false&quot;</span> /&gt;</div>
+<div class="line">&lt;<span class="keywordtype">uses-native-library</span></div>
+<div class="line">    <span class="keyword">android:name</span>=<span class="stringliteral">&quot;libneuronusdk_adapter.mtk.so&quot;</span></div>
+<div class="line">    <span class="keyword">android:required</span>=<span class="stringliteral">&quot;false&quot;</span> /&gt;</div>
+</div><!-- fragment --><p>ローダーは上から順にライブラリを探します。 <code>android:required="false"</code> にすると、Neuron Adapter を搭載していない端末にもインストールできます。 その場合は ONNX モデルを使用してください。 配布モデルは Android、Linux ともに v8 用です。v9 の <code>libneuronusdk_adapter.9.mtk.so</code> では読み込めません。</p>
+<h2><a class="anchor" id="autotoc_md25"></a>
+サンプルと C API で実行する</h2>
+<p>配布パッケージの C++ サンプルでは、音声ファイルと <code>.neuron</code> パッケージを指定します。 サンプルはファイル名（<code>whisper-&lt;サイズ&gt;-&lt;SoC&gt;-int16.neuron</code>）からモデルタイプを判定します。</p>
+<div class="fragment"><div class="line">LD_LIBRARY_PATH=. ./ailia_speech_sample input.wav whisper-base-mt6991-int16.neuron auto transcribe vad_disable</div>
+</div><!-- fragment --><p>C API で実行する場合は、<a class="el" href="ailia__speech_8h.html#a56c22024e9f672509d2e00543ca14b95">ailiaSpeechOpenModelFileA</a> または <a class="el" href="ailia__speech_8h.html#aa5464f6ddf36140566c164bcd4e62f76">ailiaSpeechOpenModelFileW</a> のエンコーダーとデコーダーに同じ <code>.neuron</code> ファイルを指定します。 モデルタイプにはパッケージと一致する値を指定します。Large V3 Turbo の場合は <a class="el" href="ailia__speech_8h.html#a1015f925e7e40c21266700c787ae664d">AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_LARGE_V3</a> です。 <a class="el" href="ailia__speech_8h.html#aa55965688b7e0a973ee711aebffec112">ailiaSpeechGetModelName</a> で、配布ファイル名に使われる SoC 名を取得できます。 </p>
+</div></div><!-- contents -->
+</div><!-- PageDoc -->
+<!-- start footer part -->
+<hr class="footer"/><address class="footer"><small>
+構築:&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+</small></address>
+</body>
+</html>

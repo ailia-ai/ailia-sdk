@@ -22,7 +22,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">ailia_speech
-   &#160;<span id="projectnumber">1.6.1.0</span>
+   &#160;<span id="projectnumber">1.7.0.0</span>
    </div>
   </td>
  </tr>
@@ -349,6 +349,9 @@ ailia_speech.h の依存先関係図:</div>
 <tr class="memitem:af92a61f2da4466b6353a67b8c8cde741"><td class="memItemLeft" align="right" valign="top">int <a class="el" href="ailia__speech_8h.html#a1c6a80cf85ef33500663112959784400">AILIA_API</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="ailia__speech_8h.html#af92a61f2da4466b6353a67b8c8cde741">ailiaSpeechGetQNNModelName</a> (const char **model_name)</td></tr>
 <tr class="memdesc:af92a61f2da4466b6353a67b8c8cde741"><td class="mdescLeft">&#160;</td><td class="mdescRight">現在の端末に対応するQNNモデル名を取得します。  <a href="ailia__speech_8h.html#af92a61f2da4466b6353a67b8c8cde741">[詳解]</a><br /></td></tr>
 <tr class="separator:af92a61f2da4466b6353a67b8c8cde741"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa55965688b7e0a973ee711aebffec112"><td class="memItemLeft" align="right" valign="top">int <a class="el" href="ailia__speech_8h.html#a1c6a80cf85ef33500663112959784400">AILIA_API</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="ailia__speech_8h.html#aa55965688b7e0a973ee711aebffec112">ailiaSpeechGetModelName</a> (const char **model_name)</td></tr>
+<tr class="memdesc:aa55965688b7e0a973ee711aebffec112"><td class="mdescLeft">&#160;</td><td class="mdescRight">現在の端末に対応する事前コンパイル済みパッケージ用のモデル名を取得します。  <a href="ailia__speech_8h.html#aa55965688b7e0a973ee711aebffec112">[詳解]</a><br /></td></tr>
+<tr class="separator:aa55965688b7e0a973ee711aebffec112"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2aa67db467b66fe38e591b96590265e5"><td class="memItemLeft" align="right" valign="top">int <a class="el" href="ailia__speech_8h.html#a1c6a80cf85ef33500663112959784400">AILIA_API</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="ailia__speech_8h.html#a2aa67db467b66fe38e591b96590265e5">ailiaSpeechSetQNNGraphSwitching</a> (struct AILIASpeech *net, int enable)</td></tr>
 <tr class="memdesc:a2aa67db467b66fe38e591b96590265e5"><td class="mdescLeft">&#160;</td><td class="mdescRight">QNNのグラフスイッチングを設定します。  <a href="ailia__speech_8h.html#a2aa67db467b66fe38e591b96590265e5">[詳解]</a><br /></td></tr>
 <tr class="separator:a2aa67db467b66fe38e591b96590265e5"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -465,7 +468,7 @@ ailia_speech.h の依存先関係図:</div>
 </div><div class="memdoc">
 
 <p>ライブ変換モードを有効にします </p>
-<p>話者分離と併用できます。 </p>
+<p>話者分離を併用すると、話者が未確定の発話とそれに続く発話は中間結果に残ります。 話者が判明した時点、発話終了から30秒分の音声を入力した時点、入力終了時の いずれか早い時点で、発話順に確定します。 </p>
 
 </div>
 </div>
@@ -660,6 +663,7 @@ ailia_speech.h の依存先関係図:</div>
 </div><div class="memdoc">
 
 <p>speaker_id が無効であることを示す値 (話者分離無効時などに設定される) </p>
+<p>話者分離が有効な場合、確定時に話者を特定できない発話には、直前の話者IDを 使用します。直前の結果がない場合は 0 を使用します。 </p>
 
 </div>
 </div>
@@ -1552,6 +1556,34 @@ ailia_speech.h の依存先関係図:</div>
 
 </div>
 </div>
+<a id="aa55965688b7e0a973ee711aebffec112"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa55965688b7e0a973ee711aebffec112">&#9670;&nbsp;</a></span>ailiaSpeechGetModelName()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int <a class="el" href="ailia__speech_8h.html#a1c6a80cf85ef33500663112959784400">AILIA_API</a> ailiaSpeechGetModelName </td>
+          <td>(</td>
+          <td class="paramtype">const char **&#160;</td>
+          <td class="paramname"><em>model_name</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>現在の端末に対応する事前コンパイル済みパッケージ用のモデル名を取得します。 </p>
+<dl class="params"><dt>引数</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">model_name</td><td>モデル名の格納先（例: "mt6991"、"qcs6490"）。失敗時はNULL。 返された文字列はライブラリが所有するため、呼び出し側で解放しないでください。 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>戻り値</dt><dd>成功時は AILIA_STATUS_SUCCESS 、model_name がNULLの場合は AILIA_STATUS_INVALID_ARGUMENT 、それ以外の失敗時はエラーコードを返します。</dd></dl>
+<p>インスタンスは不要です。MediaTek SoCを検出した場合はNeuronプラグインをロードせずに モデル名を返します。それ以外ではQNNプラグインを遅延ロードしてモデル名を取得します。 </p>
+
+</div>
+</div>
 <a id="af92a61f2da4466b6353a67b8c8cde741"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af92a61f2da4466b6353a67b8c8cde741">&#9670;&nbsp;</a></span>ailiaSpeechGetQNNModelName()</h2>
 
@@ -1914,7 +1946,7 @@ ailia_speech.h の依存先関係図:</div>
   </dd>
 </dl>
 <dl class="section return"><dt>戻り値</dt><dd>成功した場合は AILIA_STATUS_SUCCESS 、そうでなければエラーコードを返す。</dd></dl>
-<p>Qualcomm NPU（QNN）で実行する場合は、encoder_pathとdecoder_pathの両方に同じ.qnnパッケージを指定します。 </p>
+<p>Qualcomm NPU（QNN）で実行する場合は、encoder_pathとdecoder_pathの両方に同じ.qnnパッケージを指定します。 MediaTek Neuron Adapterで実行する場合は、両方に同じ.neuronパッケージを指定し、model_typeにはパッケージと一致するモデルタイプを指定します（Large V3 Turboは <a class="el" href="ailia__speech_8h.html#a1015f925e7e40c21266700c787ae664d">AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_LARGE_V3</a> ）。 </p>
 
 </div>
 </div>
@@ -1969,7 +2001,7 @@ ailia_speech.h の依存先関係図:</div>
   </dd>
 </dl>
 <dl class="section return"><dt>戻り値</dt><dd>成功した場合は AILIA_STATUS_SUCCESS 、そうでなければエラーコードを返す。</dd></dl>
-<p>Qualcomm NPU（QNN）で実行する場合は、encoder_pathとdecoder_pathの両方に同じ.qnnパッケージを指定します。 </p>
+<p>Qualcomm NPU（QNN）で実行する場合は、encoder_pathとdecoder_pathの両方に同じ.qnnパッケージを指定します。 MediaTek Neuron Adapterで実行する場合は、両方に同じ.neuronパッケージを指定し、model_typeにはパッケージと一致するモデルタイプを指定します（Large V3 Turboは <a class="el" href="ailia__speech_8h.html#a1015f925e7e40c21266700c787ae664d">AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_LARGE_V3</a> ）。 </p>
 
 </div>
 </div>

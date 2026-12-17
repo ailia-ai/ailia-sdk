@@ -22,7 +22,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">ailia_speech
-   &#160;<span id="projectnumber">1.6.1.0</span>
+   &#160;<span id="projectnumber">1.7.0.0</span>
    </div>
   </td>
  </tr>
@@ -66,7 +66,7 @@ $(function() {
 <div class="title">QNN / Yocto Linuxでの実行 </div>  </div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><h1><a class="anchor" id="autotoc_md22"></a>
+<div class="textblock"><h1><a class="anchor" id="autotoc_md30"></a>
 動作確認済み環境</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -92,7 +92,7 @@ $(function() {
 </table>
 <p>Linux ARM64版は、glibc 2.35以下・GLIBCXX_3.4.29以下を要求する構成でビルドしています。検証環境のシステムC++ランタイムで実行できます。</p>
 <p>以下では、配布パッケージに含まれるLinux ARM64サンプルを使用します。 サンプルはビルド済みのため、実機へのコンパイラ導入やサンプルのビルドは不要です。 BSPにはCDSPファームウェア、FastRPCのlibcdsprpc.so、CDSPデバイスへのアクセス権が必要です。</p>
-<h1><a class="anchor" id="autotoc_md23"></a>
+<h1><a class="anchor" id="autotoc_md31"></a>
 1. 必要なファイルを取得する（ホストPC）</h1>
 <p>ailia Speech SDKの配布パッケージを展開します。以下のファイルも取得してください。</p>
 <ul>
@@ -105,7 +105,7 @@ $(function() {
 <div class="line">export QNN_SDK_PATH=/path/to/qairt/2.47.0.260601</div>
 <div class="line">export DEPLOY=&quot;$PWD/qnn-yocto&quot;</div>
 <div class="line">mkdir -p &quot;$DEPLOY&quot;</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md24"></a>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md32"></a>
 2. サンプルと依存ライブラリをコピーする（ホストPC）</h1>
 <p>パッケージの cpp/prebuilt/linux/arm64-v8a/ には、次のファイルが含まれています。 ailia SDK、ailia Audio、ailia Tokenizerのネイティブライブラリを別途取得する必要はありません。</p>
 <table class="markdownTable">
@@ -129,27 +129,27 @@ $(function() {
 <div class="line">cp &quot;$SPEECH_PACKAGE/cpp/demo.wav&quot; &quot;$DEPLOY/&quot;</div>
 <div class="line">curl -L --fail -o &quot;$DEPLOY/whisper-large-v3-turbo-qcs6490-int16.qnn&quot; \</div>
 <div class="line">  https://storage.googleapis.com/ailia-models/whisper/qnn/v1.6.0/whisper-large-v3-turbo-qcs6490-int16.qnn</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md25"></a>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md33"></a>
 3. QNNライブラリをコピーする（ホストPC）</h1>
 <p>QAIRT SDKからYocto用の aarch64-oe-linux-gcc11.2 と、Hexagon v68のskelをコピーします。 Android用やWindows用のバイナリは使用しません。 FastRPCライブラリとCDSPファームウェアは実機BSPのものを使用します。</p>
 <div class="fragment"><div class="line">cp &quot;$QNN_SDK_PATH/lib/aarch64-oe-linux-gcc11.2/libQnnHtp.so&quot; &quot;$DEPLOY/&quot;</div>
 <div class="line">cp &quot;$QNN_SDK_PATH/lib/aarch64-oe-linux-gcc11.2/libQnnSystem.so&quot; &quot;$DEPLOY/&quot;</div>
 <div class="line">cp &quot;$QNN_SDK_PATH/lib/aarch64-oe-linux-gcc11.2/libQnnHtpV68Stub.so&quot; &quot;$DEPLOY/&quot;</div>
 <div class="line">cp &quot;$QNN_SDK_PATH/lib/hexagon-v68/unsigned/libQnnHtpV68Skel.so&quot; &quot;$DEPLOY/&quot;</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md26"></a>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md34"></a>
 4. 実機へ転送する（ホストPC）</h1>
 <p>接続先IPとユーザー名を実機に合わせて変更してください。評価ライセンスが必要な場合は、 実機の ~/.shalo/ailia.lic へ有効なライセンスを配置します（<a href="setup.html">セットアップ</a>）。</p>
 <div class="fragment"><div class="line">scp -r &quot;$DEPLOY&quot; root@169.254.239.42:/home/root/</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md27"></a>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md35"></a>
 5. C++サンプルを実行する（実機）</h1>
 <p>以降は実機上で実行します。サンプルは自身のフォルダからailiaのライブラリを読み込み、 QNNプラグインは同じフォルダのQNNライブラリとv68 skelを読み込むため、LD_LIBRARY_PATHの設定は不要です。 モデルのパスを第2引数へ渡します。cpuは音声前処理等の補助処理に使うailia環境の指定です。 QNNモデルの音声認識はHTP / NPUで実行されます。VAD・話者識別・ポストプロセスは無効です。</p>
 <div class="fragment"><div class="line">cd /home/root/qnn-yocto</div>
 <div class="line">chmod +x ./ailia_speech_sample</div>
 <div class="line">./ailia_speech_sample demo.wav whisper-large-v3-turbo-qcs6490-int16.qnn \</div>
 <div class="line">  auto transcribe vad_disable diarization_disable none cpu</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md28"></a>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md36"></a>
 6. Pythonから実行する（実機）</h1>
-<h2><a class="anchor" id="autotoc_md29"></a>
+<h2><a class="anchor" id="autotoc_md37"></a>
 Pythonパッケージをインストールする</h2>
 <p>Python 3とpip3を使用します。BSPにpip3がない場合は、次のコマンドで用意します。</p>
 <div class="fragment"><div class="line">curl -L --fail -o get-pip.py https://bootstrap.pypa.io/get-pip.py</div>
@@ -160,7 +160,7 @@ Pythonパッケージをインストールする</h2>
 <div class="line">pip3 install .</div>
 </div><!-- fragment --><p>公開版を使用する場合は、代わりに次を実行します。</p>
 <div class="fragment"><div class="line">pip3 install ailia_speech</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md30"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md38"></a>
 インストール先にQNNライブラリをコピーする</h2>
 <p>pip3 showで表示されるLocationがsite-packagesのパスです。 その下の ailia_speech/linux/arm64-v8a/ にlibailia_speech_qnn.soがインストールされます。 QNNライブラリとv68 skelをこのファイルの横へコピーします。</p>
 <div class="fragment"><div class="line">pip3 show ailia_speech</div>
@@ -170,7 +170,7 @@ Pythonパッケージをインストールする</h2>
 <div class="line">cd /home/root/qnn-yocto</div>
 <div class="line">cp libQnnHtp.so libQnnSystem.so libQnnHtpV68Stub.so libQnnHtpV68Skel.so &quot;$SPEECH_NATIVE/&quot;</div>
 </div><!-- fragment --><p>ライブラリを配置した後でPythonを起動します。GLIBCXX_3.4.29以上のシステムのC++ランタイムを使用するため、追加のLD_LIBRARY_PATH設定は不要です。</p>
-<h2><a class="anchor" id="autotoc_md31"></a>
+<h2><a class="anchor" id="autotoc_md39"></a>
 アプリケーションからローカルモデルを開く</h2>
 <p>open()は指定したローカルファイルを開きます。モデルを自動ダウンロードするinitialize_model()の代わりに使用します。 次のコードを実機の /home/root/qnn-yocto/transcribe_qnn.py に保存してください。 soundfileで音声をfloat32として読み込み、モデルの読み込みから認識結果の表示までを実行します。 サンプルで使用するsoundfileをインストールしてください。</p>
 <div class="fragment"><div class="line">pip3 install soundfile</div>
@@ -208,7 +208,7 @@ Pythonパッケージをインストールする</h2>
 <div class="line">  --model ./whisper-large-v3-turbo-qcs6490-int16.qnn --input ./demo.wav</div>
 </div><!-- fragment --><p>ONNXの場合はopen(encoder_path, decoder_path, model_type=...)で2つのファイルを指定します。</p>
 <p>VADを使用する場合はvad_path="silero_vad_v6_2.onnx"のようにローカルのONNXファイルを指定します。 話者分離を使用する場合はsegmentation_path="segmentation.onnx"とembedding_path="speaker-embedding.onnx"の両方を指定します。 これらのONNXモデルはQNNの音声認識モデルと併用できます。各パスの既定値はNoneで、指定しなければ読み込みを省略します。 vad_typeの既定値はSilero、diarization_typeの既定値はPyannoteです。VADを指定するとinitialize_model()と同じ無音判定の設定が適用されます。 FP16やVADのバージョンは指定するファイルで選択します。ONNXの外部重みファイルはONNXが参照する場所に配置してください。 Noneは既に読み込んだモデルを解除する指定ではありません。</p>
-<h1><a class="anchor" id="autotoc_md32"></a>
+<h1><a class="anchor" id="autotoc_md40"></a>
 Mediumモデルを使用する場合</h1>
 <p>手順2のTurboモデルの代わりに、Mediumモデルをダウンロードして実機へ転送します。</p>
 <div class="fragment"><div class="line">curl -L --fail -o &quot;$DEPLOY/whisper-medium-qcs6490-int16.qnn&quot; \</div>
@@ -219,7 +219,7 @@ Mediumモデルを使用する場合</h1>
 <div class="line">  auto transcribe vad_disable diarization_disable none cpu</div>
 <div class="line">python3 transcribe_qnn.py \</div>
 <div class="line">  --model ./whisper-medium-qcs6490-int16.qnn --input ./demo.wav --model-type 3</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md33"></a>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md41"></a>
 エラーの切り分け</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
