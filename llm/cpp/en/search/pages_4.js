@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['setup_158',['setup',['../md_md_c_setup.html',1,'']]],
-  ['setup_20and_20build_159',['Setup and Build',['../setup.html',1,'']]]
+  ['running_20mediatek_20neuron_20adapter_20models_164',['Running MediaTek Neuron Adapter models',['../neuron_adapter.html',1,'']]],
+  ['running_20qnn_20on_20yocto_20linux_165',['Running QNN on Yocto Linux',['../qnn.html',1,'']]]
 ];
