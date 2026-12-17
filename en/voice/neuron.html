@@ -79,7 +79,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="arch-diagram">
       <div class="arch-box"><div class="arch-name">Neuron package (.neuron) + ONNX</div><div class="arch-desc">SoC-specific DLA and ONNX models run on the CPU</div></div>
       <div class="arch-arrow">↓</div>
-      <div class="arch-box"><div class="arch-name">ailia Voice</div><div class="arch-desc">A .neuron or ONNX file is passed for each component when opening the model</div></div>
+      <div class="arch-box"><div class="arch-name">ailia Voice</div><div class="arch-desc">One .neuron file per model and the ONNX files are passed when opening the model</div></div>
       <div class="arch-arrow">↓</div>
       <div class="arch-box"><div class="arch-name">MediaTek NPU</div><div class="arch-desc">The ailia_voice_neuron plug-in runs the .neuron files with the Neuron Adapter</div></div>
     </div>
@@ -95,27 +95,21 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>The distributed models are converted with Neuron Adapter SDK 8.0.10 and require a Neuron Adapter 8 runtime. On MT6991 (Android), the Neuron Adapter installed on the device is used. The device's Neuron Adapter must support the DLA loading extension (<code>com.mediatek.compiled_network</code>) and allow access to <code>/dev/dma_heap/system</code>. Neuron packages are separate files for each SoC. Models for a different SoC cannot be reused.</p>
 
     <h2>Supported Models</h2>
-    <p>All parts that run on the NPU are quantized to INT16. The GPT-SoVITS V2 Pro Neuron packages are created from the standard (non-distilled) model.</p>
+    <p>All parts that run on the NPU are quantized to INT16. There is one Neuron package file per model and SoC, and it contains all of the parts that run on the NPU in the table below. The GPT-SoVITS V2 Pro Neuron packages are created from the standard (non-distilled) model.</p>
     <div class="table-wrap">
     <table class="version-table">
-      <tr><th>Model</th><th>Runs on the NPU (.neuron)</th><th>Runs on the CPU (ONNX)</th></tr>
+      <tr><th>Model</th><th>Runs on the NPU (.neuron, one file)</th><th>Runs on the CPU (ONNX)</th></tr>
       <tr><td>Qwen3-TTS Base 0.6B</td><td>Prompt, Codec Embedding, Talker, Code Predictor, Window Decoder</td><td>Reference audio Encoder</td></tr>
       <tr><td>GPT-SoVITS V2 Pro</td><td>T2S Decoder (<code>t2s_fsdec</code>), VITS (GE version, <code>vits_ge</code>)</td><td>T2S Encoder, CNHubert, SV</td></tr>
     </table>
     </div>
 
     <h3>Downloading Models</h3>
-    <p>Converted Neuron packages can be downloaded below. File names are <code>&lt;model&gt;_&lt;soc&gt;_int16.neuron</code>. The parts that run as ONNX use the same files as the regular ONNX version (those fetched by <code>onnx/download_models.sh</code> and <code>onnx/download_models_qwen3tts.sh</code> in the SDK).</p>
+    <p>Converted Neuron packages can be downloaded below. File names are <code>gpt_sovits_v2_pro_&lt;soc&gt;_int16.neuron</code> for GPT-SoVITS V2 Pro and <code>qwen3_tts_0.6B_&lt;soc&gt;_int16.neuron</code> for Qwen3-TTS. The parts that run as ONNX use the same files as the regular ONNX version (those fetched by <code>onnx/download_models.sh</code> and <code>onnx/download_models_qwen3tts.sh</code> in the SDK).</p>
     <div class="table-wrap">
     <table class="version-table">
-      <tr><th>Model</th><th>File (mt6991)</th><th>Size</th></tr>
-      <tr><td rowspan="5">Qwen3-TTS Base 0.6B</td><td><a href="https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/neuron_adapter/v1.7.0/qwen3_tts_prompt_0.6B_mt6991_int16.neuron">qwen3_tts_prompt_0.6B_mt6991_int16.neuron</a></td><td class="num">628.7 MB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/neuron_adapter/v1.7.0/qwen3_tts_codec_embedding_0.6B_mt6991_int16.neuron">qwen3_tts_codec_embedding_0.6B_mt6991_int16.neuron</a></td><td class="num">69.2 MB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/neuron_adapter/v1.7.0/qwen3_tts_talker_0.6B_static_mt6991_int16.neuron">qwen3_tts_talker_0.6B_static_mt6991_int16.neuron</a></td><td class="num">458.0 MB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/neuron_adapter/v1.7.0/qwen3_tts_code_predictor_0.6B_mt6991_int16.neuron">qwen3_tts_code_predictor_0.6B_mt6991_int16.neuron</a></td><td class="num">251.2 MB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/neuron_adapter/v1.7.0/qwen3_tts_decoder_window_0.6B_mt6991_int16.neuron">qwen3_tts_decoder_window_0.6B_mt6991_int16.neuron</a></td><td class="num">241.2 MB</td></tr>
-      <tr><td rowspan="2">GPT-SoVITS V2 Pro</td><td><a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/neuron_adapter/v1.7.0/t2s_fsdec_mt6991_int16.neuron">t2s_fsdec_mt6991_int16.neuron</a></td><td class="num">106.3 MB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/neuron_adapter/v1.7.0/vits_ge_mt6991_int16.neuron">vits_ge_mt6991_int16.neuron</a></td><td class="num">127.8 MB</td></tr>
+      <tr><th>SoC</th><th>GPT-SoVITS V2 Pro</th><th>Qwen3-TTS Base 0.6B</th></tr>
+      <tr><td>mt6991</td><td><a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/neuron_adapter/v1.7.0/gpt_sovits_v2_pro_mt6991_int16.neuron">gpt_sovits_v2_pro_mt6991_int16.neuron</a> (234.2 MB)</td><td><a href="https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/neuron_adapter/v1.7.0/qwen3_tts_0.6B_mt6991_int16.neuron">qwen3_tts_0.6B_mt6991_int16.neuron</a> (1.65 GB)</td></tr>
     </table>
     </div>
     <p>All files are for ailia Voice 1.7.0.</p>
@@ -141,10 +135,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
     <h2>Code Sample: Getting the SoC Name and Opening Models</h2>
     <p><code>ailiaVoiceGetModelName</code> returns the SoC name used in the distributed file names (e.g. <code>mt6991</code>). It can be called before opening a model. On non-MediaTek SoCs it returns the SoC name used in QNN file names (e.g. <code>sm7635</code>). The SoC name identifies the device; it does not indicate that a Neuron Adapter runtime or converted models are installed.</p>
-    <p>The model open APIs are the same as for ONNX when using Neuron packages. Pass a <code>.neuron</code> or ONNX path for each argument; the extension selects the backend for that component.</p>
+    <p>The model open APIs are the same as for ONNX when using Neuron packages. Pass one <code>.neuron</code> file per model and NULL for the arguments of the components that run on the NPU.</p>
     <ul>
-      <li><strong>Qwen3-TTS</strong>: Pass <code>.neuron</code> files for Prompt, Codec Embedding, Talker, Code Predictor and Window Decoder, and NULL for the second Talker (<code>talker_1</code>). Use the same reference audio Encoder, <code>vocab.json</code> and <code>merges.txt</code> as the ONNX version. Each of the five components can also be replaced with its ONNX model.</li>
-      <li><strong>GPT-SoVITS V2 Pro</strong>: Pass the shared decoder <code>t2s_fsdec_&lt;soc&gt;_int16.neuron</code> as <code>decoder1</code>, NULL as <code>decoder2</code>, and the GE version <code>vits_ge_&lt;soc&gt;_int16.neuron</code> as <code>vits</code>. Use ONNX for the T2S Encoder, CNHubert and SV. VITS can also be ONNX.</li>
+      <li><strong>Qwen3-TTS</strong>: Pass <code>qwen3_tts_0.6B_&lt;soc&gt;_int16.neuron</code> as <code>decoder</code>, and NULL for <code>prompt</code>, <code>codec_embedding</code>, <code>talker</code>, <code>talker_1</code> and <code>code_predictor</code>. Use the same reference audio Encoder, <code>vocab.json</code> and <code>merges.txt</code> as the ONNX version.</li>
+      <li><strong>GPT-SoVITS V2 Pro</strong>: Pass <code>gpt_sovits_v2_pro_&lt;soc&gt;_int16.neuron</code> as <code>decoder1</code>, and NULL for <code>decoder2</code> and <code>vits</code>. Use ONNX for the T2S Encoder, CNHubert and SV.</li>
     </ul>
     <p>After the model is opened, the APIs for setting the reference audio and synthesizing are the same as with ONNX.</p>
 
@@ -163,41 +157,31 @@ ailiaVoiceCreate(&amp;gpt, AILIA_ENVIRONMENT_ID_AUTO, AILIA_MULTITHREAD_AUTO, me
 ailiaVoiceCreate(&amp;qwen3, AILIA_ENVIRONMENT_ID_AUTO, AILIA_MULTITHREAD_AUTO, memory_mode,
                  AILIA_VOICE_FLAG_NONE, ailiaVoiceUtilGetCallback(), AILIA_VOICE_API_CALLBACK_VERSION);
 
-/* GPT-SoVITS V2 Pro: shared decoder as decoder1, NULL as decoder2, GE package as vits */
-char fsdec[512], vits[512];
-snprintf(fsdec, sizeof(fsdec), "%s/t2s_fsdec_%s_int16.neuron", model_dir, soc);
-snprintf(vits, sizeof(vits), "%s/vits_ge_%s_int16.neuron", model_dir, soc);
-ailiaVoiceOpenGPTSoVITSV2ProModelFileA(gpt, "t2s_encoder.onnx", fsdec, NULL,
-                                       "cnhubert.onnx", vits, "sv.onnx", NULL, NULL);
+/* GPT-SoVITS V2 Pro: the Neuron package as decoder1, NULL as decoder2 and vits */
+char gpt_pkg[512];
+snprintf(gpt_pkg, sizeof(gpt_pkg), "%s/gpt_sovits_v2_pro_%s_int16.neuron", model_dir, soc);
+ailiaVoiceOpenGPTSoVITSV2ProModelFileA(gpt, "t2s_encoder.onnx", gpt_pkg, NULL,
+                                       "cnhubert.onnx", NULL, "sv.onnx", NULL, NULL);
 
-/* Qwen3-TTS: ONNX for the reference Encoder, NULL as talker_1 */
-char prompt[512], codec[512], talker[512], predictor[512], decoder[512];
-snprintf(prompt, sizeof(prompt), "%s/qwen3_tts_prompt_0.6B_%s_int16.neuron", model_dir, soc);
-snprintf(codec, sizeof(codec), "%s/qwen3_tts_codec_embedding_0.6B_%s_int16.neuron", model_dir, soc);
-snprintf(talker, sizeof(talker), "%s/qwen3_tts_talker_0.6B_static_%s_int16.neuron", model_dir, soc);
-snprintf(predictor, sizeof(predictor), "%s/qwen3_tts_code_predictor_0.6B_%s_int16.neuron", model_dir, soc);
-snprintf(decoder, sizeof(decoder), "%s/qwen3_tts_decoder_window_0.6B_%s_int16.neuron", model_dir, soc);
-ailiaVoiceOpenQwen3TTSModelFileA(qwen3, "qwen3_tts_encoder_0.6B.onnx", prompt, codec, talker, NULL,
-                                 predictor, decoder, "vocab.json", "merges.txt");</code></pre>
+/* Qwen3-TTS: the Neuron package as decoder, ONNX for the reference audio Encoder, NULL for the other components */
+char qwen3_pkg[512];
+snprintf(qwen3_pkg, sizeof(qwen3_pkg), "%s/qwen3_tts_0.6B_%s_int16.neuron", model_dir, soc);
+ailiaVoiceOpenQwen3TTSModelFileA(qwen3, "qwen3_tts_encoder_0.6B.onnx", NULL, NULL, NULL, NULL,
+                                 NULL, qwen3_pkg, "vocab.json", "merges.txt");</code></pre>
     <h3>Python</h3>
     <pre><code class="language-python">import ailia_voice
 
 soc = ailia_voice.AiliaVoiceModel.get_model_name()
 
-# GPT-SoVITS V2 Pro
+# GPT-SoVITS V2 Pro: the Neuron package as decoder1, None as decoder2 and vits
 gpt = ailia_voice.GPTSoVITSV2Pro()
-gpt.open("t2s_encoder.onnx", f"packages/t2s_fsdec_{soc}_int16.neuron", None,
-         "cnhubert.onnx", f"packages/vits_ge_{soc}_int16.neuron", "sv.onnx")
+gpt.open("t2s_encoder.onnx", f"packages/gpt_sovits_v2_pro_{soc}_int16.neuron", None,
+         "cnhubert.onnx", None, "sv.onnx")
 
-# Qwen3-TTS (ONNX for the reference Encoder)
+# Qwen3-TTS: the Neuron package as decoder, None for the other components
 qwen3 = ailia_voice.Qwen3TTS()
-qwen3.open("qwen3_tts_encoder_0.6B.onnx",
-           f"packages/qwen3_tts_prompt_0.6B_{soc}_int16.neuron",
-           f"packages/qwen3_tts_codec_embedding_0.6B_{soc}_int16.neuron",
-           f"packages/qwen3_tts_talker_0.6B_static_{soc}_int16.neuron",
-           f"packages/qwen3_tts_code_predictor_0.6B_{soc}_int16.neuron",
-           f"packages/qwen3_tts_decoder_window_0.6B_{soc}_int16.neuron",
-           "vocab.json", "merges.txt")</code></pre>
+qwen3.open("qwen3_tts_encoder_0.6B.onnx", None, None, None, None,
+           f"packages/qwen3_tts_0.6B_{soc}_int16.neuron", "vocab.json", "merges.txt")</code></pre>
     <h3>Unity (C#)</h3>
     <pre><code class="language-csharp">using System.IO;
 using UnityEngine;
@@ -206,26 +190,22 @@ using ailiaVoice;
 string soc = AiliaVoiceModel.GetModelName();
 string dir = Application.persistentDataPath;
 
-// GPT-SoVITS V2 Pro: null as decoder2
+// GPT-SoVITS V2 Pro: the Neuron package as decoder1, null as decoder2 and vits
 var gpt = new AiliaVoiceModel();
 gpt.Create(envId, AiliaVoice.AILIA_VOICE_FLAG_NONE);
 gpt.OpenGPTSoVITSV2ProModelFile(
     Path.Combine(dir, "t2s_encoder.onnx"),
-    Path.Combine(dir, $"t2s_fsdec_{soc}_int16.neuron"), null,
-    Path.Combine(dir, "cnhubert.onnx"),
-    Path.Combine(dir, $"vits_ge_{soc}_int16.neuron"),
+    Path.Combine(dir, $"gpt_sovits_v2_pro_{soc}_int16.neuron"), null,
+    Path.Combine(dir, "cnhubert.onnx"), null,
     Path.Combine(dir, "sv.onnx"), null, null);
 
-// Qwen3-TTS: null as talker_1
+// Qwen3-TTS: the Neuron package as decoder, null for the other components
 var qwen3 = new AiliaVoiceModel();
 qwen3.Create(envId, AiliaVoice.AILIA_VOICE_FLAG_NONE);
 qwen3.OpenQwen3TTSModelFile(
     Path.Combine(dir, "qwen3_tts_encoder_0.6B.onnx"),
-    Path.Combine(dir, $"qwen3_tts_prompt_0.6B_{soc}_int16.neuron"),
-    Path.Combine(dir, $"qwen3_tts_codec_embedding_0.6B_{soc}_int16.neuron"),
-    Path.Combine(dir, $"qwen3_tts_talker_0.6B_static_{soc}_int16.neuron"), null,
-    Path.Combine(dir, $"qwen3_tts_code_predictor_0.6B_{soc}_int16.neuron"),
-    Path.Combine(dir, $"qwen3_tts_decoder_window_0.6B_{soc}_int16.neuron"),
+    null, null, null, null, null,
+    Path.Combine(dir, $"qwen3_tts_0.6B_{soc}_int16.neuron"),
     Path.Combine(dir, "vocab.json"), Path.Combine(dir, "merges.txt"));</code></pre>
     <h3>Flutter</h3>
     <pre><code class="language-dart">import 'package:ailia_voice/ailia_voice.dart' as ailia_voice;
@@ -233,56 +213,52 @@ import 'package:ailia_voice/ailia_voice_model.dart';
 
 final soc = AiliaVoiceModel.getModelName();
 
-// GPT-SoVITS V2 Pro: null as decoder2
+// GPT-SoVITS V2 Pro: the Neuron package as decoder1, null as decoder2 and vits
 final gpt = AiliaVoiceModel();
 gpt.openGPTSoVITSV2ProModel(
   '$dir/t2s_encoder.onnx',
-  '$dir/t2s_fsdec_${soc}_int16.neuron', null,
-  '$dir/cnhubert.onnx',
-  '$dir/vits_ge_${soc}_int16.neuron',
+  '$dir/gpt_sovits_v2_pro_${soc}_int16.neuron', null,
+  '$dir/cnhubert.onnx', null,
   '$dir/sv.onnx', null, null, ailia_voice.AILIA_ENVIRONMENT_ID_AUTO);
 
-// Qwen3-TTS: null as talker1
+// Qwen3-TTS: the Neuron package as decoder, null for the other components
 final qwen3 = AiliaVoiceModel();
 qwen3.openQwen3TTSModel(
   '$dir/qwen3_tts_encoder_0.6B.onnx',
-  '$dir/qwen3_tts_prompt_0.6B_${soc}_int16.neuron',
-  '$dir/qwen3_tts_codec_embedding_0.6B_${soc}_int16.neuron',
-  '$dir/qwen3_tts_talker_0.6B_static_${soc}_int16.neuron', null,
-  '$dir/qwen3_tts_code_predictor_0.6B_${soc}_int16.neuron',
-  '$dir/qwen3_tts_decoder_window_0.6B_${soc}_int16.neuron',
+  null, null, null, null, null,
+  '$dir/qwen3_tts_0.6B_${soc}_int16.neuron',
   '$dir/vocab.json', '$dir/merges.txt', ailia_voice.AILIA_ENVIRONMENT_ID_AUTO);</code></pre>
     <h3>JNI (Kotlin)</h3>
     <p><code>context</code> is the Android Activity or Application Context.</p>
     <pre><code class="language-kotlin">val soc = AiliaVoice.getModelName()
 val dir = context.filesDir
 
-// GPT-SoVITS V2 Pro: null as decoder2
+// GPT-SoVITS V2 Pro: the Neuron package as decoder1, null as decoder2 and vits
 val gpt = AiliaVoice(envId = -1)
 gpt.openGPTSoVITSV2ProModelFile(
     encoder = "$dir/t2s_encoder.onnx",
-    decoder1 = "$dir/t2s_fsdec_${soc}_int16.neuron",
+    decoder1 = "$dir/gpt_sovits_v2_pro_${soc}_int16.neuron",
     decoder2 = null,
     ssl = "$dir/cnhubert.onnx",
-    vits = "$dir/vits_ge_${soc}_int16.neuron",
+    vits = null,
     sv = "$dir/sv.onnx",
 )
 
-// Qwen3-TTS: talker1 defaults to null
+// Qwen3-TTS: the Neuron package as decoder, null for the other components
 val qwen3 = AiliaVoice(envId = -1)
 qwen3.openQwen3TTSModelFile(
     encoder = "$dir/qwen3_tts_encoder_0.6B.onnx",
-    prompt = "$dir/qwen3_tts_prompt_0.6B_${soc}_int16.neuron",
-    codecEmbedding = "$dir/qwen3_tts_codec_embedding_0.6B_${soc}_int16.neuron",
-    talker = "$dir/qwen3_tts_talker_0.6B_static_${soc}_int16.neuron",
-    codePredictor = "$dir/qwen3_tts_code_predictor_0.6B_${soc}_int16.neuron",
-    decoder = "$dir/qwen3_tts_decoder_window_0.6B_${soc}_int16.neuron",
+    prompt = null,
+    codecEmbedding = null,
+    talker = null,
+    codePredictor = null,
+    decoder = "$dir/qwen3_tts_0.6B_${soc}_int16.neuron",
     vocab = "$dir/vocab.json",
     merges = "$dir/merges.txt",
 )</code></pre>
 
     <h3>Saving and restoring reference data</h3>
-    <p>With the GE version of VITS, GPT-SoVITS V2 Pro can save the data created from the reference audio with <code>ailiaVoiceGetReferenceData</code> and restore it with <code>ailiaVoiceSetReferenceData</code>. The saved data uses the same format as the ONNX <code>vits_ge.onnx</code>. CNHubert and SV can be omitted when synthesizing from restored data.</p>
+    <p>Because its Neuron package contains the GE version of VITS, GPT-SoVITS V2 Pro can save the data created from the reference audio with <code>ailiaVoiceGetReferenceData</code> and restore it with <code>ailiaVoiceSetReferenceData</code>. The saved data uses the same format as the ONNX <code>vits_ge.onnx</code>. CNHubert and SV can be omitted when synthesizing from restored data. To only create reference data, pass the Neuron package as <code>vits</code>, NULL as <code>decoder1</code> and <code>decoder2</code>, and supply CNHubert and SV.</p>
 
     <h2>Architecture Details</h2>
     <ul>

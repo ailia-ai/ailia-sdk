@@ -79,7 +79,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="arch-diagram">
       <div class="arch-box"><div class="arch-name">QNN Model（.qnn）+ ONNX</div><div class="arch-desc">SoC 固有の Context Binary と、CPU で実行する ONNX</div></div>
       <div class="arch-arrow">↓</div>
-      <div class="arch-box"><div class="arch-name">ailia Voice</div><div class="arch-desc">モデルのオープン時に部品ごとに .qnn または ONNX を指定</div></div>
+      <div class="arch-box"><div class="arch-name">ailia Voice</div><div class="arch-desc">モデルのオープン時に、モデルごとに 1 つの .qnn と ONNX を指定</div></div>
       <div class="arch-arrow">↓</div>
       <div class="arch-box"><div class="arch-name">Hexagon NPU</div><div class="arch-desc">ailia_voice_qnn プラグインが QNN（HTP バックエンド）で .qnn を実行</div></div>
     </div>
@@ -89,7 +89,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
     <h2>対応プラットフォーム</h2>
     <ul>
-      <li>Android ARM64（Snapdragon 7s Gen 3 / sm7635）</li>
+      <li>Android ARM64（Snapdragon 7s Gen 3 / sm7635、Snapdragon 8s Gen 4 / sm8735）</li>
+      <li>Linux ARM64（QCS9100 / qcs9100）</li>
       <li>Windows ARM64（QNN プラグインを同梱。モデルファイルは SoC ごとにお問い合わせください）</li>
     </ul>
     <p>QNN Model は SoC ごとに別ファイルになります。端末の SoC に一致する <code>.qnn</code> を使用してください。異なる SoC 向けのモデルは流用できません。</p>
@@ -98,45 +99,41 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
 
     <h2>対応モデル</h2>
-    <p>NPU で実行する部分は、いずれも INT16 に量子化したモデルです。GPT-SoVITS V2 Pro の QNN Model は通常版（distill ではないモデル）から作成しています。</p>
+    <p>NPU で実行する部分は、いずれも INT16 に量子化したモデルです。QNN Model はモデルと SoC ごとに 1 ファイルで、下表の NPU で実行する部分をすべて含みます。GPT-SoVITS V2 Pro の QNN Model は通常版（distill ではないモデル）から作成しています。</p>
     <div class="table-wrap">
     <table class="version-table">
-      <tr><th>モデル</th><th>NPU で実行する部分（.qnn）</th><th>CPU で実行する部分（ONNX）</th></tr>
+      <tr><th>モデル</th><th>NPU で実行する部分（.qnn、1 ファイル）</th><th>CPU で実行する部分（ONNX）</th></tr>
       <tr><td>Qwen3-TTS Base 0.6B</td><td>Prompt、Codec Embedding、Talker、Code Predictor、Window Decoder</td><td>リファレンス音声の Encoder</td></tr>
       <tr><td>GPT-SoVITS V2 Pro</td><td>T2S Decoder（<code>t2s_fsdec</code>）、VITS（GE 版、<code>vits_ge</code>）</td><td>T2S Encoder、CNHubert、SV</td></tr>
     </table>
     </div>
 
     <h3>モデルのダウンロード</h3>
-    <p>変換済みの QNN Model は下記からダウンロードできます。ファイル名は <code>&lt;モデル&gt;_&lt;soc&gt;_int16.qnn</code> です。ONNX で実行する部分は、通常の ONNX 版と同じファイル（SDK の <code>onnx/download_models.sh</code>、<code>onnx/download_models_qwen3tts.sh</code> で取得できるもの）を使用します。</p>
+    <p>変換済みの QNN Model は下記からダウンロードできます。ファイル名は GPT-SoVITS V2 Pro が <code>gpt_sovits_v2_pro_&lt;soc&gt;_int16.qnn</code>、Qwen3-TTS が <code>qwen3_tts_0.6B_&lt;soc&gt;_int16.qnn</code> です。ONNX で実行する部分は、通常の ONNX 版と同じファイル（SDK の <code>onnx/download_models.sh</code>、<code>onnx/download_models_qwen3tts.sh</code> で取得できるもの）を使用します。</p>
     <div class="table-wrap">
     <table class="version-table">
-      <tr><th>モデル</th><th>ファイル（sm7635 / Snapdragon 7s Gen 3）</th><th>サイズ</th></tr>
-      <tr><td rowspan="5">Qwen3-TTS Base 0.6B</td><td><a href="https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/qnn/v1.7.0/qwen3_tts_prompt_0.6B_sm7635_int16.qnn">qwen3_tts_prompt_0.6B_sm7635_int16.qnn</a></td><td class="num">628.7 MB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/qnn/v1.7.0/qwen3_tts_codec_embedding_0.6B_sm7635_int16.qnn">qwen3_tts_codec_embedding_0.6B_sm7635_int16.qnn</a></td><td class="num">69.3 MB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/qnn/v1.7.0/qwen3_tts_talker_0.6B_static_sm7635_int16.qnn">qwen3_tts_talker_0.6B_static_sm7635_int16.qnn</a></td><td class="num">453.7 MB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/qnn/v1.7.0/qwen3_tts_code_predictor_0.6B_sm7635_int16.qnn">qwen3_tts_code_predictor_0.6B_sm7635_int16.qnn</a></td><td class="num">200.2 MB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/qnn/v1.7.0/qwen3_tts_decoder_window_0.6B_sm7635_int16.qnn">qwen3_tts_decoder_window_0.6B_sm7635_int16.qnn</a></td><td class="num">269.2 MB</td></tr>
-      <tr><td rowspan="2">GPT-SoVITS V2 Pro</td><td><a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/qnn/v1.7.0/t2s_fsdec_sm7635_int16.qnn">t2s_fsdec_sm7635_int16.qnn</a></td><td class="num">118.3 MB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/qnn/v1.7.0/vits_ge_sm7635_int16.qnn">vits_ge_sm7635_int16.qnn</a></td><td class="num">147.8 MB</td></tr>
+      <tr><th>SoC</th><th>OS</th><th>GPT-SoVITS V2 Pro</th><th>Qwen3-TTS Base 0.6B</th></tr>
+      <tr><td>sm7635<br>（Snapdragon 7s Gen 3）</td><td>Android</td><td><a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/qnn/v1.7.0/gpt_sovits_v2_pro_sm7635_int16.qnn">gpt_sovits_v2_pro_sm7635_int16.qnn</a>（266.0 MB）</td><td><a href="https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/qnn/v1.7.0/qwen3_tts_0.6B_sm7635_int16.qnn">qwen3_tts_0.6B_sm7635_int16.qnn</a>（1.50 GB）</td></tr>
+      <tr><td>sm8735<br>（Snapdragon 8s Gen 4）</td><td>Android</td><td><a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/qnn/v1.7.0/gpt_sovits_v2_pro_sm8735_int16.qnn">gpt_sovits_v2_pro_sm8735_int16.qnn</a>（242.8 MB）</td><td><a href="https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/qnn/v1.7.0/qwen3_tts_0.6B_sm8735_int16.qnn">qwen3_tts_0.6B_sm8735_int16.qnn</a>（1.50 GB）</td></tr>
+      <tr><td>qcs9100<br>（QCS9100）</td><td>Linux</td><td><a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/qnn/v1.7.0/gpt_sovits_v2_pro_qcs9100_int16.qnn">gpt_sovits_v2_pro_qcs9100_int16.qnn</a>（242.7 MB）</td><td><a href="https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/qnn/v1.7.0/qwen3_tts_0.6B_qcs9100_int16.qnn">qwen3_tts_0.6B_qcs9100_int16.qnn</a>（1.50 GB）</td></tr>
     </table>
     </div>
     <p>いずれも ailia Voice 1.7.0（QAIRT 2.47.0.260601）向けです。</p>
     <div class="note">
-      <strong>その他の SoC について:</strong> 現在モデルファイルを公開しているのは sm7635 です。その他の SoC 向けの変換については、対象の SoC（<code>ailiaVoiceGetModelName</code> API で取得できる名称）を添えて <a href="https://ailia.ai/">ailia</a> までお問い合わせください。
+      <strong>その他の SoC について:</strong> 現在モデルファイルを公開しているのは sm7635、sm8735、qcs9100 です。その他の SoC 向けの変換については、対象の SoC（<code>ailiaVoiceGetModelName</code> API で取得できる名称）を添えて <a href="https://ailia.ai/">ailia</a> までお問い合わせください。
     </div>
 
     <h2>プロジェクト設定</h2>
     <p>QNN ランタイムの取得と配置は ailia SDK と共通です。Android の <code>AndroidManifest.xml</code> と <code>build.gradle</code> の設定、Windows on Arm での QNN DLL と NPU 側の <code>.so</code> / <code>.cat</code> の配置は <a href="../sdk/qnn.html">ailia SDK の QNN セットアップ</a>を参照してください。QNN ランタイムはモデル生成時と同じ QAIRT 2.47.0.260601 を使用してください。</p>
-    <p>QNN プラグイン（Android は <code>libailia_voice_qnn.so</code>、Windows は <code>ailia_voice_qnn.dll</code>）を <code>libailia_voice.so</code>（<code>ailia_voice.dll</code>）と同じ場所に配置します。Unity と Flutter のパッケージには同梱されています。<code>.qnn</code> を開いた時点でプラグインが読み込まれます。プラグインがなくても、ONNX のモデルは通常どおり使用できます。</p>
+    <p>QNN プラグイン（Android と Linux ARM64 は <code>libailia_voice_qnn.so</code>、Windows は <code>ailia_voice_qnn.dll</code>）を <code>libailia_voice.so</code>（<code>ailia_voice.dll</code>）と同じ場所に配置します。Unity と Flutter のパッケージには同梱されています。<code>.qnn</code> を開いた時点でプラグインが読み込まれます。プラグインがなくても、ONNX のモデルは通常どおり使用できます。</p>
     <p>Android では <code>.qnn</code> は assets 内のパスを直接指定できません。初回起動時にアプリのプライベートストレージへコピーするかダウンロードし、その実ファイルパスを API に渡してください。</p>
 
     <h2>コードサンプル：SoC 名の取得とモデルのオープン</h2>
     <p><code>ailiaVoiceGetModelName</code> で、配布ファイル名に使われる SoC 名（例: <code>sm7635</code>）を取得できます。モデルを開く前に呼び出せます。</p>
-    <p>QNN Model を使用する場合も、モデルを開く API は ONNX と同じです。各引数に <code>.qnn</code> または ONNX のパスを指定すると、拡張子に応じて部品ごとに実行するバックエンドが選ばれます。</p>
+    <p>QNN Model を使用する場合も、モデルを開く API は ONNX と同じです。モデルごとに 1 つの <code>.qnn</code> を指定し、NPU で実行する部品の引数には NULL を指定します。</p>
     <ul>
-      <li><strong>Qwen3-TTS</strong>：Prompt、Codec Embedding、Talker、Code Predictor、Window Decoder に <code>.qnn</code> を指定し、2 つ目の Talker（<code>talker_1</code>）には NULL を指定します。リファレンス音声の Encoder、<code>vocab.json</code>、<code>merges.txt</code> は ONNX 版と同じファイルを使用します。5 つの部品は、それぞれ ONNX に置き換えることもできます。</li>
-      <li><strong>GPT-SoVITS V2 Pro</strong>：<code>decoder1</code> に共有デコーダ <code>t2s_fsdec_&lt;soc&gt;_int16.qnn</code>、<code>decoder2</code> に NULL、<code>vits</code> に GE 版の <code>vits_ge_&lt;soc&gt;_int16.qnn</code> を指定します。T2S Encoder、CNHubert、SV は ONNX を使用します。VITS は ONNX も指定できます。</li>
+      <li><strong>Qwen3-TTS</strong>：<code>qwen3_tts_0.6B_&lt;soc&gt;_int16.qnn</code> を <code>decoder</code> に指定し、<code>prompt</code>、<code>codec_embedding</code>、<code>talker</code>、<code>talker_1</code>、<code>code_predictor</code> には NULL を指定します。リファレンス音声の Encoder、<code>vocab.json</code>、<code>merges.txt</code> は ONNX 版と同じファイルを使用します。</li>
+      <li><strong>GPT-SoVITS V2 Pro</strong>：<code>gpt_sovits_v2_pro_&lt;soc&gt;_int16.qnn</code> を <code>decoder1</code> に指定し、<code>decoder2</code> と <code>vits</code> には NULL を指定します。T2S Encoder、CNHubert、SV は ONNX を使用します。</li>
     </ul>
     <p>モデルを開いた後の、リファレンス音声の設定と合成の API は ONNX を使用する場合と同じです。</p>
 
@@ -155,22 +152,31 @@ ailiaVoiceCreate(&amp;gpt, AILIA_ENVIRONMENT_ID_AUTO, AILIA_MULTITHREAD_AUTO, me
 ailiaVoiceCreate(&amp;qwen3, AILIA_ENVIRONMENT_ID_AUTO, AILIA_MULTITHREAD_AUTO, memory_mode,
                  AILIA_VOICE_FLAG_NONE, ailiaVoiceUtilGetCallback(), AILIA_VOICE_API_CALLBACK_VERSION);
 
-/* GPT-SoVITS V2 Pro: decoder1 に共有デコーダ、decoder2 に NULL、vits に GE 版を指定する */
-char fsdec[512], vits[512];
-snprintf(fsdec, sizeof(fsdec), "%s/t2s_fsdec_%s_int16.qnn", model_dir, soc);
-snprintf(vits, sizeof(vits), "%s/vits_ge_%s_int16.qnn", model_dir, soc);
-ailiaVoiceOpenGPTSoVITSV2ProModelFileA(gpt, "t2s_encoder.onnx", fsdec, NULL,
-                                       "cnhubert.onnx", vits, "sv.onnx", NULL, NULL);
+/* GPT-SoVITS V2 Pro: QNN Model を decoder1 に指定し、decoder2 と vits は NULL */
+char gpt_qnn[512];
+snprintf(gpt_qnn, sizeof(gpt_qnn), "%s/gpt_sovits_v2_pro_%s_int16.qnn", model_dir, soc);
+ailiaVoiceOpenGPTSoVITSV2ProModelFileA(gpt, "t2s_encoder.onnx", gpt_qnn, NULL,
+                                       "cnhubert.onnx", NULL, "sv.onnx", NULL, NULL);
 
-/* Qwen3-TTS: リファレンス音声の Encoder は ONNX、talker_1 は NULL を指定する */
-char prompt[512], codec[512], talker[512], predictor[512], decoder[512];
-snprintf(prompt, sizeof(prompt), "%s/qwen3_tts_prompt_0.6B_%s_int16.qnn", model_dir, soc);
-snprintf(codec, sizeof(codec), "%s/qwen3_tts_codec_embedding_0.6B_%s_int16.qnn", model_dir, soc);
-snprintf(talker, sizeof(talker), "%s/qwen3_tts_talker_0.6B_static_%s_int16.qnn", model_dir, soc);
-snprintf(predictor, sizeof(predictor), "%s/qwen3_tts_code_predictor_0.6B_%s_int16.qnn", model_dir, soc);
-snprintf(decoder, sizeof(decoder), "%s/qwen3_tts_decoder_window_0.6B_%s_int16.qnn", model_dir, soc);
-ailiaVoiceOpenQwen3TTSModelFileA(qwen3, "qwen3_tts_encoder_0.6B.onnx", prompt, codec, talker, NULL,
-                                 predictor, decoder, "vocab.json", "merges.txt");</code></pre>
+/* Qwen3-TTS: QNN Model を decoder に指定し、リファレンス音声の Encoder は ONNX、それ以外の部品は NULL */
+char qwen3_qnn[512];
+snprintf(qwen3_qnn, sizeof(qwen3_qnn), "%s/qwen3_tts_0.6B_%s_int16.qnn", model_dir, soc);
+ailiaVoiceOpenQwen3TTSModelFileA(qwen3, "qwen3_tts_encoder_0.6B.onnx", NULL, NULL, NULL, NULL,
+                                 NULL, qwen3_qnn, "vocab.json", "merges.txt");</code></pre>
+    <h3>Python</h3>
+    <pre><code class="language-python">import ailia_voice
+
+soc = ailia_voice.AiliaVoiceModel.get_model_name()
+
+# GPT-SoVITS V2 Pro: QNN Model を decoder1 に指定し、decoder2 と vits は None
+gpt = ailia_voice.GPTSoVITSV2Pro()
+gpt.open("t2s_encoder.onnx", f"qnn/gpt_sovits_v2_pro_{soc}_int16.qnn", None,
+         "cnhubert.onnx", None, "sv.onnx")
+
+# Qwen3-TTS: QNN Model を decoder に指定し、それ以外の部品は None
+qwen3 = ailia_voice.Qwen3TTS()
+qwen3.open("qwen3_tts_encoder_0.6B.onnx", None, None, None, None,
+           f"qnn/qwen3_tts_0.6B_{soc}_int16.qnn", "vocab.json", "merges.txt")</code></pre>
     <h3>Unity（C#）</h3>
     <pre><code class="language-csharp">using System.IO;
 using UnityEngine;
@@ -179,26 +185,22 @@ using ailiaVoice;
 string soc = AiliaVoiceModel.GetModelName();
 string dir = Application.persistentDataPath;
 
-// GPT-SoVITS V2 Pro: decoder2 は null
+// GPT-SoVITS V2 Pro: QNN Model を decoder1 に指定し、decoder2 と vits は null
 var gpt = new AiliaVoiceModel();
 gpt.Create(envId, AiliaVoice.AILIA_VOICE_FLAG_NONE);
 gpt.OpenGPTSoVITSV2ProModelFile(
     Path.Combine(dir, "t2s_encoder.onnx"),
-    Path.Combine(dir, $"t2s_fsdec_{soc}_int16.qnn"), null,
-    Path.Combine(dir, "cnhubert.onnx"),
-    Path.Combine(dir, $"vits_ge_{soc}_int16.qnn"),
+    Path.Combine(dir, $"gpt_sovits_v2_pro_{soc}_int16.qnn"), null,
+    Path.Combine(dir, "cnhubert.onnx"), null,
     Path.Combine(dir, "sv.onnx"), null, null);
 
-// Qwen3-TTS: talker_1 は null
+// Qwen3-TTS: QNN Model を decoder に指定し、それ以外の部品は null
 var qwen3 = new AiliaVoiceModel();
 qwen3.Create(envId, AiliaVoice.AILIA_VOICE_FLAG_NONE);
 qwen3.OpenQwen3TTSModelFile(
     Path.Combine(dir, "qwen3_tts_encoder_0.6B.onnx"),
-    Path.Combine(dir, $"qwen3_tts_prompt_0.6B_{soc}_int16.qnn"),
-    Path.Combine(dir, $"qwen3_tts_codec_embedding_0.6B_{soc}_int16.qnn"),
-    Path.Combine(dir, $"qwen3_tts_talker_0.6B_static_{soc}_int16.qnn"), null,
-    Path.Combine(dir, $"qwen3_tts_code_predictor_0.6B_{soc}_int16.qnn"),
-    Path.Combine(dir, $"qwen3_tts_decoder_window_0.6B_{soc}_int16.qnn"),
+    null, null, null, null, null,
+    Path.Combine(dir, $"qwen3_tts_0.6B_{soc}_int16.qnn"),
     Path.Combine(dir, "vocab.json"), Path.Combine(dir, "merges.txt"));</code></pre>
     <h3>Flutter</h3>
     <pre><code class="language-dart">import 'package:ailia_voice/ailia_voice.dart' as ailia_voice;
@@ -206,50 +208,46 @@ import 'package:ailia_voice/ailia_voice_model.dart';
 
 final soc = AiliaVoiceModel.getModelName();
 
-// GPT-SoVITS V2 Pro: decoder2 は null
+// GPT-SoVITS V2 Pro: QNN Model を decoder1 に指定し、decoder2 と vits は null
 final gpt = AiliaVoiceModel();
 gpt.openGPTSoVITSV2ProModel(
   '$dir/t2s_encoder.onnx',
-  '$dir/t2s_fsdec_${soc}_int16.qnn', null,
-  '$dir/cnhubert.onnx',
-  '$dir/vits_ge_${soc}_int16.qnn',
+  '$dir/gpt_sovits_v2_pro_${soc}_int16.qnn', null,
+  '$dir/cnhubert.onnx', null,
   '$dir/sv.onnx', null, null, ailia_voice.AILIA_ENVIRONMENT_ID_AUTO);
 
-// Qwen3-TTS: talker1 は null
+// Qwen3-TTS: QNN Model を decoder に指定し、それ以外の部品は null
 final qwen3 = AiliaVoiceModel();
 qwen3.openQwen3TTSModel(
   '$dir/qwen3_tts_encoder_0.6B.onnx',
-  '$dir/qwen3_tts_prompt_0.6B_${soc}_int16.qnn',
-  '$dir/qwen3_tts_codec_embedding_0.6B_${soc}_int16.qnn',
-  '$dir/qwen3_tts_talker_0.6B_static_${soc}_int16.qnn', null,
-  '$dir/qwen3_tts_code_predictor_0.6B_${soc}_int16.qnn',
-  '$dir/qwen3_tts_decoder_window_0.6B_${soc}_int16.qnn',
+  null, null, null, null, null,
+  '$dir/qwen3_tts_0.6B_${soc}_int16.qnn',
   '$dir/vocab.json', '$dir/merges.txt', ailia_voice.AILIA_ENVIRONMENT_ID_AUTO);</code></pre>
     <h3>JNI（Kotlin）</h3>
     <p><code>context</code> は Android の Activity または Application の Context です。</p>
     <pre><code class="language-kotlin">val soc = AiliaVoice.getModelName()
 val dir = context.filesDir
 
-// GPT-SoVITS V2 Pro: decoder2 は null
+// GPT-SoVITS V2 Pro: QNN Model を decoder1 に指定し、decoder2 と vits は null
 val gpt = AiliaVoice(envId = -1)
 gpt.openGPTSoVITSV2ProModelFile(
     encoder = "$dir/t2s_encoder.onnx",
-    decoder1 = "$dir/t2s_fsdec_${soc}_int16.qnn",
+    decoder1 = "$dir/gpt_sovits_v2_pro_${soc}_int16.qnn",
     decoder2 = null,
     ssl = "$dir/cnhubert.onnx",
-    vits = "$dir/vits_ge_${soc}_int16.qnn",
+    vits = null,
     sv = "$dir/sv.onnx",
 )
 
-// Qwen3-TTS: talker1 は省略（null）
+// Qwen3-TTS: QNN Model を decoder に指定し、それ以外の部品は null
 val qwen3 = AiliaVoice(envId = -1)
 qwen3.openQwen3TTSModelFile(
     encoder = "$dir/qwen3_tts_encoder_0.6B.onnx",
-    prompt = "$dir/qwen3_tts_prompt_0.6B_${soc}_int16.qnn",
-    codecEmbedding = "$dir/qwen3_tts_codec_embedding_0.6B_${soc}_int16.qnn",
-    talker = "$dir/qwen3_tts_talker_0.6B_static_${soc}_int16.qnn",
-    codePredictor = "$dir/qwen3_tts_code_predictor_0.6B_${soc}_int16.qnn",
-    decoder = "$dir/qwen3_tts_decoder_window_0.6B_${soc}_int16.qnn",
+    prompt = null,
+    codecEmbedding = null,
+    talker = null,
+    codePredictor = null,
+    decoder = "$dir/qwen3_tts_0.6B_${soc}_int16.qnn",
     vocab = "$dir/vocab.json",
     merges = "$dir/merges.txt",
 )</code></pre>
@@ -258,7 +256,7 @@ qwen3.openQwen3TTSModelFile(
     <p>メモリを節約する場合は、モデルを開く前に <code>ailiaVoiceSetQNNGraphSwitching(voice, 1)</code> を呼び出します（Unity は <code>SetQNNGraphSwitching(true)</code>、Flutter と Kotlin は <code>setQNNGraphSwitching(true)</code>、Python は <code>set_qnn_graph_switching(True)</code>）。HTP がグラフの常駐を切り替えて実行するため、切り替えや転送の時間が増える場合があります。既定は無効です。</p>
 
     <h3>リファレンスデータの保存と復元</h3>
-    <p>GPT-SoVITS V2 Pro で GE 版の VITS を使用すると、<code>ailiaVoiceGetReferenceData</code> でリファレンス音声から作成したデータを保存し、<code>ailiaVoiceSetReferenceData</code> で復元できます。保存したデータは ONNX の <code>vits_ge.onnx</code> と共通の形式です。復元して合成する場合は CNHubert と SV を省略できます。</p>
+    <p>GPT-SoVITS V2 Pro の QNN Model は GE 版の VITS を含むため、<code>ailiaVoiceGetReferenceData</code> でリファレンス音声から作成したデータを保存し、<code>ailiaVoiceSetReferenceData</code> で復元できます。保存したデータは ONNX の <code>vits_ge.onnx</code> と共通の形式です。復元して合成する場合は CNHubert と SV を省略できます。リファレンスデータの作成だけを行う場合は、QNN Model を <code>vits</code> に指定し、<code>decoder1</code> と <code>decoder2</code> を NULL にして、CNHubert と SV を指定します。</p>
 
     <h2>ベンチマーク</h2>
     <p>NPU での測定結果は <a href="qnn-bench.html">ailia Voice NPU（QNN）ベンチマーク</a> を参照してください。</p>
