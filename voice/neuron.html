@@ -134,17 +134,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 &lt;uses-native-library
     android:name="libneuronusdk_adapter.mtk.so"
     android:required="false" /&gt;</code></pre>
-    <p>ADB シェルからサンプルを実行する場合は、<code>LD_LIBRARY_PATH</code> に <code>/vendor/lib64</code> を含めないでください。ベンダーの <code>libbinder.so</code> が読み込まれ、端末の Neuron Adapter を読み込めなくなります。</p>
+    <p>ADB シェルから実行する場合は、<code>LD_LIBRARY_PATH</code> に <code>/vendor/lib64</code> を含めないでください。ベンダーの <code>libbinder.so</code> が読み込まれ、端末の Neuron Adapter を読み込めなくなります。</p>
     <p><code>.neuron</code> は assets 内のパスを直接指定できません。初回起動時にアプリのプライベートストレージへコピーするかダウンロードし、その実ファイルパスを API に渡してください。</p>
     <h3>Linux ARM64</h3>
     <p>Linux 版の <code>libailia_voice_neuron.so</code> を <code>libailia_voice.so</code> と同じ場所に配置し、Neuron Adapter 8 系をインストールします。プラグインは <code>libneuron_adapter.so.8</code>、<code>libneuron_adapter.so</code> の順に探索し、メジャーバージョンが 8 の場合のみ使用します。標準以外の場所にある Neuron Adapter を使用する場合は、環境変数 <code>AILIA_VOICE_NEURON_LIBRARY_PATH</code> で指定できます。</p>
-
-    <h3>サンプルの実行</h3>
-    <p>Linux ARM64 では、SDK の <code>cpp/prebuilt/linux/arm64-v8a</code> にある <code>verify_voice_neuron</code> で GPT-SoVITS V2 Pro の合成を確認できます。<code>ONNX</code> は ONNX のモデルのフォルダ、<code>PACKAGES</code> は <code>.neuron</code> のフォルダ、<code>REF</code> はリファレンス音声（<code>reference_audio_girl.wav</code>）、<code>DICT</code> は Open JTalk の辞書のフォルダです。</p>
-    <pre><code class="language-bash">./verify_voice_neuron gpt-sovits "$ONNX" "$PACKAGES/vits_ge_mt6991_int16.neuron" \
-  "$REF" "$DICT" output.wav 'こんにちは。' \
-  "$PACKAGES/t2s_fsdec_mt6991_int16.neuron"</code></pre>
-    <p>Python では SDK の <code>python/example_neuron.py</code> で、両方のモデルの合成を確認できます（例: <code>python3 example_neuron.py gpt-sovits models packages reference_audio_girl.wav --dictionary open_jtalk_dic_utf_8-1.11</code>）。</p>
 
     <h2>コードサンプル：SoC 名の取得とモデルのオープン</h2>
     <p><code>ailiaVoiceGetModelName</code> で、配布ファイル名に使われる SoC 名（例: <code>mt6991</code>）を取得できます。モデルを開く前に呼び出せます。MediaTek 以外の SoC では QNN のファイル名に使われる SoC 名（例: <code>sm7635</code>）を返します。SoC 名は端末を表すもので、Neuron Adapter のランタイムや変換済みのモデルがあることは示しません。</p>

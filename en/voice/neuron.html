@@ -134,17 +134,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 &lt;uses-native-library
     android:name="libneuronusdk_adapter.mtk.so"
     android:required="false" /&gt;</code></pre>
-    <p>When running a sample from the ADB shell, do not include <code>/vendor/lib64</code> in <code>LD_LIBRARY_PATH</code>. The vendor <code>libbinder.so</code> would be loaded and the device's Neuron Adapter would fail to load.</p>
+    <p>When using the ADB shell, do not include <code>/vendor/lib64</code> in <code>LD_LIBRARY_PATH</code>. The vendor <code>libbinder.so</code> would be loaded and the device's Neuron Adapter would fail to load.</p>
     <p><code>.neuron</code> files cannot be opened directly from assets. Copy or download them to the app's private storage on first launch and pass the real file paths to the API.</p>
     <h3>Linux ARM64</h3>
     <p>Place the Linux <code>libailia_voice_neuron.so</code> in the same location as <code>libailia_voice.so</code> and install Neuron Adapter 8. The plug-in looks for <code>libneuron_adapter.so.8</code>, then <code>libneuron_adapter.so</code>, and uses a library only if its major version is 8. To use a Neuron Adapter in a nonstandard location, specify it with the <code>AILIA_VOICE_NEURON_LIBRARY_PATH</code> environment variable.</p>
-
-    <h3>Running the Samples</h3>
-    <p>On Linux ARM64, <code>verify_voice_neuron</code> in <code>cpp/prebuilt/linux/arm64-v8a</code> of the SDK checks GPT-SoVITS V2 Pro synthesis. <code>ONNX</code> is the ONNX model folder, <code>PACKAGES</code> the <code>.neuron</code> folder, <code>REF</code> the reference audio (<code>reference_audio_girl.wav</code>) and <code>DICT</code> the Open JTalk dictionary folder.</p>
-    <pre><code class="language-bash">./verify_voice_neuron gpt-sovits "$ONNX" "$PACKAGES/vits_ge_mt6991_int16.neuron" \
-  "$REF" "$DICT" output.wav 'こんにちは。' \
-  "$PACKAGES/t2s_fsdec_mt6991_int16.neuron"</code></pre>
-    <p>In Python, <code>python/example_neuron.py</code> in the SDK checks synthesis with both models (e.g. <code>python3 example_neuron.py gpt-sovits models packages reference_audio_girl.wav --dictionary open_jtalk_dic_utf_8-1.11</code>).</p>
 
     <h2>Code Sample: Getting the SoC Name and Opening Models</h2>
     <p><code>ailiaVoiceGetModelName</code> returns the SoC name used in the distributed file names (e.g. <code>mt6991</code>). It can be called before opening a model. On non-MediaTek SoCs it returns the SoC name used in QNN file names (e.g. <code>sm7635</code>). The SoC name identifies the device; it does not indicate that a Neuron Adapter runtime or converted models are installed.</p>
