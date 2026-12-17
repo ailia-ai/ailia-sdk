@@ -123,16 +123,24 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>Without MTP, text decode runs at 2.88 tokens/s on the CPU and 3.33 tokens/s on the NPU (1.16x the CPU). Text TTFT is 12.89 s on the CPU and 1.25 s on the NPU. For image and audio input, the NPU TTFT is 1/101.8 (image) and 1/10.6 (audio) of the CPU (both without MTP). For audio input, where the MTP acceptance rate is high, MTP made NPU decode 1.06x faster. For text and image input, where the acceptance rate is below 40%, decode is faster without MTP.</p>
     <p>For image input, the CPU (llama.cpp) uses the default mtmd resolution (318 input tokens) and the NPU uses 384×240 (102 input tokens), so the number of input tokens differs.</p>
     <figure class="bench-figure">
-      <img src="../../llm/benchmark/neutron_text_tps_imx95.png" alt="Decode throughput on i.MX 95 (E2B) (81-token input, 1,000-token generation, CPU / NPU, with / without MTP)" loading="lazy">
-      <figcaption>Decode throughput on i.MX 95 (E2B) (81-token input, 1,000-token generation, CPU / NPU, with / without MTP)</figcaption>
+      <img src="../../llm/benchmark/neutron_text_tps_imx95.png" alt="i.MX 95 (E2B) decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)" loading="lazy">
+      <figcaption>i.MX 95 (E2B) decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)</figcaption>
     </figure>
     <figure class="bench-figure">
-      <img src="../../llm/benchmark/neutron_media_ttft_imx95.png" alt="TTFT for image (VLM) / audio (ALM) input on i.MX 95 (E2B)" loading="lazy">
-      <figcaption>TTFT for image (VLM) / audio (ALM) input on i.MX 95 (E2B)</figcaption>
+      <img src="../../llm/benchmark/neutron_text_tps_by_output_imx95.png" alt="i.MX 95 (E2B) per-token decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)" loading="lazy">
+      <figcaption>i.MX 95 (E2B) per-token decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)</figcaption>
     </figure>
     <figure class="bench-figure">
-      <img src="../../llm/benchmark/neutron_media_tps_imx95.png" alt="Decode throughput for image (VLM) / audio (ALM) input on i.MX 95 (E2B)" loading="lazy">
-      <figcaption>Decode throughput for image (VLM) / audio (ALM) input on i.MX 95 (E2B)</figcaption>
+      <img src="../../llm/benchmark/neutron_text_ttft_imx95.png" alt="i.MX 95 (E2B) TTFT for text input (81 input tokens)" loading="lazy">
+      <figcaption>i.MX 95 (E2B) TTFT for text input (81 input tokens)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neutron_media_ttft_imx95.png" alt="i.MX 95 (E2B) TTFT breakdown for VLM (left) / audio input (right) (prompt setup and first Generate)" loading="lazy">
+      <figcaption>i.MX 95 (E2B) TTFT breakdown for VLM (left) / audio input (right) (prompt setup and first Generate)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neutron_media_tps_imx95.png" alt="i.MX 95 (E2B) decode throughput for VLM (left) / audio input (right)" loading="lazy">
+      <figcaption>i.MX 95 (E2B) decode throughput for VLM (left) / audio input (right)</figcaption>
     </figure>
 
     <h4>Prefill Throughput</h4>
@@ -149,8 +157,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <p>For a 2,048-token input without MTP, prefill runs at 89.31 tokens/s on the NPU and 5.49 tokens/s on the CPU, 16.26x the CPU.</p>
     <figure class="bench-figure">
-      <img src="../../llm/benchmark/neutron_pps_imx95.png" alt="Prefill throughput by input length on i.MX 95 (E2B)" loading="lazy">
-      <figcaption>Prefill throughput by input length on i.MX 95 (E2B)</figcaption>
+      <img src="../../llm/benchmark/neutron_pps_imx95.png" alt="i.MX 95 (E2B) prefill throughput (2,048 input tokens)" loading="lazy">
+      <figcaption>i.MX 95 (E2B) prefill throughput (2,048 input tokens)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neutron_pps_by_input_imx95.png" alt="i.MX 95 (E2B) prefill throughput by input token count" loading="lazy">
+      <figcaption>i.MX 95 (E2B) prefill throughput by input token count</figcaption>
     </figure>
 
     <h4>CPU Utilization</h4>
@@ -164,8 +176,20 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <p>Process CPU utilization during decode, where using all six cores is 100%. The Neutron backend uses the NPU together with the CPU (NEON), so NPU runs also use the CPU.</p>
     <figure class="bench-figure">
-      <img src="../../llm/benchmark/neutron_cpu_imx95.png" alt="Process CPU utilization during decode on i.MX 95 (E2B)" loading="lazy">
-      <figcaption>Process CPU utilization during decode on i.MX 95 (E2B)</figcaption>
+      <img src="../../llm/benchmark/neutron_cpu_imx95.png" alt="i.MX 95 (E2B) process CPU usage during text decode" loading="lazy">
+      <figcaption>i.MX 95 (E2B) process CPU usage during text decode</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neutron_media_decode_cpu_imx95.png" alt="i.MX 95 (E2B) process CPU usage during decode for image (left) / audio input (right)" loading="lazy">
+      <figcaption>i.MX 95 (E2B) process CPU usage during decode for image (left) / audio input (right)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neutron_pps_cpu_imx95.png" alt="i.MX 95 (E2B) average process CPU usage during prefill (average of 64 to 2,048 input tokens)" loading="lazy">
+      <figcaption>i.MX 95 (E2B) average process CPU usage during prefill (average of 64 to 2,048 input tokens)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neutron_media_cpu_imx95.png" alt="i.MX 95 (E2B) process CPU usage during TTFT for image (left) / audio input (right)" loading="lazy">
+      <figcaption>i.MX 95 (E2B) process CPU usage during TTFT for image (left) / audio input (right)</figcaption>
     </figure>
 
     <h3 id="imx95-e4b">E4B / Q4_K_M</h3>
@@ -185,16 +209,24 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>Without MTP, text decode runs at 1.58 tokens/s on the CPU and 2.01 tokens/s on the NPU (1.27x the CPU). Text TTFT is 26.61 s on the CPU and 2.62 s on the NPU. For image and audio input, the NPU TTFT is 1/59.0 (image) and 1/9.4 (audio) of the CPU (both without MTP). For audio input, where the MTP acceptance rate is high, MTP made NPU decode 1.26x faster. For text and image input, where the acceptance rate is below 40%, decode is faster without MTP.</p>
     <p>For image input, the CPU (llama.cpp) uses the default mtmd resolution (318 input tokens) and the NPU uses 384×240 (102 input tokens), so the number of input tokens differs.</p>
     <figure class="bench-figure">
-      <img src="../../llm/benchmark/neutron_text_tps_e4b_imx95.png" alt="Decode throughput on i.MX 95 (E4B) (81-token input, 1,000-token generation, CPU / NPU, with / without MTP)" loading="lazy">
-      <figcaption>Decode throughput on i.MX 95 (E4B) (81-token input, 1,000-token generation, CPU / NPU, with / without MTP)</figcaption>
+      <img src="../../llm/benchmark/neutron_text_tps_e4b_imx95.png" alt="i.MX 95 (E4B) decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)" loading="lazy">
+      <figcaption>i.MX 95 (E4B) decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)</figcaption>
     </figure>
     <figure class="bench-figure">
-      <img src="../../llm/benchmark/neutron_media_ttft_e4b_imx95.png" alt="TTFT for image (VLM) / audio (ALM) input on i.MX 95 (E4B)" loading="lazy">
-      <figcaption>TTFT for image (VLM) / audio (ALM) input on i.MX 95 (E4B)</figcaption>
+      <img src="../../llm/benchmark/neutron_text_tps_by_output_e4b_imx95.png" alt="i.MX 95 (E4B) per-token decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)" loading="lazy">
+      <figcaption>i.MX 95 (E4B) per-token decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)</figcaption>
     </figure>
     <figure class="bench-figure">
-      <img src="../../llm/benchmark/neutron_media_tps_e4b_imx95.png" alt="Decode throughput for image (VLM) / audio (ALM) input on i.MX 95 (E4B)" loading="lazy">
-      <figcaption>Decode throughput for image (VLM) / audio (ALM) input on i.MX 95 (E4B)</figcaption>
+      <img src="../../llm/benchmark/neutron_text_ttft_e4b_imx95.png" alt="i.MX 95 (E4B) TTFT for text input (81 input tokens)" loading="lazy">
+      <figcaption>i.MX 95 (E4B) TTFT for text input (81 input tokens)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neutron_media_ttft_e4b_imx95.png" alt="i.MX 95 (E4B) TTFT breakdown for VLM (left) / audio input (right) (prompt setup and first Generate)" loading="lazy">
+      <figcaption>i.MX 95 (E4B) TTFT breakdown for VLM (left) / audio input (right) (prompt setup and first Generate)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neutron_media_tps_e4b_imx95.png" alt="i.MX 95 (E4B) decode throughput for VLM (left) / audio input (right)" loading="lazy">
+      <figcaption>i.MX 95 (E4B) decode throughput for VLM (left) / audio input (right)</figcaption>
     </figure>
 
     <h4>Prefill Throughput</h4>
@@ -211,8 +243,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <p>For a 2,048-token input without MTP, prefill runs at 33.68 tokens/s on the NPU and 2.84 tokens/s on the CPU, 11.87x the CPU.</p>
     <figure class="bench-figure">
-      <img src="../../llm/benchmark/neutron_pps_e4b_imx95.png" alt="Prefill throughput by input length on i.MX 95 (E4B)" loading="lazy">
-      <figcaption>Prefill throughput by input length on i.MX 95 (E4B)</figcaption>
+      <img src="../../llm/benchmark/neutron_pps_e4b_imx95.png" alt="i.MX 95 (E4B) prefill throughput (2,048 input tokens)" loading="lazy">
+      <figcaption>i.MX 95 (E4B) prefill throughput (2,048 input tokens)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neutron_pps_by_input_e4b_imx95.png" alt="i.MX 95 (E4B) prefill throughput by input token count" loading="lazy">
+      <figcaption>i.MX 95 (E4B) prefill throughput by input token count</figcaption>
     </figure>
 
     <h4>CPU Utilization</h4>
@@ -226,8 +262,20 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <p>Process CPU utilization during decode, where using all six cores is 100%. The Neutron backend uses the NPU together with the CPU (NEON), so NPU runs also use the CPU.</p>
     <figure class="bench-figure">
-      <img src="../../llm/benchmark/neutron_cpu_e4b_imx95.png" alt="Process CPU utilization during decode on i.MX 95 (E4B)" loading="lazy">
-      <figcaption>Process CPU utilization during decode on i.MX 95 (E4B)</figcaption>
+      <img src="../../llm/benchmark/neutron_cpu_e4b_imx95.png" alt="i.MX 95 (E4B) process CPU usage during text decode" loading="lazy">
+      <figcaption>i.MX 95 (E4B) process CPU usage during text decode</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neutron_media_decode_cpu_e4b_imx95.png" alt="i.MX 95 (E4B) process CPU usage during decode for image (left) / audio input (right)" loading="lazy">
+      <figcaption>i.MX 95 (E4B) process CPU usage during decode for image (left) / audio input (right)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neutron_pps_cpu_e4b_imx95.png" alt="i.MX 95 (E4B) average process CPU usage during prefill (average of 64 to 2,048 input tokens)" loading="lazy">
+      <figcaption>i.MX 95 (E4B) average process CPU usage during prefill (average of 64 to 2,048 input tokens)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neutron_media_cpu_e4b_imx95.png" alt="i.MX 95 (E4B) process CPU usage during TTFT for image (left) / audio input (right)" loading="lazy">
+      <figcaption>i.MX 95 (E4B) process CPU usage during TTFT for image (left) / audio input (right)</figcaption>
     </figure>
 
   </div>
