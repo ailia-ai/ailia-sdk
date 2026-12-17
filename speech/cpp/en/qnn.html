@@ -22,7 +22,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">ailia_speech
-   &#160;<span id="projectnumber">1.6.1.0</span>
+   &#160;<span id="projectnumber">1.7.0.0</span>
    </div>
   </td>
  </tr>
@@ -66,7 +66,7 @@ $(function() {
 <div class="title">Running QNN on Yocto Linux </div>  </div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><h1><a class="anchor" id="autotoc_md34"></a>
+<div class="textblock"><h1><a class="anchor" id="autotoc_md42"></a>
 Validated environment</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -92,7 +92,7 @@ Validated environment</h1>
 </table>
 <p>The Linux ARM64 binaries require at most glibc 2.35 and GLIBCXX_3.4.29. They can use the system C++ runtime in the environment listed below.</p>
 <p>Use the prebuilt Linux ARM64 sample in the distribution package. No compiler installation or sample build is required on the board. The BSP must provide CDSP firmware, FastRPC libcdsprpc.so, and access to the CDSP device.</p>
-<h1><a class="anchor" id="autotoc_md35"></a>
+<h1><a class="anchor" id="autotoc_md43"></a>
 1. Get the required files (host PC)</h1>
 <p>Extract the ailia Speech SDK distribution package and download:</p>
 <ul>
@@ -105,7 +105,7 @@ Validated environment</h1>
 <div class="line">export QNN_SDK_PATH=/path/to/qairt/2.47.0.260601</div>
 <div class="line">export DEPLOY=&quot;$PWD/qnn-yocto&quot;</div>
 <div class="line">mkdir -p &quot;$DEPLOY&quot;</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md36"></a>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md44"></a>
 2. Copy the sample and dependencies (host PC)</h1>
 <p>The package's cpp/prebuilt/linux/arm64-v8a/ directory includes the following files. No separate ailia SDK, ailia Audio or ailia Tokenizer native-library download is needed.</p>
 <table class="markdownTable">
@@ -129,27 +129,27 @@ Validated environment</h1>
 <div class="line">cp &quot;$SPEECH_PACKAGE/cpp/demo.wav&quot; &quot;$DEPLOY/&quot;</div>
 <div class="line">curl -L --fail -o &quot;$DEPLOY/whisper-large-v3-turbo-qcs6490-int16.qnn&quot; \</div>
 <div class="line">  https://storage.googleapis.com/ailia-models/whisper/qnn/v1.6.0/whisper-large-v3-turbo-qcs6490-int16.qnn</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md37"></a>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md45"></a>
 3. Copy the QNN libraries (host PC)</h1>
 <p>Copy QAIRT's aarch64-oe-linux-gcc11.2 libraries and the Hexagon v68 skel. Do not use Android or Windows binaries. Use the board's BSP FastRPC library and CDSP firmware.</p>
 <div class="fragment"><div class="line">cp &quot;$QNN_SDK_PATH/lib/aarch64-oe-linux-gcc11.2/libQnnHtp.so&quot; &quot;$DEPLOY/&quot;</div>
 <div class="line">cp &quot;$QNN_SDK_PATH/lib/aarch64-oe-linux-gcc11.2/libQnnSystem.so&quot; &quot;$DEPLOY/&quot;</div>
 <div class="line">cp &quot;$QNN_SDK_PATH/lib/aarch64-oe-linux-gcc11.2/libQnnHtpV68Stub.so&quot; &quot;$DEPLOY/&quot;</div>
 <div class="line">cp &quot;$QNN_SDK_PATH/lib/hexagon-v68/unsigned/libQnnHtpV68Skel.so&quot; &quot;$DEPLOY/&quot;</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md38"></a>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md46"></a>
 4. Transfer to the board (host PC)</h1>
 <p>Adjust the SSH address and user. If an evaluation license is required, place a valid license at ~/.shalo/ailia.lic on the board (<a href="setup.html">setup</a>).</p>
 <div class="fragment"><div class="line">scp -r &quot;$DEPLOY&quot; root@169.254.239.42:/home/root/</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md39"></a>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md47"></a>
 5. Run the C++ sample (board)</h1>
 <p>Run the following commands on the board. No LD_LIBRARY_PATH setting is needed: the sample loads the ailia libraries from its own directory, and the QNN plug-in loads the QNN libraries and v68 skel from the same directory. Pass the model path as the second argument. cpu selects the ailia environment for auxiliary processing. QNN speech recognition runs on HTP / NPU. VAD, diarization and postprocessing are disabled.</p>
 <div class="fragment"><div class="line">cd /home/root/qnn-yocto</div>
 <div class="line">chmod +x ./ailia_speech_sample</div>
 <div class="line">./ailia_speech_sample demo.wav whisper-large-v3-turbo-qcs6490-int16.qnn \</div>
 <div class="line">  auto transcribe vad_disable diarization_disable none cpu</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md40"></a>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md48"></a>
 6. Run from Python (board)</h1>
-<h2><a class="anchor" id="autotoc_md41"></a>
+<h2><a class="anchor" id="autotoc_md49"></a>
 Install the Python package</h2>
 <p>Use Python 3 and pip3. If the BSP does not include pip3, install it first:</p>
 <div class="fragment"><div class="line">curl -L --fail -o get-pip.py https://bootstrap.pypa.io/get-pip.py</div>
@@ -160,7 +160,7 @@ Install the Python package</h2>
 <div class="line">pip3 install .</div>
 </div><!-- fragment --><p>Alternatively, install the public package:</p>
 <div class="fragment"><div class="line">pip3 install ailia_speech</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md42"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md50"></a>
 Copy QNN libraries into the installed package</h2>
 <p>The Location shown by pip3 show is the site-packages directory. The plug-in is installed in ailia_speech/linux/arm64-v8a/ beneath it. Copy the QNN libraries and v68 skel beside libailia_speech_qnn.so:</p>
 <div class="fragment"><div class="line">pip3 show ailia_speech</div>
@@ -170,7 +170,7 @@ Copy QNN libraries into the installed package</h2>
 <div class="line">cd /home/root/qnn-yocto</div>
 <div class="line">cp libQnnHtp.so libQnnSystem.so libQnnHtpV68Stub.so libQnnHtpV68Skel.so &quot;$SPEECH_NATIVE/&quot;</div>
 </div><!-- fragment --><p>Start Python after copying the libraries. The system C++ runtime must support GLIBCXX_3.4.29 or later; no additional LD_LIBRARY_PATH setting is needed.</p>
-<h2><a class="anchor" id="autotoc_md43"></a>
+<h2><a class="anchor" id="autotoc_md51"></a>
 Open local models from an application</h2>
 <p>open() opens the specified local files instead of initialize_model(), which downloads models automatically. Save the following code as /home/root/qnn-yocto/transcribe_qnn.py on the board. It reads audio as float32 with soundfile, loads the model and prints the recognition results. Install soundfile for this example:</p>
 <div class="fragment"><div class="line">pip3 install soundfile</div>
@@ -208,7 +208,7 @@ Open local models from an application</h2>
 <div class="line">  --model ./whisper-large-v3-turbo-qcs6490-int16.qnn --input ./demo.wav</div>
 </div><!-- fragment --><p>For ONNX, pass two files with open(encoder_path, decoder_path, model_type=...).</p>
 <p>For VAD, pass a local ONNX file such as vad_path="silero_vad_v6_2.onnx". For diarization, supply both segmentation_path="segmentation.onnx" and embedding_path="speaker-embedding.onnx". These ONNX models can be used with QNN recognition. Each optional path defaults to None, which skips loading that model. The default vad_type is Silero and diarization_type is Pyannote. Supplying VAD applies the same silent thresholds as initialize_model(). Select FP16 and VAD version through the supplied files. Place external ONNX weights at the locations referenced by the ONNX file. None does not unload a previously loaded model.</p>
-<h1><a class="anchor" id="autotoc_md44"></a>
+<h1><a class="anchor" id="autotoc_md52"></a>
 Using the Medium model</h1>
 <p>Download and transfer the Medium model instead of Turbo in step 2.</p>
 <div class="fragment"><div class="line">curl -L --fail -o &quot;$DEPLOY/whisper-medium-qcs6490-int16.qnn&quot; \</div>
@@ -219,7 +219,7 @@ Using the Medium model</h1>
 <div class="line">  auto transcribe vad_disable diarization_disable none cpu</div>
 <div class="line">python3 transcribe_qnn.py \</div>
 <div class="line">  --model ./whisper-medium-qcs6490-int16.qnn --input ./demo.wav --model-type 3</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md45"></a>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md53"></a>
 Troubleshooting</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">

@@ -6,12 +6,12 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ailia_speech package &mdash; ailia Speech Python API 1.6.1 documentation</title>
+  <title>ailia_speech package &mdash; ailia Speech Python API 1.7.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
 
   
-      <script src="_static/documentation_options.js?v=d6a008b6"></script>
+      <script src="_static/documentation_options.js?v=030dc6f6"></script>
       <script src="_static/doctools.js?v=9bcbadda"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="_static/js/theme.js"></script>
@@ -44,6 +44,7 @@
 <li class="toctree-l1 current"><a class="current reference internal" href="#">ailia_speech package</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#classes">Classes</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#ailia_speech.AiliaSpeechModel"><code class="docutils literal notranslate"><span class="pre">AiliaSpeechModel</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#ailia_speech.AiliaSpeechModel.get_model_name"><code class="docutils literal notranslate"><span class="pre">AiliaSpeechModel.get_model_name()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#ailia_speech.AiliaSpeechModel.get_qnn_model_name"><code class="docutils literal notranslate"><span class="pre">AiliaSpeechModel.get_qnn_model_name()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#ailia_speech.AiliaSpeechModel.open"><code class="docutils literal notranslate"><span class="pre">AiliaSpeechModel.open()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#ailia_speech.AiliaSpeechModel.set_qnn_graph_switching"><code class="docutils literal notranslate"><span class="pre">AiliaSpeechModel.set_qnn_graph_switching()</span></code></a></li>
@@ -100,6 +101,19 @@
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">ailia_speech.</span></span><span class="sig-name descname"><span class="pre">AiliaSpeechModel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">env_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_thread</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">memory_mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">11</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">task</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">callback</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ailia_speech.AiliaSpeechModel" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <dl class="py method">
+<dt class="sig sig-object py" id="ailia_speech.AiliaSpeechModel.get_model_name">
+<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">get_model_name</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#ailia_speech.AiliaSpeechModel.get_model_name" title="Link to this definition">¶</a></dt>
+<dd><p>Return the device name used in precompiled model package filenames.</p>
+<p>The name can identify a MediaTek SoC (e.g. <code class="docutils literal notranslate"><span class="pre">&quot;mt6991&quot;</span></code>) or a Qualcomm
+SoC (e.g. <code class="docutils literal notranslate"><span class="pre">&quot;qcs6490&quot;</span></code>). No Speech instance is required.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>AiliaSpeechError</strong> – If the device model name cannot be determined.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="ailia_speech.AiliaSpeechModel.get_qnn_model_name">
 <em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">get_qnn_model_name</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#ailia_speech.AiliaSpeechModel.get_qnn_model_name" title="Link to this definition">¶</a></dt>
 <dd><p>Return the QNN model name for the current device, e.g. <code class="docutils literal notranslate"><span class="pre">&quot;sm8475&quot;</span></code>.</p>
@@ -121,10 +135,11 @@ needs to be created. This method can also be called on an instance.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>encoder_path</strong> (<em>str</em><em> or </em><em>os.PathLike</em><em>[</em><em>str</em><em>]</em>) – Path to an encoder ONNX file or an ailia QNN package (<code class="docutils literal notranslate"><span class="pre">.qnn</span></code>).</p></li>
+<li><p><strong>encoder_path</strong> (<em>str</em><em> or </em><em>os.PathLike</em><em>[</em><em>str</em><em>]</em>) – Path to an encoder ONNX file, QNN package (<code class="docutils literal notranslate"><span class="pre">.qnn</span></code>), or Neuron Adapter
+package (<code class="docutils literal notranslate"><span class="pre">.neuron</span></code>).</p></li>
 <li><p><strong>decoder_path</strong> (<em>str</em><em> or </em><em>os.PathLike</em><em>[</em><em>str</em><em>] or </em><em>None</em><em>, </em><em>optional</em><em>, </em><em>default: None</em>) – Path to the decoder ONNX file. Required for ONNX models, including
 SenseVoice (specify the same file for encoder and decoder).
-For a QNN package containing both graphs, leave this as None.</p></li>
+For a compiled package containing both networks, leave this as None.</p></li>
 <li><p><strong>model_type</strong> (<em>int</em><em>, </em><em>optional</em><em>, </em><em>default: AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_TINY</em>) – Type of recognition model matching the files. Accepts the same
 model type constants as <a class="reference internal" href="#ailia_speech.Whisper.initialize_model" title="ailia_speech.Whisper.initialize_model"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Whisper.initialize_model()</span></code></a> and
 <a class="reference internal" href="#ailia_speech.SenseVoice.initialize_model" title="ailia_speech.SenseVoice.initialize_model"><code class="xref py py-meth docutils literal notranslate"><span class="pre">SenseVoice.initialize_model()</span></code></a>. Specify the appropriate type
@@ -147,7 +162,7 @@ when both paths are None.</p></li>
 <li><p><strong>AiliaSpeechError</strong> – If a model file cannot be opened or loaded by the native API.</p></li>
 <li><p><strong>ValueError</strong> – If only one diarization path is supplied, vad_type or
     diarization_type is None while its model paths are supplied,
-    or decoder_path is omitted for a non-QNN model.</p></li>
+    or decoder_path is omitted for an ONNX model.</p></li>
 <li><p><strong>OSError</strong> – If the recognition model file cannot be read when decoder_path
     is omitted.</p></li>
 </ul>
