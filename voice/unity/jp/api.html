@@ -22,7 +22,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">ailia_voice
-   &#160;<span id="projectnumber">1.6.0.0</span>
+   &#160;<span id="projectnumber">1.7.0.0</span>
    </div>
   </td>
  </tr>
@@ -146,7 +146,29 @@ $(function() {
 <div class="line"> </div>
 <div class="line">// 復元</div>
 <div class="line">voice.SetReferenceData(System.IO.File.ReadAllBytes(Application.persistentDataPath + &quot;/reference.bin&quot;));</div>
-</div><!-- fragment --><p>リファレンスデータは、同じサイズのQwen3-TTSのモデルで使用できます。GPT-SoVITSでは、GetReferenceDataはnull、SetReferenceDataはfalseを返します。</p>
+</div><!-- fragment --><p>Qwen3-TTSでは同じサイズのモデルで復元してください。</p>
+<p>GPT-SoVITS V2 ProでVITSをONNXで実行する場合は、保存・復元の両方で同じ <code>t2s_encoder.onnx</code> と <a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/vits_ge.onnx">vits_ge.onnx</a> を指定します。保存用のインスタンスを破棄してから合成用を開くと、両方のモデルを同時に読み込まずに済みます。リファレンス音声は保存データに含まれません。</p>
+<p>蒸留モデルでは、保存と復元に同じサイズのエンコーダーとVITSを使い、合成時のデコーダーも同じサイズに揃えてください。配信用の暗号化済みVITSは<a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro-distill/vits_distill_base_ge.onnx">vits_distill_base_ge.onnx</a>、<a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro-distill/vits_distill_small_ge.onnx">vits_distill_small_ge.onnx</a>、<a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro-distill/vits_distill_tiny_ge.onnx">vits_distill_tiny_ge.onnx</a>から取得できます。</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">用途   </th><th class="markdownTableHeadNone">decoder1 / decoder2   </th><th class="markdownTableHeadNone">ssl / sv   </th><th class="markdownTableHeadNone">呼び出し順    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">保存   </td><td class="markdownTableBodyNone">両方 null   </td><td class="markdownTableBodyNone">cnhubert.onnx / sv.onnx   </td><td class="markdownTableBodyNone">SetReference → GetReferenceData    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">合成   </td><td class="markdownTableBodyNone">ONNX: fsdec / sdec   </td><td class="markdownTableBodyNone">両方 null   </td><td class="markdownTableBodyNone">SetReferenceData → Inference   </td></tr>
+</table>
+<p>通常版のGPT-SoVITS V2 Proでは、以下のGE版パッケージでもリファレンスデータの保存と復元ができます。いずれも <code>t2s_encoder.onnx</code> が必要です。GE版パッケージを使うときは <code>vits_ge.onnx</code> を別途読み込む必要はありません。蒸留版には対応していません。</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">実行環境   </th><th class="markdownTableHeadNone">GE版（保存・復元・音声入力）    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">SM7635 / QNN   </td><td class="markdownTableBodyNone"><code>gpt_sovits_v2_pro_sm7635_int16.qnn</code>    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">SM8735 / QNN   </td><td class="markdownTableBodyNone"><code>gpt_sovits_v2_pro_sm8735_int16.qnn</code>    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">MT6991 / Neuron   </td><td class="markdownTableBodyNone"><code>gpt_sovits_v2_pro_mt6991_int16.neuron</code>   </td></tr>
+</table>
+<p>保存時はモデルファイルを <code>vits</code> に指定し、両デコーダーを省略します。CNHubertとSVを指定してください。復元して合成するときは同じファイルを <code>decoder1</code> に指定し、<code>decoder2</code>、<code>vits</code>、CNHubert、SVは省略します。</p>
 <p>リファレンスデータに含まれる情報は <a class="el" href="feature.html">機能</a> を参照してください。</p>
 <h1><a class="anchor" id="autotoc_md3"></a>
 GPUの使用</h1>
@@ -220,7 +242,41 @@ iOS</h2>
 <p>iOSで動作させる場合は、CapabilityにIncreased Memory Limitを指定してください。</p>
 <h2><a class="anchor" id="autotoc_md8"></a>
 Android</h2>
-<p>AndroidではStreamingAssetsのファイルへの直接アクセスが行えないため、起動時にTemporaryCachePathにモデルファイルを転送します。 </p>
+<p>AndroidではStreamingAssetsのファイルへの直接アクセスが行えないため、起動時にTemporaryCachePathにモデルファイルを転送します。</p>
+<h1><a class="anchor" id="autotoc_md9"></a>
+MediaTek Neuron Adapter（Android arm64-v8a）</h1>
+<p><code>libailia_voice.so</code> と同じ場所に <code>libailia_voice_neuron.so</code> を配置し、端末に対応するMediaTekランタイムを用意します。 モデルを開く前に <code>AiliaVoiceModel.GetModelName()</code> でSoC名を取得できます。MediaTekのSoC（例 <code>mt6991</code>）を検出できない場合はQNNに問い合わせます。 取得したSoC用のローカルファイルを直接指定します。SoC名だけではランタイムやモデルの有無は判定できません。</p>
+<ul>
+<li>GPT-SoVITS V2 Pro の合成では <code>gpt_sovits_v2_pro_mt6991_int16.neuron</code> を decoder1 に指定し、decoder2 と vits は <code>null</code> にします。参照データ作成専用では vits に同じファイルを指定し、両デコーダーを <code>null</code> にします。</li>
+<li>Qwen3-TTS では <code>qwen3_tts_0.6B_mt6991_int16.neuron</code> を decoder に指定し、Prompt、Codec Embedding、両 Talker、Code Predictor は <code>null</code> にします。Encoder は ONNX を使用し、語彙とマージファイルも指定します。</li>
+</ul>
+<h1><a class="anchor" id="autotoc_md10"></a>
+モデルのダウンロード（1.7.0）</h1>
+<p>使用するモデルと端末のSoCに合うファイルを選んでください。</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">SoC   </th><th class="markdownTableHeadNone">GPT-SoVITS V2 Pro   </th><th class="markdownTableHeadNone">Qwen3-TTS Base 0.6B    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">SM7635   </td><td class="markdownTableBodyNone"><a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/qnn/v1.7.0/gpt_sovits_v2_pro_sm7635_int16.qnn">gpt_sovits_v2_pro_sm7635_int16.qnn</a>   </td><td class="markdownTableBodyNone"><a href="https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/qnn/v1.7.0/qwen3_tts_0.6B_sm7635_int16.qnn">qwen3_tts_0.6B_sm7635_int16.qnn</a>    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">SM8735   </td><td class="markdownTableBodyNone"><a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/qnn/v1.7.0/gpt_sovits_v2_pro_sm8735_int16.qnn">gpt_sovits_v2_pro_sm8735_int16.qnn</a>   </td><td class="markdownTableBodyNone"><a href="https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/qnn/v1.7.0/qwen3_tts_0.6B_sm8735_int16.qnn">qwen3_tts_0.6B_sm8735_int16.qnn</a>    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">MT6991   </td><td class="markdownTableBodyNone"><a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/neuron_adapter/v1.7.0/gpt_sovits_v2_pro_mt6991_int16.neuron">gpt_sovits_v2_pro_mt6991_int16.neuron</a>   </td><td class="markdownTableBodyNone"><a href="https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/neuron_adapter/v1.7.0/qwen3_tts_0.6B_mt6991_int16.neuron">qwen3_tts_0.6B_mt6991_int16.neuron</a>   </td></tr>
+</table>
+<h1><a class="anchor" id="autotoc_md11"></a>
+QNNモデルの指定方法</h1>
+<p>SM7635とSM8735では、モデルごとにSoCに合ったローカルファイルを1つ指定できます。<code>&lt;soc&gt;</code> は <code>sm7635</code> または <code>sm8735</code> です。ONNXのEncoderや辞書など、QNN以外の入力は従来どおり指定します。</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">モデル   </th><th class="markdownTableHeadNone">ファイル   </th><th class="markdownTableHeadNone">引数    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">GPT-SoVITS V2 Pro   </td><td class="markdownTableBodyNone"><code>gpt_sovits_v2_pro_&lt;soc&gt;_int16.qnn</code>   </td><td class="markdownTableBodyNone"><code>decoder1</code> に指定し、<code>decoder2</code> と <code>vits</code> は <code>null</code>    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Qwen3-TTS Base   </td><td class="markdownTableBodyNone"><code>qwen3_tts_0.6B_&lt;soc&gt;_int16.qnn</code>   </td><td class="markdownTableBodyNone"><code>decoder</code> に指定し、<code>prompt</code>、<code>codec_embedding</code>、<code>talker</code>、<code>talker_1</code>、<code>code_predictor</code> は <code>null</code>   </td></tr>
+</table>
+<p>GPT-SoVITSの参照データ作成専用の場合は、モデルファイルを <code>vits</code> に指定し、両Decoderを <code>null</code> にして <code>ssl</code> と <code>sv</code> を渡します。保存済みデータで合成する場合は上表の指定に加え、<code>ssl</code> と <code>sv</code> を <code>null</code> にします。</p>
+<p>Qwen3-TTSでGraph Switchingを有効にすると、対応するHTPランタイムでは、フレームごとに交互に使うTalkerとCode Predictorの2グラフを優先的に保持します。1グラフずつ切り替える場合よりメモリ使用量が増えます。複数グラフ保持に非対応の場合や初期化に失敗した場合は、通常のGraph Switchingを使用します。</p>
+<p>省メモリのGraph Switchingを使う場合は、モデル読込前に <code>voice.SetQNNGraphSwitching(true)</code> を呼びます。既定では無効です。有効化するとグラフ切り替えによって合成時間が増える場合があります。 </p>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->
 <!-- start footer part -->
