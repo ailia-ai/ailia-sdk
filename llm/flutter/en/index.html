@@ -82,6 +82,23 @@ model.openMtpModel('path/to/mtp-gemma4.gguf', 3);
 <p>For QNN, use an MTP target <code>.qnn</code> containing an AR-4 verification graph and
 its matching shared-native KV <code>mtp-assistant.qnn</code>. Generation still returns
 one token per call. Requires the ailia LLM 1.5.1 native library or later.</p>
+<h2 id="mediatek-neuron-adapter">MediaTek Neuron Adapter</h2>
+<p>Use the ailia LLM 1.6.0 package on Android ARM64 or Linux ARM64 with the
+matching MediaTek BSP and Neuron Adapter. The <a href="example/README.md">example app</a>
+detects the SoC and downloads the v1.6.0 model for the selected Neuron backend.</p>
+<p>On Android, the plugin declares <code>libneuronusdk_adapter.8.mtk.so</code> and
+<code>libneuronusdk_adapter.mtk.so</code> as optional native libraries. Check the merged APK
+manifest for both entries. The device supplies the Adapter.</p>
+<p>To open files from your app's local storage, use the matching model, optional
+MTP assistant, and optional projector from the same release.</p>
+<pre class="language-dart"><code class="language-dart">final soc = AiliaLLMModel.getModelName();
+final stem = '$modelDirectory/gemma4-e2b-$soc-int16';
+final model = AiliaLLMModel();
+model.open('$stem-mtp.neuron', 0, backend: BACKEND_NEURON);
+model.openMtpModel('$stem-mtp-assistant.neuron', 3);
+// Open this projector when sending an image or audio prompt.
+model.openMultimodalProjectorFile('$stem-mmproj.neuron');
+</code></pre>
 </section>
 
 
@@ -137,7 +154,7 @@ one token per call. Requires the ailia LLM 1.5.1 native library or later.</p>
 <footer>
   <span class="no-break">
     ailia_llm
-      1.5.3
+      1.6.0
   </span>
 
   

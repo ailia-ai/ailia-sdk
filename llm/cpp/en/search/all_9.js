@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['role_74',['role',['../struct__AILIALLMChatMessage.html#a657ea086dd1a07ed3ef23b0602b157ff',1,'_AILIALLMChatMessage::role()'],['../struct__AILIALLMMultimodalChatMessage.html#a9ee470dd9cf00f75e90c18371688b1be',1,'_AILIALLMMultimodalChatMessage::role()']]],
-  ['running_20qnn_20on_20yocto_20linux_75',['Running QNN on Yocto Linux',['../qnn.html',1,'']]]
+  ['qnn_75',['qnn',['../md_md_c_qnn.html',1,'']]],
+  ['qnn_2emd_76',['qnn.md',['../qnn_8md.html',1,'']]]
 ];

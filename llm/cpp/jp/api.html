@@ -22,7 +22,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">ailia_llm
-   &#160;<span id="projectnumber">1.5.3.0</span>
+   &#160;<span id="projectnumber">1.6.0.0</span>
    </div>
   </td>
  </tr>
@@ -194,7 +194,7 @@ Android QNNでの音声入力</h3>
 Android QNNモデル</h2>
 <p>QNN対応ビルドでは、端末に合う事前コンパイル済みのText <code>.qnn</code> を <code>ailiaLLMOpenModelFileA</code> に渡します。VLM/ALMには同じモデル向けの projector <code>.qnn</code> を <code>ailiaLLMOpenMultimodalProjectorFileA</code> に渡します。 GGUFと異なり <code>.qnn</code> はSoC固有です。モデルとprojectorの組み合わせ、 QNNランタイム・pluginのバージョンを揃えてください。 バックエンド未選択なら&lt;tt&gt;.qnnはHTP (QNN)へ自動振り分けされます。 明示選択する場合は、CPU/GPUで<code>.qnn</code>を、HTP (QNN)でGGUFを開けません。</p>
 <div class="fragment"><div class="line"><span class="keyword">const</span> <span class="keywordtype">char</span> *stem = NULL;</div>
-<div class="line"><span class="keywordtype">int</span> status = <a class="code" href="ailia__llm_8h.html#a2a381755d8e0881fe58eb1e3ee40796e">ailiaLLMGetQNNModelName</a>(&amp;stem); <span class="comment">/* e.g. &quot;sm7635&quot; */</span></div>
+<div class="line"><span class="keywordtype">int</span> status = <a class="code" href="ailia__llm_8h.html#af2070b5d955e2bcfb7805c4eb9353ab3">ailiaLLMGetModelName</a>(&amp;stem); <span class="comment">/* e.g. &quot;sm7635&quot; */</span></div>
 <div class="line"><span class="keywordflow">if</span> (status != <a class="code" href="ailia__llm_8h.html#a72cbafcad4ce0dd29db5174e4348a67e">AILIA_LLM_STATUS_SUCCESS</a>) <span class="keywordflow">return</span> status;</div>
 <div class="line"><span class="comment">/* 実際の配布ファイル名にはモデル名などの接頭辞が付く場合があります。</span></div>
 <div class="line"><span class="comment">   stemとSoCが一致するText/Projectorパッケージを選択してください。 */</span></div>
@@ -202,8 +202,8 @@ Android QNNモデル</h2>
 <div class="line"><span class="keywordflow">if</span> (status != <a class="code" href="ailia__llm_8h.html#a72cbafcad4ce0dd29db5174e4348a67e">AILIA_LLM_STATUS_SUCCESS</a>) <span class="keywordflow">return</span> status;</div>
 <div class="line">status = <a class="code" href="ailia__llm_8h.html#adf9eb2721656c69eca33fbfceaec306d">ailiaLLMOpenMultimodalProjectorFileA</a>(llm, mmproj_qnn_path);</div>
 <div class="line"><span class="keywordflow">if</span> (status != <a class="code" href="ailia__llm_8h.html#a72cbafcad4ce0dd29db5174e4348a67e">AILIA_LLM_STATUS_SUCCESS</a>) <span class="keywordflow">return</span> status;</div>
-<div class="ttc" id="aailia__llm_8h_html_a2a381755d8e0881fe58eb1e3ee40796e"><div class="ttname"><a href="ailia__llm_8h.html#a2a381755d8e0881fe58eb1e3ee40796e">ailiaLLMGetQNNModelName</a></div><div class="ttdeci">AILIA_LLM_API int ailiaLLMGetQNNModelName(const char **model_name)</div><div class="ttdoc">現在の端末に対応するQNNモデル名を取得します。</div></div>
 <div class="ttc" id="aailia__llm_8h_html_adf9eb2721656c69eca33fbfceaec306d"><div class="ttname"><a href="ailia__llm_8h.html#adf9eb2721656c69eca33fbfceaec306d">ailiaLLMOpenMultimodalProjectorFileA</a></div><div class="ttdeci">AILIA_LLM_API int ailiaLLMOpenMultimodalProjectorFileA(struct AILIALLM *llm, const char *mmproj_path)</div><div class="ttdoc">マルチモーダルプロジェクタファイルを読み込みます。</div></div>
+<div class="ttc" id="aailia__llm_8h_html_af2070b5d955e2bcfb7805c4eb9353ab3"><div class="ttname"><a href="ailia__llm_8h.html#af2070b5d955e2bcfb7805c4eb9353ab3">ailiaLLMGetModelName</a></div><div class="ttdeci">AILIA_LLM_API int ailiaLLMGetModelName(const char **model_name)</div><div class="ttdoc">現在の端末の SoC に対応する NPU モデル識別名を取得します。</div></div>
 </div><!-- fragment --><p>Textだけを使う場合、projectorを開く必要はありません。<code>n_ctx=0</code> はpackageの コンテキスト長を使用します。非QNNビルドやplugin不在ではモデル名取得は <code>UNIMPLEMENTED</code>、未対応SoCでは <code>OTHER_ERROR</code> を返します。 失敗の詳細は <code>ailiaLLMGetErrorDetail</code> で確認できます。</p>
 <h2><a class="anchor" id="autotoc_md6"></a>
 Tool Use（JSON API）</h2>
