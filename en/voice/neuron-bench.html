@@ -78,7 +78,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <h2 id="android">Android</h2>
 
     <h3>Measurement Conditions</h3>
-    <p>Measurements were taken on December 16, 2026 on an OPPO CPH2651 (MediaTek MT6991, Android 16) using the built-in Neuron Adapter 8.2.26 for NPU inference. All tests used the non-streaming ailia Voice 1.7.0 C API. CPU runs used ONNX with automatic thread selection. NPU runs used one combined INT16 package per model.</p>
+    <p>We measured CPU performance on December 16, 2026 and NPU performance on December 19, 2026 on an OPPO CPH2651 (MediaTek MT6991, Android 16). The NPU used the built-in Neuron Adapter 8.2.26. All tests used the non-streaming ailia Voice 1.7.0 C API. CPU runs used ONNX with automatic thread selection. NPU runs used one INT16 file per model.</p>
     <ul>
       <li>The input is one reference audio (<code>reference_audio_girl.wav</code> with the transcript 「水をマレーシアから買わなくてはならない。」) and three Japanese sentences (short, medium and long).</li>
       <li>Each sentence and model runs in a separate process: after loading the model and setting the reference audio, one warm-up run and five synthesis runs are performed. Model loading, reference setup and the warm-up are excluded.</li>
@@ -92,12 +92,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Model</th><th>Path</th><th>Weighted RTF</th><th>NPU speedup</th></tr>
-      <tr><td rowspan="2">GPT-SoVITS V2 Pro (standard)</td><td>CPU (ONNX)</td><td class="num">2.283</td><td rowspan="2" class="num">5.73×</td></tr>
-      <tr><td>NPU (Neuron Adapter)</td><td class="num">0.399</td></tr>
+      <tr><td rowspan="2">GPT-SoVITS V2 Pro (standard)</td><td>CPU (ONNX)</td><td class="num">2.283</td><td rowspan="2" class="num">7.37×</td></tr>
+      <tr><td>NPU (Neuron Adapter)</td><td class="num">0.310</td></tr>
       <tr><td>GPT-SoVITS V2 Pro (distill small)</td><td>CPU (ONNX)</td><td class="num">1.224</td><td class="num">—</td></tr>
       <tr><td>GPT-SoVITS V2 Pro (distill tiny)</td><td>CPU (ONNX)</td><td class="num">0.802</td><td class="num">—</td></tr>
-      <tr><td rowspan="2">Qwen3-TTS Base 0.6B</td><td>CPU (ONNX)</td><td class="num">8.009</td><td rowspan="2" class="num">7.62×</td></tr>
-      <tr><td>NPU (Neuron Adapter)</td><td class="num">1.050</td></tr>
+      <tr><td rowspan="2">Qwen3-TTS Base 0.6B</td><td>CPU (ONNX)</td><td class="num">8.009</td><td rowspan="2" class="num">8.27×</td></tr>
+      <tr><td>NPU (Neuron Adapter)</td><td class="num">0.969</td></tr>
     </table>
     </div>
     <p>Lower RTF is faster. An RTF below 1 means synthesis takes less time than the generated audio lasts. The GPT-SoVITS speedup uses the standard CPU model as its baseline. The distilled models use different weights and are shown for reference.</p>
@@ -107,12 +107,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <table class="version-table">
       <tr><th rowspan="2">Sentence</th><th colspan="2">GPT-SoVITS V2 Pro</th><th colspan="2">Qwen3-TTS Base 0.6B</th></tr>
       <tr><th>Mean audio duration</th><th>Weighted RTF (min–max)</th><th>Mean audio duration</th><th>Weighted RTF (min–max)</th></tr>
-      <tr><td>Short (こんにちは。今日はいい天気ですね。)</td><td class="num">2.32 s</td><td class="num">0.485 (0.478–0.495)</td><td class="num">2.96 s</td><td class="num">1.064 (1.062–1.069)</td></tr>
-      <tr><td>Medium (こんにちは。今日は新しいAIエンジンであるアイリアSDKを紹介します。)</td><td class="num">6.12 s</td><td class="num">0.401 (0.397–0.403)</td><td class="num">5.52 s</td><td class="num">1.051 (1.032–1.059)</td></tr>
-      <tr><td>Long (two sentences starting with 音声合成は、テキストから自然な音声を生成する技術です。)</td><td class="num">9.84 s</td><td class="num">0.377 (0.374–0.380)</td><td class="num">9.92 s</td><td class="num">1.046 (1.031–1.052)</td></tr>
+      <tr><td>Short (こんにちは。今日はいい天気ですね。)</td><td class="num">2.32 s</td><td class="num">0.401 (0.391–0.410)</td><td class="num">2.96 s</td><td class="num">1.011 (0.972–1.038)</td></tr>
+      <tr><td>Medium (こんにちは。今日は新しいAIエンジンであるアイリアSDKを紹介します。)</td><td class="num">6.12 s</td><td class="num">0.305 (0.302–0.309)</td><td class="num">5.52 s</td><td class="num">0.854 (0.845–0.871)</td></tr>
+      <tr><td>Long (two sentences starting with 音声合成は、テキストから自然な音声を生成する技術です。)</td><td class="num">9.84 s</td><td class="num">0.291 (0.289–0.294)</td><td class="num">10.32 s</td><td class="num">1.018 (1.012–1.022)</td></tr>
     </table>
     </div>
-    <p>In NPU runs, model loading averaged 1.46 s for GPT-SoVITS V2 Pro and 6.67 s for Qwen3-TTS. Peak RSS for Qwen3-TTS was 1.39 GiB.</p>
+    <p>In NPU runs, model loading averaged 2.04 s for GPT-SoVITS V2 Pro and 7.67 s for Qwen3-TTS. Peak RSS for Qwen3-TTS was 1.40 GiB.</p>
 
     <figure class="bench-figure">
       <img src="../../voice/benchmark/rtf_mt6991.png" alt="Synthesis RTF of GPT-SoVITS V2 Pro and Qwen3-TTS on MT6991 (CPU / NPU)" loading="lazy">

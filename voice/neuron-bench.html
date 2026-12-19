@@ -78,7 +78,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <h2 id="android">Android</h2>
 
     <h3>測定条件</h3>
-    <p>2026 年 12 月 16 日に OPPO CPH2651（MediaTek MT6991、Android 16）で測定しました。NPU には端末内蔵の Neuron Adapter 8.2.26 を使用しました。ailia Voice 1.7.0 の非ストリーミング C API を使用し、CPU では ONNX（スレッド数 AUTO）、NPU ではモデルごとに 1 ファイルの INT16 統合版を実行しました。</p>
+    <p>OPPO CPH2651（MediaTek MT6991、Android 16）で、2026 年 12 月 16 日に CPU、12 月 19 日に NPU の性能を測定しました。NPU には端末内蔵の Neuron Adapter 8.2.26 を使用しました。ailia Voice 1.7.0 の非ストリーミング C API を使用し、CPU では ONNX（スレッド数 AUTO）、NPU では各モデルの INT16 版を実行しました。</p>
     <ul>
       <li>入力はリファレンス音声 1 つ（<code>reference_audio_girl.wav</code> と「水をマレーシアから買わなくてはならない。」）と、日本語の 3 文（短文・中文・長文）です。</li>
       <li>文とモデルごとに別のプロセスで、モデルのロードとリファレンス音声の設定の後、1 回のウォームアップと 5 回の合成を行っています。モデルのロード、リファレンス音声の設定、ウォームアップは含みません。</li>
@@ -92,12 +92,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>モデル</th><th>経路</th><th>加重 RTF</th><th>NPU の効果</th></tr>
-      <tr><td rowspan="2">GPT-SoVITS V2 Pro（通常版）</td><td>CPU（ONNX）</td><td class="num">2.283</td><td rowspan="2" class="num">5.73 倍</td></tr>
-      <tr><td>NPU（Neuron Adapter）</td><td class="num">0.399</td></tr>
+      <tr><td rowspan="2">GPT-SoVITS V2 Pro（通常版）</td><td>CPU（ONNX）</td><td class="num">2.283</td><td rowspan="2" class="num">7.37 倍</td></tr>
+      <tr><td>NPU（Neuron Adapter）</td><td class="num">0.310</td></tr>
       <tr><td>GPT-SoVITS V2 Pro（distill small）</td><td>CPU（ONNX）</td><td class="num">1.224</td><td class="num">—</td></tr>
       <tr><td>GPT-SoVITS V2 Pro（distill tiny）</td><td>CPU（ONNX）</td><td class="num">0.802</td><td class="num">—</td></tr>
-      <tr><td rowspan="2">Qwen3-TTS Base 0.6B</td><td>CPU（ONNX）</td><td class="num">8.009</td><td rowspan="2" class="num">7.62 倍</td></tr>
-      <tr><td>NPU（Neuron Adapter）</td><td class="num">1.050</td></tr>
+      <tr><td rowspan="2">Qwen3-TTS Base 0.6B</td><td>CPU（ONNX）</td><td class="num">8.009</td><td rowspan="2" class="num">8.27 倍</td></tr>
+      <tr><td>NPU（Neuron Adapter）</td><td class="num">0.969</td></tr>
     </table>
     </div>
     <p>RTF は小さいほど速く、1 未満なら生成音声の長さより短い時間で合成できます。GPT-SoVITS の NPU の倍率は通常版の CPU 実行と比較しています。distill は異なる重みを使うため参考値です。</p>
@@ -107,12 +107,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <table class="version-table">
       <tr><th rowspan="2">合成した文</th><th colspan="2">GPT-SoVITS V2 Pro</th><th colspan="2">Qwen3-TTS Base 0.6B</th></tr>
       <tr><th>平均音声長</th><th>加重 RTF（最小〜最大）</th><th>平均音声長</th><th>加重 RTF（最小〜最大）</th></tr>
-      <tr><td>短文（こんにちは。今日はいい天気ですね。）</td><td class="num">2.32 秒</td><td class="num">0.485（0.478〜0.495）</td><td class="num">2.96 秒</td><td class="num">1.064（1.062〜1.069）</td></tr>
-      <tr><td>中文（こんにちは。今日は新しいAIエンジンであるアイリアSDKを紹介します。）</td><td class="num">6.12 秒</td><td class="num">0.401（0.397〜0.403）</td><td class="num">5.52 秒</td><td class="num">1.051（1.032〜1.059）</td></tr>
-      <tr><td>長文（音声合成は、テキストから自然な音声を生成する技術です。…の 2 文）</td><td class="num">9.84 秒</td><td class="num">0.377（0.374〜0.380）</td><td class="num">9.92 秒</td><td class="num">1.046（1.031〜1.052）</td></tr>
+      <tr><td>短文（こんにちは。今日はいい天気ですね。）</td><td class="num">2.32 秒</td><td class="num">0.401（0.391〜0.410）</td><td class="num">2.96 秒</td><td class="num">1.011（0.972〜1.038）</td></tr>
+      <tr><td>中文（こんにちは。今日は新しいAIエンジンであるアイリアSDKを紹介します。）</td><td class="num">6.12 秒</td><td class="num">0.305（0.302〜0.309）</td><td class="num">5.52 秒</td><td class="num">0.854（0.845〜0.871）</td></tr>
+      <tr><td>長文（音声合成は、テキストから自然な音声を生成する技術です。…の 2 文）</td><td class="num">9.84 秒</td><td class="num">0.291（0.289〜0.294）</td><td class="num">10.32 秒</td><td class="num">1.018（1.012〜1.022）</td></tr>
     </table>
     </div>
-    <p>NPU 実行時の平均モデルロード時間は GPT-SoVITS V2 Pro が 1.46 秒、Qwen3-TTS が 6.67 秒でした。Qwen3-TTS の最大 RSS は 1.39 GiB です。</p>
+    <p>NPU 実行時の平均モデルロード時間は GPT-SoVITS V2 Pro が 2.04 秒、Qwen3-TTS が 7.67 秒でした。Qwen3-TTS の最大 RSS は 1.40 GiB です。</p>
 
     <figure class="bench-figure">
       <img src="benchmark/rtf_mt6991.png" alt="MT6991 の GPT-SoVITS V2 Pro と Qwen3-TTS の合成 RTF（CPU / NPU）" loading="lazy">
