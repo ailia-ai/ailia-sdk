@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-5Q579RMM');</script>
+<!-- End Google Tag Manager -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ailia Voice NPU（QNN）ベンチマーク</title>
+  <meta name="description" content="ailia Voice の QNN バックエンドで Qwen3-TTS と GPT-SoVITS V2 Pro を Qualcomm SoC の NPU で実行した測定結果です。">
+  <link rel="canonical" href="https://docs.ailia.ai/voice/qnn-bench.html">
+  <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/voice/qnn-bench.html">
+  <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/voice/qnn-bench.html">
+  <link rel="alternate" hreflang="x-default" href="https://docs.ailia.ai/en/voice/qnn-bench.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:site_name" content="ailia Documentation">
+  <meta property="og:url" content="https://docs.ailia.ai/voice/qnn-bench.html">
+  <meta property="og:title" content="ailia Voice NPU（QNN）ベンチマーク">
+  <meta property="og:description" content="ailia Voice の QNN バックエンドで Qwen3-TTS と GPT-SoVITS V2 Pro を Qualcomm SoC の NPU で実行した測定結果です。">
+  <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ailia Voice NPU（QNN）ベンチマーク">
+  <meta name="twitter:description" content="ailia Voice の QNN バックエンドで Qwen3-TTS と GPT-SoVITS V2 Pro を Qualcomm SoC の NPU で実行した測定結果です。">
+  <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <link rel="stylesheet" href="../css/common.css">
+  <style>
+    .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
+    .table-wrap { overflow-x: auto; }
+    .bench-figure { margin: 24px 0; }
+    .bench-figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--white); }
+    .bench-figure figcaption { margin-top: 8px; font-size: 0.9em; color: #666; text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <a href="https://docs.ailia.ai/" class="logo-icon"><img src="../ailia_logo.png" alt="ailia"></a>
+        <a href="./" class="logo-text">ailia Voice Docs</a>
+      </div>
+      <button class="menu-toggle" aria-label="メニューを開く" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+      <div class="header-links">
+        <a href="../">Top</a>
+        <a href="../sdk/">SDK</a>
+        <a href="../tflite/">TFLite</a>
+        <a href="../llm/">LLM</a>
+        <a href="../speech/">Speech</a>
+        <a href="../voice/">Voice</a>
+        <a href="../tokenizer/">Tokenizer</a>
+        <a href="../tracker/">Tracker</a>
+        <a href="../js/">JS</a>
+        <a href="../mp/">MP</a>
+        <a href="../en/voice/qnn-bench.html" hreflang="en" lang="en">EN</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>ailia Voice NPU（QNN）ベンチマーク</h1>
+    <p>ailia Voice の QNN バックエンドで Qwen3-TTS と GPT-SoVITS V2 Pro を Qualcomm SoC の NPU で実行した測定結果を示します。</p>
+  </section>
+
+  <div class="guide-content">
+    <p>QNN バックエンドの使い方は <a href="qnn.html">ailia Voice NPU（QNN）ガイド</a> を参照してください。</p>
+    <ul>
+      <li><a href="#android">Android（Snapdragon 7s Gen 3 / SM7635）</a></li>
+      <li><a href="#linux">Linux（QCS9100）</a></li>
+    </ul>
+
+    <h2 id="android">Android</h2>
+
+    <h3>測定条件</h3>
+    <p>SHARP SH-M33（Snapdragon 7s Gen 3 / SM7635、Hexagon v73、Android 17、8 コア、メモリ約 7.3 GiB）で、2026 年 12 月 19 日に NPU、12 月 16 日に CPU の性能を測定しました。NPU 用のモデルは QAIRT 2.47 で変換しました。ailia Voice 1.7.0 の非ストリーミング C API を使用し、CPU では ONNX（スレッド数 AUTO）、NPU ではモデルごとに 1 ファイルの INT16 モデルを実行しました。QNN の Graph Switching は無効です。</p>
+    <ul>
+      <li>入力はリファレンス音声 1 つ（<code>reference_audio_girl.wav</code> と「水をマレーシアから買わなくてはならない。」）と、日本語の 3 文（短文・中文・長文）です。</li>
+      <li>文とモデルごとに別のプロセスで、モデルのロードとリファレンス音声の設定の後、1 回のウォームアップと 5 回の合成を行っています。モデルのロード、リファレンス音声の設定、ウォームアップは含みません。</li>
+      <li>RTF は、日本語の G2P（GPT-SoVITS のみ）と <code>ailiaVoiceInference</code> の時間を、生成した音声の長さで割った値です。加重 RTF は、合成時間の合計を音声の長さの合計で割った値です。</li>
+      <li>NPU 実行でも、T2S Encoder、CNHubert、SV（GPT-SoVITS V2 Pro）とリファレンス音声の Encoder（Qwen3-TTS）は CPU で ONNX を実行しています。</li>
+    </ul>
+
+    <h3>合成速度</h3>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>モデル</th><th>経路</th><th>加重 RTF</th><th>NPU の効果</th></tr>
+      <tr><td rowspan="2">GPT-SoVITS V2 Pro（通常版）</td><td>CPU（ONNX）</td><td class="num">3.976</td><td rowspan="2" class="num">7.31 倍</td></tr>
+      <tr><td>NPU（QNN）</td><td class="num">0.544</td></tr>
+      <tr><td>GPT-SoVITS V2 Pro（distill small）</td><td>CPU（ONNX）</td><td class="num">2.149</td><td class="num">—</td></tr>
+      <tr><td>GPT-SoVITS V2 Pro（distill tiny）</td><td>CPU（ONNX）</td><td class="num">1.216</td><td class="num">—</td></tr>
+      <tr><td rowspan="2">Qwen3-TTS Base 0.6B</td><td>CPU（ONNX）</td><td class="num">16.797</td><td rowspan="2" class="num">7.07 倍</td></tr>
+      <tr><td>NPU（QNN）</td><td class="num">2.376</td></tr>
+    </table>
+    </div>
+    <p>RTF は小さいほど速く、1 未満なら生成音声の長さより短い時間で合成できます。GPT-SoVITS の NPU の倍率は通常版の CPU 実行と比較しています。distill は異なる重みを使うため参考値です。</p>
+
+    <h3>文ごとの RTF（NPU）</h3>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th rowspan="2">合成した文</th><th colspan="2">GPT-SoVITS V2 Pro</th><th colspan="2">Qwen3-TTS Base 0.6B</th></tr>
+      <tr><th>平均音声長</th><th>加重 RTF</th><th>平均音声長</th><th>加重 RTF</th></tr>
+      <tr><td>短文（こんにちは。今日はいい天気ですね。）</td><td class="num">2.56 秒</td><td class="num">0.645</td><td class="num">3.20 秒</td><td class="num">2.344</td></tr>
+      <tr><td>中文（こんにちは。今日は新しいAIエンジンであるアイリアSDKを紹介します。）</td><td class="num">5.48 秒</td><td class="num">0.544</td><td class="num">5.60 秒</td><td class="num">2.360</td></tr>
+      <tr><td>長文（音声合成は、テキストから自然な音声を生成する技術です。…の 2 文）</td><td class="num">10.28 秒</td><td class="num">0.518</td><td class="num">9.84 秒</td><td class="num">2.396</td></tr>
+    </table>
+    </div>
+    <p>NPU 実行時の平均モデルロード時間は GPT-SoVITS V2 Pro が 2.91 秒、Qwen3-TTS が 9.28 秒でした。Qwen3-TTS の最大 RSS は 2.14 GiB です。</p>
+
+    <figure class="bench-figure">
+      <img src="benchmark/rtf_sm7635.png" alt="SM7635 の GPT-SoVITS V2 Pro と Qwen3-TTS の合成 RTF（CPU / NPU）" loading="lazy">
+      <figcaption>SM7635 の合成 RTF（小さいほど高速）</figcaption>
+    </figure>
+
+    <h2 id="linux">Linux</h2>
+
+    <h3>測定条件</h3>
+    <p>Advantech AIR055（QCS9100、Hexagon v73、Ubuntu 24.04、8 コア、メモリ 34 GiB）で、2026 年 12 月 19 日に NPU、12 月 16 日に CPU の性能を測定しました。SM7635 と同じ較正データを使い、QCS9100 向けに QAIRT 2.47 で変換しました。入力と手順は Android と同じです。ailia Voice 1.7.0 の非ストリーミング C API を使用し、CPU では ONNX（スレッド数 AUTO）、NPU ではモデルごとに 1 ファイルの INT16 モデルを実行しました。QNN の Graph Switching は無効です。</p>
+    <p>QNN のターゲット名は qcs9100、端末上の SoC 表示は QCS9075 です。</p>
+
+    <h3>合成速度</h3>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>モデル</th><th>経路</th><th>加重 RTF</th><th>NPU の効果</th></tr>
+      <tr><td rowspan="2">GPT-SoVITS V2 Pro（通常版）</td><td>CPU（ONNX）</td><td class="num">1.817</td><td rowspan="2" class="num">5.62 倍</td></tr>
+      <tr><td>NPU（QNN）</td><td class="num">0.323</td></tr>
+      <tr><td>GPT-SoVITS V2 Pro（distill small）</td><td>CPU（ONNX）</td><td class="num">1.037</td><td class="num">—</td></tr>
+      <tr><td>GPT-SoVITS V2 Pro（distill tiny）</td><td>CPU（ONNX）</td><td class="num">0.797</td><td class="num">—</td></tr>
+      <tr><td rowspan="2">Qwen3-TTS Base 0.6B</td><td>CPU（ONNX）</td><td class="num">6.280</td><td rowspan="2" class="num">7.23 倍</td></tr>
+      <tr><td>NPU（QNN）</td><td class="num">0.868</td></tr>
+    </table>
+    </div>
+
+    <h3>文ごとの RTF（NPU）</h3>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th rowspan="2">合成した文</th><th colspan="2">GPT-SoVITS V2 Pro</th><th colspan="2">Qwen3-TTS Base 0.6B</th></tr>
+      <tr><th>平均音声長</th><th>加重 RTF</th><th>平均音声長</th><th>加重 RTF</th></tr>
+      <tr><td>短文（こんにちは。今日はいい天気ですね。）</td><td class="num">2.56 秒</td><td class="num">0.387</td><td class="num">3.20 秒</td><td class="num">0.861</td></tr>
+      <tr><td>中文（こんにちは。今日は新しいAIエンジンであるアイリアSDKを紹介します。）</td><td class="num">5.48 秒</td><td class="num">0.328</td><td class="num">5.60 秒</td><td class="num">0.868</td></tr>
+      <tr><td>長文（音声合成は、テキストから自然な音声を生成する技術です。…の 2 文）</td><td class="num">10.28 秒</td><td class="num">0.305</td><td class="num">9.84 秒</td><td class="num">0.871</td></tr>
+    </table>
+    </div>
+    <p>NPU 実行時の平均モデルロード時間は GPT-SoVITS V2 Pro が 1.72 秒、Qwen3-TTS が 6.63 秒でした。Qwen3-TTS の最大 RSS は 2.10 GiB です。</p>
+
+    <figure class="bench-figure">
+      <img src="benchmark/rtf_qcs9100.png" alt="QCS9100 の GPT-SoVITS V2 Pro と Qwen3-TTS の合成 RTF（CPU / NPU）" loading="lazy">
+      <figcaption>QCS9100 の合成 RTF（小さいほど高速）</figcaption>
+    </figure>
+
+  </div>
+
+  <footer>
+    <p><a href="https://ailia.ai/" target="_blank">ailia Inc.</a></p>
+    <p class="footer-copy">&copy; ailia Inc. All rights reserved.</p>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.menu-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const links = btn.parentElement.querySelector('.header-links');
+        const isOpen = links.classList.toggle('open');
+        btn.setAttribute('aria-expanded', isOpen);
+      });
+    });
+  </script>
+</body>
+</html>
