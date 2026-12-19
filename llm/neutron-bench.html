@@ -83,9 +83,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <table class="version-table">
       <tr><th>モデル</th><th>演算精度</th><th>TPS（MTP なし）</th><th>TPS（MTP あり）</th><th>PPS（2048）</th></tr>
       <tr><td rowspan="2"><a href="#imx95-e2b">E2B</a></td><td>CPU（Q4_K_M）</td><td class="num">2.88</td><td class="num">2.01</td><td class="num">5.49</td></tr>
-      <tr><td>NPU（Int8）</td><td class="num">3.33</td><td class="num">2.14</td><td class="num">89.31</td></tr>
+      <tr><td>NPU（Int8）</td><td class="num">3.32</td><td class="num">2.43</td><td class="num">88.94</td></tr>
       <tr><td rowspan="2"><a href="#imx95-e4b">E4B</a></td><td>CPU（Q4_K_M）</td><td class="num">1.58</td><td class="num">1.12</td><td class="num">2.84</td></tr>
-      <tr><td>NPU（Int8）</td><td class="num">2.01</td><td class="num">1.44</td><td class="num">33.68</td></tr>
+      <tr><td>NPU（Int8）</td><td class="num">2.01</td><td class="num">1.51</td><td class="num">33.45</td></tr>
     </table>
     </div>
     <p>NPU は CPU と比べて、Decode が 1.16〜1.27 倍、2,048 トークン入力の Prefill が 11.9〜16.3 倍です。i.MX 95 では、テキスト生成は MTP なしの方が高速です。</p>
@@ -95,7 +95,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <h3>測定条件</h3>
     <ul>
       <li><strong>端末</strong>：NXP FRDM i.MX 95（Arm Cortex-A55 6 コア、eIQ Neutron NPU）、Yocto Linux です。ボードのセットアップは <a href="../sdk/neutron.html">NXP i.MX 95 セットアップガイド</a> を参照してください。</li>
-      <li><strong>ランタイム</strong>：ailia LLM 1.6.0 の i.MX 95 向けライブラリです。CPU は llama.cpp、NPU は Neutron バックエンド（NPU と CPU の NEON を併用）で実行しています。測定日は 2026-12-16 です。</li>
+      <li><strong>ランタイム</strong>：ailia LLM 1.6.0 の i.MX 95 向けライブラリです。CPU は llama.cpp、NPU は Neutron バックエンド（NPU と CPU の NEON を併用）で実行しています。測定日は NPU が 2026-12-18、CPU が 2026-12-16 です。</li>
       <li><strong>モデル</strong>：本体は Gemma 4 E2B / E4B IT の Q4_K_M、MTP Assistant は Q4_0、画像・音声プロジェクタは BF16 の GGUF です。CPU と NPU で同じファイルを使用しています。</li>
       <li><strong>MTP</strong>：「MTP あり」は Assistant を開いた値（ドラフト長 3）です。</li>
       <li><strong>測定方法</strong>：ailia LLM のベンチマークツール <code>ailia_llm_bench</code> で、greedy、スレッド数 4、KV コンテキスト 8192 で実行しました。各条件を 1 回ずつ、毎回新しいプロセスで測定し、試行の前に 60 秒待機しています。</li>
@@ -113,14 +113,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <table class="version-table">
       <tr><th>入力</th><th>入力トークン数</th><th>出力トークン数</th><th>経路</th><th>MTP なし</th><th>MTP あり</th><th>MTP の効果</th><th>MTP 受理率</th><th>TTFT（MTP なし）</th><th>TTFT（MTP あり）</th></tr>
       <tr><td rowspan="2">テキスト</td><td class="num" rowspan="2">81</td><td class="num" rowspan="2">1,000</td><td>CPU</td><td class="num">2.88 tokens/s</td><td class="num">2.01 tokens/s</td><td class="num">0.70 倍</td><td class="num">32.2%</td><td class="num">12.89 秒</td><td class="num">13.32 秒</td></tr>
-      <tr><td>NPU</td><td class="num">3.33 tokens/s</td><td class="num">2.14 tokens/s</td><td class="num">0.64 倍</td><td class="num">31.8%</td><td class="num">1.25 秒</td><td class="num">1.25 秒</td></tr>
+      <tr><td>NPU</td><td class="num">3.32 tokens/s</td><td class="num">2.43 tokens/s</td><td class="num">0.73 倍</td><td class="num">31.8%</td><td class="num">1.28 秒</td><td class="num">1.29 秒</td></tr>
       <tr><td rowspan="2">画像（vision-04）</td><td class="num">318</td><td class="num" rowspan="2">100</td><td>CPU</td><td class="num">3.04 tokens/s</td><td class="num">2.22 tokens/s</td><td class="num">0.73 倍</td><td class="num">37.6%</td><td class="num">358.98 秒</td><td class="num">358.89 秒</td></tr>
-      <tr><td class="num">102</td><td>NPU</td><td class="num">3.67 tokens/s</td><td class="num">2.20 tokens/s</td><td class="num">0.60 倍</td><td class="num">24.6%</td><td class="num">3.52 秒</td><td class="num">3.44 秒</td></tr>
+      <tr><td class="num">102</td><td>NPU</td><td class="num">3.66 tokens/s</td><td class="num">2.45 tokens/s</td><td class="num">0.67 倍</td><td class="num">24.6%</td><td class="num">3.63 秒</td><td class="num">3.44 秒</td></tr>
       <tr><td rowspan="2">音声（en_us-0、17.54 秒）</td><td class="num" rowspan="2">471</td><td class="num" rowspan="2">33</td><td>CPU</td><td class="num">3.02 tokens/s</td><td class="num">3.24 tokens/s</td><td class="num">1.07 倍</td><td class="num">80.0%</td><td class="num">186.31 秒</td><td class="num">185.58 秒</td></tr>
-      <tr><td>NPU</td><td class="num">3.28 tokens/s</td><td class="num">3.49 tokens/s</td><td class="num">1.06 倍</td><td class="num">76.7%</td><td class="num">17.52 秒</td><td class="num">9.78 秒</td></tr>
+      <tr><td>NPU</td><td class="num">3.26 tokens/s</td><td class="num">3.79 tokens/s</td><td class="num">1.16 倍</td><td class="num">76.7%</td><td class="num">11.46 秒</td><td class="num">10.15 秒</td></tr>
     </table>
     </div>
-    <p>MTP なしの Decode は、テキストで CPU が 2.88 tokens/s、NPU が 3.33 tokens/s（CPU の 1.16 倍）です。テキストの TTFT は CPU が 12.89 秒、NPU が 1.25 秒です。画像・音声入力の TTFT は、NPU が CPU の 1/101.8（画像）、1/10.6（音声）です（いずれも MTP なし）。MTP の受理率が高い音声入力では、MTP により NPU の Decode が 1.06 倍になりました。受理率が 40% 未満のテキストと画像入力では、MTP なしの方が Decode が速くなっています。</p>
+    <p>MTP なしの Decode は、テキストで CPU が 2.88 tokens/s、NPU が 3.32 tokens/s（CPU の 1.15 倍）です。テキストの TTFT は CPU が 12.89 秒、NPU が 1.28 秒です。画像・音声入力の TTFT は、NPU が CPU の 1/98.9（画像）、1/16.3（音声）です（いずれも MTP なし）。MTP の受理率が高い音声入力では、MTP により NPU の Decode が 1.16 倍になりました。受理率が 40% 未満のテキストと画像入力では、MTP なしの方が Decode が速くなっています。</p>
     <p>画像入力は、CPU（llama.cpp）が mtmd の既定の解像度（318 トークン入力）、NPU が 384×240（102 トークン入力）で処理しており、入力トークン数が異なります。</p>
     <figure class="bench-figure">
       <img src="benchmark/neutron_text_tps_imx95.png" alt="i.MX 95（E2B）の Decode スループット（1,000 トークン生成、CPU / NPU、MTP なし / あり）" loading="lazy">
@@ -147,15 +147,15 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>入力トークン数</th><th>CPU（MTP なし）</th><th>CPU（MTP あり）</th><th>NPU（MTP なし）</th><th>NPU（MTP あり）</th></tr>
-      <tr><td class="num">64</td><td class="num">6.58</td><td class="num">6.15</td><td class="num">57.17</td><td class="num">59.44</td></tr>
-      <tr><td class="num">128</td><td class="num">6.62</td><td class="num">6.28</td><td class="num">79.00</td><td class="num">83.82</td></tr>
-      <tr><td class="num">256</td><td class="num">6.49</td><td class="num">6.29</td><td class="num">90.99</td><td class="num">95.62</td></tr>
-      <tr><td class="num">512</td><td class="num">6.18</td><td class="num">6.07</td><td class="num">97.69</td><td class="num">97.96</td></tr>
-      <tr><td class="num">1,024</td><td class="num">5.89</td><td class="num">5.81</td><td class="num">93.32</td><td class="num">93.03</td></tr>
-      <tr><td class="num">2,048</td><td class="num">5.49</td><td class="num">5.47</td><td class="num">89.31</td><td class="num">88.65</td></tr>
+      <tr><td class="num">64</td><td class="num">6.58</td><td class="num">6.15</td><td class="num">56.02</td><td class="num">57.76</td></tr>
+      <tr><td class="num">128</td><td class="num">6.62</td><td class="num">6.28</td><td class="num">78.35</td><td class="num">81.45</td></tr>
+      <tr><td class="num">256</td><td class="num">6.49</td><td class="num">6.29</td><td class="num">90.72</td><td class="num">94.38</td></tr>
+      <tr><td class="num">512</td><td class="num">6.18</td><td class="num">6.07</td><td class="num">97.65</td><td class="num">96.81</td></tr>
+      <tr><td class="num">1,024</td><td class="num">5.89</td><td class="num">5.81</td><td class="num">93.32</td><td class="num">93.25</td></tr>
+      <tr><td class="num">2,048</td><td class="num">5.49</td><td class="num">5.47</td><td class="num">88.94</td><td class="num">88.67</td></tr>
     </table>
     </div>
-    <p>2,048 トークン入力の Prefill は、MTP なしで NPU が 89.31 tokens/s、CPU が 5.49 tokens/s で、NPU が CPU の 16.26 倍です。</p>
+    <p>2,048 トークン入力の Prefill は、MTP なしで NPU が 88.94 tokens/s、CPU が 5.49 tokens/s で、NPU が CPU の 16.19 倍です。</p>
     <figure class="bench-figure">
       <img src="benchmark/neutron_pps_imx95.png" alt="i.MX 95（E2B）の Prefill スループット（2,048 トークン入力）" loading="lazy">
       <figcaption>i.MX 95（E2B）の Prefill スループット（2,048 トークン入力）</figcaption>
@@ -169,9 +169,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>入力</th><th>CPU（MTP なし）</th><th>CPU（MTP あり）</th><th>NPU（MTP なし）</th><th>NPU（MTP あり）</th></tr>
-      <tr><td>テキスト</td><td class="num">53.7%</td><td class="num">60.9%</td><td class="num">50.4%</td><td class="num">52.7%</td></tr>
-      <tr><td>画像</td><td class="num">54.5%</td><td class="num">60.6%</td><td class="num">48.6%</td><td class="num">51.9%</td></tr>
-      <tr><td>音声</td><td class="num">56.2%</td><td class="num">60.7%</td><td class="num">50.2%</td><td class="num">53.1%</td></tr>
+      <tr><td>テキスト</td><td class="num">53.7%</td><td class="num">60.9%</td><td class="num">50.4%</td><td class="num">52.3%</td></tr>
+      <tr><td>画像</td><td class="num">54.5%</td><td class="num">60.6%</td><td class="num">48.6%</td><td class="num">51.4%</td></tr>
+      <tr><td>音声</td><td class="num">56.2%</td><td class="num">60.7%</td><td class="num">50.0%</td><td class="num">52.3%</td></tr>
     </table>
     </div>
     <p>Decode 中のプロセス CPU 使用率で、6 コアすべてを使い切った状態を 100% とします。Neutron バックエンドは NPU と CPU（NEON）を併用するため、NPU 実行でも CPU を使用します。</p>
@@ -199,14 +199,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <table class="version-table">
       <tr><th>入力</th><th>入力トークン数</th><th>出力トークン数</th><th>経路</th><th>MTP なし</th><th>MTP あり</th><th>MTP の効果</th><th>MTP 受理率</th><th>TTFT（MTP なし）</th><th>TTFT（MTP あり）</th></tr>
       <tr><td rowspan="2">テキスト</td><td class="num" rowspan="2">81</td><td class="num" rowspan="2">1,000</td><td>CPU</td><td class="num">1.58 tokens/s</td><td class="num">1.12 tokens/s</td><td class="num">0.71 倍</td><td class="num">33.9%</td><td class="num">26.61 秒</td><td class="num">27.60 秒</td></tr>
-      <tr><td>NPU</td><td class="num">2.01 tokens/s</td><td class="num">1.44 tokens/s</td><td class="num">0.72 倍</td><td class="num">39.4%</td><td class="num">2.62 秒</td><td class="num">2.66 秒</td></tr>
+      <tr><td>NPU</td><td class="num">2.01 tokens/s</td><td class="num">1.51 tokens/s</td><td class="num">0.76 倍</td><td class="num">39.4%</td><td class="num">2.66 秒</td><td class="num">2.65 秒</td></tr>
       <tr><td rowspan="2">画像（vision-04）</td><td class="num">318</td><td class="num" rowspan="2">100</td><td>CPU</td><td class="num">1.65 tokens/s</td><td class="num">1.12 tokens/s</td><td class="num">0.68 倍</td><td class="num">32.7%</td><td class="num">415.41 秒</td><td class="num">414.80 秒</td></tr>
-      <tr><td class="num">102</td><td>NPU</td><td class="num">2.07 tokens/s</td><td class="num">1.54 tokens/s</td><td class="num">0.74 倍</td><td class="num">36.9%</td><td class="num">7.04 秒</td><td class="num">6.62 秒</td></tr>
+      <tr><td class="num">102</td><td>NPU</td><td class="num">2.05 tokens/s</td><td class="num">1.61 tokens/s</td><td class="num">0.79 倍</td><td class="num">36.9%</td><td class="num">6.93 秒</td><td class="num">5.49 秒</td></tr>
       <tr><td rowspan="2">音声（en_us-0、17.54 秒）</td><td class="num" rowspan="2">471</td><td class="num" rowspan="2">33</td><td>CPU</td><td class="num">1.63 tokens/s</td><td class="num">1.94 tokens/s</td><td class="num">1.19 倍</td><td class="num">88.9%</td><td class="num">269.46 秒</td><td class="num">267.48 秒</td></tr>
-      <tr><td>NPU</td><td class="num">1.81 tokens/s</td><td class="num">2.28 tokens/s</td><td class="num">1.26 倍</td><td class="num">88.9%</td><td class="num">28.63 秒</td><td class="num">28.16 秒</td></tr>
+      <tr><td>NPU</td><td class="num">1.82 tokens/s</td><td class="num">2.48 tokens/s</td><td class="num">1.36 倍</td><td class="num">88.9%</td><td class="num">28.86 秒</td><td class="num">27.34 秒</td></tr>
     </table>
     </div>
-    <p>MTP なしの Decode は、テキストで CPU が 1.58 tokens/s、NPU が 2.01 tokens/s（CPU の 1.27 倍）です。テキストの TTFT は CPU が 26.61 秒、NPU が 2.62 秒です。画像・音声入力の TTFT は、NPU が CPU の 1/59.0（画像）、1/9.4（音声）です（いずれも MTP なし）。MTP の受理率が高い音声入力では、MTP により NPU の Decode が 1.26 倍になりました。受理率が 40% 未満のテキストと画像入力では、MTP なしの方が Decode が速くなっています。</p>
+    <p>MTP なしの Decode は、テキストで CPU が 1.58 tokens/s、NPU が 2.01 tokens/s（CPU の 1.27 倍）です。テキストの TTFT は CPU が 26.61 秒、NPU が 2.66 秒です。画像・音声入力の TTFT は、NPU が CPU の 1/60.0（画像）、1/9.3（音声）です（いずれも MTP なし）。MTP の受理率が高い音声入力では、MTP により NPU の Decode が 1.36 倍になりました。受理率が 40% 未満のテキストと画像入力では、MTP なしの方が Decode が速くなっています。</p>
     <p>画像入力は、CPU（llama.cpp）が mtmd の既定の解像度（318 トークン入力）、NPU が 384×240（102 トークン入力）で処理しており、入力トークン数が異なります。</p>
     <figure class="bench-figure">
       <img src="benchmark/neutron_text_tps_e4b_imx95.png" alt="i.MX 95（E4B）の Decode スループット（1,000 トークン生成、CPU / NPU、MTP なし / あり）" loading="lazy">
@@ -233,15 +233,15 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>入力トークン数</th><th>CPU（MTP なし）</th><th>CPU（MTP あり）</th><th>NPU（MTP なし）</th><th>NPU（MTP あり）</th></tr>
-      <tr><td class="num">64</td><td class="num">3.10</td><td class="num">2.90</td><td class="num">30.41</td><td class="num">30.84</td></tr>
-      <tr><td class="num">128</td><td class="num">3.12</td><td class="num">2.97</td><td class="num">35.85</td><td class="num">35.91</td></tr>
-      <tr><td class="num">256</td><td class="num">3.09</td><td class="num">3.00</td><td class="num">36.22</td><td class="num">37.17</td></tr>
-      <tr><td class="num">512</td><td class="num">3.02</td><td class="num">2.96</td><td class="num">36.53</td><td class="num">36.93</td></tr>
-      <tr><td class="num">1,024</td><td class="num">2.94</td><td class="num">2.89</td><td class="num">35.13</td><td class="num">35.23</td></tr>
-      <tr><td class="num">2,048</td><td class="num">2.84</td><td class="num">2.80</td><td class="num">33.68</td><td class="num">33.65</td></tr>
+      <tr><td class="num">64</td><td class="num">3.10</td><td class="num">2.90</td><td class="num">29.88</td><td class="num">30.54</td></tr>
+      <tr><td class="num">128</td><td class="num">3.12</td><td class="num">2.97</td><td class="num">34.61</td><td class="num">35.69</td></tr>
+      <tr><td class="num">256</td><td class="num">3.09</td><td class="num">3.00</td><td class="num">36.15</td><td class="num">37.21</td></tr>
+      <tr><td class="num">512</td><td class="num">3.02</td><td class="num">2.96</td><td class="num">37.12</td><td class="num">37.31</td></tr>
+      <tr><td class="num">1,024</td><td class="num">2.94</td><td class="num">2.89</td><td class="num">35.05</td><td class="num">35.03</td></tr>
+      <tr><td class="num">2,048</td><td class="num">2.84</td><td class="num">2.80</td><td class="num">33.45</td><td class="num">33.44</td></tr>
     </table>
     </div>
-    <p>2,048 トークン入力の Prefill は、MTP なしで NPU が 33.68 tokens/s、CPU が 2.84 tokens/s で、NPU が CPU の 11.87 倍です。</p>
+    <p>2,048 トークン入力の Prefill は、MTP なしで NPU が 33.45 tokens/s、CPU が 2.84 tokens/s で、NPU が CPU の 11.79 倍です。</p>
     <figure class="bench-figure">
       <img src="benchmark/neutron_pps_e4b_imx95.png" alt="i.MX 95（E4B）の Prefill スループット（2,048 トークン入力）" loading="lazy">
       <figcaption>i.MX 95（E4B）の Prefill スループット（2,048 トークン入力）</figcaption>
@@ -255,9 +255,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>入力</th><th>CPU（MTP なし）</th><th>CPU（MTP あり）</th><th>NPU（MTP なし）</th><th>NPU（MTP あり）</th></tr>
-      <tr><td>テキスト</td><td class="num">56.4%</td><td class="num">62.1%</td><td class="num">55.5%</td><td class="num">56.6%</td></tr>
-      <tr><td>画像</td><td class="num">57.2%</td><td class="num">61.8%</td><td class="num">53.2%</td><td class="num">56.6%</td></tr>
-      <tr><td>音声</td><td class="num">58.5%</td><td class="num">61.7%</td><td class="num">51.1%</td><td class="num">55.8%</td></tr>
+      <tr><td>テキスト</td><td class="num">56.4%</td><td class="num">62.1%</td><td class="num">55.3%</td><td class="num">55.7%</td></tr>
+      <tr><td>画像</td><td class="num">57.2%</td><td class="num">61.8%</td><td class="num">52.9%</td><td class="num">56.2%</td></tr>
+      <tr><td>音声</td><td class="num">58.5%</td><td class="num">61.7%</td><td class="num">51.2%</td><td class="num">55.5%</td></tr>
     </table>
     </div>
     <p>Decode 中のプロセス CPU 使用率で、6 コアすべてを使い切った状態を 100% とします。Neutron バックエンドは NPU と CPU（NEON）を併用するため、NPU 実行でも CPU を使用します。</p>
