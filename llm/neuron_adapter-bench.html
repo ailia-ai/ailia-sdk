@@ -11,7 +11,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ailia LLM NPU（Neuron Adapter）ベンチマーク</title>
-  <meta name="description" content="ailia LLM 1.6.0 の Neuron Adapter バックエンドで、MediaTek MT6991 の NPU における Gemma 4 E2B / E4B を、CPU（llama.cpp）と比較して測定した結果です。">
+  <meta name="description" content="ailia LLM 1.6.0 の Neuron Adapter バックエンドで、MediaTek MT6991 と Genio 520（MT8371）の NPU における Gemma 4 E2B / E4B を、CPU（llama.cpp）と比較して測定した結果です。">
   <link rel="canonical" href="https://docs.ailia.ai/llm/neuron_adapter-bench.html">
   <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/llm/neuron_adapter-bench.html">
   <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/llm/neuron_adapter-bench.html">
@@ -22,11 +22,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta property="og:site_name" content="ailia Documentation">
   <meta property="og:url" content="https://docs.ailia.ai/llm/neuron_adapter-bench.html">
   <meta property="og:title" content="ailia LLM NPU（Neuron Adapter）ベンチマーク">
-  <meta property="og:description" content="ailia LLM 1.6.0 の Neuron Adapter バックエンドで、MediaTek MT6991 の NPU における Gemma 4 E2B / E4B を、CPU（llama.cpp）と比較して測定した結果です。">
+  <meta property="og:description" content="ailia LLM 1.6.0 の Neuron Adapter バックエンドで、MediaTek MT6991 と Genio 520（MT8371）の NPU における Gemma 4 E2B / E4B を、CPU（llama.cpp）と比較して測定した結果です。">
   <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="ailia LLM NPU（Neuron Adapter）ベンチマーク">
-  <meta name="twitter:description" content="ailia LLM 1.6.0 の Neuron Adapter バックエンドで、MediaTek MT6991 の NPU における Gemma 4 E2B / E4B を、CPU（llama.cpp）と比較して測定した結果です。">
+  <meta name="twitter:description" content="ailia LLM 1.6.0 の Neuron Adapter バックエンドで、MediaTek MT6991 と Genio 520（MT8371）の NPU における Gemma 4 E2B / E4B を、CPU（llama.cpp）と比較して測定した結果です。">
   <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
   <link rel="icon" type="image/png" href="../favicon.png">
   <link rel="stylesheet" href="../css/common.css">
@@ -66,7 +66,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
   <section class="hero">
     <h1>ailia LLM NPU（Neuron Adapter）ベンチマーク</h1>
-    <p>ailia LLM 1.6.0 の Neuron Adapter バックエンドで、MediaTek MT6991 の NPU における Gemma 4 E2B / E4B を、CPU（llama.cpp）と比較して測定した結果です。</p>
+    <p>ailia LLM 1.6.0 の Neuron Adapter バックエンドで、MediaTek MT6991 と Genio 520（MT8371）の NPU における Gemma 4 E2B / E4B を、CPU（llama.cpp）と比較して測定した結果です。</p>
   </section>
 
   <div class="guide-content">
@@ -75,6 +75,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <ul>
       <li><a href="#summary">プラットフォーム比較</a></li>
       <li><a href="#mt6991">MT6991</a>：<a href="#mt6991-e2b">E2B</a> / <a href="#mt6991-e4b">E4B</a></li>
+      <li><a href="#mt8371">Genio 520（MT8371）</a>：<a href="#mt8371-e2b">E2B</a> / <a href="#mt8371-e4b">E4B</a></li>
     </ul>
 
     <h2 id="summary">プラットフォーム比較</h2>
@@ -87,6 +88,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU（Int16）</td><td class="num">16.59</td><td class="num">545.33</td></tr>
       <tr><td rowspan="2">E4B</td><td>CPU（Q4_0）</td><td class="num">10.57</td><td class="num">15.02</td></tr>
       <tr><td>NPU（Int16）</td><td class="num">10.92</td><td class="num">224.74</td></tr>
+      <tr><td rowspan="4">Genio 520（MT8371）<br>Linux</td><td rowspan="2">E2B</td><td>CPU（Q4_0）</td><td class="num">8.84</td><td class="num">28.81</td></tr>
+      <tr><td>NPU（Int16）</td><td class="num">11.73</td><td class="num">400.50</td></tr>
+      <tr><td rowspan="2">E4B</td><td>CPU（Q4_0）</td><td class="num">5.51</td><td class="num">16.06</td></tr>
+      <tr><td>NPU（Int16）</td><td class="num">6.16</td><td class="num">129.69</td></tr>
     </table>
     </div>
 
@@ -284,6 +289,194 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <figcaption>MT6991（E4B）の画像（左）/ 音声入力（右）の TTFT 中のプロセス CPU 使用率</figcaption>
     </figure>
 
+    <h2 id="mt8371">Genio 520 / MT8371（Linux）</h2>
+
+    <h3>測定条件</h3>
+    <ul>
+      <li><strong>端末</strong>：VISVIA SOM-5200（MediaTek Genio 520 / MT8371、8 コア）、Debian 13 arm64 です。</li>
+      <li><strong>ランタイム</strong>：ailia LLM 1.6.0 です。NPU は BSP の Neuron Adapter 8.2.16、CPU は llama.cpp で実行しています。測定日は NPU が 2026-12-18、CPU が 2026-12-18〜19（E2B）と 2026-12-19（E4B）です。</li>
+      <li><strong>モデル</strong>：NPU は Genio 520 向けの Int16 パッケージで、Neuron Adapter SDK 8.0.10 でコンパイルしています。構成は MT6991 と同じです。CPU は本体が QAT Q4_0、MTP Assistant が Q4_0、画像・音声プロジェクタが BF16 の GGUF です。</li>
+      <li><strong>MTP・測定方法・Decode・Prefill・画像・音声入力・CPU 使用率</strong>：<a href="#mt6991">MT6991</a> と同じ条件です（greedy、スレッド数 4、KV コンテキスト 8192、MTP なし → あり → あり → なしの順に毎回新しいプロセスで実行、2 回の中央値）。試行間の待機は 22 秒以上です。</li>
+      <li><strong>温度状態</strong>：各試行の前に CPU のアイドル率が 97% 以上であることを確認しています。全温度センサーの最高値は、試行の開始時に 41.0〜49.3 ℃、終了時に 43.6〜54.4 ℃ でした。</li>
+    </ul>
+
+    <h3>Genio 520（MT8371）</h3>
+
+    <h4 id="mt8371-e2b">E2B / Int16</h4>
+
+    <h5>Decode スループットと TTFT</h5>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>入力</th><th>入力トークン数</th><th>出力トークン数</th><th>経路</th><th>MTP なし</th><th>MTP あり</th><th>MTP の効果</th><th>TTFT（MTP なし）</th><th>TTFT（MTP あり）</th></tr>
+      <tr><td rowspan="2">テキスト</td><td class="num" rowspan="2">81</td><td class="num" rowspan="2">1,000</td><td>CPU</td><td class="num">8.29 tokens/s</td><td class="num">8.84 tokens/s</td><td class="num">1.07 倍</td><td class="num">2.96 秒</td><td class="num">2.39 秒</td></tr>
+      <tr><td>NPU</td><td class="num">7.12 tokens/s</td><td class="num">11.73 tokens/s</td><td class="num">1.65 倍</td><td class="num">0.83 秒</td><td class="num">0.85 秒</td></tr>
+      <tr><td rowspan="2">画像（vision-04）</td><td class="num" rowspan="2">318</td><td class="num" rowspan="2">100</td><td>CPU</td><td class="num">8.66 tokens/s</td><td class="num">10.38 tokens/s</td><td class="num">1.20 倍</td><td class="num">140.35 秒</td><td class="num">139.84 秒</td></tr>
+      <tr><td>NPU</td><td class="num">7.07 tokens/s</td><td class="num">12.70 tokens/s</td><td class="num">1.80 倍</td><td class="num">5.17 秒</td><td class="num">5.23 秒</td></tr>
+      <tr><td rowspan="2">音声（en_us-0、17.54 秒）</td><td class="num" rowspan="2">471</td><td class="num" rowspan="2">32</td><td>CPU</td><td class="num">8.66 tokens/s</td><td class="num">17.47 tokens/s</td><td class="num">2.02 倍</td><td class="num">60.12 秒</td><td class="num">60.21 秒</td></tr>
+      <tr><td>NPU</td><td class="num">6.98 tokens/s</td><td class="num">18.88 tokens/s</td><td class="num">2.70 倍</td><td class="num">4.69 秒</td><td class="num">4.83 秒</td></tr>
+      <tr><td rowspan="2">テキスト（1,000 トークン入力後）</td><td class="num" rowspan="2">1,000</td><td class="num" rowspan="2">100</td><td>CPU</td><td class="num">7.37 tokens/s</td><td class="num">8.33 tokens/s</td><td class="num">1.13 倍</td><td class="num">31.39 秒</td><td class="num">32.71 秒</td></tr>
+      <tr><td>NPU</td><td class="num">7.08 tokens/s</td><td class="num">10.63 tokens/s</td><td class="num">1.50 倍</td><td class="num">2.69 秒</td><td class="num">2.72 秒</td></tr>
+    </table>
+    </div>
+    <p>MTP ありの Decode は、テキストで CPU が 8.84 tokens/s、NPU が 11.73 tokens/s です。テキストの TTFT は CPU が 2.39 秒、NPU が 0.85 秒です。画像・音声入力の TTFT は、NPU（MTP あり）が CPU（MTP なし）の 1/26.8（画像）、1/12.4（音声）です。NPU の Decode は MTP により、テキストで 1.65 倍、画像入力で 1.80 倍、音声入力で 2.70 倍になりました。1,000 トークン入力後の 100 トークン生成では 1.50 倍です。</p>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_text_tps_mt8371.png" alt="Genio 520（E2B）の Decode スループット（1,000 トークン生成、CPU / NPU、MTP なし / あり）" loading="lazy">
+      <figcaption>Genio 520（E2B）の Decode スループット（1,000 トークン生成、CPU / NPU、MTP なし / あり）</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_text_tps_by_output_mt8371.png" alt="Genio 520（E2B）の Decode のトークンごとのスループット（1,000 トークン生成、CPU / NPU、MTP なし / あり）" loading="lazy">
+      <figcaption>Genio 520（E2B）の Decode のトークンごとのスループット（1,000 トークン生成、CPU / NPU、MTP なし / あり）</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_text_ttft_mt8371.png" alt="Genio 520（E2B）のテキスト入力の TTFT（81 トークン入力）" loading="lazy">
+      <figcaption>Genio 520（E2B）のテキスト入力の TTFT（81 トークン入力）</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_media_ttft_mt8371.png" alt="Genio 520（E2B）の VLM（左）/ 音声入力（右）の TTFT 内訳（プロンプト設定と最初の Generate）" loading="lazy">
+      <figcaption>Genio 520（E2B）の VLM（左）/ 音声入力（右）の TTFT 内訳（プロンプト設定と最初の Generate）</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_media_tps_mt8371.png" alt="Genio 520（E2B）の VLM（左）/ 音声入力（右）の Decode スループット" loading="lazy">
+      <figcaption>Genio 520（E2B）の VLM（左）/ 音声入力（右）の Decode スループット</figcaption>
+    </figure>
+
+    <h5>Prefill スループット</h5>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>入力トークン数</th><th>CPU（MTP なし）</th><th>CPU（MTP あり）</th><th>NPU（MTP なし）</th><th>NPU（MTP あり）</th></tr>
+      <tr><td class="num">64</td><td class="num">37.82</td><td class="num">33.48</td><td class="num">89.88</td><td class="num">89.23</td></tr>
+      <tr><td class="num">128</td><td class="num">37.98</td><td class="num">34.15</td><td class="num">179.55</td><td class="num">178.45</td></tr>
+      <tr><td class="num">256</td><td class="num">37.03</td><td class="num">33.99</td><td class="num">356.38</td><td class="num">353.84</td></tr>
+      <tr><td class="num">512</td><td class="num">34.17</td><td class="num">31.79</td><td class="num">383.11</td><td class="num">380.71</td></tr>
+      <tr><td class="num">1,024</td><td class="num">32.24</td><td class="num">31.09</td><td class="num">397.15</td><td class="num">394.63</td></tr>
+      <tr><td class="num">2,048</td><td class="num">29.46</td><td class="num">28.81</td><td class="num">403.04</td><td class="num">400.50</td></tr>
+    </table>
+    </div>
+    <p>2,048 トークン入力の Prefill は、MTP ありで NPU が CPU の 13.90 倍です。CPU は入力が長くなるほど PPS が下がる傾向があります。NPU は 256 トークン単位（AR-256）で Prefill するため、256 トークン以下の処理時間がほぼ同じで、256 トークン以上では PPS がほぼ一定になります。</p>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_pps_mt8371.png" alt="Genio 520（E2B）の Prefill スループット（2,048 トークン入力）" loading="lazy">
+      <figcaption>Genio 520（E2B）の Prefill スループット（2,048 トークン入力）</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_pps_by_input_mt8371.png" alt="Genio 520（E2B）の入力トークン数別の Prefill スループット" loading="lazy">
+      <figcaption>Genio 520（E2B）の入力トークン数別の Prefill スループット</figcaption>
+    </figure>
+
+    <h5>CPU 使用率</h5>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>入力</th><th>CPU（MTP なし）</th><th>CPU（MTP あり）</th><th>NPU（MTP なし）</th><th>NPU（MTP あり）</th></tr>
+      <tr><td>テキスト</td><td class="num">49.5%</td><td class="num">49.3%</td><td class="num">0.5%</td><td class="num">0.7%</td></tr>
+      <tr><td>画像</td><td class="num">49.4%</td><td class="num">49.2%</td><td class="num">0.5%</td><td class="num">0.9%</td></tr>
+      <tr><td>音声</td><td class="num">49.4%</td><td class="num">49.0%</td><td class="num">0.6%</td><td class="num">1.5%</td></tr>
+      <tr><td>Prefill（平均）</td><td class="num">49.8%</td><td class="num">49.7%</td><td class="num">0.5%</td><td class="num">0.6%</td></tr>
+    </table>
+    </div>
+    <p>Decode 中のプロセス CPU 使用率は、CPU 実行で 49.0〜49.5%、NPU 実行で 0.5〜1.5% です。Prefill（平均）は 64〜2,048 トークン入力の 6 点の平均です。</p>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_cpu_mt8371.png" alt="Genio 520（E2B）のテキスト生成の Decode 中のプロセス CPU 使用率" loading="lazy">
+      <figcaption>Genio 520（E2B）のテキスト生成の Decode 中のプロセス CPU 使用率</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_media_decode_cpu_mt8371.png" alt="Genio 520（E2B）の画像（左）/ 音声入力（右）の Decode 中のプロセス CPU 使用率" loading="lazy">
+      <figcaption>Genio 520（E2B）の画像（左）/ 音声入力（右）の Decode 中のプロセス CPU 使用率</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_pps_cpu_mt8371.png" alt="Genio 520（E2B）の Prefill 中の平均プロセス CPU 使用率（64〜2,048 トークン入力の平均）" loading="lazy">
+      <figcaption>Genio 520（E2B）の Prefill 中の平均プロセス CPU 使用率（64〜2,048 トークン入力の平均）</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_media_cpu_mt8371.png" alt="Genio 520（E2B）の画像（左）/ 音声入力（右）の TTFT 中のプロセス CPU 使用率" loading="lazy">
+      <figcaption>Genio 520（E2B）の画像（左）/ 音声入力（右）の TTFT 中のプロセス CPU 使用率</figcaption>
+    </figure>
+
+    <h4 id="mt8371-e4b">E4B / Int16</h4>
+
+    <h5>Decode スループットと TTFT</h5>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>入力</th><th>入力トークン数</th><th>出力トークン数</th><th>経路</th><th>MTP なし</th><th>MTP あり</th><th>MTP の効果</th><th>TTFT（MTP なし）</th><th>TTFT（MTP あり）</th></tr>
+      <tr><td rowspan="2">テキスト</td><td class="num" rowspan="2">81</td><td class="num" rowspan="2">1,000</td><td>CPU</td><td class="num">4.34 tokens/s</td><td class="num">5.51 tokens/s</td><td class="num">1.27 倍</td><td class="num">4.81 秒</td><td class="num">4.73 秒</td></tr>
+      <tr><td>NPU</td><td class="num">3.40 tokens/s</td><td class="num">6.16 tokens/s</td><td class="num">1.81 倍</td><td class="num">2.46 秒</td><td class="num">2.46 秒</td></tr>
+      <tr><td rowspan="2">画像（vision-04）</td><td class="num" rowspan="2">318</td><td class="num" rowspan="2">100</td><td>CPU</td><td class="num">4.84 tokens/s</td><td class="num">5.58 tokens/s</td><td class="num">1.15 倍</td><td class="num">148.70 秒</td><td class="num">148.60 秒</td></tr>
+      <tr><td>NPU</td><td class="num">3.39 tokens/s</td><td class="num">6.57 tokens/s</td><td class="num">1.94 倍</td><td class="num">9.47 秒</td><td class="num">9.40 秒</td></tr>
+      <tr><td rowspan="2">音声（en_us-0、17.54 秒）</td><td class="num" rowspan="2">471</td><td class="num" rowspan="2">32</td><td>CPU</td><td class="num">4.81 tokens/s</td><td class="num">10.25 tokens/s</td><td class="num">2.13 倍</td><td class="num">73.54 秒</td><td class="num">73.64 秒</td></tr>
+      <tr><td>NPU</td><td class="num">3.34 tokens/s</td><td class="num">10.55 tokens/s</td><td class="num">3.16 倍</td><td class="num">7.87 秒</td><td class="num">7.74 秒</td></tr>
+      <tr><td rowspan="2">テキスト（1,000 トークン入力後）</td><td class="num" rowspan="2">1,000</td><td class="num" rowspan="2">100</td><td>CPU</td><td class="num">4.10 tokens/s</td><td class="num">5.22 tokens/s</td><td class="num">1.27 倍</td><td class="num">58.46 秒</td><td class="num">61.70 秒</td></tr>
+      <tr><td>NPU</td><td class="num">3.40 tokens/s</td><td class="num">6.33 tokens/s</td><td class="num">1.86 倍</td><td class="num">8.25 秒</td><td class="num">8.25 秒</td></tr>
+    </table>
+    </div>
+    <p>MTP ありの Decode は、テキストで CPU が 5.51 tokens/s、NPU が 6.16 tokens/s です。テキストの TTFT は CPU が 4.73 秒、NPU が 2.46 秒です。画像・音声入力の TTFT は、NPU（MTP あり）が CPU（MTP なし）の 1/15.8（画像）、1/9.5（音声）です。NPU の Decode は MTP により、テキストで 1.81 倍、画像入力で 1.94 倍、音声入力で 3.16 倍になりました。1,000 トークン入力後の 100 トークン生成では 1.86 倍です。</p>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_text_tps_e4b_mt8371.png" alt="Genio 520（E4B）の Decode スループット（1,000 トークン生成、CPU / NPU、MTP なし / あり）" loading="lazy">
+      <figcaption>Genio 520（E4B）の Decode スループット（1,000 トークン生成、CPU / NPU、MTP なし / あり）</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_text_tps_by_output_e4b_mt8371.png" alt="Genio 520（E4B）の Decode のトークンごとのスループット（1,000 トークン生成、CPU / NPU、MTP なし / あり）" loading="lazy">
+      <figcaption>Genio 520（E4B）の Decode のトークンごとのスループット（1,000 トークン生成、CPU / NPU、MTP なし / あり）</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_text_ttft_e4b_mt8371.png" alt="Genio 520（E4B）のテキスト入力の TTFT（81 トークン入力）" loading="lazy">
+      <figcaption>Genio 520（E4B）のテキスト入力の TTFT（81 トークン入力）</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_media_ttft_e4b_mt8371.png" alt="Genio 520（E4B）の VLM（左）/ 音声入力（右）の TTFT 内訳（プロンプト設定と最初の Generate）" loading="lazy">
+      <figcaption>Genio 520（E4B）の VLM（左）/ 音声入力（右）の TTFT 内訳（プロンプト設定と最初の Generate）</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_media_tps_e4b_mt8371.png" alt="Genio 520（E4B）の VLM（左）/ 音声入力（右）の Decode スループット" loading="lazy">
+      <figcaption>Genio 520（E4B）の VLM（左）/ 音声入力（右）の Decode スループット</figcaption>
+    </figure>
+
+    <h5>Prefill スループット</h5>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>入力トークン数</th><th>CPU（MTP なし）</th><th>CPU（MTP あり）</th><th>NPU（MTP なし）</th><th>NPU（MTP あり）</th></tr>
+      <tr><td class="num">64</td><td class="num">18.93</td><td class="num">16.72</td><td class="num">30.67</td><td class="num">30.68</td></tr>
+      <tr><td class="num">128</td><td class="num">18.87</td><td class="num">17.32</td><td class="num">61.44</td><td class="num">61.43</td></tr>
+      <tr><td class="num">256</td><td class="num">18.60</td><td class="num">17.34</td><td class="num">122.47</td><td class="num">122.47</td></tr>
+      <tr><td class="num">512</td><td class="num">17.58</td><td class="num">17.06</td><td class="num">126.66</td><td class="num">126.67</td></tr>
+      <tr><td class="num">1,024</td><td class="num">17.08</td><td class="num">16.43</td><td class="num">128.74</td><td class="num">128.77</td></tr>
+      <tr><td class="num">2,048</td><td class="num">16.27</td><td class="num">16.06</td><td class="num">129.67</td><td class="num">129.69</td></tr>
+    </table>
+    </div>
+    <p>2,048 トークン入力の Prefill は、MTP ありで NPU が CPU の 8.08 倍です。CPU は入力が長くなるほど PPS が下がる傾向があります。NPU は 256 トークン単位（AR-256）で Prefill するため、256 トークン以下の処理時間がほぼ同じで、256 トークン以上では PPS がほぼ一定になります。</p>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_pps_e4b_mt8371.png" alt="Genio 520（E4B）の Prefill スループット（2,048 トークン入力）" loading="lazy">
+      <figcaption>Genio 520（E4B）の Prefill スループット（2,048 トークン入力）</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_pps_by_input_e4b_mt8371.png" alt="Genio 520（E4B）の入力トークン数別の Prefill スループット" loading="lazy">
+      <figcaption>Genio 520（E4B）の入力トークン数別の Prefill スループット</figcaption>
+    </figure>
+
+    <h5>CPU 使用率</h5>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>入力</th><th>CPU（MTP なし）</th><th>CPU（MTP あり）</th><th>NPU（MTP なし）</th><th>NPU（MTP あり）</th></tr>
+      <tr><td>テキスト</td><td class="num">49.5%</td><td class="num">49.5%</td><td class="num">0.5%</td><td class="num">0.7%</td></tr>
+      <tr><td>画像</td><td class="num">49.6%</td><td class="num">47.9%</td><td class="num">0.5%</td><td class="num">0.8%</td></tr>
+      <tr><td>音声</td><td class="num">49.6%</td><td class="num">49.3%</td><td class="num">0.7%</td><td class="num">1.7%</td></tr>
+      <tr><td>Prefill（平均）</td><td class="num">49.8%</td><td class="num">49.7%</td><td class="num">0.2%</td><td class="num">0.2%</td></tr>
+    </table>
+    </div>
+    <p>Decode 中のプロセス CPU 使用率は、CPU 実行で 47.9〜49.6%、NPU 実行で 0.5〜1.7% です。Prefill（平均）は 64〜2,048 トークン入力の 6 点の平均です。</p>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_cpu_e4b_mt8371.png" alt="Genio 520（E4B）のテキスト生成の Decode 中のプロセス CPU 使用率" loading="lazy">
+      <figcaption>Genio 520（E4B）のテキスト生成の Decode 中のプロセス CPU 使用率</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_media_decode_cpu_e4b_mt8371.png" alt="Genio 520（E4B）の画像（左）/ 音声入力（右）の Decode 中のプロセス CPU 使用率" loading="lazy">
+      <figcaption>Genio 520（E4B）の画像（左）/ 音声入力（右）の Decode 中のプロセス CPU 使用率</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_pps_cpu_e4b_mt8371.png" alt="Genio 520（E4B）の Prefill 中の平均プロセス CPU 使用率（64〜2,048 トークン入力の平均）" loading="lazy">
+      <figcaption>Genio 520（E4B）の Prefill 中の平均プロセス CPU 使用率（64〜2,048 トークン入力の平均）</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="benchmark/neuron_media_cpu_e4b_mt8371.png" alt="Genio 520（E4B）の画像（左）/ 音声入力（右）の TTFT 中のプロセス CPU 使用率" loading="lazy">
+      <figcaption>Genio 520（E4B）の画像（左）/ 音声入力（右）の TTFT 中のプロセス CPU 使用率</figcaption>
+    </figure>
   </div>
 
   <footer>

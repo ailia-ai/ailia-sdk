@@ -11,7 +11,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ailia Speech NPU (Neuron Adapter) Benchmark</title>
-  <meta name="description" content="Measured results for Whisper on the NPU of the MediaTek MT6991 using the Neuron Adapter backend of ailia Speech.">
+  <meta name="description" content="Measured results for Whisper on the NPU of the MediaTek MT6991 and Genio 520 (MT8371) using the Neuron Adapter backend of ailia Speech.">
   <link rel="canonical" href="https://docs.ailia.ai/en/speech/neuron_adapter-bench.html">
   <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/speech/neuron_adapter-bench.html">
   <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/speech/neuron_adapter-bench.html">
@@ -22,11 +22,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta property="og:site_name" content="ailia Documentation">
   <meta property="og:url" content="https://docs.ailia.ai/en/speech/neuron_adapter-bench.html">
   <meta property="og:title" content="ailia Speech NPU (Neuron Adapter) Benchmark">
-  <meta property="og:description" content="Measured results for Whisper on the NPU of the MediaTek MT6991 using the Neuron Adapter backend of ailia Speech.">
+  <meta property="og:description" content="Measured results for Whisper on the NPU of the MediaTek MT6991 and Genio 520 (MT8371) using the Neuron Adapter backend of ailia Speech.">
   <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="ailia Speech NPU (Neuron Adapter) Benchmark">
-  <meta name="twitter:description" content="Measured results for Whisper on the NPU of the MediaTek MT6991 using the Neuron Adapter backend of ailia Speech.">
+  <meta name="twitter:description" content="Measured results for Whisper on the NPU of the MediaTek MT6991 and Genio 520 (MT8371) using the Neuron Adapter backend of ailia Speech.">
   <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
   <link rel="icon" type="image/png" href="../../favicon.png">
   <link rel="stylesheet" href="../../css/common.css">
@@ -74,6 +74,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>For how to use the Neuron Adapter backend, see the <a href="neuron_adapter.html">ailia Speech NPU (Neuron Adapter) Guide</a>.</p>
     <ul>
       <li><a href="#android">Android (MediaTek MT6991)</a></li>
+      <li><a href="#linux">Linux (MediaTek Genio 520 / MT8371)</a></li>
     </ul>
 
     <h2 id="android">Android</h2>
@@ -136,6 +137,59 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <figure class="bench-figure">
       <img src="../../speech/benchmark/cpu_utilization_mt6991.png" alt="CPU usage during transcription of six Whisper models on MT6991 (CPU / NPU)" loading="lazy">
       <figcaption>Host process CPU usage during transcription on MT6991 (relative to all 8 cores)</figcaption>
+    </figure>
+
+    <h2 id="linux">Linux</h2>
+
+    <h3>Test Conditions</h3>
+    <p>Results for six Whisper models measured on a VISVIA SOM-5200 (MediaTek Genio 520 / MT8371, Debian 13 arm64, 8 cores). The CPU was measured on 2026-12-18 and the NPU on 2026-12-19. NPU values run the INT16 Neuron packages (<code>.neuron</code>) for Genio 520 from ailia Speech 1.7.0 with the BSP's Neuron Adapter 8.2.16, and CPU values run the original ONNX models on the same device through the ailia SDK CPU path.</p>
+    <ul>
+      <li>The audio (about 39.7 seconds of Japanese speech), decoding settings and aggregation are the same as for <a href="#android">MT6991</a>.</li>
+      <li>The NPU models are compiled with Neuron Adapter SDK 8.0.10.</li>
+    </ul>
+
+    <h3>Transcription Speed</h3>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Device</th><th>Model</th><th>Path</th><th>Processing time (mean)</th><th>Realtime factor</th><th>NPU speedup</th></tr>
+      <tr><td rowspan="2">Genio 520 (MT8371)</td><td rowspan="2">Tiny</td><td>CPU (ONNX)</td><td class="num">15.567 s</td><td class="num">2.55x</td><td rowspan="2" class="num">8.92x faster</td></tr>
+      <tr><td>NPU (Neuron Adapter)</td><td class="num">1.746 s</td><td class="num">22.76x</td></tr>
+      <tr><td rowspan="2">Genio 520 (MT8371)</td><td rowspan="2">Base</td><td>CPU (ONNX)</td><td class="num">24.733 s</td><td class="num">1.61x</td><td rowspan="2" class="num">7.67x faster</td></tr>
+      <tr><td>NPU (Neuron Adapter)</td><td class="num">3.224 s</td><td class="num">12.33x</td></tr>
+      <tr><td rowspan="2">Genio 520 (MT8371)</td><td rowspan="2">Small</td><td>CPU (ONNX)</td><td class="num">66.798 s</td><td class="num">0.59x</td><td rowspan="2" class="num">8.71x faster</td></tr>
+      <tr><td>NPU (Neuron Adapter)</td><td class="num">7.673 s</td><td class="num">5.18x</td></tr>
+      <tr><td rowspan="2">Genio 520 (MT8371)</td><td rowspan="2">Medium</td><td>CPU (ONNX)</td><td class="num">199.451 s</td><td class="num">0.20x</td><td rowspan="2" class="num">10.61x faster</td></tr>
+      <tr><td>NPU (Neuron Adapter)</td><td class="num">18.790 s</td><td class="num">2.12x</td></tr>
+      <tr><td rowspan="2">Genio 520 (MT8371)</td><td rowspan="2">Large V3 Turbo</td><td>CPU (ONNX)</td><td class="num">130.202 s</td><td class="num">0.31x</td><td rowspan="2" class="num">10.46x faster</td></tr>
+      <tr><td>NPU (Neuron Adapter)</td><td class="num">12.451 s</td><td class="num">3.19x</td></tr>
+      <tr><td rowspan="2">Genio 520 (MT8371)</td><td rowspan="2">Large V3</td><td>CPU (ONNX)</td><td class="num">377.909 s</td><td class="num">0.11x</td><td rowspan="2" class="num">12.30x faster</td></tr>
+      <tr><td>NPU (Neuron Adapter)</td><td class="num">30.724 s</td><td class="num">1.29x</td></tr>
+    </table>
+    </div>
+    <p>The NPU is 7.7–12.3x faster than the CPU. With Large V3 Turbo on the NPU, the 39.7-second recording is transcribed in about 12.5 seconds (3.19x realtime). Large V3 takes about 30.7 seconds on the NPU (1.29x realtime), about 12.3x faster than the CPU's 377.9 seconds.</p>
+
+    <figure class="bench-figure">
+      <img src="../../speech/benchmark/transcription_speed_mt8371.png" alt="Transcription speed of six Whisper models on Genio 520 (MT8371) (CPU / NPU)" loading="lazy">
+      <figcaption>Transcription speed on Genio 520 (MT8371) (realtime factor)</figcaption>
+    </figure>
+
+    <h3>CPU Usage</h3>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Device</th><th>Model</th><th>CPU (ONNX)</th><th>NPU (Neuron Adapter)</th></tr>
+      <tr><td>Genio 520 (MT8371)</td><td>Tiny</td><td class="num">51.52%</td><td class="num">7.80%</td></tr>
+      <tr><td>Genio 520 (MT8371)</td><td>Base</td><td class="num">57.79%</td><td class="num">7.13%</td></tr>
+      <tr><td>Genio 520 (MT8371)</td><td>Small</td><td class="num">65.93%</td><td class="num">6.37%</td></tr>
+      <tr><td>Genio 520 (MT8371)</td><td>Medium</td><td class="num">69.63%</td><td class="num">5.34%</td></tr>
+      <tr><td>Genio 520 (MT8371)</td><td>Large V3 Turbo</td><td class="num">81.13%</td><td class="num">3.55%</td></tr>
+      <tr><td>Genio 520 (MT8371)</td><td>Large V3</td><td class="num">70.70%</td><td class="num">4.81%</td></tr>
+    </table>
+    </div>
+    <p>With the NPU, CPU usage is about 3.6–7.8%. The CPU path uses 52–81%.</p>
+
+    <figure class="bench-figure">
+      <img src="../../speech/benchmark/cpu_utilization_mt8371.png" alt="CPU usage during transcription of six Whisper models on Genio 520 (MT8371) (CPU / NPU)" loading="lazy">
+      <figcaption>Host process CPU usage during transcription on Genio 520 (MT8371) (relative to all 8 cores)</figcaption>
     </figure>
 
   </div>
