@@ -79,46 +79,46 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
     <h2 id="v1-6-0">v1.6.0</h2>
 
-    <p>E2B results measured with the v1.6.0 models, using the with-MTP values. TPS is the decode throughput (1,000 generated tokens) and PPS (2048) is the prefill throughput with 2,048 input tokens. NPU prefill is faster in v1.6.0 than in v1.5.1. The NPU runs the ailia LLM QNN model (the Neuron Adapter model on MT6991 and Genio 520) and was measured on 2026-12-15 (Genio 520 on 2026-12-18). The CPU runs with llama.cpp; the SM8475, SM7635 and QCS9100 values are the same measurements as for v1.5.1, the MT6991 values were measured on 2026-12-10, and the Genio 520 values on 2026-12-18 to 19. The Apple M2 CPU and GPU values are the same measurements as for v1.5.1. For SC8380XP and QCS6490, see the v1.5.1 table. NXP i.MX 95 was measured on 2026-12-18 (NPU) and 2026-12-16 (CPU); its NPU runs the Neutron backend of ailia LLM (the NPU together with the CPU's NEON) with the same GGUF (Q4_K_M) as the CPU. On i.MX 95, decode is faster without MTP: TPS without MTP is 2.88 on the CPU and 3.32 on the NPU.</p>
+    <p>E2B results measured with the v1.6.0 models. TPS is the faster of the with-MTP and without-MTP values, and the MTP column shows which one is used. PPS is measured under the same setting. TPS is the decode throughput (1,000 generated tokens) and PPS (2048) is the prefill throughput with 2,048 input tokens. NPU prefill is faster in v1.6.0 than in v1.5.1. The NPU runs the ailia LLM QNN model (the Neuron Adapter model on MT6991 and Genio 520) and was measured on 2026-12-15 (Genio 520 on 2026-12-18). The CPU runs with llama.cpp; the SM8475, SM7635 and QCS9100 values are the same measurements as for v1.5.1, the MT6991 values were measured on 2026-12-10, and the Genio 520 values on 2026-12-18 to 19. The Apple M2 CPU and GPU values are the same measurements as for v1.5.1. For SC8380XP and QCS6490, see the v1.5.1 table. NXP i.MX 95 was measured on 2026-12-18 (NPU) and 2026-12-16 (CPU); its NPU runs the Neutron backend of ailia LLM (the NPU together with the CPU's NEON) with the same GGUF (Q4_K_M) as the CPU.</p>
     <div class="table-wrap">
     <table class="version-table">
-      <tr><th>Device</th><th>Precision</th><th>TPS (tokens/s, with MTP)</th><th>PPS (2048) (tokens/s, with MTP)</th></tr>
-      <tr><td rowspan="2"><a href="mtp-bench-v1.6.0.html#sm8475">Snapdragon 8+ Gen 1 (SM8475)</a><br>Android</td><td>CPU (Q4_K_M)</td><td class="num">8.66</td><td class="num">27.04</td></tr>
-      <tr><td>NPU (FP16)</td><td class="num">10.14</td><td class="num">947.26</td></tr>
-      <tr><td rowspan="2"><a href="mtp-bench-v1.6.0.html#sm7635">Snapdragon 7s Gen 3 (SM7635)</a><br>Android</td><td>CPU (Q4_K_M)</td><td class="num">11.34</td><td class="num">31.65</td></tr>
-      <tr><td>NPU (Int16)</td><td class="num">9.71</td><td class="num">336.57</td></tr>
-      <tr><td rowspan="2"><a href="neuron_adapter-bench.html#mt6991">MediaTek MT6991</a><br>Android</td><td>CPU (Q4_0)</td><td class="num">17.80</td><td class="num">20.75</td></tr>
-      <tr><td>NPU (Int16)</td><td class="num">16.59</td><td class="num">545.33</td></tr>
-      <tr><td rowspan="2"><a href="neuron_adapter-bench.html#mt8371">MediaTek Genio 520 (MT8371)</a><br>Linux</td><td>CPU (Q4_0)</td><td class="num">8.84</td><td class="num">28.81</td></tr>
-      <tr><td>NPU (Int16)</td><td class="num">11.73</td><td class="num">400.50</td></tr>
-      <tr><td rowspan="2"><a href="mtp-bench-v1.6.0.html#qcs9100">QCS9100</a><br>Linux</td><td>CPU (Q4_0)</td><td class="num">16.67</td><td class="num">61.21</td></tr>
-      <tr><td>NPU (Int16)</td><td class="num">21.99</td><td class="num">969.51</td></tr>
-      <tr><td rowspan="2"><a href="neutron-bench.html#imx95">NXP i.MX 95</a><br>Linux</td><td>CPU (Q4_K_M)</td><td class="num">2.01</td><td class="num">5.47</td></tr>
-      <tr><td>NPU (Int8)</td><td class="num">2.43</td><td class="num">88.67</td></tr>
-      <tr><td rowspan="2">Apple M2<br>macOS</td><td>CPU (Q4_0)</td><td class="num">50.80</td><td class="num">182.55</td></tr>
-      <tr><td>GPU (Q4_0, Metal)</td><td class="num">45.25</td><td class="num">554.45</td></tr>
+      <tr><th>Device</th><th>Precision</th><th>MTP</th><th>TPS (tokens/s)</th><th>PPS (2048) (tokens/s)</th></tr>
+      <tr><td rowspan="2"><a href="mtp-bench-v1.6.0.html#sm8475">Snapdragon 8+ Gen 1 (SM8475)</a><br>Android</td><td>CPU (Q4_K_M)</td><td>Without</td><td class="num">9.19</td><td class="num">27.20</td></tr>
+      <tr><td>NPU (FP16)</td><td>With</td><td class="num">10.14</td><td class="num">947.26</td></tr>
+      <tr><td rowspan="2"><a href="mtp-bench-v1.6.0.html#sm7635">Snapdragon 7s Gen 3 (SM7635)</a><br>Android</td><td>CPU (Q4_K_M)</td><td>With</td><td class="num">11.34</td><td class="num">31.65</td></tr>
+      <tr><td>NPU (Int16)</td><td>With</td><td class="num">9.71</td><td class="num">336.57</td></tr>
+      <tr><td rowspan="2"><a href="neuron_adapter-bench.html#mt6991">MediaTek MT6991</a><br>Android</td><td>CPU (Q4_0)</td><td>With</td><td class="num">17.80</td><td class="num">20.75</td></tr>
+      <tr><td>NPU (Int16)</td><td>With</td><td class="num">16.59</td><td class="num">545.33</td></tr>
+      <tr><td rowspan="2"><a href="neuron_adapter-bench.html#mt8371">MediaTek Genio 520 (MT8371)</a><br>Linux</td><td>CPU (Q4_0)</td><td>With</td><td class="num">8.84</td><td class="num">28.81</td></tr>
+      <tr><td>NPU (Int16)</td><td>With</td><td class="num">11.73</td><td class="num">400.50</td></tr>
+      <tr><td rowspan="2"><a href="mtp-bench-v1.6.0.html#qcs9100">QCS9100</a><br>Linux</td><td>CPU (Q4_0)</td><td>Without</td><td class="num">17.21</td><td class="num">62.47</td></tr>
+      <tr><td>NPU (Int16)</td><td>With</td><td class="num">21.99</td><td class="num">969.51</td></tr>
+      <tr><td rowspan="2"><a href="neutron-bench.html#imx95">NXP i.MX 95</a><br>Linux</td><td>CPU (Q4_K_M)</td><td>Without</td><td class="num">2.88</td><td class="num">5.49</td></tr>
+      <tr><td>NPU (Int8)</td><td>Without</td><td class="num">3.32</td><td class="num">88.94</td></tr>
+      <tr><td rowspan="2">Apple M2<br>macOS</td><td>CPU (Q4_0)</td><td>With</td><td class="num">50.80</td><td class="num">182.55</td></tr>
+      <tr><td>GPU (Q4_0, Metal)</td><td>Without</td><td class="num">50.13</td><td class="num">563.53</td></tr>
     </table>
     </div>
 
     <h2 id="summary">v1.5.1</h2>
 
-    <p>E2B results measured with the v1.5.1 models, using the with-MTP values. TPS is the decode throughput (1,000 generated tokens) and PPS (2048) is the prefill throughput with 2,048 input tokens. CPU / GPU run with llama.cpp and NPU runs the ailia LLM QNN model. See each platform's section of the <a href="mtp-bench.html">ailia LLM MTP Benchmark</a> for the detailed test conditions. Apple M2 was measured on 2026-12-12 on a MacBook Air (Mac14,2, 24 GB memory), with the GPU running llama.cpp on Metal. Values are the median of two trials.</p>
+    <p>E2B results measured with the v1.5.1 models. TPS is the faster of the with-MTP and without-MTP values, and the MTP column shows which one is used. PPS is measured under the same setting. TPS is the decode throughput (1,000 generated tokens) and PPS (2048) is the prefill throughput with 2,048 input tokens. CPU / GPU run with llama.cpp and NPU runs the ailia LLM QNN model. See each platform's section of the <a href="mtp-bench.html">ailia LLM MTP Benchmark</a> for the detailed test conditions. Apple M2 was measured on 2026-12-12 on a MacBook Air (Mac14,2, 24 GB memory), with the GPU running llama.cpp on Metal. Values are the median of two trials.</p>
     <div class="table-wrap">
     <table class="version-table">
-      <tr><th>Device</th><th>Precision</th><th>TPS (tokens/s, with MTP)</th><th>PPS (2048) (tokens/s, with MTP)</th></tr>
-      <tr><td rowspan="2"><a href="mtp-bench.html#sm8475">Snapdragon 8+ Gen 1 (SM8475)</a><br>Android</td><td>CPU (Q4_K_M)</td><td class="num">8.658</td><td class="num">27.040</td></tr>
-      <tr><td>NPU (FP16)</td><td class="num">9.751</td><td class="num">300.197</td></tr>
-      <tr><td rowspan="2"><a href="mtp-bench.html#sm7635">Snapdragon 7s Gen 3 (SM7635)</a><br>Android</td><td>CPU (Q4_K_M)</td><td class="num">11.336</td><td class="num">31.654</td></tr>
-      <tr><td>NPU (Int16)</td><td class="num">10.579</td><td class="num">129.264</td></tr>
-      <tr><td rowspan="3"><a href="mtp-bench.html#sc8380xp">Snapdragon X Plus (SC8380XP)</a><br>Windows</td><td>CPU (Q4_0)</td><td class="num">45.952</td><td class="num">159.733</td></tr>
-      <tr><td>GPU (Q4_0)</td><td class="num">7.956</td><td class="num">149.692</td></tr>
-      <tr><td>NPU (FP16)</td><td class="num">10.725</td><td class="num">549.844</td></tr>
-      <tr><td rowspan="2"><a href="mtp-bench.html#qcs6490">QCS6490</a><br>Windows</td><td>CPU (Q4_0)</td><td class="num">12.551</td><td class="num">54.221</td></tr>
-      <tr><td>NPU (Int16)</td><td class="num">7.131</td><td class="num">213.825</td></tr>
-      <tr><td rowspan="2"><a href="mtp-bench.html#qcs9100">QCS9100</a><br>Linux</td><td>CPU (Q4_0)</td><td class="num">16.674</td><td class="num">61.213</td></tr>
-      <tr><td>NPU (Int16)</td><td class="num">21.461</td><td class="num">420.533</td></tr>
-      <tr><td rowspan="2">Apple M2<br>macOS</td><td>CPU (Q4_0)</td><td class="num">50.797</td><td class="num">182.551</td></tr>
-      <tr><td>GPU (Q4_0, Metal)</td><td class="num">45.252</td><td class="num">554.451</td></tr>
+      <tr><th>Device</th><th>Precision</th><th>MTP</th><th>TPS (tokens/s)</th><th>PPS (2048) (tokens/s)</th></tr>
+      <tr><td rowspan="2"><a href="mtp-bench.html#sm8475">Snapdragon 8+ Gen 1 (SM8475)</a><br>Android</td><td>CPU (Q4_K_M)</td><td>Without</td><td class="num">9.189</td><td class="num">27.196</td></tr>
+      <tr><td>NPU (FP16)</td><td>With</td><td class="num">9.751</td><td class="num">300.197</td></tr>
+      <tr><td rowspan="2"><a href="mtp-bench.html#sm7635">Snapdragon 7s Gen 3 (SM7635)</a><br>Android</td><td>CPU (Q4_K_M)</td><td>With</td><td class="num">11.336</td><td class="num">31.654</td></tr>
+      <tr><td>NPU (Int16)</td><td>With</td><td class="num">10.579</td><td class="num">129.264</td></tr>
+      <tr><td rowspan="3"><a href="mtp-bench.html#sc8380xp">Snapdragon X Plus (SC8380XP)</a><br>Windows</td><td>CPU (Q4_0)</td><td>With</td><td class="num">45.952</td><td class="num">159.733</td></tr>
+      <tr><td>GPU (Q4_0)</td><td>Without</td><td class="num">15.789</td><td class="num">155.789</td></tr>
+      <tr><td>NPU (FP16)</td><td>With</td><td class="num">10.725</td><td class="num">549.844</td></tr>
+      <tr><td rowspan="2"><a href="mtp-bench.html#qcs6490">QCS6490</a><br>Windows</td><td>CPU (Q4_0)</td><td>With</td><td class="num">12.551</td><td class="num">54.221</td></tr>
+      <tr><td>NPU (Int16)</td><td>With</td><td class="num">7.131</td><td class="num">213.825</td></tr>
+      <tr><td rowspan="2"><a href="mtp-bench.html#qcs9100">QCS9100</a><br>Linux</td><td>CPU (Q4_0)</td><td>Without</td><td class="num">17.206</td><td class="num">62.472</td></tr>
+      <tr><td>NPU (Int16)</td><td>With</td><td class="num">21.461</td><td class="num">420.533</td></tr>
+      <tr><td rowspan="2">Apple M2<br>macOS</td><td>CPU (Q4_0)</td><td>With</td><td class="num">50.797</td><td class="num">182.551</td></tr>
+      <tr><td>GPU (Q4_0, Metal)</td><td>Without</td><td class="num">50.127</td><td class="num">563.529</td></tr>
     </table>
     </div>
 
