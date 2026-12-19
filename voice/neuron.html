@@ -90,9 +90,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <h2>対応プラットフォーム</h2>
     <ul>
       <li>Android ARM64（MT6991。OPPO CPH2651 で動作を確認しています）</li>
-      <li>Linux ARM64（Neuron Adapter 8 系を搭載した MediaTek BSP）</li>
+      <li>Linux ARM64（Neuron Adapter 8 系を搭載した MediaTek BSP。Genio 520（MT8391）の VISVIA SOM-5200（Debian 13）で動作を確認しています）</li>
     </ul>
-    <p>配布モデルは Neuron Adapter SDK 8.0.10 で変換しており、Neuron Adapter 8 系のランタイムが必要です。MT6991（Android）では端末に搭載された Neuron Adapter を使用します。端末の Neuron Adapter は、DLA の読み込み拡張（<code>com.mediatek.compiled_network</code>）に対応し、<code>/dev/dma_heap/system</code> にアクセスできる必要があります。Neuron パッケージは SoC ごとに別ファイルになります。異なる SoC 向けのモデルは流用できません。</p>
+    <p>配布モデルは Neuron Adapter SDK 8.0.10 で変換しており、Neuron Adapter 8 系のランタイムが必要です。MT6991（Android）では端末に搭載された Neuron Adapter、Genio 520 では BSP の Neuron Adapter を使用します。端末の Neuron Adapter は、DLA の読み込み拡張（<code>com.mediatek.compiled_network</code>）に対応し、<code>/dev/dma_heap/system</code> にアクセスできる必要があります。Neuron パッケージは SoC ごとに別ファイルになります。異なる SoC 向けのモデルは流用できません。</p>
 
     <h2>対応モデル</h2>
     <p>NPU で実行する部分は、いずれも INT16 に量子化したモデルです。Neuron パッケージはモデルと SoC ごとに 1 ファイルで、下表の NPU で実行する部分をすべて含みます。GPT-SoVITS V2 Pro の Neuron パッケージは通常版（distill ではないモデル）から作成しています。</p>
@@ -109,12 +109,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>SoC</th><th>GPT-SoVITS V2 Pro</th><th>Qwen3-TTS Base 0.6B</th></tr>
-      <tr><td>mt6991</td><td><a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/neuron_adapter/v1.7.0/gpt_sovits_v2_pro_mt6991_int16.neuron">gpt_sovits_v2_pro_mt6991_int16.neuron</a>（234.2 MB）</td><td><a href="https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/neuron_adapter/v1.7.0/qwen3_tts_0.6B_mt6991_int16.neuron">qwen3_tts_0.6B_mt6991_int16.neuron</a>（1.65 GB）</td></tr>
+      <tr><td>mt6991</td><td><a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/neuron_adapter/v1.7.0/gpt_sovits_v2_pro_mt6991_int16.neuron">gpt_sovits_v2_pro_mt6991_int16.neuron</a>（246.7 MB）</td><td><a href="https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/neuron_adapter/v1.7.0/qwen3_tts_0.6B_mt6991_int16.neuron">qwen3_tts_0.6B_mt6991_int16.neuron</a>（1.65 GB）</td></tr>
+      <tr><td>mt8391<br>（Genio 520）</td><td><a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/neuron_adapter/v1.7.0/gpt_sovits_v2_pro_mt8391_int16.neuron">gpt_sovits_v2_pro_mt8391_int16.neuron</a>（244.6 MB）</td><td><a href="https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/neuron_adapter/v1.7.0/qwen3_tts_0.6B_mt8391_int16.neuron">qwen3_tts_0.6B_mt8391_int16.neuron</a>（1.64 GB）</td></tr>
     </table>
     </div>
     <p>いずれも ailia Voice 1.7.0 向けです。</p>
     <div class="note">
-      <strong>その他の SoC について:</strong> 現在モデルファイルを公開しているのは MT6991 です。その他の SoC 向けの変換については、対象の SoC（<code>ailiaVoiceGetModelName</code> API で取得できる名称）を添えて <a href="https://ailia.ai/">ailia</a> までお問い合わせください。
+      <strong>その他の SoC について:</strong> 現在モデルファイルを公開しているのは MT6991 と MT8391（Genio 520）です。その他の SoC 向けの変換については、対象の SoC（<code>ailiaVoiceGetModelName</code> API で取得できる名称）を添えて <a href="https://ailia.ai/">ailia</a> までお問い合わせください。
     </div>
 
     <h2>プロジェクト設定</h2>
@@ -131,7 +132,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>ADB シェルから実行する場合は、<code>LD_LIBRARY_PATH</code> に <code>/vendor/lib64</code> を含めないでください。ベンダーの <code>libbinder.so</code> が読み込まれ、端末の Neuron Adapter を読み込めなくなります。</p>
     <p><code>.neuron</code> は assets 内のパスを直接指定できません。初回起動時にアプリのプライベートストレージへコピーするかダウンロードし、その実ファイルパスを API に渡してください。</p>
     <h3>Linux ARM64</h3>
-    <p>Linux 版の <code>libailia_voice_neuron.so</code> を <code>libailia_voice.so</code> と同じ場所に配置し、Neuron Adapter 8 系をインストールします。プラグインは <code>libneuron_adapter.so.8</code>、<code>libneuron_adapter.so</code> の順に探索し、メジャーバージョンが 8 の場合のみ使用します。標準以外の場所にある Neuron Adapter を使用する場合は、環境変数 <code>AILIA_VOICE_NEURON_LIBRARY_PATH</code> で指定できます。</p>
+    <p>Linux 版の <code>libailia_voice_neuron.so</code> を <code>libailia_voice.so</code> と同じ場所に配置し、Neuron Adapter 8 系をインストールします。プラグインは <code>libneuron_adapter.so.8</code>、<code>libneuron_adapter.so</code> の順に探索し、メジャーバージョンが 8 の場合のみ使用します。Genio の BSP が提供する <code>libneuronusdk_adapter.mtk.so.8</code> も使用できます。標準以外の場所にある Neuron Adapter を使用する場合は、環境変数 <code>AILIA_VOICE_NEURON_LIBRARY_PATH</code> で指定できます。</p>
 
     <h2>コードサンプル：SoC 名の取得とモデルのオープン</h2>
     <p><code>ailiaVoiceGetModelName</code> で、配布ファイル名に使われる SoC 名（例: <code>mt6991</code>）を取得できます。モデルを開く前に呼び出せます。MediaTek 以外の SoC では QNN のファイル名に使われる SoC 名（例: <code>sm7635</code>）を返します。SoC 名は端末を表すもので、Neuron Adapter のランタイムや変換済みのモデルがあることは示しません。</p>
@@ -267,12 +268,13 @@ qwen3.openQwen3TTSModelFile(
     </ul>
 
     <h2>ベンチマーク</h2>
-    <p>MT6991 での測定結果は <a href="neuron-bench.html">ailia Voice NPU（Neuron Adapter）ベンチマーク</a> を参照してください。</p>
+    <p>MT6991 と Genio 520（MT8391）での測定結果は <a href="neuron-bench.html">ailia Voice NPU（Neuron Adapter）ベンチマーク</a> を参照してください。</p>
 
     <h2>制約</h2>
     <ul>
       <li>Neuron パッケージは SoC ごとに変換が必要で、他の SoC 向けのファイルは使用できません。</li>
       <li>GPT-SoVITS V2 Pro では、Neuron パッケージと <a href="qnn.html">QNN Model</a> を組み合わせて使用できません。</li>
+      <li>Genio 520 では、<code>ailiaVoiceGetModelName</code> が <code>mt8391</code> を返すことを確認してください。Genio 520 と Genio 720 は同じファミリー ID（<code>mt8189</code>）を持つため、BSP がこの ID しか公開していない場合は、パッケージと端末が一致しているかを確認できません。</li>
     </ul>
 
   </div>

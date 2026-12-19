@@ -90,9 +90,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <h2>Supported Platforms</h2>
     <ul>
       <li>Android ARM64 (MT6991; verified on the OPPO CPH2651)</li>
-      <li>Linux ARM64 (MediaTek BSPs with Neuron Adapter 8)</li>
+      <li>Linux ARM64 (MediaTek BSPs with Neuron Adapter 8; verified on Genio 520 (MT8391) with the VISVIA SOM-5200 running Debian 13)</li>
     </ul>
-    <p>The distributed models are converted with Neuron Adapter SDK 8.0.10 and require a Neuron Adapter 8 runtime. On MT6991 (Android), the Neuron Adapter installed on the device is used. The device's Neuron Adapter must support the DLA loading extension (<code>com.mediatek.compiled_network</code>) and allow access to <code>/dev/dma_heap/system</code>. Neuron packages are separate files for each SoC. Models for a different SoC cannot be reused.</p>
+    <p>The distributed models are converted with Neuron Adapter SDK 8.0.10 and require a Neuron Adapter 8 runtime. On MT6991 (Android), the Neuron Adapter installed on the device is used; on Genio 520, the Neuron Adapter in the BSP is used. The device's Neuron Adapter must support the DLA loading extension (<code>com.mediatek.compiled_network</code>) and allow access to <code>/dev/dma_heap/system</code>. Neuron packages are separate files for each SoC. Models for a different SoC cannot be reused.</p>
 
     <h2>Supported Models</h2>
     <p>All parts that run on the NPU are quantized to INT16. There is one Neuron package file per model and SoC, and it contains all of the parts that run on the NPU in the table below. The GPT-SoVITS V2 Pro Neuron packages are created from the standard (non-distilled) model.</p>
@@ -109,12 +109,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>SoC</th><th>GPT-SoVITS V2 Pro</th><th>Qwen3-TTS Base 0.6B</th></tr>
-      <tr><td>mt6991</td><td><a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/neuron_adapter/v1.7.0/gpt_sovits_v2_pro_mt6991_int16.neuron">gpt_sovits_v2_pro_mt6991_int16.neuron</a> (234.2 MB)</td><td><a href="https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/neuron_adapter/v1.7.0/qwen3_tts_0.6B_mt6991_int16.neuron">qwen3_tts_0.6B_mt6991_int16.neuron</a> (1.65 GB)</td></tr>
+      <tr><td>mt6991</td><td><a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/neuron_adapter/v1.7.0/gpt_sovits_v2_pro_mt6991_int16.neuron">gpt_sovits_v2_pro_mt6991_int16.neuron</a> (246.7 MB)</td><td><a href="https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/neuron_adapter/v1.7.0/qwen3_tts_0.6B_mt6991_int16.neuron">qwen3_tts_0.6B_mt6991_int16.neuron</a> (1.65 GB)</td></tr>
+      <tr><td>mt8391<br>(Genio 520)</td><td><a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/neuron_adapter/v1.7.0/gpt_sovits_v2_pro_mt8391_int16.neuron">gpt_sovits_v2_pro_mt8391_int16.neuron</a> (244.6 MB)</td><td><a href="https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/neuron_adapter/v1.7.0/qwen3_tts_0.6B_mt8391_int16.neuron">qwen3_tts_0.6B_mt8391_int16.neuron</a> (1.64 GB)</td></tr>
     </table>
     </div>
     <p>All files are for ailia Voice 1.7.0.</p>
     <div class="note">
-      <strong>Other SoCs:</strong> Model files are currently published for MT6991. For conversion for other SoCs, contact <a href="https://ailia.ai/">ailia</a> with the target SoC (the name returned by the <code>ailiaVoiceGetModelName</code> API).
+      <strong>Other SoCs:</strong> Model files are currently published for MT6991 and MT8391 (Genio 520). For conversion for other SoCs, contact <a href="https://ailia.ai/">ailia</a> with the target SoC (the name returned by the <code>ailiaVoiceGetModelName</code> API).
     </div>
 
     <h2>Project Setup</h2>
@@ -131,7 +132,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>When using the ADB shell, do not include <code>/vendor/lib64</code> in <code>LD_LIBRARY_PATH</code>. The vendor <code>libbinder.so</code> would be loaded and the device's Neuron Adapter would fail to load.</p>
     <p><code>.neuron</code> files cannot be opened directly from assets. Copy or download them to the app's private storage on first launch and pass the real file paths to the API.</p>
     <h3>Linux ARM64</h3>
-    <p>Place the Linux <code>libailia_voice_neuron.so</code> in the same location as <code>libailia_voice.so</code> and install Neuron Adapter 8. The plug-in looks for <code>libneuron_adapter.so.8</code>, then <code>libneuron_adapter.so</code>, and uses a library only if its major version is 8. To use a Neuron Adapter in a nonstandard location, specify it with the <code>AILIA_VOICE_NEURON_LIBRARY_PATH</code> environment variable.</p>
+    <p>Place the Linux <code>libailia_voice_neuron.so</code> in the same location as <code>libailia_voice.so</code> and install Neuron Adapter 8. The plug-in looks for <code>libneuron_adapter.so.8</code>, then <code>libneuron_adapter.so</code>, and uses a library only if its major version is 8. It also accepts <code>libneuronusdk_adapter.mtk.so.8</code> provided by the Genio BSP. To use a Neuron Adapter in a nonstandard location, specify it with the <code>AILIA_VOICE_NEURON_LIBRARY_PATH</code> environment variable.</p>
 
     <h2>Code Sample: Getting the SoC Name and Opening Models</h2>
     <p><code>ailiaVoiceGetModelName</code> returns the SoC name used in the distributed file names (e.g. <code>mt6991</code>). It can be called before opening a model. On non-MediaTek SoCs it returns the SoC name used in QNN file names (e.g. <code>sm7635</code>). The SoC name identifies the device; it does not indicate that a Neuron Adapter runtime or converted models are installed.</p>
@@ -267,12 +268,13 @@ qwen3.openQwen3TTSModelFile(
     </ul>
 
     <h2>Benchmark</h2>
-    <p>For measured results on the MT6991, see the <a href="neuron-bench.html">ailia Voice NPU (Neuron Adapter) Benchmark</a>.</p>
+    <p>For measured results on the MT6991 and Genio 520 (MT8391), see the <a href="neuron-bench.html">ailia Voice NPU (Neuron Adapter) Benchmark</a>.</p>
 
     <h2>Limitations</h2>
     <ul>
       <li>Neuron packages must be converted for each SoC; files for other SoCs cannot be used.</li>
       <li>GPT-SoVITS V2 Pro cannot combine Neuron packages with <a href="qnn.html">QNN Models</a>.</li>
+      <li>On Genio 520, check that <code>ailiaVoiceGetModelName</code> returns <code>mt8391</code>. Genio 520 and Genio 720 share the family ID <code>mt8189</code>; if the BSP exposes only this ID, ailia Voice cannot verify that the package matches the device.</li>
     </ul>
 
   </div>
