@@ -58,6 +58,34 @@
 As long as user complies with the conditions stated in <a href="https://ailia.ai/license/">License Document</a>, user may use the Software for free of charge, but the Software is basically paid software.</p>
 <h2 id="about-ailia-speech">About ailia Speech</h2>
 <p>ailia Speech is a library to perform speech recognition using AI. It provides a C API for native applications, as well as a C# API well suited for Unity applications. Using ailia Speech, you can easily integrate AI powered speech recognition into your applications.</p>
+<h2 id="qualcomm-qnn-on-android">Qualcomm QNN on Android</h2>
+<p>On Android, the plugin bundles <code>libailia_speech_qnn.so</code>. Add the QAIRT
+<code>libQnnHtp.so</code>, <code>libQnnSystem.so</code> and the Stub / Skel for the device's Hexagon
+generation to your app's <code>jniLibs/arm64-v8a</code>. In your app's manifest, set
+<code>android:extractNativeLibs="true"</code> on <code>&lt;application&gt;</code> so that the DSP can load
+the Skel, and declare <code>libcdsprpc.so</code> as an optional native library when
+targeting API level 31 or higher. For supported SoCs, model downloads and Linux
+or Windows setup, see <code>docs/cpp/en/qnn.html</code> in the SDK package.</p>
+<h2 id="mediatek-neuron-adapter">MediaTek Neuron Adapter</h2>
+<p>On Android, the plugin bundles <code>libailia_speech_neuron.so</code>. The device supplies
+the Adapter. When targeting API level 31 or higher, declare
+<code>libneuronusdk_adapter.8.mtk.so</code> and <code>libneuronusdk_adapter.mtk.so</code> as optional
+native libraries in your app's manifest. For supported SoCs, model downloads
+and Linux setup, see <code>docs/cpp/en/neuron_adapter.html</code> in the SDK package.</p>
+<h2 id="opening-qnn-and-neuron-adapter-models">Opening QNN and Neuron Adapter models</h2>
+<p>Open the file for the SoC reported by <code>getModelName()</code> from your app's local
+storage. Pass the same file as the encoder and decoder, with the model type of
+the package (<code>AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_LARGE_V3</code> for Large
+V3 Turbo). For QNN, call <code>setQNNGraphSwitching(true)</code> after <code>create</code> and before
+<code>open</code> to reduce HTP memory use.</p>
+<pre class="language-dart"><code class="language-dart">final soc = AiliaSpeechModel.getModelName(); // e.g. "sm7635" or "mt6991"
+final ext = soc.startsWith('mt') ? 'neuron' : 'qnn';
+final file = File('$modelDirectory/whisper-medium-$soc-int16.$ext');
+final speech = AiliaSpeechModel();
+speech.create(false, false, ailia_speech_dart.AILIA_ENVIRONMENT_ID_AUTO);
+speech.open(file, file, null, 'auto',
+    ailia_speech_dart.AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_MEDIUM);
+</code></pre>
 <h2 id="api-specification">API specification</h2>
 <p>The SDK release includes the Flutter API reference in <code>docs/flutter/en/index.html</code>.</p>
 <h2 id="development">Development</h2>

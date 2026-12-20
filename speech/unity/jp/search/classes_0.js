@@ -1,9 +1,9 @@
 var searchData=
 [
-  ['ailiaspeech_206',['AiliaSpeech',['../classailiaSpeech_1_1AiliaSpeech.html',1,'ailiaSpeech']]],
-  ['ailiaspeechapicallback_207',['AILIASpeechApiCallback',['../structailiaSpeech_1_1AiliaSpeech_1_1AILIASpeechApiCallback.html',1,'ailiaSpeech::AiliaSpeech']]],
-  ['ailiaspeechmodel_208',['AiliaSpeechModel',['../classailiaSpeech_1_1AiliaSpeechModel.html',1,'ailiaSpeech']]],
-  ['ailiaspeechtext_209',['AILIASpeechText',['../classailiaSpeech_1_1AiliaSpeech_1_1AILIASpeechText.html',1,'ailiaSpeech::AiliaSpeech']]],
-  ['ailiaspeechtext_210',['AiliaSpeechText',['../classailiaSpeech_1_1AiliaSpeechText.html',1,'ailiaSpeech']]],
-  ['ailiaspeechtranslatemodel_211',['AiliaSpeechTranslateModel',['../classailiaSpeech_1_1AiliaSpeechTranslateModel.html',1,'ailiaSpeech']]]
+  ['ailiaspeech_212',['AiliaSpeech',['../classailiaSpeech_1_1AiliaSpeech.html',1,'ailiaSpeech']]],
+  ['ailiaspeechapicallback_213',['AILIASpeechApiCallback',['../structailiaSpeech_1_1AiliaSpeech_1_1AILIASpeechApiCallback.html',1,'ailiaSpeech::AiliaSpeech']]],
+  ['ailiaspeechmodel_214',['AiliaSpeechModel',['../classailiaSpeech_1_1AiliaSpeechModel.html',1,'ailiaSpeech']]],
+  ['ailiaspeechtext_215',['AILIASpeechText',['../classailiaSpeech_1_1AiliaSpeech_1_1AILIASpeechText.html',1,'ailiaSpeech::AiliaSpeech']]],
+  ['ailiaspeechtext_216',['AiliaSpeechText',['../classailiaSpeech_1_1AiliaSpeechText.html',1,'ailiaSpeech']]],
+  ['ailiaspeechtranslatemodel_217',['AiliaSpeechTranslateModel',['../classailiaSpeech_1_1AiliaSpeechTranslateModel.html',1,'ailiaSpeech']]]
 ];

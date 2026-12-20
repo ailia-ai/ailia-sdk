@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 <meta name="generator" content="Doxygen 1.9.1"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>ailia_speech: QNN / Yocto Linuxでの実行</title>
+<title>ailia_speech: Qualcomm QNNでの実行</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -63,175 +63,146 @@ $(function() {
 </div><!-- top -->
 <div class="PageDoc"><div class="header">
   <div class="headertitle">
-<div class="title">QNN / Yocto Linuxでの実行 </div>  </div>
+<div class="title">Qualcomm QNNでの実行 </div>  </div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><h1><a class="anchor" id="autotoc_md30"></a>
-動作確認済み環境</h1>
+<div class="textblock"><p>Qualcomm 端末では、事前コンパイル済みの Whisper <code>.qnn</code> を HTP (QNN) で実行できます。 ailia Speech の QNN プラグイン（<code>libailia_speech_qnn.so</code> / <code>ailia_speech_qnn.dll</code>）と、 Qualcomm QAIRT SDK 2.47 の QNN ランタイムが必要です。QNN ランタイムはパッケージに含まれません。 QNN ライブラリの再配布は SDK の条件に従います。ailia Speech 本体と QNN プラグインは同じビルドのものを使用してください。</p>
+<h2><a class="anchor" id="autotoc_md34"></a>
+対応 SoC とモデル</h2>
+<p>v1.6.0 のモデルを使用します。配布先は <code>ailia-models/whisper/qnn/v1.6.0</code> です。 <code>.qnn</code> は SoC 固有です。すべての SoC で Tiny、Base、Small、Medium、Large V3、Large V3 Turbo を選択できます。</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
-<th class="markdownTableHeadNone">項目   </th><th class="markdownTableHeadNone">環境    </th></tr>
+<th class="markdownTableHeadNone">SoC   </th><th class="markdownTableHeadNone">主な環境   </th><th class="markdownTableHeadNone">Hexagon   </th><th class="markdownTableHeadNone">精度    </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">ボード / SoC   </td><td class="markdownTableBodyNone">Advantech AOM-2721 / Qualcomm QCS6490    </td></tr>
+<td class="markdownTableBodyNone">SM7635   </td><td class="markdownTableBodyNone">Android   </td><td class="markdownTableBodyNone">v73   </td><td class="markdownTableBodyNone">INT16    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">Yocto   </td><td class="markdownTableBodyNone">4.0.22（Kirkstone）ベース    </td></tr>
+<td class="markdownTableBodyNone">SM8475   </td><td class="markdownTableBodyNone">Android   </td><td class="markdownTableBodyNone">v69   </td><td class="markdownTableBodyNone">INT16    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">OS   </td><td class="markdownTableBodyNone">QCOM Robotics Reference Distro with ROS 1.3-ver.1.1    </td></tr>
+<td class="markdownTableBodyNone">SM8735   </td><td class="markdownTableBodyNone">Android   </td><td class="markdownTableBodyNone">v73   </td><td class="markdownTableBodyNone">INT16    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">OS ID   </td><td class="markdownTableBodyNone">qcom-robotics-ros2-humble    </td></tr>
+<td class="markdownTableBodyNone">SC8380XP   </td><td class="markdownTableBodyNone">Windows ARM64   </td><td class="markdownTableBodyNone">v73   </td><td class="markdownTableBodyNone">INT16    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">Linuxカーネル   </td><td class="markdownTableBodyNone">6.6.52-yl01301-ga97804e47e26    </td></tr>
+<td class="markdownTableBodyNone">QCS6490   </td><td class="markdownTableBodyNone">Linux（Yocto）   </td><td class="markdownTableBodyNone">v68   </td><td class="markdownTableBodyNone">INT16    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">CPUアーキテクチャ   </td><td class="markdownTableBodyNone">aarch64    </td></tr>
-<tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">glibc   </td><td class="markdownTableBodyNone">2.35    </td></tr>
-<tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">Python   </td><td class="markdownTableBodyNone">3.10.15    </td></tr>
-<tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">QNNランタイム   </td><td class="markdownTableBodyNone">QAIRT 2.47.0.260601 / Hexagon v68   </td></tr>
+<td class="markdownTableBodyNone">QCS9100（QCS9075）   </td><td class="markdownTableBodyNone">Linux（Ubuntu）   </td><td class="markdownTableBodyNone">v73   </td><td class="markdownTableBodyNone">INT16   </td></tr>
 </table>
-<p>Linux ARM64版は、glibc 2.35以下・GLIBCXX_3.4.29以下を要求する構成でビルドしています。検証環境のシステムC++ランタイムで実行できます。</p>
-<p>以下では、配布パッケージに含まれるLinux ARM64サンプルを使用します。 サンプルはビルド済みのため、実機へのコンパイラ導入やサンプルのビルドは不要です。 BSPにはCDSPファームウェア、FastRPCのlibcdsprpc.so、CDSPデバイスへのアクセス権が必要です。</p>
-<h1><a class="anchor" id="autotoc_md31"></a>
-1. 必要なファイルを取得する（ホストPC）</h1>
-<p>ailia Speech SDKの配布パッケージを展開します。以下のファイルも取得してください。</p>
+<h2><a class="anchor" id="autotoc_md35"></a>
+モデルを取得する</h2>
+<p>1 ファイルにエンコーダーとデコーダーが含まれます。 ファイル名は <code>whisper-&lt;tiny|base|small|medium|large-v3|large-v3-turbo&gt;-&lt;SoC&gt;-int16.qnn</code> です。 <a class="el" href="ailia__speech_8h.html#aa55965688b7e0a973ee711aebffec112">ailiaSpeechGetModelName</a> を呼ぶと SoC ID を確認できます。 次の例は SM7635 用の Medium です。</p>
 <ul>
-<li><a href="https://storage.googleapis.com/ailia-models/whisper/qnn/v1.6.0/whisper-large-v3-turbo-qcs6490-int16.qnn">Whisper Large-v3-Turbo / QCS6490</a></li>
-<li><a href="https://storage.googleapis.com/ailia-models/whisper/qnn/v1.6.0/whisper-medium-qcs6490-int16.qnn">Whisper Medium / QCS6490</a></li>
-<li><a href="https://apigwx-aws.qualcomm.com/qsc/public/v1/api/download/software/sdks/Qualcomm_AI_Runtime_Community/All/2.47.0.260601/v2.47.0.260601.zip">Qualcomm QAIRT SDK 2.47.0.260601</a></li>
+<li><a href="https://storage.googleapis.com/ailia-models/whisper/qnn/v1.6.0/whisper-medium-sm7635-int16.qnn">https://storage.googleapis.com/ailia-models/whisper/qnn/v1.6.0/whisper-medium-sm7635-int16.qnn</a></li>
 </ul>
-<p>モデルはTurboまたはMediumのどちらかを選択できます。以下ではTurboを使用します。 QAIRT SDKを展開し、SPEECH_PACKAGEとQNN_SDK_PATHを各パッケージの展開先に設定します。</p>
+<h2><a class="anchor" id="autotoc_md36"></a>
+Android</h2>
+<p>APK の <code>jniLibs/arm64-v8a</code> に、ailia SDK・ailia Audio・ailia Tokenizer・ailia Speech 本体の共有ライブラリ、 <code>libailia_speech_qnn.so</code>、QAIRT SDK の <code>lib/aarch64-android/</code> にある <code>libQnnHtp.so</code>、<code>libQnnSystem.so</code>、 端末の Hexagon 世代に合う Stub / Skel（例: v73 では <code>libQnnHtpV73Stub.so</code> と <code>libQnnHtpV73Skel.so</code>）をまとめて配置します。 同梱すれば環境変数の設定は不要です。モデルはアプリの書き込み可能な private storage にコピーまたはダウンロードしてから開きます。</p>
+<p>DSP が Skel を読み込めるように、ネイティブライブラリを実ファイルとして展開する必要があります。 アプリの <code>AndroidManifest.xml</code> の <code>&lt;application&gt;</code> に <code>android:extractNativeLibs="true"</code> を指定してください。 API レベル 31 以降を対象とするアプリでは、<code>libcdsprpc.so</code> の宣言も必要です。</p>
+<div class="fragment"><div class="line">&lt;<span class="keywordtype">application</span> <span class="keyword">android:extractNativeLibs</span>=<span class="stringliteral">&quot;true&quot;</span>&gt;</div>
+<div class="line">    &lt;<span class="keywordtype">uses-native-library</span> <span class="keyword">android:name</span>=<span class="stringliteral">&quot;libcdsprpc.so&quot;</span> <span class="keyword">android:required</span>=<span class="stringliteral">&quot;false&quot;</span> /&gt;</div>
+<div class="line">&lt;/<span class="keywordtype">application</span>&gt;</div>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md37"></a>
+Linux</h2>
+<p>Linux ARM64 版は glibc 2.34 以上、GLIBCXX_3.4.29 以上（GCC 11 以上）のシステム C++ ランタイムが必要です。 Ubuntu では <code>libatomic1</code> も必要です。 BSP には CDSP ファームウェア、FastRPC の <code>libcdsprpc.so</code>、CDSP デバイスへのアクセス権が必要です。 <code>libailia_speech.so</code> と同じフォルダに、QAIRT 2.47 の次のファイルを置きます。BSP に含まれる古い QNN ランタイムは使用できません。</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">SoC   </th><th class="markdownTableHeadNone">QAIRT 2.47 のファイル    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">QCS6490   </td><td class="markdownTableBodyNone"><code>lib/aarch64-oe-linux-gcc11.2/</code> の <code>libQnnHtp.so</code>、<code>libQnnSystem.so</code>、<code>libQnnHtpV68Stub.so</code>、<code>lib/hexagon-v68/unsigned/libQnnHtpV68Skel.so</code>    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">QCS9100   </td><td class="markdownTableBodyNone"><code>lib/aarch64-oe-linux-gcc11.2/</code> の <code>libQnnHtp.so</code>、<code>libQnnSystem.so</code>、<code>libQnnHtpV73Stub.so</code>、<code>lib/hexagon-v73/unsigned/libQnnHtpV73Skel.so</code>   </td></tr>
+</table>
+<p>ailia Speech は自身のフォルダから QNN プラグインと QAIRT ライブラリを読み込むため、環境変数の設定は不要です。</p>
+<h3><a class="anchor" id="autotoc_md38"></a>
+C++ サンプルを実行する</h3>
+<p>パッケージの <code>cpp/prebuilt/linux/arm64-v8a/</code> には、ビルド済みサンプルと必要な共有ライブラリが含まれます。 次の例は QCS6490 です。ホスト PC で必要なファイルをまとめて実機へ転送します。</p>
 <div class="fragment"><div class="line">export SPEECH_PACKAGE=/path/to/ailia_speech_package</div>
 <div class="line">export QNN_SDK_PATH=/path/to/qairt/2.47.0.260601</div>
-<div class="line">export DEPLOY=&quot;$PWD/qnn-yocto&quot;</div>
+<div class="line">export DEPLOY=&quot;$PWD/speech-qnn&quot;</div>
 <div class="line">mkdir -p &quot;$DEPLOY&quot;</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md32"></a>
-2. サンプルと依存ライブラリをコピーする（ホストPC）</h1>
-<p>パッケージの cpp/prebuilt/linux/arm64-v8a/ には、次のファイルが含まれています。 ailia SDK、ailia Audio、ailia Tokenizerのネイティブライブラリを別途取得する必要はありません。</p>
-<table class="markdownTable">
-<tr class="markdownTableHead">
-<th class="markdownTableHeadNone">ファイル   </th><th class="markdownTableHeadNone">用途    </th></tr>
-<tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">ailia_speech_sample   </td><td class="markdownTableBodyNone">C++サンプル実行ファイル    </td></tr>
-<tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">libailia_speech.so   </td><td class="markdownTableBodyNone">音声認識ライブラリ    </td></tr>
-<tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">libailia_speech_qnn.so   </td><td class="markdownTableBodyNone">QNNプラグイン    </td></tr>
-<tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">libailia.so   </td><td class="markdownTableBodyNone">ailia SDK    </td></tr>
-<tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">libailia_audio.so   </td><td class="markdownTableBodyNone">音声前処理    </td></tr>
-<tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">libailia_tokenizer.so   </td><td class="markdownTableBodyNone">トークナイザー   </td></tr>
-</table>
-<p>これらを作業フォルダへまとめてコピーします。</p>
-<div class="fragment"><div class="line">cp -R &quot;$SPEECH_PACKAGE/cpp/prebuilt/linux/arm64-v8a/.&quot; &quot;$DEPLOY/&quot;</div>
+<div class="line">cp -a &quot;$SPEECH_PACKAGE/cpp/prebuilt/linux/arm64-v8a/.&quot; &quot;$DEPLOY/&quot;</div>
 <div class="line">cp &quot;$SPEECH_PACKAGE/cpp/demo.wav&quot; &quot;$DEPLOY/&quot;</div>
 <div class="line">curl -L --fail -o &quot;$DEPLOY/whisper-large-v3-turbo-qcs6490-int16.qnn&quot; \</div>
 <div class="line">  https://storage.googleapis.com/ailia-models/whisper/qnn/v1.6.0/whisper-large-v3-turbo-qcs6490-int16.qnn</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md33"></a>
-3. QNNライブラリをコピーする（ホストPC）</h1>
-<p>QAIRT SDKからYocto用の aarch64-oe-linux-gcc11.2 と、Hexagon v68のskelをコピーします。 Android用やWindows用のバイナリは使用しません。 FastRPCライブラリとCDSPファームウェアは実機BSPのものを使用します。</p>
-<div class="fragment"><div class="line">cp &quot;$QNN_SDK_PATH/lib/aarch64-oe-linux-gcc11.2/libQnnHtp.so&quot; &quot;$DEPLOY/&quot;</div>
+<div class="line">cp &quot;$QNN_SDK_PATH/lib/aarch64-oe-linux-gcc11.2/libQnnHtp.so&quot; &quot;$DEPLOY/&quot;</div>
 <div class="line">cp &quot;$QNN_SDK_PATH/lib/aarch64-oe-linux-gcc11.2/libQnnSystem.so&quot; &quot;$DEPLOY/&quot;</div>
 <div class="line">cp &quot;$QNN_SDK_PATH/lib/aarch64-oe-linux-gcc11.2/libQnnHtpV68Stub.so&quot; &quot;$DEPLOY/&quot;</div>
 <div class="line">cp &quot;$QNN_SDK_PATH/lib/hexagon-v68/unsigned/libQnnHtpV68Skel.so&quot; &quot;$DEPLOY/&quot;</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md34"></a>
-4. 実機へ転送する（ホストPC）</h1>
-<p>接続先IPとユーザー名を実機に合わせて変更してください。評価ライセンスが必要な場合は、 実機の ~/.shalo/ailia.lic へ有効なライセンスを配置します（<a href="setup.html">セットアップ</a>）。</p>
-<div class="fragment"><div class="line">scp -r &quot;$DEPLOY&quot; root@169.254.239.42:/home/root/</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md35"></a>
-5. C++サンプルを実行する（実機）</h1>
-<p>以降は実機上で実行します。サンプルは自身のフォルダからailiaのライブラリを読み込み、 QNNプラグインは同じフォルダのQNNライブラリとv68 skelを読み込むため、LD_LIBRARY_PATHの設定は不要です。 モデルのパスを第2引数へ渡します。cpuは音声前処理等の補助処理に使うailia環境の指定です。 QNNモデルの音声認識はHTP / NPUで実行されます。VAD・話者識別・ポストプロセスは無効です。</p>
-<div class="fragment"><div class="line">cd /home/root/qnn-yocto</div>
-<div class="line">chmod +x ./ailia_speech_sample</div>
+<div class="line">scp -r &quot;$DEPLOY&quot; root@&lt;board&gt;:/home/root/</div>
+</div><!-- fragment --><p>実機で次を実行します。サンプルはファイル名からモデルタイプを判定します。</p>
+<div class="fragment"><div class="line">cd /home/root/speech-qnn</div>
 <div class="line">./ailia_speech_sample demo.wav whisper-large-v3-turbo-qcs6490-int16.qnn \</div>
 <div class="line">  auto transcribe vad_disable diarization_disable none cpu</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md36"></a>
-6. Pythonから実行する（実機）</h1>
-<h2><a class="anchor" id="autotoc_md37"></a>
-Pythonパッケージをインストールする</h2>
-<p>Python 3とpip3を使用します。BSPにpip3がない場合は、次のコマンドで用意します。</p>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md39"></a>
+Python から実行する</h3>
+<p>Python 3 と pip3 を使用します。BSP に pip3 がない場合は先に用意します。</p>
 <div class="fragment"><div class="line">curl -L --fail -o get-pip.py https://bootstrap.pypa.io/get-pip.py</div>
 <div class="line">python3 get-pip.py</div>
-</div><!-- fragment --><p>SDKパッケージからインストールする場合は、SDKを実機上にも展開して次を実行します。 bootstrap.pyで同梱ライブラリをPythonパッケージへコピーした後、pip3 install . でインストールします。</p>
+</div><!-- fragment --><p>SDK パッケージを実機にも展開し、<code>bootstrap.py</code> でネイティブライブラリをコピーしてからインストールします。 公開版を使用する場合は、代わりに <code>python3 -m pip install ailia_speech</code> を実行します。</p>
 <div class="fragment"><div class="line">cd /path/to/ailia_speech_package/python</div>
 <div class="line">python3 bootstrap.py</div>
-<div class="line">pip3 install .</div>
-</div><!-- fragment --><p>公開版を使用する場合は、代わりに次を実行します。</p>
-<div class="fragment"><div class="line">pip3 install ailia_speech</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md38"></a>
-インストール先にQNNライブラリをコピーする</h2>
-<p>pip3 showで表示されるLocationがsite-packagesのパスです。 その下の ailia_speech/linux/arm64-v8a/ にlibailia_speech_qnn.soがインストールされます。 QNNライブラリとv68 skelをこのファイルの横へコピーします。</p>
-<div class="fragment"><div class="line">pip3 show ailia_speech</div>
-<div class="line">SITE_PACKAGES=$(pip3 show ailia_speech | sed -n &#39;s/^Location: //p&#39;)</div>
-<div class="line">SPEECH_NATIVE=&quot;$SITE_PACKAGES/ailia_speech/linux/arm64-v8a&quot;</div>
-<div class="line">test -f &quot;$SPEECH_NATIVE/libailia_speech_qnn.so&quot;</div>
-<div class="line">cd /home/root/qnn-yocto</div>
-<div class="line">cp libQnnHtp.so libQnnSystem.so libQnnHtpV68Stub.so libQnnHtpV68Skel.so &quot;$SPEECH_NATIVE/&quot;</div>
-</div><!-- fragment --><p>ライブラリを配置した後でPythonを起動します。GLIBCXX_3.4.29以上のシステムのC++ランタイムを使用するため、追加のLD_LIBRARY_PATH設定は不要です。</p>
-<h2><a class="anchor" id="autotoc_md39"></a>
-アプリケーションからローカルモデルを開く</h2>
-<p>open()は指定したローカルファイルを開きます。モデルを自動ダウンロードするinitialize_model()の代わりに使用します。 次のコードを実機の /home/root/qnn-yocto/transcribe_qnn.py に保存してください。 soundfileで音声をfloat32として読み込み、モデルの読み込みから認識結果の表示までを実行します。 サンプルで使用するsoundfileをインストールしてください。</p>
-<div class="fragment"><div class="line">pip3 install soundfile</div>
-</div><!-- fragment --><p> 読み込んだ音声はailia Speechが受け取る (channels, samples) の形に転置します。 get_qnn_model_name()で実機のモデル識別名を取得します。set_qnn_graph_switching(True)はopen()の前に呼び、HTPメモリ使用量を抑えます。推論時間が増える場合があります。 QNNはファイルを1つ指定します。TurboにはPythonのTurbo定数を既定値として使用します。</p>
-<div class="fragment"><div class="line">import argparse</div>
-<div class="line">import soundfile as sf</div>
-<div class="line">import ailia_speech</div>
-<div class="line"> </div>
-<div class="line">parser = argparse.ArgumentParser()</div>
-<div class="line">parser.add_argument(&quot;--model&quot;, required=True)</div>
-<div class="line">parser.add_argument(&quot;--input&quot;, required=True)</div>
-<div class="line">parser.add_argument(&quot;--model-type&quot;, type=int,</div>
-<div class="line">                    default=ailia_speech.AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_LARGE_V3_TURBO)</div>
-<div class="line">parser.add_argument(&quot;--language&quot;, default=None)</div>
-<div class="line">args = parser.parse_args()</div>
-<div class="line"> </div>
-<div class="line">waveform, sampling_rate = sf.read(args.input, dtype=&quot;float32&quot;, always_2d=True)</div>
-<div class="line">waveform = waveform.T</div>
-<div class="line"> </div>
-<div class="line">speech = ailia_speech.Whisper()</div>
-<div class="line">print(&quot;QNN model:&quot;, speech.get_qnn_model_name())</div>
-<div class="line">speech.set_qnn_graph_switching(True)</div>
-<div class="line">speech.open(</div>
-<div class="line">    args.model,</div>
-<div class="line">    model_type=args.model_type,</div>
-<div class="line">    vad_path=None,</div>
-<div class="line">    segmentation_path=None,</div>
-<div class="line">    embedding_path=None,</div>
-<div class="line">)</div>
-<div class="line">for segment in speech.transcribe(waveform, sampling_rate, lang=args.language):</div>
-<div class="line">    print(segment[&quot;text&quot;], flush=True)</div>
-</div><!-- fragment --><p>手順6でQNNライブラリを配置した後に実行します。言語は自動判定します。日本語へ固定する場合は &ndash;language ja を追加します。</p>
-<div class="fragment"><div class="line">cd /home/root/qnn-yocto</div>
-<div class="line">python3 transcribe_qnn.py \</div>
-<div class="line">  --model ./whisper-large-v3-turbo-qcs6490-int16.qnn --input ./demo.wav</div>
-</div><!-- fragment --><p>ONNXの場合はopen(encoder_path, decoder_path, model_type=...)で2つのファイルを指定します。</p>
-<p>VADを使用する場合はvad_path="silero_vad_v6_2.onnx"のようにローカルのONNXファイルを指定します。 話者分離を使用する場合はsegmentation_path="segmentation.onnx"とembedding_path="speaker-embedding.onnx"の両方を指定します。 これらのONNXモデルはQNNの音声認識モデルと併用できます。各パスの既定値はNoneで、指定しなければ読み込みを省略します。 vad_typeの既定値はSilero、diarization_typeの既定値はPyannoteです。VADを指定するとinitialize_model()と同じ無音判定の設定が適用されます。 FP16やVADのバージョンは指定するファイルで選択します。ONNXの外部重みファイルはONNXが参照する場所に配置してください。 Noneは既に読み込んだモデルを解除する指定ではありません。</p>
-<h1><a class="anchor" id="autotoc_md40"></a>
-Mediumモデルを使用する場合</h1>
-<p>手順2のTurboモデルの代わりに、Mediumモデルをダウンロードして実機へ転送します。</p>
-<div class="fragment"><div class="line">curl -L --fail -o &quot;$DEPLOY/whisper-medium-qcs6490-int16.qnn&quot; \</div>
-<div class="line">  https://storage.googleapis.com/ailia-models/whisper/qnn/v1.6.0/whisper-medium-qcs6490-int16.qnn</div>
-<div class="line">scp &quot;$DEPLOY/whisper-medium-qcs6490-int16.qnn&quot; root@169.254.239.42:/home/root/qnn-yocto/</div>
-</div><!-- fragment --><p>実機の /home/root/qnn-yocto で実行するコマンドです。Pythonは手順6のライブラリ配置を行ってください。</p>
-<div class="fragment"><div class="line">./ailia_speech_sample demo.wav whisper-medium-qcs6490-int16.qnn \</div>
-<div class="line">  auto transcribe vad_disable diarization_disable none cpu</div>
-<div class="line">python3 transcribe_qnn.py \</div>
-<div class="line">  --model ./whisper-medium-qcs6490-int16.qnn --input ./demo.wav --model-type 3</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md41"></a>
-エラーの切り分け</h1>
+<div class="line">python3 -m pip install .</div>
+</div><!-- fragment --><p>インストール済みの <code>ailia_speech</code> を使用するため、SDK の外に作業ディレクトリを作り、 <code>example_qnn.py</code> をコピーします。C++ サンプルと一緒に転送した QCS6490 用の QAIRT ライブラリを、インストール先の QNN プラグインと同じディレクトリに配置します。</p>
+<div class="fragment"><div class="line">mkdir -p &quot;$HOME/speech-qnn-python&quot;</div>
+<div class="line">cd &quot;$HOME/speech-qnn-python&quot;</div>
+<div class="line">cp /path/to/ailia_speech_package/python/example_qnn.py .</div>
+<div class="line">QNN_LIBS=/home/root/speech-qnn</div>
+<div class="line">SITE_PACKAGES=$(python3 -m pip show ailia_speech | sed -n &#39;s/^Location: //p&#39;)</div>
+<div class="line">cp &quot;$QNN_LIBS/libQnnHtp.so&quot; &quot;$QNN_LIBS/libQnnSystem.so&quot; \</div>
+<div class="line">  &quot;$QNN_LIBS/libQnnHtpV68Stub.so&quot; &quot;$QNN_LIBS/libQnnHtpV68Skel.so&quot; \</div>
+<div class="line">  &quot;$SITE_PACKAGES/ailia_speech/linux/arm64-v8a/&quot;</div>
+</div><!-- fragment --><p>同じ作業ディレクトリで、転送済みの <code>demo.wav</code> を指定します。 サンプルは SoC を判定し、対応するモデルをダウンロードして音声を認識します。</p>
+<div class="fragment"><div class="line">python3 -m pip install soundfile</div>
+<div class="line">python3 example_qnn.py --input &quot;$QNN_LIBS/demo.wav&quot;</div>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md40"></a>
+動作確認済み環境</h3>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">項目   </th><th class="markdownTableHeadNone">QCS6490   </th><th class="markdownTableHeadNone">QCS9100    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">ボード   </td><td class="markdownTableBodyNone">Advantech AOM-2721   </td><td class="markdownTableBodyNone">Advantech AIR055 A1（QCS9075）    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">OS   </td><td class="markdownTableBodyNone">QCOM Robotics Reference Distro with ROS 1.3-ver.1.1（Yocto 4.0.22 Kirkstone ベース、OS ID qcom-robotics-ros2-humble）   </td><td class="markdownTableBodyNone">Ubuntu 24.04.3 LTS    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Linux カーネル   </td><td class="markdownTableBodyNone">6.6.52-yl01301-ga97804e47e26   </td><td class="markdownTableBodyNone">6.8.0-1057-qcom    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">glibc   </td><td class="markdownTableBodyNone">2.35   </td><td class="markdownTableBodyNone">2.39    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Python   </td><td class="markdownTableBodyNone">3.10.15   </td><td class="markdownTableBodyNone">—    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">QNN ランタイム   </td><td class="markdownTableBodyNone">QAIRT 2.47.0.260601 / Hexagon v68   </td><td class="markdownTableBodyNone">QAIRT 2.47.0.260601 / Hexagon v73   </td></tr>
+</table>
+<h2><a class="anchor" id="autotoc_md41"></a>
+Windows</h2>
+<p><code>library/windows/arm64</code> の <code>ailia_speech.dll</code>、<code>ailia_speech_qnn.dll</code> と ailia SDK・ailia Audio・ailia Tokenizer の DLL に加え、 QAIRT 2.47 の <code>lib/aarch64-windows-msvc/</code> から <code>QnnHtp.dll</code>、<code>QnnSystem.dll</code>、<code>QnnHtpV73Stub.dll</code>、 <code>lib/hexagon-v73/unsigned/</code> から <code>libQnnHtpV73Skel.so</code> と <code>.cat</code> ファイルを、実行ファイルと同じフォルダに置きます。 FastRPC は端末の Qualcomm NPU ドライバが提供します。先にドライバをインストールしてください。 Python では、インストール先の <code>ailia_speech/windows/arm64/</code> に同じ QAIRT のファイルをコピーします。</p>
+<h2><a class="anchor" id="autotoc_md42"></a>
+アプリから開く</h2>
+<p><a class="el" href="ailia__speech_8h.html#aa55965688b7e0a973ee711aebffec112">ailiaSpeechGetModelName</a> で端末のモデル名を確認し、一致する <code>.qnn</code> を <a class="el" href="ailia__speech_8h.html#a56c22024e9f672509d2e00543ca14b95">ailiaSpeechOpenModelFileA</a> のエンコーダーとデコーダーの両方に渡します。 モデルタイプにはパッケージと一致する値を指定します。Large V3 Turbo の場合は <a class="el" href="ailia__speech_8h.html#a1015f925e7e40c21266700c787ae664d">AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_LARGE_V3</a> です。 HTP のメモリ使用量を抑える場合は、<a class="el" href="ailia__speech_8h.html#acffff23d4e9290777720557cdc30f9fc">ailiaSpeechCreate</a> の後、モデルを開く前に <a class="el" href="ailia__speech_8h.html#a2aa67db467b66fe38e591b96590265e5">ailiaSpeechSetQNNGraphSwitching</a> を呼びます。推論時間が増える場合があります。</p>
+<div class="fragment"><div class="line"><span class="keyword">const</span> <span class="keywordtype">char</span> *soc = NULL;</div>
+<div class="line"><span class="keywordtype">int</span> status = <a class="code" href="ailia__speech_8h.html#aa55965688b7e0a973ee711aebffec112">ailiaSpeechGetModelName</a>(&amp;soc); <span class="comment">/* e.g. &quot;sm7635&quot; */</span></div>
+<div class="line"><span class="keywordflow">if</span> (status != AILIA_STATUS_SUCCESS) <span class="keywordflow">return</span> status;</div>
+<div class="line"><span class="comment">/* socに一致する.qnnのパスを選択します。 */</span></div>
+<div class="line">status = <a class="code" href="ailia__speech_8h.html#a2aa67db467b66fe38e591b96590265e5">ailiaSpeechSetQNNGraphSwitching</a>(net, 1); <span class="comment">/* 必要な場合のみ */</span></div>
+<div class="line"><span class="keywordflow">if</span> (status != AILIA_STATUS_SUCCESS) <span class="keywordflow">return</span> status;</div>
+<div class="line">status = <a class="code" href="ailia__speech_8h.html#a56c22024e9f672509d2e00543ca14b95">ailiaSpeechOpenModelFileA</a>(net, qnn_path, qnn_path,</div>
+<div class="line">    <a class="code" href="ailia__speech_8h.html#ac762d8a0a1a2dec1a6db9b7f5092e725">AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_MEDIUM</a>);</div>
+<div class="line"><span class="keywordflow">if</span> (status != AILIA_STATUS_SUCCESS) <span class="keywordflow">return</span> status;</div>
+<div class="ttc" id="aailia__speech_8h_html_a2aa67db467b66fe38e591b96590265e5"><div class="ttname"><a href="ailia__speech_8h.html#a2aa67db467b66fe38e591b96590265e5">ailiaSpeechSetQNNGraphSwitching</a></div><div class="ttdeci">int AILIA_API ailiaSpeechSetQNNGraphSwitching(struct AILIASpeech *net, int enable)</div><div class="ttdoc">QNNのグラフスイッチングを設定します。</div></div>
+<div class="ttc" id="aailia__speech_8h_html_a56c22024e9f672509d2e00543ca14b95"><div class="ttname"><a href="ailia__speech_8h.html#a56c22024e9f672509d2e00543ca14b95">ailiaSpeechOpenModelFileA</a></div><div class="ttdeci">int AILIA_API ailiaSpeechOpenModelFileA(struct AILIASpeech *net, const char *encoder_path, const char *decoder_path, int model_type)</div><div class="ttdoc">モデルを指定します。(MBSC)</div></div>
+<div class="ttc" id="aailia__speech_8h_html_aa55965688b7e0a973ee711aebffec112"><div class="ttname"><a href="ailia__speech_8h.html#aa55965688b7e0a973ee711aebffec112">ailiaSpeechGetModelName</a></div><div class="ttdeci">int AILIA_API ailiaSpeechGetModelName(const char **model_name)</div><div class="ttdoc">現在の端末に対応する事前コンパイル済みパッケージ用のモデル名を取得します。</div></div>
+<div class="ttc" id="aailia__speech_8h_html_ac762d8a0a1a2dec1a6db9b7f5092e725"><div class="ttname"><a href="ailia__speech_8h.html#ac762d8a0a1a2dec1a6db9b7f5092e725">AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_MEDIUM</a></div><div class="ttdeci">#define AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_MEDIUM</div><div class="ttdoc">Whisper Medium model</div><div class="ttdef"><b>Definition:</b> ailia_speech.h:76</div></div>
+</div><!-- fragment --><p>VAD と話者分離は、ONNX モデルを <a class="el" href="ailia__speech_8h.html#a056e1ee88e608beb3e850c3c7d9dbfe5">ailiaSpeechOpenVadFileA</a> と <a class="el" href="ailia__speech_8h.html#ade482e2ede2ab4de68b210bd8d4ff4f4">ailiaSpeechOpenDiarizationFileA</a> で開いて併用できます。 SoC を判定できない場合や QNN プラグインがない場合、モデル名取得はエラーを返します。 モデル名を取得できても、その SoC 用の <code>.qnn</code> が配布されているとは限りません。対応 SoC の一覧を確認してください。 モデルの読み込みや認識に失敗した場合は、<a class="el" href="ailia__speech_8h.html#acac47e30e94493f096a1ae810e7c54b2">ailiaSpeechGetErrorDetail</a> で詳細を確認できます。</p>
+<h2><a class="anchor" id="autotoc_md43"></a>
+エラーの切り分け</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">エラー   </th><th class="markdownTableHeadNone">確認事項    </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">GLIBCXX_x.x.xx not found   </td><td class="markdownTableBodyNone">GLIBCXX_3.4.29以上のC++ランタイム（Yocto 4.0以降のBSP）が必要です。BSPのバージョンを確認してください。    </td></tr>
+<td class="markdownTableBodyNone">GLIBCXX_x.x.xx not found   </td><td class="markdownTableBodyNone">GLIBCXX_3.4.29 以上（GCC 11 以上）のシステム C++ ランタイムが必要です。    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">GLIBC_2.xx not found   </td><td class="markdownTableBodyNone">BSPのglibcとバイナリの要件を確認します。glibcのlibc.so.6やローダーを単体で上書きせず、対応するBSPを使用してください。    </td></tr>
+<td class="markdownTableBodyNone">GLIBC_2.xx not found   </td><td class="markdownTableBodyNone">BSP の glibc を確認します。libc.so.6 やローダーを単体で上書きせず、対応する BSP を使用してください。    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">QnnSystem interface version mismatch   </td><td class="markdownTableBodyNone">QAIRT 2.47のYocto用ライブラリが選択されていることを確認します。    </td></tr>
+<td class="markdownTableBodyNone">QnnSystem interface version mismatch   </td><td class="markdownTableBodyNone">QAIRT 2.47 のライブラリが選択されていることを確認します。    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">libcdsprpc.soの不足 / DSP初期化の失敗   </td><td class="markdownTableBodyNone">BSPのFastRPC、CDSPファームウェア、デバイス権限、v68 skelの配置を確認します。   </td></tr>
+<td class="markdownTableBodyNone">QNN の初期化に失敗する   </td><td class="markdownTableBodyNone">QAIRT 2.47 のライブラリ、Hexagon 世代に合う Stub / Skel、FastRPC、CDSP ファームウェア、権限を確認します。   </td></tr>
 </table>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->

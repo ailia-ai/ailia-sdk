@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 <meta name="generator" content="Doxygen 1.9.1"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>ailia_speech: Running on MediaTek Neuron Adapter</title>
+<title>ailia_speech: Running MediaTek Neuron Adapter models</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -63,33 +63,73 @@ $(function() {
 </div><!-- top -->
 <div class="PageDoc"><div class="header">
   <div class="headertitle">
-<div class="title">Running on MediaTek Neuron Adapter </div>  </div>
+<div class="title">Running MediaTek Neuron Adapter models </div>  </div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p>ailia Speech 1.7.0 supports Whisper inference on MediaTek NPUs on Android ARM64 and Linux ARM64.</p>
-<h2><a class="anchor" id="autotoc_md26"></a>
-Prepare a model</h2>
-<p>Use the precompiled <code>.neuron</code> package for your device's SoC. A single file contains both the encoder and decoder.</p>
-<p>Release filenames follow <code>whisper-&lt;model&gt;-&lt;soc&gt;-int16.neuron</code>. Models are available in Tiny, Base, Small, Medium, Large V3 Turbo, and Large V3.</p>
-<h2><a class="anchor" id="autotoc_md27"></a>
-Deploy the libraries</h2>
-<p>On Android, place <code>libailia_speech.so</code> and <code>libailia_speech_neuron.so</code> with the other ailia libraries in <code>jniLibs/arm64-v8a/</code>. Use the device's Neuron Adapter. You do not need to bundle the MediaTek SDK library in the APK. Copy any bundled <code>.neuron</code> asset to a file on the device before opening it.</p>
-<p>On Linux ARM64, place <code>libailia_speech_neuron.so</code> alongside <code>libailia_speech.so</code> and put the Neuron runtime for your board's BSP on the system library search path.</p>
+<div class="textblock"><p>Whisper <code>.neuron</code> packages run on the NPU of MediaTek devices. They use the ailia Speech Neuron Adapter plug-in (<code>libailia_speech_neuron.so</code>) and the device BSP's Neuron Adapter v8. The loader accepts a library only when <code>Neuron_getVersion</code> reports major version 8.</p>
 <h2><a class="anchor" id="autotoc_md28"></a>
-Configure AndroidManifest.xml</h2>
-<p>For apps targeting Android 12 (API level 31) or higher, add both elements directly inside <code>&lt;application&gt;</code> in <code>AndroidManifest.xml</code>.</p>
-<div class="fragment"><div class="line">&lt;<span class="keywordtype">uses-native-library</span></div>
-<div class="line">    <span class="keyword">android:name</span>=<span class="stringliteral">&quot;libneuronusdk_adapter.8.mtk.so&quot;</span></div>
-<div class="line">    <span class="keyword">android:required</span>=<span class="stringliteral">&quot;false&quot;</span> /&gt;</div>
-<div class="line">&lt;<span class="keywordtype">uses-native-library</span></div>
-<div class="line">    <span class="keyword">android:name</span>=<span class="stringliteral">&quot;libneuronusdk_adapter.mtk.so&quot;</span></div>
-<div class="line">    <span class="keyword">android:required</span>=<span class="stringliteral">&quot;false&quot;</span> /&gt;</div>
-</div><!-- fragment --><p>The loader tries the libraries in the order shown above. Setting <code>android:required="false"</code> allows installation on devices without the Adapter. Use an ONNX model on those devices. The release models require v8 on both Android and Linux. The v9 library <code>libneuronusdk_adapter.9.mtk.so</code> cannot load them.</p>
+Supported SoCs and models</h2>
+<p>Use the v1.7.0 models from <code>ailia-models/whisper/neuron_adapter/v1.7.0</code>. A <code>.neuron</code> package is SoC-specific. Tiny, Base, Small, Medium, Large V3 and Large V3 Turbo are available for every SoC.</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">SoC   </th><th class="markdownTableHeadNone">Typical environment   </th><th class="markdownTableHeadNone">Precision    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">MT6991   </td><td class="markdownTableBodyNone">Android   </td><td class="markdownTableBodyNone">INT16    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">MT8391 (Genio 520)   </td><td class="markdownTableBodyNone">Linux   </td><td class="markdownTableBodyNone">INT16   </td></tr>
+</table>
 <h2><a class="anchor" id="autotoc_md29"></a>
-Run the sample or use the C API</h2>
-<p>Pass the audio file and the <code>.neuron</code> package to the C++ sample in the distribution. The sample infers the model type from the file name (<code>whisper-&lt;size&gt;-&lt;soc&gt;-int16.neuron</code>).</p>
-<div class="fragment"><div class="line">LD_LIBRARY_PATH=. ./ailia_speech_sample input.wav whisper-base-mt6991-int16.neuron auto transcribe vad_disable</div>
-</div><!-- fragment --><p>For the C API, pass the same <code>.neuron</code> file as both the encoder and decoder to <a class="el" href="ailia__speech_8h.html#a56c22024e9f672509d2e00543ca14b95">ailiaSpeechOpenModelFileA</a> or <a class="el" href="ailia__speech_8h.html#aa5464f6ddf36140566c164bcd4e62f76">ailiaSpeechOpenModelFileW</a>. Pass the model type of the package. For Large V3 Turbo, use <a class="el" href="ailia__speech_8h.html#a1015f925e7e40c21266700c787ae664d">AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_LARGE_V3</a>. Call <a class="el" href="ailia__speech_8h.html#aa55965688b7e0a973ee711aebffec112">ailiaSpeechGetModelName</a> to get the SoC name used in the release filename. </p>
+Download the models</h2>
+<p>A single file contains both the encoder and decoder. File names are <code>whisper-&lt;tiny|base|small|medium|large-v3|large-v3-turbo&gt;-&lt;SoC&gt;-int16.neuron</code>. Call <a class="el" href="ailia__speech_8h.html#aa55965688b7e0a973ee711aebffec112">ailiaSpeechGetModelName</a> to get the SoC identifier. The following example is Base for MT6991.</p>
+<ul>
+<li><a href="https://storage.googleapis.com/ailia-models/whisper/neuron_adapter/v1.7.0/whisper-base-mt6991-int16.neuron">https://storage.googleapis.com/ailia-models/whisper/neuron_adapter/v1.7.0/whisper-base-mt6991-int16.neuron</a></li>
+</ul>
+<h2><a class="anchor" id="autotoc_md30"></a>
+Android</h2>
+<p>Package the ailia SDK, ailia Audio, ailia Tokenizer and ailia Speech shared libraries and <code>libailia_speech_neuron.so</code> in the APK's <code>jniLibs/arm64-v8a</code>. The device supplies the Neuron Adapter, so the app does not bundle it. Copy or download the models to the app's writable private storage before opening them.</p>
+<p>For apps targeting API level 31 or higher, add both declarations under <code>&lt;application&gt;</code> in <code>AndroidManifest.xml</code>.</p>
+<div class="fragment"><div class="line">&lt;<span class="keywordtype">application</span>&gt;</div>
+<div class="line">    &lt;<span class="keywordtype">uses-native-library</span> <span class="keyword">android:name</span>=<span class="stringliteral">&quot;libneuronusdk_adapter.8.mtk.so&quot;</span> <span class="keyword">android:required</span>=<span class="stringliteral">&quot;false&quot;</span> /&gt;</div>
+<div class="line">    &lt;<span class="keywordtype">uses-native-library</span> <span class="keyword">android:name</span>=<span class="stringliteral">&quot;libneuronusdk_adapter.mtk.so&quot;</span> <span class="keyword">android:required</span>=<span class="stringliteral">&quot;false&quot;</span> /&gt;</div>
+<div class="line">&lt;/<span class="keywordtype">application</span>&gt;</div>
+</div><!-- fragment --><p>Set <code>android:required="false"</code> for both names because devices may expose only one. MT6991 provides the Adapter as <code>libneuronusdk_adapter.mtk.so</code>. The SoC may not be identified on Android 11 or earlier.</p>
+<h2><a class="anchor" id="autotoc_md31"></a>
+Linux</h2>
+<p>Place <code>libailia_speech_neuron.so</code> in the same folder as <code>libailia_speech.so</code>. Make sure the loader can find <code>libneuron_adapter.so.8</code> or <code>libneuronusdk_adapter.mtk.so.8</code>. The loader also checks both names without the trailing <code>.8</code>. The BSP provides the NPU firmware and the Neuron Adapter.</p>
+<p>The package's <code>cpp/prebuilt/linux/arm64-v8a/</code> contains the prebuilt sample and the required shared libraries. Copy the model to the target and run from the directory with the executable and libraries. The sample infers the model type from the file name.</p>
+<div class="fragment"><div class="line">./ailia_speech_sample input.wav whisper-base-mt8391-int16.neuron \</div>
+<div class="line">  auto transcribe vad_disable diarization_disable none cpu</div>
+</div><!-- fragment --><p>From Python, the SDK's <code>python/example_neuron.py</code> detects the SoC, downloads the model and transcribes the audio. Extract the SDK package on the target, run <code>bootstrap.py</code> to copy the native libraries, then install. Without <code>--input</code>, the example downloads and uses a demo audio file.</p>
+<div class="fragment"><div class="line">cd /path/to/ailia_speech_package/python</div>
+<div class="line">python3 bootstrap.py</div>
+<div class="line">pip3 install . soundfile</div>
+<div class="line">python3 example_neuron.py base</div>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md32"></a>
+Validated environment</h3>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Item   </th><th class="markdownTableHeadNone">MT8391 (Genio 520)    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Board   </td><td class="markdownTableBodyNone">VISVIA SOM5200    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">OS   </td><td class="markdownTableBodyNone">Debian 13 arm64    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Neuron Adapter   </td><td class="markdownTableBodyNone">8.2.16   </td></tr>
+</table>
+<h2><a class="anchor" id="autotoc_md33"></a>
+Open the models in an application</h2>
+<p>Call <a class="el" href="ailia__speech_8h.html#aa55965688b7e0a973ee711aebffec112">ailiaSpeechGetModelName</a> to identify the device and pass the matching <code>.neuron</code> as both the encoder and decoder to <a class="el" href="ailia__speech_8h.html#a56c22024e9f672509d2e00543ca14b95">ailiaSpeechOpenModelFileA</a>. Pass the model type of the package. For Large V3 Turbo, use <a class="el" href="ailia__speech_8h.html#a1015f925e7e40c21266700c787ae664d">AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_LARGE_V3</a>.</p>
+<div class="fragment"><div class="line"><span class="keyword">const</span> <span class="keywordtype">char</span> *soc = NULL;</div>
+<div class="line"><span class="keywordtype">int</span> status = <a class="code" href="ailia__speech_8h.html#aa55965688b7e0a973ee711aebffec112">ailiaSpeechGetModelName</a>(&amp;soc); <span class="comment">/* e.g. &quot;mt6991&quot; */</span></div>
+<div class="line"><span class="keywordflow">if</span> (status != AILIA_STATUS_SUCCESS) <span class="keywordflow">return</span> status;</div>
+<div class="line"><span class="comment">/* Choose the .neuron path matching soc. */</span></div>
+<div class="line">status = <a class="code" href="ailia__speech_8h.html#a56c22024e9f672509d2e00543ca14b95">ailiaSpeechOpenModelFileA</a>(net, neuron_path, neuron_path,</div>
+<div class="line">    <a class="code" href="ailia__speech_8h.html#a9fc75a2d1cc76e9b5b3b8c47fe5cef3a">AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_BASE</a>);</div>
+<div class="line"><span class="keywordflow">if</span> (status != AILIA_STATUS_SUCCESS) <span class="keywordflow">return</span> status;</div>
+<div class="ttc" id="aailia__speech_8h_html_a56c22024e9f672509d2e00543ca14b95"><div class="ttname"><a href="ailia__speech_8h.html#a56c22024e9f672509d2e00543ca14b95">ailiaSpeechOpenModelFileA</a></div><div class="ttdeci">int AILIA_API ailiaSpeechOpenModelFileA(struct AILIASpeech *net, const char *encoder_path, const char *decoder_path, int model_type)</div><div class="ttdoc">Set models into a network instance.</div></div>
+<div class="ttc" id="aailia__speech_8h_html_a9fc75a2d1cc76e9b5b3b8c47fe5cef3a"><div class="ttname"><a href="ailia__speech_8h.html#a9fc75a2d1cc76e9b5b3b8c47fe5cef3a">AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_BASE</a></div><div class="ttdeci">#define AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_BASE</div><div class="ttdoc">Whisper Base model.</div><div class="ttdef"><b>Definition:</b> ailia_speech.h:54</div></div>
+<div class="ttc" id="aailia__speech_8h_html_aa55965688b7e0a973ee711aebffec112"><div class="ttname"><a href="ailia__speech_8h.html#aa55965688b7e0a973ee711aebffec112">ailiaSpeechGetModelName</a></div><div class="ttdeci">int AILIA_API ailiaSpeechGetModelName(const char **model_name)</div><div class="ttdoc">Gets the model name used in precompiled package filenames for the current device.</div></div>
+</div><!-- fragment --><p>VAD and speaker diarization can be used by opening ONNX models with <a class="el" href="ailia__speech_8h.html#a056e1ee88e608beb3e850c3c7d9dbfe5">ailiaSpeechOpenVadFileA</a> and <a class="el" href="ailia__speech_8h.html#ade482e2ede2ab4de68b210bd8d4ff4f4">ailiaSpeechOpenDiarizationFileA</a>. Model-name lookup returns an error when the SoC cannot be identified. A successful lookup does not guarantee that a <code>.neuron</code> package is available for that SoC. Check the supported SoCs above. Use <a class="el" href="ailia__speech_8h.html#acac47e30e94493f096a1ae810e7c54b2">ailiaSpeechGetErrorDetail</a> for model loading or recognition errors. </p>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->
 <!-- start footer part -->

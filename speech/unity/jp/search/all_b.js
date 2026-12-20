@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['unity_20packageのインポートとサンプルの実行_204',['Unity Packageのインポートとサンプルの実行',['../setup.html',1,'']]]
+  ['resettranscribestate_196',['ResetTranscribeState',['../classailiaSpeech_1_1AiliaSpeechModel.html#ac461a7b003a20d5f269f93c484201562',1,'ailiaSpeech::AiliaSpeechModel']]]
 ];
