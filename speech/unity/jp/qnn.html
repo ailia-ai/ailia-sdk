@@ -1,0 +1,94 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ailia_speech: Qualcomm QNNでの実行</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">ailia_speech
+   &#160;<span id="projectnumber">1.7.0.0</span>
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+</div><!-- top -->
+<div class="PageDoc"><div class="header">
+  <div class="headertitle">
+<div class="title">Qualcomm QNNでの実行 </div>  </div>
+</div><!--header-->
+<div class="contents">
+<div class="textblock"><p>Android ARM64 の Qualcomm 端末で、事前コンパイル済みの Whisper <code>.qnn</code> を HTP (QNN) で実行できます。 対応 SoC、モデルの取得、QAIRT ライブラリの選び方は、C API ドキュメントの <a href="../../cpp/jp/qnn.html">Qualcomm QNNでの実行</a> を参照してください。</p>
+<h2><a class="anchor" id="autotoc_md34"></a>
+Unity プロジェクトの設定</h2>
+<p>unitypackage には <code>libailia_speech_qnn.so</code> が含まれます。<code>Assets/ailia_speech/Runtime/Plugins/android/arm64-v8a</code> の ailia Speech のライブラリと同じフォルダに、QAIRT SDK の <code>libQnnHtp.so</code>、<code>libQnnSystem.so</code>、 端末の Hexagon 世代に合う Stub / Skel を配置します。 DSP が Skel を読み込めるように、カスタムの <code>AndroidManifest.xml</code> の <code>&lt;application&gt;</code> に <code>android:extractNativeLibs="true"</code> を指定してください。API レベル 31 以降を対象とする場合は、 <code>libcdsprpc.so</code> の宣言も追加します。</p>
+<div class="fragment"><div class="line">&lt;<span class="keywordtype">application</span> <span class="keyword">android:extractNativeLibs</span>=<span class="stringliteral">&quot;true&quot;</span>&gt;</div>
+<div class="line">    &lt;<span class="keywordtype">uses-native-library</span> <span class="keyword">android:name</span>=<span class="stringliteral">&quot;libcdsprpc.so&quot;</span> <span class="keyword">android:required</span>=<span class="stringliteral">&quot;false&quot;</span> /&gt;</div>
+<div class="line">&lt;/<span class="keywordtype">application</span>&gt;</div>
+</div><!-- fragment --><p>モデルは <code>Application.persistentDataPath</code> などの書き込み可能な場所にコピーまたはダウンロードしてから開きます。</p>
+<h2><a class="anchor" id="autotoc_md35"></a>
+アプリから開く</h2>
+<p><code>AiliaSpeechModel.GetModelName()</code> で端末のモデル名（例: <code>sm7635</code>）を確認し、一致するモデルを開きます。 <code>Open</code> のエンコーダーとデコーダーには同じ <code>.qnn</code> を指定し、モデルタイプにはパッケージと一致する値を指定します。 Large V3 Turbo の場合は <code>AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_LARGE_V3</code> です。 HTP のメモリ使用量を抑える場合は、<code>Open</code> の前に <code>SetQNNGraphSwitching(true)</code> を呼びます。</p>
+<div class="fragment"><div class="line">string soc = AiliaSpeechModel.GetModelName();</div>
+<div class="line">// socに一致する.qnnのパスを選ぶ。</div>
+<div class="line">var speech = new AiliaSpeechModel();</div>
+<div class="line">speech.SetQNNGraphSwitching(true); // 必要な場合のみ</div>
+<div class="line">if (!speech.Open(qnnPath, qnnPath, env_id, memory_mode,</div>
+<div class="line">    AiliaSpeech.AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_MEDIUM, task, flag, language)) return;</div>
+</div><!-- fragment --><p>VAD と話者分離は ONNX モデルを <code>OpenVad</code> と <code>OpenDiarization</code> で開いて併用できます。 SoC を判定できない場合や QNN プラグインがない場合、<code>GetModelName()</code> は <code>InvalidOperationException</code> を送出します。 モデル名を取得できても、その SoC 用の <code>.qnn</code> が配布されているとは限りません。C API ドキュメントの対応 SoC 一覧を確認してください。 読み込みや認識の失敗は <code>GetErrorDetail()</code> で調べられます。 </p>
+</div></div><!-- contents -->
+</div><!-- PageDoc -->
+<!-- start footer part -->
+<hr class="footer"/><address class="footer"><small>
+構築:&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+</small></address>
+</body>
+</html>

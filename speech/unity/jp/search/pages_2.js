@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['setup_424',['setup',['../md_md_csharp_setup.html',1,'']]]
+  ['mediatek_20neuron_20adapterでの実行_436',['MediaTek Neuron Adapterでの実行',['../neuron_adapter.html',1,'']]]
 ];

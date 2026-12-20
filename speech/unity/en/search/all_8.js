@@ -1,8 +1,5 @@
 var searchData=
 [
-  ['open_185',['Open',['../classailiaSpeech_1_1AiliaSpeechModel.html#a9833d33cb5f07a3ba02866ce41f0728d',1,'ailiaSpeech.AiliaSpeechModel.Open()'],['../classailiaSpeech_1_1AiliaSpeechTranslateModel.html#ad9b5e0c4500f42ddd0a4d82e47bb305d',1,'ailiaSpeech.AiliaSpeechTranslateModel.Open()']]],
-  ['opendiarization_186',['OpenDiarization',['../classailiaSpeech_1_1AiliaSpeechModel.html#af6f9ba5f3a11c8dbd9ac7ba0530b1715',1,'ailiaSpeech::AiliaSpeechModel']]],
-  ['opendictionary_187',['OpenDictionary',['../classailiaSpeech_1_1AiliaSpeechModel.html#a163e7c40eeb7bb5af4cf4be2d71132f4',1,'ailiaSpeech::AiliaSpeechModel']]],
-  ['openpostprocess_188',['OpenPostProcess',['../classailiaSpeech_1_1AiliaSpeechModel.html#a08a57d638f9a1f6dfe73e8c62790098c',1,'ailiaSpeech::AiliaSpeechModel']]],
-  ['openvad_189',['OpenVad',['../classailiaSpeech_1_1AiliaSpeechModel.html#a583b1c33fa7553c44a03cb9b0fdddd6a',1,'ailiaSpeech::AiliaSpeechModel']]]
+  ['neuron_5fadapter_187',['neuron_adapter',['../md_md_csharp_neuron_adapter.html',1,'']]],
+  ['neuron_5fadapter_2emd_188',['neuron_adapter.md',['../neuron__adapter_8md.html',1,'']]]
 ];

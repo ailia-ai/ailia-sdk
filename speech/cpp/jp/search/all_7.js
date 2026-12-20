@@ -1,6 +1,5 @@
 var searchData=
 [
-  ['setup_145',['setup',['../md_md_c_setup.html',1,'']]],
-  ['setup_2emd_146',['setup.md',['../setup_8md.html',1,'']]],
-  ['speaker_5fid_147',['speaker_id',['../struct__AILIASpeechText.html#a2f242729a2a02bd7391b4c47ca59b501',1,'_AILIASpeechText']]]
+  ['neuron_5fadapter_144',['neuron_adapter',['../md_md_c_neuron_adapter.html',1,'']]],
+  ['neuron_5fadapter_2emd_145',['neuron_adapter.md',['../neuron__adapter_8md.html',1,'']]]
 ];

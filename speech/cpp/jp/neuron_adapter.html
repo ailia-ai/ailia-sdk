@@ -1,0 +1,140 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ailia_speech: MediaTek Neuron Adapterでの実行</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">ailia_speech
+   &#160;<span id="projectnumber">1.7.0.0</span>
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+</div><!-- top -->
+<div class="PageDoc"><div class="header">
+  <div class="headertitle">
+<div class="title">MediaTek Neuron Adapterでの実行 </div>  </div>
+</div><!--header-->
+<div class="contents">
+<div class="textblock"><p>MediaTek 端末では、Whisper の <code>.neuron</code> を NPU で実行できます。 ailia Speech の Neuron Adapter プラグイン（<code>libailia_speech_neuron.so</code>）と、端末 BSP の Neuron Adapter v8 を使用します。 <code>Neuron_getVersion</code> でメジャーバージョン 8 を確認できた場合のみ使用します。</p>
+<h2><a class="anchor" id="autotoc_md22"></a>
+対応 SoC とモデル</h2>
+<p>v1.7.0 のモデルを使用します。配布先は <code>ailia-models/whisper/neuron_adapter/v1.7.0</code> です。 <code>.neuron</code> は SoC 固有です。すべての SoC で Tiny、Base、Small、Medium、Large V3、Large V3 Turbo を選択できます。</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">SoC   </th><th class="markdownTableHeadNone">主な環境   </th><th class="markdownTableHeadNone">精度    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">MT6991   </td><td class="markdownTableBodyNone">Android   </td><td class="markdownTableBodyNone">INT16    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">MT8391（Genio 520）   </td><td class="markdownTableBodyNone">Linux   </td><td class="markdownTableBodyNone">INT16   </td></tr>
+</table>
+<h2><a class="anchor" id="autotoc_md23"></a>
+モデルを取得する</h2>
+<p>1 ファイルにエンコーダーとデコーダーが含まれます。 ファイル名は <code>whisper-&lt;tiny|base|small|medium|large-v3|large-v3-turbo&gt;-&lt;SoC&gt;-int16.neuron</code> です。 <a class="el" href="ailia__speech_8h.html#aa55965688b7e0a973ee711aebffec112">ailiaSpeechGetModelName</a> を呼ぶと SoC ID を確認できます。 次の例は MT6991 用の Base です。</p>
+<ul>
+<li><a href="https://storage.googleapis.com/ailia-models/whisper/neuron_adapter/v1.7.0/whisper-base-mt6991-int16.neuron">https://storage.googleapis.com/ailia-models/whisper/neuron_adapter/v1.7.0/whisper-base-mt6991-int16.neuron</a></li>
+</ul>
+<h2><a class="anchor" id="autotoc_md24"></a>
+Android</h2>
+<p>APK の <code>jniLibs/arm64-v8a</code> に、ailia SDK・ailia Audio・ailia Tokenizer・ailia Speech 本体の共有ライブラリと <code>libailia_speech_neuron.so</code> を含めます。 Neuron Adapter は端末に搭載されたものを使用するため、アプリへの同梱は不要です。 モデルはアプリの書き込み可能な private storage にコピーまたはダウンロードしてから開きます。</p>
+<p>API レベル 31 以降を対象とするアプリでは、<code>AndroidManifest.xml</code> の <code>&lt;application&gt;</code> 内に次の 2 行を追加してください。</p>
+<div class="fragment"><div class="line">&lt;<span class="keywordtype">application</span>&gt;</div>
+<div class="line">    &lt;<span class="keywordtype">uses-native-library</span> <span class="keyword">android:name</span>=<span class="stringliteral">&quot;libneuronusdk_adapter.8.mtk.so&quot;</span> <span class="keyword">android:required</span>=<span class="stringliteral">&quot;false&quot;</span> /&gt;</div>
+<div class="line">    &lt;<span class="keywordtype">uses-native-library</span> <span class="keyword">android:name</span>=<span class="stringliteral">&quot;libneuronusdk_adapter.mtk.so&quot;</span> <span class="keyword">android:required</span>=<span class="stringliteral">&quot;false&quot;</span> /&gt;</div>
+<div class="line">&lt;/<span class="keywordtype">application</span>&gt;</div>
+</div><!-- fragment --><p>端末によって公開名が異なるため、両方とも <code>android:required="false"</code> とします。 MT6991 では <code>libneuronusdk_adapter.mtk.so</code> を使用します。 Android 11 以前では SoC を判定できない場合があります。</p>
+<h2><a class="anchor" id="autotoc_md25"></a>
+Linux</h2>
+<p><code>libailia_speech_neuron.so</code> を <code>libailia_speech.so</code> と同じフォルダに置きます。 <code>libneuron_adapter.so.8</code> または <code>libneuronusdk_adapter.mtk.so.8</code> をローダーから参照できるようにします。 末尾の <code>.8</code> がない名前も探索します。NPU ファームウェアと Neuron Adapter は BSP が提供します。</p>
+<p>パッケージの <code>cpp/prebuilt/linux/arm64-v8a/</code> には、ビルド済みサンプルと必要な共有ライブラリが含まれます。 モデルを実機にコピーし、実行ファイルとライブラリを置いたディレクトリから実行してください。 サンプルはファイル名からモデルタイプを判定します。</p>
+<div class="fragment"><div class="line">./ailia_speech_sample input.wav whisper-base-mt8391-int16.neuron \</div>
+<div class="line">  auto transcribe vad_disable diarization_disable none cpu</div>
+</div><!-- fragment --><p>Python では SDK の <code>python/example_neuron.py</code> で SoC の判定、モデルのダウンロード、音声認識を試せます。 SDK パッケージを実機にも展開し、<code>bootstrap.py</code> でネイティブライブラリをコピーしてからインストールします。 <code>--input</code> を省略すると、例はデモ音声をダウンロードして使用します。</p>
+<div class="fragment"><div class="line">cd /path/to/ailia_speech_package/python</div>
+<div class="line">python3 bootstrap.py</div>
+<div class="line">pip3 install . soundfile</div>
+<div class="line">python3 example_neuron.py base</div>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md26"></a>
+動作確認済み環境</h3>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">項目   </th><th class="markdownTableHeadNone">MT8391（Genio 520）    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">ボード   </td><td class="markdownTableBodyNone">VISVIA SOM5200    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">OS   </td><td class="markdownTableBodyNone">Debian 13 arm64    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Neuron Adapter   </td><td class="markdownTableBodyNone">8.2.16   </td></tr>
+</table>
+<h2><a class="anchor" id="autotoc_md27"></a>
+アプリから開く</h2>
+<p><a class="el" href="ailia__speech_8h.html#aa55965688b7e0a973ee711aebffec112">ailiaSpeechGetModelName</a> で端末のモデル名を確認し、一致する <code>.neuron</code> を <a class="el" href="ailia__speech_8h.html#a56c22024e9f672509d2e00543ca14b95">ailiaSpeechOpenModelFileA</a> のエンコーダーとデコーダーの両方に渡します。 モデルタイプにはパッケージと一致する値を指定します。Large V3 Turbo の場合は <a class="el" href="ailia__speech_8h.html#a1015f925e7e40c21266700c787ae664d">AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_LARGE_V3</a> です。</p>
+<div class="fragment"><div class="line"><span class="keyword">const</span> <span class="keywordtype">char</span> *soc = NULL;</div>
+<div class="line"><span class="keywordtype">int</span> status = <a class="code" href="ailia__speech_8h.html#aa55965688b7e0a973ee711aebffec112">ailiaSpeechGetModelName</a>(&amp;soc); <span class="comment">/* e.g. &quot;mt6991&quot; */</span></div>
+<div class="line"><span class="keywordflow">if</span> (status != AILIA_STATUS_SUCCESS) <span class="keywordflow">return</span> status;</div>
+<div class="line"><span class="comment">/* socに一致する.neuronのパスを選択します。 */</span></div>
+<div class="line">status = <a class="code" href="ailia__speech_8h.html#a56c22024e9f672509d2e00543ca14b95">ailiaSpeechOpenModelFileA</a>(net, neuron_path, neuron_path,</div>
+<div class="line">    <a class="code" href="ailia__speech_8h.html#a9fc75a2d1cc76e9b5b3b8c47fe5cef3a">AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_BASE</a>);</div>
+<div class="line"><span class="keywordflow">if</span> (status != AILIA_STATUS_SUCCESS) <span class="keywordflow">return</span> status;</div>
+<div class="ttc" id="aailia__speech_8h_html_a56c22024e9f672509d2e00543ca14b95"><div class="ttname"><a href="ailia__speech_8h.html#a56c22024e9f672509d2e00543ca14b95">ailiaSpeechOpenModelFileA</a></div><div class="ttdeci">int AILIA_API ailiaSpeechOpenModelFileA(struct AILIASpeech *net, const char *encoder_path, const char *decoder_path, int model_type)</div><div class="ttdoc">モデルを指定します。(MBSC)</div></div>
+<div class="ttc" id="aailia__speech_8h_html_a9fc75a2d1cc76e9b5b3b8c47fe5cef3a"><div class="ttname"><a href="ailia__speech_8h.html#a9fc75a2d1cc76e9b5b3b8c47fe5cef3a">AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_BASE</a></div><div class="ttdeci">#define AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_BASE</div><div class="ttdoc">Whisper Base model</div><div class="ttdef"><b>Definition:</b> ailia_speech.h:54</div></div>
+<div class="ttc" id="aailia__speech_8h_html_aa55965688b7e0a973ee711aebffec112"><div class="ttname"><a href="ailia__speech_8h.html#aa55965688b7e0a973ee711aebffec112">ailiaSpeechGetModelName</a></div><div class="ttdeci">int AILIA_API ailiaSpeechGetModelName(const char **model_name)</div><div class="ttdoc">現在の端末に対応する事前コンパイル済みパッケージ用のモデル名を取得します。</div></div>
+</div><!-- fragment --><p>VAD と話者分離は、ONNX モデルを <a class="el" href="ailia__speech_8h.html#a056e1ee88e608beb3e850c3c7d9dbfe5">ailiaSpeechOpenVadFileA</a> と <a class="el" href="ailia__speech_8h.html#ade482e2ede2ab4de68b210bd8d4ff4f4">ailiaSpeechOpenDiarizationFileA</a> で開いて併用できます。 SoC を判定できない場合、モデル名取得はエラーを返します。 モデル名を取得できても、その SoC 用の <code>.neuron</code> が配布されているとは限りません。対応 SoC の一覧を確認してください。 モデルの読み込みや認識に失敗した場合は、<a class="el" href="ailia__speech_8h.html#acac47e30e94493f096a1ae810e7c54b2">ailiaSpeechGetErrorDetail</a> で詳細を確認できます。 </p>
+</div></div><!-- contents -->
+</div><!-- PageDoc -->
+<!-- start footer part -->
+<hr class="footer"/><address class="footer"><small>
+構築:&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+</small></address>
+</body>
+</html>
