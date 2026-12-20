@@ -1,7 +1,5 @@
 var searchData=
 [
-  ['setup_146',['setup',['../md_md_c_setup.html',1,'']]],
-  ['setup_20and_20build_147',['Setup and Build',['../setup.html',1,'']]],
-  ['setup_2emd_148',['setup.md',['../setup_8md.html',1,'']]],
-  ['speaker_5fid_149',['speaker_id',['../struct__AILIASpeechText.html#a2f242729a2a02bd7391b4c47ca59b501',1,'_AILIASpeechText']]]
+  ['running_20mediatek_20neuron_20adapter_20models_148',['Running MediaTek Neuron Adapter models',['../neuron_adapter.html',1,'']]],
+  ['running_20qualcomm_20qnn_20models_149',['Running Qualcomm QNN models',['../qnn.html',1,'']]]
 ];

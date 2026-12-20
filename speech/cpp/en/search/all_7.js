@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['running_20qnn_20on_20yocto_20linux_145',['Running QNN on Yocto Linux',['../qnn.html',1,'']]]
+  ['qnn_146',['qnn',['../md_md_c_qnn.html',1,'']]],
+  ['qnn_2emd_147',['qnn.md',['../qnn_8md.html',1,'']]]
 ];

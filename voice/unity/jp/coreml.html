@@ -1,0 +1,108 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ailia_voice: Core MLでの実行（macOS / iOS）</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">ailia_voice
+   &#160;<span id="projectnumber">1.7.0.0</span>
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+</div><!-- top -->
+<div class="PageDoc"><div class="header">
+  <div class="headertitle">
+<div class="title">Core MLでの実行（macOS / iOS） </div>  </div>
+</div><!--header-->
+<div class="contents">
+<div class="textblock"><p>macOS 15以降とiOS 18以降では、Qwen3-TTSのモデルにCore MLのモデル（ <code>.mlmodelc</code> ディレクトリ）を指定でき、Neural Engineで推論します。リファレンス音声のEncoderはONNXを使用します。</p>
+<p>モデルの指定方法とコード例は <a class="el" href="api.html#coreml_example_jp">Qwen3-TTSのCore ML（macOS / iOS）</a> を参照してください。</p>
+<h2><a class="anchor" id="autotoc_md68"></a>
+コンパイルとキャッシュ</h2>
+<p>Core MLは、モデルを開くときにOSがモデルをその端末向けにコンパイルします。このコンパイルに時間がかかるため、初回はモデルを開くのに1分程度かかります。</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone"></th><th class="markdownTableHeadNone">モデルを開く時間（Apple M2、0.6B）    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">初回（コンパイルあり）   </td><td class="markdownTableBodyNone">約77秒    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">2回目以降（OSのキャッシュを使用）   </td><td class="markdownTableBodyNone">約1.4秒   </td></tr>
+</table>
+<ul>
+<li>コンパイル結果はOSがアプリごとにキャッシュします。キャッシュの場所と保持期間はOSが管理しており、アプリからは制御できません。</li>
+<li>次の場合は再度コンパイルされます。<ul>
+<li>アプリで初めてモデルを開いたとき</li>
+<li>OSをアップデートした後（キャッシュはOSのビルドごとに分かれます）</li>
+<li>別のアプリで同じモデルを開いたとき</li>
+<li>OSがキャッシュを削除した後（空き容量が少ない場合などに削除されることがあります）</li>
+</ul>
+</li>
+<li>Core MLには、コンパイルが必要かどうかや、コンパイルの進捗を取得するAPIはありません。また、Neural Engineを使用したままコンパイル時間を短くする設定もありません。</li>
+</ul>
+<h2><a class="anchor" id="autotoc_md69"></a>
+アプリでの初回読み込み</h2>
+<ul>
+<li>モデルを開く処理はUIスレッド以外で行ってください。モデルを開くAPIは、コンパイルが終わるまで戻りません。</li>
+<li>キャッシュがある場合は1〜2秒で開けるため、数秒以上かかった場合に「初回のみモデルを最適化しています（1分程度）」などのメッセージを表示してください。</li>
+<li>モデルのダウンロード直後やアプリの起動時など、音声合成を行う前にモデルを開いておくと、初回の待ち時間が目立たなくなります。</li>
+<li>Core MLのモデルを複数のスレッドで同時に開かないでください。Neural Engine向けのコンパイルが並列に実行され、OSが応答しなくなることがあります。 </li>
+</ul>
+</div></div><!-- contents -->
+</div><!-- PageDoc -->
+<!-- start footer part -->
+<hr class="footer"/><address class="footer"><small>
+構築:&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+</small></address>
+</body>
+</html>

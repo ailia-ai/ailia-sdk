@@ -91,11 +91,13 @@ for the ONNX Talker (MBSC)</li>
 <p>Returns:</p>
 <p>If this function is successful, it returns  <a href="../../ailia_voice/AILIA_VOICE_STATUS_SUCCESS-constant.html">AILIA_VOICE_STATUS_SUCCESS</a> , or an error code otherwise.</p>
 <p>Qwen3-TTS requires ailia SDK 1.7.0 or later.
-A model given as a .mlmodelc directory uses Core ML on macOS 15+ and iOS 18+. Other platforms and builds with
-Core ML disabled return <a href="../../ailia_voice/AILIA_VOICE_STATUS_UNIMPLEMENTED-constant.html">AILIA_VOICE_STATUS_UNIMPLEMENTED</a> .
+A model given as a .mlmodelc directory uses Core ML on macOS 15+ and iOS 18+.
+Other platforms return <a href="../../ailia_voice/AILIA_VOICE_STATUS_UNIMPLEMENTED-constant.html">AILIA_VOICE_STATUS_UNIMPLEMENTED</a> .
 The Core ML Talker is split in two: pass _0.mlmodelc as talker and _1.mlmodelc as talker_1.
 Pass NULL as talker_1 for the ONNX Talker. Other combinations return <a href="../../ailia_voice/AILIA_VOICE_STATUS_INVALID_ARGUMENT-constant.html">AILIA_VOICE_STATUS_INVALID_ARGUMENT</a> .
 ONNX and Core ML can be mixed per model. Use ONNX for the encoder of the reference audio.
+Pass one .qnn or .neuron as decoder and NULL for prompt, codec_embedding, talker,
+talker_1 and code_predictor. Use <a href="../../ailia_voice/ailiaVoiceFFI/ailiaVoiceGetModelName.html">ailiaVoiceGetModelName</a> to select the SoC.
 The OS compiles Core ML models for the device the first time they are opened, which takes about a minute. Later
 opens use the OS cache. Call this function on a thread other than the UI thread.
 The length one ailiaVoiceInference synthesizes is limited by the model's maximum length (see
@@ -160,7 +162,7 @@ to ailiaVoiceCreate() . Otherwise <a href="../../ailia_voice/AILIA_VOICE_STATUS_
 <footer>
   <span class="no-break">
     ailia_voice
-      1.6.0
+      1.7.0
   </span>
   
 </footer>

@@ -22,7 +22,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">ailia_llm
-   &#160;<span id="projectnumber">1.5.3.0</span>
+   &#160;<span id="projectnumber">1.6.0.0</span>
    </div>
   </td>
  </tr>
@@ -186,26 +186,8 @@ ailia LLMのAPIの概要</h1>
 <div class="line">    <span class="keywordflow">return</span> <a class="code" href="ailia__llm_8h.html#a7b6ed4adee89f894289b749bf0898162">ailiaLLMSetMultimodalPrompt</a>(llm, &amp;message, 1);</div>
 <div class="line">}</div>
 </div><!-- fragment --><p>音声はWAV/MP3/FLACのファイルパス、またはエンコード済みファイルのバッファを渡します。 バッファ入力では <code>file_path=NULL</code>、<code>data</code> と <code>data_size</code> を設定します。 <code>data</code> がある場合はパスより優先されます。<code>data_size</code> はunsigned intに収まるサイズを使い、 呼出しが完了するまでバッファと文字列を保持してください。 音声の <code>width</code> と <code>height</code> は必ず0です。Raw PCMやマイクの逐次入力APIではありません。 <code>&lt;__media__&gt;</code> とメディア配列は順序・個数を一致させます。</p>
-<h3><a class="anchor" id="autotoc_md4"></a>
-Android QNNでの音声入力</h3>
-<p>事前コンパイル済みText <code>.qnn</code> と、音声context・CPU用weightを含むmmproj <code>.qnn</code> を 上記のモデルopen APIへ渡せます。元のGGUFを端末へ配置する必要はありません。 SoCに一致するモデルとQNNライブラリ、本体と同じビルドのQNN pluginを使用してください。 古い画像専用 <code>.qnn</code> を読み込んでも音声機能は追加されません。</p>
-<p>特徴抽出とsubsamplingはCPU、全12 Conformer層と最終射影は単一HTPグラフで実行します。 短音声のパディングと長音声の履歴付き分割はランタイムが処理します。 旧linear版の音声packageは、現在のコンパイラで再生成してください。 音声と画像を一つのpromptに混在させることはできません。別のpromptとして実行してください。 音声入力時は以前のpromptのKVを再利用しません。音声tokenはcausalに処理するため、 AR256を跨ぐ入力も可能ですが、音声から生成されたtoken列はモデルのcontext容量内に収める必要があります。 音声入りpackageのQNN linear weightにはCPU fallbackを使えません。</p>
-<h2><a class="anchor" id="autotoc_md5"></a>
-Android QNNモデル</h2>
-<p>QNN対応ビルドでは、端末に合う事前コンパイル済みのText <code>.qnn</code> を <code>ailiaLLMOpenModelFileA</code> に渡します。VLM/ALMには同じモデル向けの projector <code>.qnn</code> を <code>ailiaLLMOpenMultimodalProjectorFileA</code> に渡します。 GGUFと異なり <code>.qnn</code> はSoC固有です。モデルとprojectorの組み合わせ、 QNNランタイム・pluginのバージョンを揃えてください。 バックエンド未選択なら&lt;tt&gt;.qnnはHTP (QNN)へ自動振り分けされます。 明示選択する場合は、CPU/GPUで<code>.qnn</code>を、HTP (QNN)でGGUFを開けません。</p>
-<div class="fragment"><div class="line"><span class="keyword">const</span> <span class="keywordtype">char</span> *stem = NULL;</div>
-<div class="line"><span class="keywordtype">int</span> status = <a class="code" href="ailia__llm_8h.html#a2a381755d8e0881fe58eb1e3ee40796e">ailiaLLMGetQNNModelName</a>(&amp;stem); <span class="comment">/* e.g. &quot;sm7635&quot; */</span></div>
-<div class="line"><span class="keywordflow">if</span> (status != <a class="code" href="ailia__llm_8h.html#a72cbafcad4ce0dd29db5174e4348a67e">AILIA_LLM_STATUS_SUCCESS</a>) <span class="keywordflow">return</span> status;</div>
-<div class="line"><span class="comment">/* 実際の配布ファイル名にはモデル名などの接頭辞が付く場合があります。</span></div>
-<div class="line"><span class="comment">   stemとSoCが一致するText/Projectorパッケージを選択してください。 */</span></div>
-<div class="line">status = <a class="code" href="ailia__llm_8h.html#a884a746fb28b8f71fdd846ae50150c3d">ailiaLLMOpenModelFileA</a>(llm, text_qnn_path, 0);</div>
-<div class="line"><span class="keywordflow">if</span> (status != <a class="code" href="ailia__llm_8h.html#a72cbafcad4ce0dd29db5174e4348a67e">AILIA_LLM_STATUS_SUCCESS</a>) <span class="keywordflow">return</span> status;</div>
-<div class="line">status = <a class="code" href="ailia__llm_8h.html#adf9eb2721656c69eca33fbfceaec306d">ailiaLLMOpenMultimodalProjectorFileA</a>(llm, mmproj_qnn_path);</div>
-<div class="line"><span class="keywordflow">if</span> (status != <a class="code" href="ailia__llm_8h.html#a72cbafcad4ce0dd29db5174e4348a67e">AILIA_LLM_STATUS_SUCCESS</a>) <span class="keywordflow">return</span> status;</div>
-<div class="ttc" id="aailia__llm_8h_html_a2a381755d8e0881fe58eb1e3ee40796e"><div class="ttname"><a href="ailia__llm_8h.html#a2a381755d8e0881fe58eb1e3ee40796e">ailiaLLMGetQNNModelName</a></div><div class="ttdeci">AILIA_LLM_API int ailiaLLMGetQNNModelName(const char **model_name)</div><div class="ttdoc">現在の端末に対応するQNNモデル名を取得します。</div></div>
-<div class="ttc" id="aailia__llm_8h_html_adf9eb2721656c69eca33fbfceaec306d"><div class="ttname"><a href="ailia__llm_8h.html#adf9eb2721656c69eca33fbfceaec306d">ailiaLLMOpenMultimodalProjectorFileA</a></div><div class="ttdeci">AILIA_LLM_API int ailiaLLMOpenMultimodalProjectorFileA(struct AILIALLM *llm, const char *mmproj_path)</div><div class="ttdoc">マルチモーダルプロジェクタファイルを読み込みます。</div></div>
-</div><!-- fragment --><p>Textだけを使う場合、projectorを開く必要はありません。<code>n_ctx=0</code> はpackageの コンテキスト長を使用します。非QNNビルドやplugin不在ではモデル名取得は <code>UNIMPLEMENTED</code>、未対応SoCでは <code>OTHER_ERROR</code> を返します。 失敗の詳細は <code>ailiaLLMGetErrorDetail</code> で確認できます。</p>
-<h2><a class="anchor" id="autotoc_md6"></a>
+<p>QNNでの実行と音声入力は <a class="el" href="qnn.html">Qualcomm QNNでの実行</a> を参照してください。</p>
+<h2><a class="anchor" id="autotoc_md4"></a>
 Tool Use（JSON API）</h2>
 <p>Tool Useでは最初のuserメッセージから<code>ailiaLLMSetPromptJson</code>を使用します。 <code>ailiaLLMSetTools</code>でツールが設定されている間、従来の<code>ailiaLLMSetPrompt</code>と<code>ailiaLLMSetMultimodalPrompt</code>は <code>AILIA_LLM_STATUS_INVALID_STATE</code>を返します。ツールを解除すると再び利用できます。</p>
 <ol type="1">
@@ -246,7 +228,7 @@ Tool Use（JSON API）</h2>
 <div class="ttc" id="aailia__llm_8h_html_a687e4bd51ae3544952d71cb7a95185e8"><div class="ttname"><a href="ailia__llm_8h.html#a687e4bd51ae3544952d71cb7a95185e8">ailiaLLMSetTools</a></div><div class="ttdeci">AILIA_LLM_API int ailiaLLMSetTools(struct AILIALLM *llm, const char *tools_json)</div><div class="ttdoc">OpenAI互換のツール定義JSON配列を設定します。NULL/空文字列/空配列で解除します。</div></div>
 <div class="ttc" id="aailia__llm_8h_html_af163e0259421bae206477575f5c90338"><div class="ttname"><a href="ailia__llm_8h.html#af163e0259421bae206477575f5c90338">AILIA_LLM_STATUS_OTHER_ERROR</a></div><div class="ttdeci">#define AILIA_LLM_STATUS_OTHER_ERROR</div><div class="ttdoc">不明なエラー</div><div class="ttdef"><b>Definition:</b> ailia_llm.h:191</div></div>
 </div><!-- fragment --><p>この例では <code>&lt;stdlib.h&gt;</code> をincludeし、<code>response</code> は有効な <code>char **</code> とします。</p>
-<h3><a class="anchor" id="autotoc_md7"></a>
+<h3><a class="anchor" id="autotoc_md5"></a>
 JSON履歴</h3>
 <div class="fragment"><div class="line">[</div>
 <div class="line">  {&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;東京の天気は？&quot;},</div>
@@ -257,7 +239,7 @@ JSON履歴</h3>
 <div class="line">  {&quot;role&quot;:&quot;tool&quot;,&quot;tool_call_id&quot;:&quot;call_0&quot;,&quot;content&quot;:&quot;雪、-3度&quot;}</div>
 <div class="line">]</div>
 </div><!-- fragment --><p>本文をツール構文として再解析しません。assistantのThinkingは<code>reasoning_content</code>に指定します。 <code>arguments</code>はJSONオブジェクトを表す**文字列**です。呼び出しのid/nameは空にできず、IDはassistant内で一意です。 別ターンではIDを再利用できます。連続するtool結果は直前のassistantの呼び出しにIDで対応付けます。 結果の順序は問いません。不明なID、重複結果、矛盾するツール名はINVALID_ARGUMENTです。 ツール結果のcontentには文字列を指定し、オブジェクトはJSON文字列に変換してください。</p>
-<h3><a class="anchor" id="autotoc_md8"></a>
+<h3><a class="anchor" id="autotoc_md6"></a>
 画像・音声</h3>
 <p>対応するprojectorを<code>ailiaLLMOpenMultimodalProjectorFileA</code>で読み込んだ後、userのcontent配列に順番に指定します。 メディアはtoolsの有無にかかわらずJSONで入力できます。</p>
 <div class="fragment"><div class="line">[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:[</div>
@@ -266,7 +248,7 @@ JSON履歴</h3>
 <div class="line">  {&quot;type&quot;:&quot;audio&quot;,&quot;file_path&quot;:&quot;/path/to/audio.wav&quot;}</div>
 <div class="line">]}]</div>
 </div><!-- fragment --><p>image/audioは<code>file_path</code>または<code>data</code>をちょうど1つ指定します。<code>data</code>は標準Base64（パディング付き）で エンコードしたファイル内容です。JPEG/PNG、WAV/MP3/FLAC等を使用できます。URL取得、動画、生RGB/PCMには対応しません。 画像・音声を含む履歴も、前回のプロンプトが新しい履歴の先頭に一致し、同じメディアが同じ順序で含まれる場合はKVキャッシュを再利用し、それ以外は再評価します。メディア非対応のモデル/projectorや未読込はINVALID_STATEです。 画像と音声の対応状況は<code>ailiaLLMGetMultimodalCapabilities</code>で確認できます。</p>
-<h3><a class="anchor" id="autotoc_md9"></a>
+<h3><a class="anchor" id="autotoc_md7"></a>
 不完全な出力・エラー</h3>
 <ul>
 <li>GetResponseJson：生成完了後に呼び出してください。未完了tool call/ThinkingはPARSE_ERRORです。部分結果を実行したり、引数を補完したりしません。</li>
@@ -276,7 +258,7 @@ JSON履歴</h3>
 <li>ファイル読込失敗はERROR_FILE_API、Base64からのデコード済みメディア読込失敗はERROR_BUFFER_API、不正なBase64はINVALID_ARGUMENTです。</li>
 </ul>
 <p>SetTools(NULL)でツールを解除した後も、過去のtool_callsとtool結果をSetPromptJsonへ渡して要約・最終回答を生成できます。解除すると出力パーサーが無効になるため、結果JSONは解除前に取得してください。例外時もツール設定を解除するにはfinallyを使用してください。</p>
-<h2><a class="anchor" id="autotoc_md10"></a>
+<h2><a class="anchor" id="autotoc_md8"></a>
 API呼び出しの状態遷移</h2>
 <p>LLMオブジェクトは次の状態を持ちます。以下では、ailiaLLMSetPrompt、ailiaLLMSetMultimodalPrompt、 ailiaLLMSetPromptJsonをまとめて「プロンプト設定API」と呼びます。</p>
 <div class="fragment"><div class="line">           ailiaLLMCreate</div>

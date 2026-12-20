@@ -1,0 +1,110 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ailia_voice: MediaTek Neuron Adapterでの実行</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">ailia_voice
+   &#160;<span id="projectnumber">1.7.0.0</span>
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+</div><!-- top -->
+<div class="PageDoc"><div class="header">
+  <div class="headertitle">
+<div class="title">MediaTek Neuron Adapterでの実行 </div>  </div>
+</div><!--header-->
+<div class="contents">
+<div class="textblock"><p>Android ARM64 の MediaTek 端末で、GPT-SoVITS V2 Pro と Qwen3-TTS の <code>.neuron</code> を実行できます。 対応 SoC とモデルの取得は、C API ドキュメントの <a href="../../cpp/jp/neuron_adapter.html">MediaTek Neuron Adapterでの実行</a> を参照してください。</p>
+<h2><a class="anchor" id="autotoc_md16"></a>
+Unity プロジェクトの設定</h2>
+<p>unitypackage の <code>Assets/ailia_voice/Runtime/Plugins/android/libs/arm64-v8a</code> には <code>libailia_voice_neuron.so</code> が含まれます。Neuron Adapter は端末に搭載されたものを使用するため、 アプリへの同梱は不要です。API レベル 31 以降を対象とする場合は、カスタムの <code>AndroidManifest.xml</code> の <code>&lt;application&gt;</code> 内に次の 2 行を追加してください。</p>
+<div class="fragment"><div class="line">&lt;<span class="keywordtype">application</span>&gt;</div>
+<div class="line">    &lt;<span class="keywordtype">uses-native-library</span> <span class="keyword">android:name</span>=<span class="stringliteral">&quot;libneuronusdk_adapter.8.mtk.so&quot;</span> <span class="keyword">android:required</span>=<span class="stringliteral">&quot;false&quot;</span> /&gt;</div>
+<div class="line">    &lt;<span class="keywordtype">uses-native-library</span> <span class="keyword">android:name</span>=<span class="stringliteral">&quot;libneuronusdk_adapter.mtk.so&quot;</span> <span class="keyword">android:required</span>=<span class="stringliteral">&quot;false&quot;</span> /&gt;</div>
+<div class="line">&lt;/<span class="keywordtype">application</span>&gt;</div>
+</div><!-- fragment --><p>AndroidではStreamingAssetsのファイルを直接開けないため、モデルは <code>Application.temporaryCachePath</code> などの書き込み可能な場所にコピーまたはダウンロードしてから開きます。</p>
+<h2><a class="anchor" id="autotoc_md17"></a>
+アプリから開く</h2>
+<p><code>AiliaVoiceModel.GetModelName()</code> が返す SoC 名（例: <code>mt6991</code>）に合う <code>.neuron</code> ファイルを選びます。SoC 名を取得できない場合は <code>null</code> が返ります。</p>
+<h3><a class="anchor" id="autotoc_md18"></a>
+GPT-SoVITS V2 Pro</h3>
+<p><code>OpenGPTSoVITSV2ProModelFile</code> の <code>encoder</code> には <code>t2s_encoder.onnx</code> を指定します。ほかの引数は用途に応じて次のように指定してください。</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">用途   </th><th class="markdownTableHeadNone"><code>decoder1</code>   </th><th class="markdownTableHeadNone"><code>decoder2</code>   </th><th class="markdownTableHeadNone"><code>vits</code>   </th><th class="markdownTableHeadNone"><code>ssl</code>   </th><th class="markdownTableHeadNone"><code>sv</code>    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">参照音声から合成   </td><td class="markdownTableBodyNone"><code>.neuron</code>   </td><td class="markdownTableBodyNone"><code>null</code>   </td><td class="markdownTableBodyNone"><code>null</code>   </td><td class="markdownTableBodyNone"><code>cnhubert.onnx</code>   </td><td class="markdownTableBodyNone"><code>sv.onnx</code>    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">リファレンスデータの作成専用   </td><td class="markdownTableBodyNone"><code>null</code>   </td><td class="markdownTableBodyNone"><code>null</code>   </td><td class="markdownTableBodyNone"><code>.neuron</code>   </td><td class="markdownTableBodyNone"><code>cnhubert.onnx</code>   </td><td class="markdownTableBodyNone"><code>sv.onnx</code>    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">保存済みデータから合成   </td><td class="markdownTableBodyNone"><code>.neuron</code>   </td><td class="markdownTableBodyNone"><code>null</code>   </td><td class="markdownTableBodyNone"><code>null</code>   </td><td class="markdownTableBodyNone"><code>null</code>   </td><td class="markdownTableBodyNone"><code>null</code>   </td></tr>
+</table>
+<p>保存時は <code>SetReference</code> の後に <code>GetReferenceData</code> でデータを取得します。作成用のインスタンスを閉じてから、同じ <code>t2s_encoder.onnx</code> と <code>.neuron</code> ファイルで合成用のインスタンスを開き、<code>SetReferenceData</code> で復元します。<code>vits_ge.onnx</code> は不要です。</p>
+<h3><a class="anchor" id="autotoc_md19"></a>
+Qwen3-TTS</h3>
+<p><code>OpenQwen3TTSModelFile</code> の <code>encoder</code> には ONNX、<code>decoder</code> には <code>.neuron</code> ファイルを指定します。<code>prompt</code>、<code>codec_embedding</code>、<code>talker</code>、<code>talker_1</code>、<code>code_predictor</code> は <code>null</code> にします。</p>
+<div class="fragment"><div class="line">string soc = AiliaVoiceModel.GetModelName();</div>
+<div class="line">if (soc == null) return;</div>
+<div class="line">// socに一致するパスを選ぶ。</div>
+<div class="line">voice.OpenQwen3TTSModelFile(path + &quot;qwen3_tts_encoder_0.6B.onnx&quot;, null, null, null, null, null,</div>
+<div class="line">    path + &quot;qwen3_tts_0.6B_&quot; + soc + &quot;_int16.neuron&quot;, path + &quot;vocab.json&quot;, path + &quot;merges.txt&quot;);</div>
+</div><!-- fragment --> </div></div><!-- contents -->
+</div><!-- PageDoc -->
+<!-- start footer part -->
+<hr class="footer"/><address class="footer"><small>
+構築:&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+</small></address>
+</body>
+</html>

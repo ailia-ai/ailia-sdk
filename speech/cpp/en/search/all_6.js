@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['qnn_143',['qnn',['../md_md_c_qnn.html',1,'']]],
-  ['qnn_2emd_144',['qnn.md',['../qnn_8md.html',1,'']]]
+  ['neuron_5fadapter_144',['neuron_adapter',['../md_md_c_neuron_adapter.html',1,'']]],
+  ['neuron_5fadapter_2emd_145',['neuron_adapter.md',['../neuron__adapter_8md.html',1,'']]]
 ];

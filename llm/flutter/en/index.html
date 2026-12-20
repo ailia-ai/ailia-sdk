@@ -79,9 +79,40 @@ model.open('path/to/gemma4.gguf', 8192);
 model.openMtpModel('path/to/mtp-gemma4.gguf', 3);
 // Set the prompt and generate as usual.
 </code></pre>
-<p>For QNN, use an MTP target <code>.qnn</code> containing an AR-4 verification graph and
-its matching shared-native KV <code>mtp-assistant.qnn</code>. Generation still returns
-one token per call. Requires the ailia LLM 1.5.1 native library or later.</p>
+<p>For QNN and Neuron Adapter, use an MTP target and its matching <code>mtp-assistant</code>
+package. Generation still returns one token per call.</p>
+<h2 id="qualcomm-qnn-on-android">Qualcomm QNN on Android</h2>
+<p>On Android, the plugin bundles <code>libailia_llm_qnn.so</code> and declares <code>libcdsprpc.so</code> as an
+optional native library. Add the QAIRT <code>libQnnHtp.so</code>, <code>libQnnSystem.so</code> and the Stub /
+Skel for the device's Hexagon generation to your app's <code>jniLibs/arm64-v8a</code>, and set
+<code>android:extractNativeLibs="true"</code> on <code>&lt;application&gt;</code> in your app's manifest so that the
+DSP can load the Skel. For supported SoCs, model downloads and Linux or Windows setup, see
+<code>docs/cpp/en/qnn.html</code> in the SDK package.</p>
+<h2 id="mediatek-neuron-adapter">MediaTek Neuron Adapter</h2>
+<p>On Android, the plugin bundles <code>libailia_llm_neuron.so</code> and declares
+<code>libneuronusdk_adapter.8.mtk.so</code> and <code>libneuronusdk_adapter.mtk.so</code> as optional
+native libraries. The device supplies the Adapter. For supported SoCs, model downloads
+and Linux setup, see <code>docs/cpp/en/neuron_adapter.html</code> in the SDK package.</p>
+<h2 id="opening-qnn-and-neuron-adapter-models">Opening QNN and Neuron Adapter models</h2>
+<p>Open the files for the SoC reported by <code>getModelName()</code> from your app's local storage.
+The file extension selects the backend automatically. Open the MTP assistant and
+projector only when needed. When using QNN, call <code>close</code> on the same native thread
+that opened the model.
+The example app detects the SoC and downloads the matching v1.6.0 models.</p>
+<pre class="language-dart"><code class="language-dart">final soc = AiliaLLMModel.getModelName(); // e.g. "sm7635" or "mt6991"
+final ext = soc.startsWith('mt') ? 'neuron' : 'qnn';
+final precision = soc == 'sm8475' ? 'fp16' : 'int16';
+final stem = '$modelDirectory/gemma4-e2b-$soc-$precision';
+final model = AiliaLLMModel();
+try {
+  model.open('$stem-mtp.$ext', 0);
+  model.openMtpModel('$stem-mtp-assistant.$ext', 3);
+  model.openMultimodalProjectorFile('$stem-mmproj.$ext');
+  // Set the prompt and generate here.
+} finally {
+  model.close();
+}
+</code></pre>
 </section>
 
 
@@ -137,7 +168,7 @@ one token per call. Requires the ailia LLM 1.5.1 native library or later.</p>
 <footer>
   <span class="no-break">
     ailia_llm
-      1.5.3
+      1.6.0
   </span>
 
   

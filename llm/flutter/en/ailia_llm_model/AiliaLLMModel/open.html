@@ -74,11 +74,11 @@
     </section>
     
 <section class="desc markdown">
-  <p>Opens a GGUF model or a self-contained, SoC-specific QNN text package.
+  <p>Opens a GGUF model or a SoC-specific <code>.qnn</code> or <code>.neuron</code> text package.
 With no backend argument, GGUF uses automatic GPU fitting with CPU
-fallback, while .qnn selects HTP (QNN). Explicit Metal/GPU selection
-still fits layers to available memory, but requires some GPU offload.
-CPU/GPU for .qnn or HTP for GGUF is rejected.
+fallback, <code>.qnn</code> selects HTP (QNN), and <code>.neuron</code> selects Neuron Adapter.
+Explicit Metal/GPU selection still fits layers to available memory, but
+requires some GPU offload.
 Use <a href="../../ailia_llm_model/AiliaLLMModel/openMultimodalProjectorFile.html">openMultimodalProjectorFile</a> afterwards for vision or audio.
 <code>modelPath</code> is the model file path; <code>nCtx</code> is the context size in tokens.
 A context size of zero selects the package/model default.
@@ -107,7 +107,7 @@ also use that thread.</p>
   if (backendList.isEmpty) {
     throw Exception(&#39;ailiaLLM no available backend found&#39;);
   }
-  &#47;&#47; The native API chooses GGUF GPU&#47;CPU placement or QNN HTP by model format
+  &#47;&#47; The native API chooses GGUF GPU&#47;CPU placement, QNN HTP, or Neuron by format
   &#47;&#47; when the caller did not explicitly select a backend.
   final automatic = backend.isEmpty;
   var backendIdx = automatic ? -1 : backendList.indexOf(backend);
@@ -161,8 +161,9 @@ also use that thread.</p>
     malloc.free(path);
   }
   if (status != 0) {
+    final detail = getErrorDetail();
     close();
-    throw Exception(&quot;ailiaLLMOpenModelFile returned an error status $status&quot;);
+    throw Exception(&quot;ailiaLLMOpenModelFile failed ($status) $detail&quot;);
   }
 }</code></pre>
 </section>
@@ -198,7 +199,7 @@ also use that thread.</p>
 <footer>
   <span class="no-break">
     ailia_llm
-      1.5.3
+      1.6.0
   </span>
 
   
