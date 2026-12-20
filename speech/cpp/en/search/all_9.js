@@ -1,6 +1,7 @@
 var searchData=
 [
-  ['text_150',['text',['../struct__AILIASpeechText.html#ae53e0da708907b4ccd40ba796fa97833',1,'_AILIASpeechText']]],
-  ['time_5fstamp_5fbegin_151',['time_stamp_begin',['../struct__AILIASpeechText.html#afa317ae0e97f34bf603bf174fa57638b',1,'_AILIASpeechText']]],
-  ['time_5fstamp_5fend_152',['time_stamp_end',['../struct__AILIASpeechText.html#aa68dc0ba9cda57315271a26a574561c4',1,'_AILIASpeechText']]]
+  ['setup_150',['setup',['../md_md_c_setup.html',1,'']]],
+  ['setup_20and_20build_151',['Setup and Build',['../setup.html',1,'']]],
+  ['setup_2emd_152',['setup.md',['../setup_8md.html',1,'']]],
+  ['speaker_5fid_153',['speaker_id',['../struct__AILIASpeechText.html#a2f242729a2a02bd7391b4c47ca59b501',1,'_AILIASpeechText']]]
 ];
