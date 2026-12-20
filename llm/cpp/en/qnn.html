@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 <meta name="generator" content="Doxygen 1.9.1"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>ailia_llm: Running QNN on Yocto Linux</title>
+<title>ailia_llm: Running Qualcomm QNN models</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -22,7 +22,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">ailia_llm
-   &#160;<span id="projectnumber">1.5.3.0</span>
+   &#160;<span id="projectnumber">1.6.0.0</span>
    </div>
   </td>
  </tr>
@@ -63,108 +63,143 @@ $(function() {
 </div><!-- top -->
 <div class="PageDoc"><div class="header">
   <div class="headertitle">
-<div class="title">Running QNN on Yocto Linux </div>  </div>
+<div class="title">Running Qualcomm QNN models </div>  </div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><h1><a class="anchor" id="autotoc_md30"></a>
-Validated environment</h1>
+<div class="textblock"><p>Precompiled Gemma 4 <code>.qnn</code> packages run on HTP (QNN) on Qualcomm devices. They require the ailia LLM QNN plug-in (<code>libailia_llm_qnn.so</code> / <code>ailia_llm_qnn.dll</code>) and the QNN runtime from the Qualcomm QAIRT SDK 2.47, which is not included in the package. Redistribution of the QNN libraries follows the SDK terms. Use the ailia LLM library and QNN plug-in from the same build.</p>
+<h2><a class="anchor" id="autotoc_md39"></a>
+Supported SoCs and models</h2>
+<p>Use the v1.6.0 models from <code>ailia-models/gemma/qnn/v1.6.0</code>. A <code>.qnn</code> package is SoC-specific.</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
-<th class="markdownTableHeadNone">Component   </th><th class="markdownTableHeadNone">Environment    </th></tr>
+<th class="markdownTableHeadNone">SoC   </th><th class="markdownTableHeadNone">Typical environment   </th><th class="markdownTableHeadNone">Hexagon   </th><th class="markdownTableHeadNone">Precision   </th><th class="markdownTableHeadNone">E2B   </th><th class="markdownTableHeadNone">E4B    </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">Board / SoC   </td><td class="markdownTableBodyNone">Advantech AOM-2721 / Qualcomm QCS6490    </td></tr>
+<td class="markdownTableBodyNone">SM7635   </td><td class="markdownTableBodyNone">Android   </td><td class="markdownTableBodyNone">v73   </td><td class="markdownTableBodyNone">INT16   </td><td class="markdownTableBodyNone">✓   </td><td class="markdownTableBodyNone">✓    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">Yocto   </td><td class="markdownTableBodyNone">Based on 4.0.22 (Kirkstone)    </td></tr>
+<td class="markdownTableBodyNone">SM8475   </td><td class="markdownTableBodyNone">Android   </td><td class="markdownTableBodyNone">v69   </td><td class="markdownTableBodyNone">FP16   </td><td class="markdownTableBodyNone">✓   </td><td class="markdownTableBodyNone"></td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">OS   </td><td class="markdownTableBodyNone">QCOM Robotics Reference Distro with ROS 1.3-ver.1.1    </td></tr>
+<td class="markdownTableBodyNone">SM8735 (AQUOS R11)   </td><td class="markdownTableBodyNone">Android   </td><td class="markdownTableBodyNone">v73   </td><td class="markdownTableBodyNone">INT16   </td><td class="markdownTableBodyNone">✓   </td><td class="markdownTableBodyNone">✓    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">OS ID   </td><td class="markdownTableBodyNone">qcom-robotics-ros2-humble    </td></tr>
+<td class="markdownTableBodyNone">SC8380XP   </td><td class="markdownTableBodyNone">Windows ARM64   </td><td class="markdownTableBodyNone">v73   </td><td class="markdownTableBodyNone">INT16, FP16   </td><td class="markdownTableBodyNone">✓   </td><td class="markdownTableBodyNone">✓    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">Linux kernel   </td><td class="markdownTableBodyNone">6.6.52-yl01301-ga97804e47e26    </td></tr>
+<td class="markdownTableBodyNone">QCS6490   </td><td class="markdownTableBodyNone">Linux (Yocto)   </td><td class="markdownTableBodyNone">v68   </td><td class="markdownTableBodyNone">INT16   </td><td class="markdownTableBodyNone">✓   </td><td class="markdownTableBodyNone"></td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">CPU architecture   </td><td class="markdownTableBodyNone">aarch64    </td></tr>
-<tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">glibc   </td><td class="markdownTableBodyNone">2.35    </td></tr>
-<tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">Python   </td><td class="markdownTableBodyNone">3.10.15    </td></tr>
-<tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">QNN runtime   </td><td class="markdownTableBodyNone">QAIRT 2.47.0.260601 / Hexagon v68   </td></tr>
+<td class="markdownTableBodyNone">QCS9100 (QCS9075)   </td><td class="markdownTableBodyNone">Linux (Ubuntu)   </td><td class="markdownTableBodyNone">v73   </td><td class="markdownTableBodyNone">INT16   </td><td class="markdownTableBodyNone">✓   </td><td class="markdownTableBodyNone"></td></tr>
 </table>
-<p>The Linux ARM64 binaries require at most glibc 2.35 and GLIBCXX_3.4.29. They can use the system C++ runtime in the environment listed below.</p>
-<p>Generate text with the public QCS6490 model. The BSP must provide CDSP firmware, FastRPC libcdsprpc.so, and access to the CDSP device. Install a valid ailia LLM license as described in the setup guide.</p>
-<h1><a class="anchor" id="autotoc_md31"></a>
-1. Get the required files (host PC)</h1>
-<p>Extract the ailia LLM SDK package and download:</p>
+<p>Both SM8735 models are available for download. Inference on the AQUOS R11 has not been verified.</p>
+<h2><a class="anchor" id="autotoc_md40"></a>
+Download the models</h2>
+<p>Use the text model, MTP assistant and image and audio projector for the same model, SoC and precision. File names are <code>gemma4-&lt;e2b|e4b&gt;-&lt;SoC&gt;-&lt;int16|fp16&gt;-</code> followed by <code>mtp.qnn</code>, <code>mtp-assistant.qnn</code> or <code>mmproj.qnn</code>. Run <code>ailia_llm_sample --model-name</code> on the target or call <a class="el" href="ailia__llm_8h.html#af2070b5d955e2bcfb7805c4eb9353ab3">ailiaLLMGetModelName</a> to get the SoC identifier. The following example is E2B for SM7635.</p>
 <ul>
-<li><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-qcs6490-int16-mtp.qnn">Gemma 4 E2B / QCS6490 INT16</a></li>
-<li><a href="https://apigwx-aws.qualcomm.com/qsc/public/v1/api/download/software/sdks/Qualcomm_AI_Runtime_Community/All/2.47.0.260601/v2.47.0.260601.zip">Qualcomm QAIRT SDK 2.47.0.260601</a></li>
+<li><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sm7635-int16-mtp.qnn">https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sm7635-int16-mtp.qnn</a></li>
+<li><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sm7635-int16-mtp-assistant.qnn">https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sm7635-int16-mtp-assistant.qnn</a></li>
+<li><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sm7635-int16-mmproj.qnn">https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sm7635-int16-mmproj.qnn</a></li>
 </ul>
-<p>The cpp/prebuilt/linux/arm64-v8a/ directory contains prebuilt samples, matching ailia LLM, QNN plug-in, and GGML / llama shared libraries. No sample build is needed. Copy Qualcomm libraries from the extracted QAIRT SDK:</p>
+<h2><a class="anchor" id="autotoc_md41"></a>
+Android</h2>
+<p>Place the ailia LLM, GGML and llama shared libraries, <code>libailia_llm_qnn.so</code>, and the QAIRT <code>libQnnHtp.so</code>, <code>libQnnSystem.so</code> and the Stub / Skel for the device's Hexagon generation (for example, <code>libQnnHtpV73Stub.so</code> and <code>libQnnHtpV73Skel.so</code> for v73) together in the APK's <code>jniLibs/arm64-v8a</code>. No environment variables are needed. Copy or download the models to the app's writable private storage before opening them.</p>
+<p>The native libraries must be extracted as real files so that the DSP can load the Skel. Set <code>android:extractNativeLibs="true"</code> on <code>&lt;application&gt;</code> in the app's <code>AndroidManifest.xml</code>. Apps targeting API level 31 or higher also need the <code>libcdsprpc.so</code> declaration. The Java AAR and Flutter plugin add the <code>libcdsprpc.so</code> declaration during manifest merging, but the app must set <code>extractNativeLibs</code> itself.</p>
+<div class="fragment"><div class="line">&lt;<span class="keywordtype">application</span> <span class="keyword">android:extractNativeLibs</span>=<span class="stringliteral">&quot;true&quot;</span>&gt;</div>
+<div class="line">    &lt;<span class="keywordtype">uses-native-library</span> <span class="keyword">android:name</span>=<span class="stringliteral">&quot;libcdsprpc.so&quot;</span> <span class="keyword">android:required</span>=<span class="stringliteral">&quot;false&quot;</span> /&gt;</div>
+<div class="line">&lt;/<span class="keywordtype">application</span>&gt;</div>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md42"></a>
+Linux</h2>
+<p>Linux ARM64 requires glibc 2.35 or later, a system C++ runtime with GLIBCXX_3.4.29 or later (GCC 11 or later) and <code>libatomic1</code>. The BSP must provide CDSP firmware, FastRPC <code>libcdsprpc.so</code> and access to the CDSP device. Place the following QAIRT 2.47 files in the same folder as <code>libailia_llm.so</code>. An older QNN runtime from the BSP cannot be used.</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">SoC   </th><th class="markdownTableHeadNone">QAIRT 2.47 files    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">QCS6490   </td><td class="markdownTableBodyNone"><code>libQnnHtp.so</code>, <code>libQnnSystem.so</code> and <code>libQnnHtpV68Stub.so</code> from <code>lib/aarch64-oe-linux-gcc11.2/</code>, and <code>lib/hexagon-v68/unsigned/libQnnHtpV68Skel.so</code>    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">QCS9100   </td><td class="markdownTableBodyNone"><code>libQnnHtp.so</code>, <code>libQnnSystem.so</code> and <code>libQnnHtpV73Stub.so</code> from <code>lib/aarch64-oe-linux-gcc11.2/</code>, and <code>lib/hexagon-v73/unsigned/libQnnHtpV73Skel.so</code>   </td></tr>
+</table>
+<p>ailia LLM loads the QNN plug-in and the QAIRT libraries from its own folder, so no environment variables are needed.</p>
+<h3><a class="anchor" id="autotoc_md43"></a>
+Run the C++ sample</h3>
+<p>The package's <code>cpp/prebuilt/linux/arm64-v8a/</code> contains prebuilt samples and the required shared libraries. The following example is for QCS6490. Collect the files on the host PC and copy them to the board.</p>
 <div class="fragment"><div class="line">export LLM_PACKAGE=/path/to/ailia_llm_package</div>
 <div class="line">export QNN_SDK_PATH=/path/to/qairt/2.47.0.260601</div>
-<div class="line">export DEPLOY=&quot;$PWD/llm-qnn-yocto&quot;</div>
+<div class="line">export DEPLOY=&quot;$PWD/llm-qnn&quot;</div>
 <div class="line">mkdir -p &quot;$DEPLOY&quot;</div>
 <div class="line">cp -a &quot;$LLM_PACKAGE/cpp/prebuilt/linux/arm64-v8a/.&quot; &quot;$DEPLOY/&quot;</div>
 <div class="line">curl -L --fail -o &quot;$DEPLOY/gemma4-e2b-qcs6490-int16-mtp.qnn&quot; \</div>
-<div class="line">  https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-qcs6490-int16-mtp.qnn</div>
+<div class="line">  https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-qcs6490-int16-mtp.qnn</div>
 <div class="line">cp &quot;$QNN_SDK_PATH/lib/aarch64-oe-linux-gcc11.2/libQnnHtp.so&quot; &quot;$DEPLOY/&quot;</div>
 <div class="line">cp &quot;$QNN_SDK_PATH/lib/aarch64-oe-linux-gcc11.2/libQnnSystem.so&quot; &quot;$DEPLOY/&quot;</div>
 <div class="line">cp &quot;$QNN_SDK_PATH/lib/aarch64-oe-linux-gcc11.2/libQnnHtpV68Stub.so&quot; &quot;$DEPLOY/&quot;</div>
 <div class="line">cp &quot;$QNN_SDK_PATH/lib/hexagon-v68/unsigned/libQnnHtpV68Skel.so&quot; &quot;$DEPLOY/&quot;</div>
-<div class="line">scp -r &quot;$DEPLOY&quot; root@169.254.239.42:/home/root/</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md32"></a>
-2. Run the C++ sample (board)</h1>
-<p>Place QNN libraries and the v68 skel beside libailia_llm_qnn.so. The sample and libraries load their dependencies from their own folder, so LD_LIBRARY_PATH is not needed. The system libstdc++ (GLIBCXX_3.4.29 or later) is used as the C++ runtime. The model extension selects QNN; text generation uses HTP / NPU. The sample runs two conversation turns and prints the responses.</p>
-<div class="fragment"><div class="line">cd /home/root/llm-qnn-yocto</div>
-<div class="line">chmod +x ./ailia_llm_sample</div>
-<div class="line">./ailia_llm_sample --model ./gemma4-e2b-qcs6490-int16-mtp.qnn</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md33"></a>
-3. Run from Python (board)</h1>
-<h2><a class="anchor" id="autotoc_md34"></a>
-Install the Python package</h2>
-<p>Use Python 3 and pip3. If pip3 is missing from the BSP, install it first:</p>
+<div class="line">scp -r &quot;$DEPLOY&quot; root@&lt;board&gt;:/home/root/</div>
+</div><!-- fragment --><p>Run the following on the board.</p>
+<div class="fragment"><div class="line">cd /home/root/llm-qnn</div>
+<div class="line">./ailia_llm_sample -m ./gemma4-e2b-qcs6490-int16-mtp.qnn --context 0</div>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md44"></a>
+Run from Python</h3>
+<p>Use Python 3 and pip3. If pip3 is missing from the BSP, install it first.</p>
 <div class="fragment"><div class="line">curl -L --fail -o get-pip.py https://bootstrap.pypa.io/get-pip.py</div>
 <div class="line">python3 get-pip.py</div>
-</div><!-- fragment --><p>Extract the SDK on the board. Run bootstrap.py to copy native libraries before installing:</p>
+</div><!-- fragment --><p>Extract the SDK package on the board, run <code>bootstrap.py</code> to copy the native libraries, then install. To use the public package, run <code>pip3 install ailia_llm</code> instead.</p>
 <div class="fragment"><div class="line">cd /path/to/ailia_llm_package/python</div>
 <div class="line">python3 bootstrap.py</div>
 <div class="line">pip3 install .</div>
-</div><!-- fragment --><p>Alternatively, install the public package with pip3 install ailia_llm.</p>
-<h2><a class="anchor" id="autotoc_md35"></a>
-Copy QNN libraries into the installed package</h2>
-<p>Copy QNN libraries and the v68 skel into ailia_llm/linux/arm64-v8a/ beneath the Location reported by pip3 show. The system C++ runtime must support GLIBCXX_3.4.29 or later; no additional LD_LIBRARY_PATH setting is needed:</p>
-<div class="fragment"><div class="line">pip3 show ailia_llm</div>
+</div><!-- fragment --><p>Copy the QAIRT files transferred in the C++ example into the installed Python package. This example is for QCS6490. For QCS9100, replace <code>V68</code> with <code>V73</code> in the Stub and Skel names.</p>
+<div class="fragment"><div class="line">cd /home/root/llm-qnn</div>
 <div class="line">SITE_PACKAGES=$(pip3 show ailia_llm | sed -n &#39;s/^Location: //p&#39;)</div>
-<div class="line">LLM_NATIVE=&quot;$SITE_PACKAGES/ailia_llm/linux/arm64-v8a&quot;</div>
-<div class="line">cd /home/root/llm-qnn-yocto</div>
-<div class="line">test -f &quot;$LLM_NATIVE/libailia_llm_qnn.so&quot;</div>
-<div class="line">cp libQnnHtp.so libQnnSystem.so libQnnHtpV68Stub.so libQnnHtpV68Skel.so &quot;$LLM_NATIVE/&quot;</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md36"></a>
-Open local models from an application</h2>
-<p>From Python, pass the path to the downloaded .qnn file to the existing open() method. The following example loads the model and generates a response. Get the device model name with get_qnn_model_name(). Pass the downloaded model to open() and print responses incrementally with generate(). This text generation example does not use a multimodal projector or MTP assistant.</p>
-<div class="fragment"><div class="line">import ailia_llm</div>
-<div class="line"> </div>
-<div class="line">llm = ailia_llm.AiliaLLM()</div>
-<div class="line">try:</div>
-<div class="line">    print(&quot;QNN model:&quot;, llm.get_qnn_model_name())</div>
-<div class="line">    llm.open(&quot;./gemma4-e2b-qcs6490-int16-mtp.qnn&quot;, n_ctx=8192)</div>
-<div class="line">    messages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;What is the capital of Japan? Answer briefly.&quot;}]</div>
-<div class="line">    for text in llm.generate(messages):</div>
-<div class="line">        print(text, end=&quot;&quot;, flush=True)</div>
-<div class="line">    print()</div>
-<div class="line">finally:</div>
-<div class="line">    llm.close()</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md37"></a>
-Troubleshooting</h1>
+<div class="line">cp libQnnHtp.so libQnnSystem.so libQnnHtpV68Stub.so libQnnHtpV68Skel.so \</div>
+<div class="line">  &quot;$SITE_PACKAGES/ailia_llm/linux/arm64-v8a/&quot;</div>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md45"></a>
+Validated environments</h3>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Item   </th><th class="markdownTableHeadNone">QCS6490   </th><th class="markdownTableHeadNone">QCS9100    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Board   </td><td class="markdownTableBodyNone">Advantech AOM-2721   </td><td class="markdownTableBodyNone">Advantech AIR055 A1 (QCS9075)    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">OS   </td><td class="markdownTableBodyNone">QCOM Robotics Reference Distro with ROS 1.3-ver.1.1 (based on Yocto 4.0.22 Kirkstone, OS ID qcom-robotics-ros2-humble)   </td><td class="markdownTableBodyNone">Ubuntu 24.04.3 LTS    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Linux kernel   </td><td class="markdownTableBodyNone">6.6.52-yl01301-ga97804e47e26   </td><td class="markdownTableBodyNone">6.8.0-1057-qcom    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">glibc   </td><td class="markdownTableBodyNone">2.35   </td><td class="markdownTableBodyNone">2.39    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Python   </td><td class="markdownTableBodyNone">3.10.15   </td><td class="markdownTableBodyNone">3.12.3    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">QNN runtime   </td><td class="markdownTableBodyNone">QAIRT 2.47.0.260601 / Hexagon v68   </td><td class="markdownTableBodyNone">QAIRT 2.47.0.260601 / Hexagon v73   </td></tr>
+</table>
+<h2><a class="anchor" id="autotoc_md46"></a>
+Windows</h2>
+<p>Place <code>ailia_llm.dll</code>, <code>ailia_llm_qnn.dll</code> and the GGML / llama DLLs from <code>library/windows/arm64</code>, plus <code>QnnHtp.dll</code>, <code>QnnSystem.dll</code> and <code>QnnHtpV73Stub.dll</code> from QAIRT 2.47 <code>lib/aarch64-windows-msvc/</code> and <code>libQnnHtpV73Skel.so</code> with its <code>.cat</code> file from <code>lib/hexagon-v73/unsigned/</code>, in the same folder as the executable. The device's Qualcomm NPU driver provides FastRPC. Install the driver first. For Python, copy the same QAIRT files into <code>ailia_llm/windows/arm64/</code> of the installed package.</p>
+<h2><a class="anchor" id="autotoc_md47"></a>
+Open the models in an application</h2>
+<p>Call <a class="el" href="ailia__llm_8h.html#af2070b5d955e2bcfb7805c4eb9353ab3">ailiaLLMGetModelName</a> to identify the device and pass the matching text <code>.qnn</code> to <a class="el" href="ailia__llm_8h.html#a884a746fb28b8f71fdd846ae50150c3d">ailiaLLMOpenModelFileA</a>. <code>n_ctx=0</code> selects the package context length. To enable MTP, open <code>mtp-assistant.qnn</code> with <a class="el" href="ailia__llm_8h.html#aa04975c8c250bb364e58045c5db8a62a">ailiaLLMOpenMtpModelFileA</a> and <code>n_draft</code> from 1 to 3 before setting the prompt. For images and audio, pass the projector <code>.qnn</code> to <a class="el" href="ailia__llm_8h.html#adf9eb2721656c69eca33fbfceaec306d">ailiaLLMOpenMultimodalProjectorFileA</a>. Without an explicit backend selection, a <code>.qnn</code> package selects HTP (QNN). Explicit CPU/GPU selection rejects <code>.qnn</code>, and explicit HTP (QNN) rejects GGUF.</p>
+<div class="fragment"><div class="line"><span class="keyword">const</span> <span class="keywordtype">char</span> *soc = NULL;</div>
+<div class="line"><span class="keywordtype">int</span> status = <a class="code" href="ailia__llm_8h.html#af2070b5d955e2bcfb7805c4eb9353ab3">ailiaLLMGetModelName</a>(&amp;soc); <span class="comment">/* e.g. &quot;sm7635&quot; */</span></div>
+<div class="line"><span class="keywordflow">if</span> (status != <a class="code" href="ailia__llm_8h.html#a72cbafcad4ce0dd29db5174e4348a67e">AILIA_LLM_STATUS_SUCCESS</a>) <span class="keywordflow">return</span> status;</div>
+<div class="line"><span class="comment">/* Choose the text, MTP assistant and projector paths matching soc. */</span></div>
+<div class="line">status = <a class="code" href="ailia__llm_8h.html#a884a746fb28b8f71fdd846ae50150c3d">ailiaLLMOpenModelFileA</a>(llm, text_qnn_path, 0);</div>
+<div class="line"><span class="keywordflow">if</span> (status != <a class="code" href="ailia__llm_8h.html#a72cbafcad4ce0dd29db5174e4348a67e">AILIA_LLM_STATUS_SUCCESS</a>) <span class="keywordflow">return</span> status;</div>
+<div class="line">status = <a class="code" href="ailia__llm_8h.html#aa04975c8c250bb364e58045c5db8a62a">ailiaLLMOpenMtpModelFileA</a>(llm, mtp_assistant_qnn_path, 3);</div>
+<div class="line"><span class="keywordflow">if</span> (status != <a class="code" href="ailia__llm_8h.html#a72cbafcad4ce0dd29db5174e4348a67e">AILIA_LLM_STATUS_SUCCESS</a>) <span class="keywordflow">return</span> status;</div>
+<div class="line">status = <a class="code" href="ailia__llm_8h.html#adf9eb2721656c69eca33fbfceaec306d">ailiaLLMOpenMultimodalProjectorFileA</a>(llm, mmproj_qnn_path);</div>
+<div class="line"><span class="keywordflow">if</span> (status != <a class="code" href="ailia__llm_8h.html#a72cbafcad4ce0dd29db5174e4348a67e">AILIA_LLM_STATUS_SUCCESS</a>) <span class="keywordflow">return</span> status;</div>
+<div class="ttc" id="aailia__llm_8h_html_a72cbafcad4ce0dd29db5174e4348a67e"><div class="ttname"><a href="ailia__llm_8h.html#a72cbafcad4ce0dd29db5174e4348a67e">AILIA_LLM_STATUS_SUCCESS</a></div><div class="ttdeci">#define AILIA_LLM_STATUS_SUCCESS</div><div class="ttdoc">Successful.</div><div class="ttdef"><b>Definition:</b> ailia_llm.h:40</div></div>
+<div class="ttc" id="aailia__llm_8h_html_a884a746fb28b8f71fdd846ae50150c3d"><div class="ttname"><a href="ailia__llm_8h.html#a884a746fb28b8f71fdd846ae50150c3d">ailiaLLMOpenModelFileA</a></div><div class="ttdeci">AILIA_LLM_API int ailiaLLMOpenModelFileA(struct AILIALLM *llm, const char *path, unsigned int n_ctx)</div><div class="ttdoc">Open model file.</div></div>
+<div class="ttc" id="aailia__llm_8h_html_aa04975c8c250bb364e58045c5db8a62a"><div class="ttname"><a href="ailia__llm_8h.html#aa04975c8c250bb364e58045c5db8a62a">ailiaLLMOpenMtpModelFileA</a></div><div class="ttdeci">AILIA_LLM_API int ailiaLLMOpenMtpModelFileA(struct AILIALLM *llm, const char *path, unsigned int n_draft)</div><div class="ttdoc">Open an MTP assistant and enable draft/target verification decoding.</div></div>
+<div class="ttc" id="aailia__llm_8h_html_adf9eb2721656c69eca33fbfceaec306d"><div class="ttname"><a href="ailia__llm_8h.html#adf9eb2721656c69eca33fbfceaec306d">ailiaLLMOpenMultimodalProjectorFileA</a></div><div class="ttdeci">AILIA_LLM_API int ailiaLLMOpenMultimodalProjectorFileA(struct AILIALLM *llm, const char *mmproj_path)</div><div class="ttdoc">Load multimodal projector file.</div></div>
+<div class="ttc" id="aailia__llm_8h_html_af2070b5d955e2bcfb7805c4eb9353ab3"><div class="ttname"><a href="ailia__llm_8h.html#af2070b5d955e2bcfb7805c4eb9353ab3">ailiaLLMGetModelName</a></div><div class="ttdeci">AILIA_LLM_API int ailiaLLMGetModelName(const char **model_name)</div><div class="ttdoc">Gets the NPU model identifier for the current device's SoC.</div></div>
+</div><!-- fragment --><p>QNN model-name lookup returns <code>UNIMPLEMENTED</code> if the build lacks QNN support or the plug-in is missing. It returns <code>OTHER_ERROR</code> if the device query fails or the SoC is unrecognized. Check the table above for model availability even when lookup succeeds. Use the return code to diagnose lookup failures. Use <a class="el" href="ailia__llm_8h.html#ae5f87aa3627ae05d78c5d1050db5ee0f">ailiaLLMGetErrorDetail</a> for errors when loading models or generating tokens.</p>
+<h3><a class="anchor" id="autotoc_md48"></a>
+Audio input</h3>
+<p>With an audio-enabled projector <code>.qnn</code>, use the same audio input API as in <a class="el" href="api.html">API Usage</a>. Source GGUF files are not required on the device. Short and long audio inputs are both supported. Audio and images cannot be mixed in one prompt. Run them as separate prompts. Audio input does not reuse the KV cache from previous prompts. The tokens produced from the audio must fit in the model's context capacity.</p>
+<h2><a class="anchor" id="autotoc_md49"></a>
+Troubleshooting</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Error   </th><th class="markdownTableHeadNone">Action    </th></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">GLIBCXX_x.x.xx not found   </td><td class="markdownTableBodyNone">The system C++ runtime must support GLIBCXX_3.4.29 or later (GCC 11 or later).    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">Cannot load the QNN plug-in   </td><td class="markdownTableBodyNone">Keep libailia_llm_qnn.so with the matching ailia LLM, GGML and llama shared libraries.    </td></tr>
+<td class="markdownTableBodyNone">Cannot load the QNN plug-in   </td><td class="markdownTableBodyNone">Keep the QNN plug-in with the ailia LLM, GGML and llama shared libraries from the same build.    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">QNN initialization fails   </td><td class="markdownTableBodyNone">Check QAIRT 2.47 Yocto libraries, FastRPC, CDSP firmware, permissions and the v68 skel.   </td></tr>
+<td class="markdownTableBodyNone">QNN initialization fails   </td><td class="markdownTableBodyNone">Check the QAIRT 2.47 libraries, the Stub / Skel for the Hexagon generation, FastRPC, CDSP firmware and permissions.   </td></tr>
 </table>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->

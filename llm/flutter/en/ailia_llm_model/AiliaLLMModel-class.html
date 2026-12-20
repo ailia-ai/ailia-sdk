@@ -259,11 +259,11 @@ Call after <a href="../ailia_llm_model/AiliaLLMModel/open.html">open</a>; throws
 
 </dt>
 <dd>
-  Opens a GGUF model or a self-contained, SoC-specific QNN text package.
+  Opens a GGUF model or a SoC-specific <code>.qnn</code> or <code>.neuron</code> text package.
 With no backend argument, GGUF uses automatic GPU fitting with CPU
-fallback, while .qnn selects HTP (QNN). Explicit Metal/GPU selection
-still fits layers to available memory, but requires some GPU offload.
-CPU/GPU for .qnn or HTP for GGUF is rejected.
+fallback, <code>.qnn</code> selects HTP (QNN), and <code>.neuron</code> selects Neuron Adapter.
+Explicit Metal/GPU selection still fits layers to available memory, but
+requires some GPU offload.
 Use <a href="../ailia_llm_model/AiliaLLMModel/openMultimodalProjectorFile.html">openMultimodalProjectorFile</a> afterwards for vision or audio.
 <code>modelPath</code> is the model file path; <code>nCtx</code> is the context size in tokens.
 A context size of zero selects the package/model default.
@@ -284,11 +284,11 @@ Throws if the backend is unavailable or native initialization fails.
 </dt>
 <dd>
   Open an MTP assistant and enable draft/target verification decoding.
-Use a matching Gemma 4 assistant GGUF, or assistant .qnn for a QNN target.
+Use the matching Gemma 4 assistant in GGUF, <code>.qnn</code>, or <code>.neuron</code> format.
 Call once after <a href="../ailia_llm_model/AiliaLLMModel/open.html">open</a> and before setting a prompt.
-Supports text generation with CPU/GPU Gemma 4 GGUF and QNN models.
 <code>assistantPath</code> is the assistant model file path.
-<code>nDraft</code> is required: must be at least 1; QNN supports up to 3 draft tokens.
+<code>nDraft</code> must be at least 1. Use 3 for Gemma 4 Neuron Adapter models.
+QNN supports up to 3 draft tokens.
 Throws an <a href="https://api.flutter.dev/flutter/dart-core/ArgumentError-class.html">ArgumentError</a> if <code>nDraft</code> is not a positive unsigned 32-bit
 integer, or an <a href="https://api.flutter.dev/flutter/dart-core/Exception-class.html">Exception</a> if the target is unopened or loading fails.
   
@@ -502,6 +502,19 @@ This checks the loader version, not a particular device's capabilities.
 
 </dd>
 
+        <dt id="getModelName" class="callable">
+  <span class="name"><a href="../ailia_llm_model/AiliaLLMModel/getModelName.html">getModelName</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Returns the device's QNN or Neuron model identifier without opening a model.
+  
+
+</dd>
+
         <dt id="getQNNModelName" class="callable">
   <span class="name"><a href="../ailia_llm_model/AiliaLLMModel/getQNNModelName.html">getQNNModelName</a></span><span class="signature">(<wbr>)
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
@@ -550,7 +563,7 @@ a model. Throws if QNN is unavailable or the device is unsupported.
 <footer>
   <span class="no-break">
     ailia_llm
-      1.5.3
+      1.6.0
   </span>
 
   

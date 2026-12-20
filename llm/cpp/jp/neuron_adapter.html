@@ -1,0 +1,132 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ailia_llm: MediaTek Neuron Adapterでの実行</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">ailia_llm
+   &#160;<span id="projectnumber">1.6.0.0</span>
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+</div><!-- top -->
+<div class="PageDoc"><div class="header">
+  <div class="headertitle">
+<div class="title">MediaTek Neuron Adapterでの実行 </div>  </div>
+</div><!--header-->
+<div class="contents">
+<div class="textblock"><p>MediaTek 端末では、Gemma 4 の <code>.neuron</code> を NPU で実行できます。 ailia LLM の Neuron Adapter プラグイン（<code>libailia_llm_neuron.so</code>）と、端末 BSP の Neuron Adapter v8 を使用します。 <code>Neuron_getVersion</code> でメジャーバージョン 8 を確認できた場合のみ使用します。</p>
+<h2><a class="anchor" id="autotoc_md18"></a>
+対応 SoC とモデル</h2>
+<p>v1.6.0 のモデルを使用します。配布先は <code>ailia-models/gemma/neuron_adapter/v1.6.0</code> です。 <code>.neuron</code> は SoC 固有です。</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">SoC   </th><th class="markdownTableHeadNone">主な環境   </th><th class="markdownTableHeadNone">精度   </th><th class="markdownTableHeadNone">E2B   </th><th class="markdownTableHeadNone">E4B    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">MT6991   </td><td class="markdownTableBodyNone">Android   </td><td class="markdownTableBodyNone">INT16   </td><td class="markdownTableBodyNone">✓   </td><td class="markdownTableBodyNone">✓    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">MT8391（Genio 520）   </td><td class="markdownTableBodyNone">Linux（Genio Ubuntu）   </td><td class="markdownTableBodyNone">INT16   </td><td class="markdownTableBodyNone">✓   </td><td class="markdownTableBodyNone">✓   </td></tr>
+</table>
+<h2><a class="anchor" id="autotoc_md19"></a>
+モデルを取得する</h2>
+<p>本体・MTP アシスタント・画像音声用プロジェクタは、同じモデルと SoC の組を使います。 ファイル名は <code>gemma4-&lt;e2b|e4b&gt;-&lt;SoC&gt;-int16-</code> に続けて <code>mtp.neuron</code>、<code>mtp-assistant.neuron</code>、<code>mmproj.neuron</code> です。 実機で <code>ailia_llm_sample --model-name</code> を実行するか <a class="el" href="ailia__llm_8h.html#af2070b5d955e2bcfb7805c4eb9353ab3">ailiaLLMGetModelName</a> を呼ぶと SoC ID を確認できます。 SDK ルートから次を実行すると、MT8391 用の E2B をダウンロードできます。</p>
+<div class="fragment"><div class="line">python3 models/download_model.py models/neuron/v1.6.0 --neuron e2b --soc mt8391</div>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md20"></a>
+Android</h2>
+<p>APK に ailia LLM 本体・GGML・llama の共有ライブラリと <code>libailia_llm_neuron.so</code> を含めます。 Neuron Adapter は端末に搭載されたものを使用するため、アプリへの同梱は不要です。 モデルはアプリの書き込み可能な private storage にコピーまたはダウンロードしてから開きます。</p>
+<p>API レベル 31 以降を対象とするアプリでは、<code>AndroidManifest.xml</code> の <code>&lt;application&gt;</code> 内に次の 2 行を追加してください。 Java AAR と Flutter プラグインではマニフェストのマージ時に追加されます。</p>
+<div class="fragment"><div class="line">&lt;<span class="keywordtype">application</span>&gt;</div>
+<div class="line">    &lt;<span class="keywordtype">uses-native-library</span> <span class="keyword">android:name</span>=<span class="stringliteral">&quot;libneuronusdk_adapter.8.mtk.so&quot;</span> <span class="keyword">android:required</span>=<span class="stringliteral">&quot;false&quot;</span> /&gt;</div>
+<div class="line">    &lt;<span class="keywordtype">uses-native-library</span> <span class="keyword">android:name</span>=<span class="stringliteral">&quot;libneuronusdk_adapter.mtk.so&quot;</span> <span class="keyword">android:required</span>=<span class="stringliteral">&quot;false&quot;</span> /&gt;</div>
+<div class="line">&lt;/<span class="keywordtype">application</span>&gt;</div>
+</div><!-- fragment --><p>端末によって公開名が異なるため、両方とも <code>android:required="false"</code> とします。 MT6991 では <code>libneuronusdk_adapter.mtk.so</code> を使用します。</p>
+<h2><a class="anchor" id="autotoc_md21"></a>
+Linux</h2>
+<p><code>libneuron_adapter.so.8</code> または Genio Ubuntu の <code>libneuronusdk_adapter.mtk.so.8</code> をローダーから参照できるようにします。 末尾の <code>.8</code> がない名前も探索します。NPU ファームウェアと Neuron Adapter は BSP が提供します。</p>
+<p>パッケージの <code>cpp/prebuilt/linux/arm64-v8a/</code> には、ビルド済みサンプルと必要な共有ライブラリが含まれます。 モデルを実機にコピーし、実行ファイルとライブラリを置いたディレクトリから実行してください。</p>
+<div class="fragment"><div class="line">export LD_LIBRARY_PATH=&quot;.${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}&quot;</div>
+<div class="line">model_dir=/path/to/models</div>
+<div class="line">stem=gemma4-e2b-mt8391-int16</div>
+<div class="line">./ailia_llm_sample -m &quot;$model_dir/$stem-mtp.neuron&quot; --context 0 \</div>
+<div class="line">  --mtp &quot;$model_dir/$stem-mtp-assistant.neuron&quot;</div>
+<div class="line">./ailia_llm_multimodal_sample &quot;$model_dir/$stem-mtp.neuron&quot; \</div>
+<div class="line">  &quot;$model_dir/$stem-mmproj.neuron&quot; /path/to/image.jpg</div>
+</div><!-- fragment --><p>Python では SDK の <code>python/neuron_example.py</code> で画像・音声入力を試せます。</p>
+<h2><a class="anchor" id="autotoc_md22"></a>
+アプリから開く</h2>
+<p><a class="el" href="ailia__llm_8h.html#af2070b5d955e2bcfb7805c4eb9353ab3">ailiaLLMGetModelName</a> で端末のモデル名を確認し、一致する本体 <code>.neuron</code> を <a class="el" href="ailia__llm_8h.html#a884a746fb28b8f71fdd846ae50150c3d">ailiaLLMOpenModelFileA</a> に渡します。<code>n_ctx=0</code> でパッケージのコンテキスト長（8,192 トークン）を使用します。 MTP を使用する場合は、プロンプトを設定する前に <a class="el" href="ailia__llm_8h.html#aa04975c8c250bb364e58045c5db8a62a">ailiaLLMOpenMtpModelFileA</a> で アシスタントを開き、<code>n_draft</code> に 3 を指定します。 画像・音声を扱う場合は <a class="el" href="ailia__llm_8h.html#adf9eb2721656c69eca33fbfceaec306d">ailiaLLMOpenMultimodalProjectorFileA</a> でプロジェクタを開きます。</p>
+<div class="fragment"><div class="line"><span class="keyword">const</span> <span class="keywordtype">char</span> *soc = NULL;</div>
+<div class="line"><span class="keywordtype">int</span> status = <a class="code" href="ailia__llm_8h.html#af2070b5d955e2bcfb7805c4eb9353ab3">ailiaLLMGetModelName</a>(&amp;soc); <span class="comment">/* e.g. &quot;mt8391&quot; */</span></div>
+<div class="line"><span class="keywordflow">if</span> (status != <a class="code" href="ailia__llm_8h.html#a72cbafcad4ce0dd29db5174e4348a67e">AILIA_LLM_STATUS_SUCCESS</a>) <span class="keywordflow">return</span> status;</div>
+<div class="line"><span class="comment">/* socに一致するText/MTP assistant/Projectorのパスを選択します。 */</span></div>
+<div class="line">status = <a class="code" href="ailia__llm_8h.html#a884a746fb28b8f71fdd846ae50150c3d">ailiaLLMOpenModelFileA</a>(llm, text_neuron_path, 0);</div>
+<div class="line"><span class="keywordflow">if</span> (status != <a class="code" href="ailia__llm_8h.html#a72cbafcad4ce0dd29db5174e4348a67e">AILIA_LLM_STATUS_SUCCESS</a>) <span class="keywordflow">return</span> status;</div>
+<div class="line">status = <a class="code" href="ailia__llm_8h.html#aa04975c8c250bb364e58045c5db8a62a">ailiaLLMOpenMtpModelFileA</a>(llm, mtp_assistant_neuron_path, 3);</div>
+<div class="line"><span class="keywordflow">if</span> (status != <a class="code" href="ailia__llm_8h.html#a72cbafcad4ce0dd29db5174e4348a67e">AILIA_LLM_STATUS_SUCCESS</a>) <span class="keywordflow">return</span> status;</div>
+<div class="line">status = <a class="code" href="ailia__llm_8h.html#adf9eb2721656c69eca33fbfceaec306d">ailiaLLMOpenMultimodalProjectorFileA</a>(llm, mmproj_neuron_path);</div>
+<div class="line"><span class="keywordflow">if</span> (status != <a class="code" href="ailia__llm_8h.html#a72cbafcad4ce0dd29db5174e4348a67e">AILIA_LLM_STATUS_SUCCESS</a>) <span class="keywordflow">return</span> status;</div>
+<div class="ttc" id="aailia__llm_8h_html_a72cbafcad4ce0dd29db5174e4348a67e"><div class="ttname"><a href="ailia__llm_8h.html#a72cbafcad4ce0dd29db5174e4348a67e">AILIA_LLM_STATUS_SUCCESS</a></div><div class="ttdeci">#define AILIA_LLM_STATUS_SUCCESS</div><div class="ttdoc">成功</div><div class="ttdef"><b>Definition:</b> ailia_llm.h:40</div></div>
+<div class="ttc" id="aailia__llm_8h_html_a884a746fb28b8f71fdd846ae50150c3d"><div class="ttname"><a href="ailia__llm_8h.html#a884a746fb28b8f71fdd846ae50150c3d">ailiaLLMOpenModelFileA</a></div><div class="ttdeci">AILIA_LLM_API int ailiaLLMOpenModelFileA(struct AILIALLM *llm, const char *path, unsigned int n_ctx)</div><div class="ttdoc">モデルファイルを読み込みます。</div></div>
+<div class="ttc" id="aailia__llm_8h_html_aa04975c8c250bb364e58045c5db8a62a"><div class="ttname"><a href="ailia__llm_8h.html#aa04975c8c250bb364e58045c5db8a62a">ailiaLLMOpenMtpModelFileA</a></div><div class="ttdeci">AILIA_LLM_API int ailiaLLMOpenMtpModelFileA(struct AILIALLM *llm, const char *path, unsigned int n_draft)</div><div class="ttdoc">MTP アシスタントを開き、ドラフトトークンの生成と検証を有効にします。</div></div>
+<div class="ttc" id="aailia__llm_8h_html_adf9eb2721656c69eca33fbfceaec306d"><div class="ttname"><a href="ailia__llm_8h.html#adf9eb2721656c69eca33fbfceaec306d">ailiaLLMOpenMultimodalProjectorFileA</a></div><div class="ttdeci">AILIA_LLM_API int ailiaLLMOpenMultimodalProjectorFileA(struct AILIALLM *llm, const char *mmproj_path)</div><div class="ttdoc">マルチモーダルプロジェクタファイルを読み込みます。</div></div>
+<div class="ttc" id="aailia__llm_8h_html_af2070b5d955e2bcfb7805c4eb9353ab3"><div class="ttname"><a href="ailia__llm_8h.html#af2070b5d955e2bcfb7805c4eb9353ab3">ailiaLLMGetModelName</a></div><div class="ttdeci">AILIA_LLM_API int ailiaLLMGetModelName(const char **model_name)</div><div class="ttdoc">現在の端末の SoC に対応する NPU モデル識別名を取得します。</div></div>
+</div><!-- fragment --><p>MediaTek の SoC ID を取得できた場合は、モデルの配布状況やランタイムの有無にかかわらず識別名を返します。 上の表で対象のモデルを確認してください。ID を取得できない場合は、QNN 対応ビルドでは QNN の検出を試み、 それ以外では <code>UNIMPLEMENTED</code> を返します。 識別名の取得結果は戻り値で確認します。<a class="el" href="ailia__llm_8h.html#ae5f87aa3627ae05d78c5d1050db5ee0f">ailiaLLMGetErrorDetail</a> はモデル読み込みや生成の失敗時に使用します。 </p>
+</div></div><!-- contents -->
+</div><!-- PageDoc -->
+<!-- start footer part -->
+<hr class="footer"/><address class="footer"><small>
+構築:&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+</small></address>
+</body>
+</html>
