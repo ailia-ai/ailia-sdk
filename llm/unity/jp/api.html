@@ -22,7 +22,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">ailia_llm
-   &#160;<span id="projectnumber">1.5.3.0</span>
+   &#160;<span id="projectnumber">1.6.0.0</span>
    </div>
   </td>
  </tr>
@@ -134,16 +134,8 @@ High Level API</h1>
 <div class="line">    Debug.Log(text);</div>
 <div class="line">}</div>
 </div><!-- fragment --><p>ALMでは <code>audio</code> を確認し、<code>media_type = "audio"</code>、WAV/MP3/FLACの <code>file_path</code>、音声用の質問文を指定します。ファイルの代わりにエンコード済み <code>byte[] data</code> も使用でき、音声では <code>width=height=0</code> にします。Raw PCMや 音声出力は対象外です。画像と音声は別々のpromptとして実行してください。</p>
+<p>QNNとNeuron Adapterでの実行は <a class="el" href="qnn.html">Qualcomm QNNでの実行</a> と <a class="el" href="neuron_adapter.html">MediaTek Neuron Adapterでの実行</a> を参照してください。</p>
 <h2><a class="anchor" id="autotoc_md2"></a>
-Android QNN</h2>
-<p>QNN対応ビルドでは <code>AiliaLLMModel.GetQNNModelName()</code> でSoCに対応する モデル名（例: <code>sm7635</code>）を確認し、同じSoC・モデル向けのText <code>.qnn</code> と mmproj <code>.qnn</code> を <code>Open</code>、<code>OpenMultimodalProjector</code> にそれぞれ渡します。 Textのみならmmprojは不要です。QNNパッケージは端末のSoCに合わせてコンパイルされた packageです。QNNランタイムとpluginの組み合わせも一致させてください。 バックエンド未選択時は&lt;tt&gt;.qnnがHTP (QNN)を自動選択します。明示選択する場合、 一覧はGPU、CPU、HTP (QNN)の順で、CPU/GPUでは<code>.qnn</code>を、HTPではGGUFを開けません。 HTPは対応するQNNランタイムが利用可能なときだけ一覧に表示されます。</p>
-<div class="fragment"><div class="line">string soc = AiliaLLMModel.GetQNNModelName();</div>
-<div class="line">// socに一致する配布済みのTextとmmprojのパスを選ぶ。</div>
-<div class="line">var llm = new AiliaLLMModel();</div>
-<div class="line">if (!llm.Create() || !llm.Open(textQnnPath, 0) ||</div>
-<div class="line">    !llm.OpenMultimodalProjector(mmprojQnnPath)) return;</div>
-</div><!-- fragment --><p>モデル名取得はQNN非対応ビルド・plugin不在・未対応SoCでは失敗します。 読み込みや生成の失敗は <code>GetErrorDetail()</code> で調べられます。</p>
-<h2><a class="anchor" id="autotoc_md3"></a>
 Tool Use（JSON API）</h2>
 <p>Tool Useでは最初のuserメッセージから<code>ailiaLLMSetPromptJson</code>を使用します。 <code>ailiaLLMSetTools</code>でツールが設定されている間、従来の<code>ailiaLLMSetPrompt</code>と<code>ailiaLLMSetMultimodalPrompt</code>は <code>AILIA_LLM_STATUS_INVALID_STATE</code>を返します。ツールを解除すると再び利用できます。</p>
 <ol type="1">
@@ -161,7 +153,7 @@ Tool Use（JSON API）</h2>
 <div class="line">while (!done) { if (!llm.Generate(ref done)) return; }</div>
 <div class="line">string assistantJson = llm.GetResponseJson();</div>
 <div class="line">// JSONを解析し、完全なtool_callsを検証・実行して履歴に追加する。</div>
-</div><!-- fragment --><h3><a class="anchor" id="autotoc_md4"></a>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md3"></a>
 JSON履歴</h3>
 <div class="fragment"><div class="line">[</div>
 <div class="line">  {&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;東京の天気は？&quot;},</div>
@@ -172,7 +164,7 @@ JSON履歴</h3>
 <div class="line">  {&quot;role&quot;:&quot;tool&quot;,&quot;tool_call_id&quot;:&quot;call_0&quot;,&quot;content&quot;:&quot;雪、-3度&quot;}</div>
 <div class="line">]</div>
 </div><!-- fragment --><p>本文をツール構文として再解析しません。assistantのThinkingは<code>reasoning_content</code>に指定します。 <code>arguments</code>はJSONオブジェクトを表す**文字列**です。呼び出しのid/nameは空にできず、IDはassistant内で一意です。 別ターンではIDを再利用できます。連続するtool結果は直前のassistantの呼び出しにIDで対応付けます。 結果の順序は問いません。不明なID、重複結果、矛盾するツール名はINVALID_ARGUMENTです。 ツール結果のcontentには文字列を指定し、オブジェクトはJSON文字列に変換してください。</p>
-<h3><a class="anchor" id="autotoc_md5"></a>
+<h3><a class="anchor" id="autotoc_md4"></a>
 画像・音声</h3>
 <p>対応するprojectorを<code>ailiaLLMOpenMultimodalProjectorFileA</code>で読み込んだ後、userのcontent配列に順番に指定します。 メディアはtoolsの有無にかかわらずJSONで入力できます。</p>
 <div class="fragment"><div class="line">[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:[</div>
@@ -181,7 +173,7 @@ JSON履歴</h3>
 <div class="line">  {&quot;type&quot;:&quot;audio&quot;,&quot;file_path&quot;:&quot;/path/to/audio.wav&quot;}</div>
 <div class="line">]}]</div>
 </div><!-- fragment --><p>image/audioは<code>file_path</code>または<code>data</code>をちょうど1つ指定します。<code>data</code>は標準Base64（パディング付き）で エンコードしたファイル内容です。JPEG/PNG、WAV/MP3/FLAC等を使用できます。URL取得、動画、生RGB/PCMには対応しません。 画像・音声を含む履歴も、前回のプロンプトが新しい履歴の先頭に一致し、同じメディアが同じ順序で含まれる場合はKVキャッシュを再利用し、それ以外は再評価します。メディア非対応のモデル/projectorや未読込はINVALID_STATEです。 画像と音声の対応状況は<code>ailiaLLMGetMultimodalCapabilities</code>で確認できます。</p>
-<h3><a class="anchor" id="autotoc_md6"></a>
+<h3><a class="anchor" id="autotoc_md5"></a>
 不完全な出力・エラー</h3>
 <ul>
 <li>GetResponseJson：生成完了後に呼び出してください。未完了tool call/ThinkingはPARSE_ERRORです。部分結果を実行したり、引数を補完したりしません。</li>

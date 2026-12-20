@@ -78,15 +78,14 @@
 <p>Parameters:</p>
 <ul>
 <li><code>llm</code>: A pointer to the LLM instance pointer</li>
-<li><code>path</code>: Path to a GGUF or self-contained .qnn model</li>
-<li><code>n_ctx</code>: Context length for model (0 is model default）</li>
+<li><code>path</code>: Path to a GGUF, ailia QNN (.qnn), or MediaTek Neuron Adapter (.neuron) model</li>
+<li><code>n_ctx</code>: Context length for model (0 is model default)</li>
 </ul>
 <p>Returns:</p>
 <p>If this function is successful, it returns  <a href="../../ailia_llm/AILIA_LLM_STATUS_SUCCESS-constant.html">AILIA_LLM_STATUS_SUCCESS</a> , or an error code otherwise.</p>
-<p>Opens a GGUF or self-contained ailia QNN model. Without an explicit backend
-selection, .qnn selects HTP and GGUF selects CPU/GPU automatically. An
-explicit selection must match the model format. For .qnn, n_ctx=0 uses
-the context length stored in the model.
+<p>By default, GGUF uses CPU/GPU, .qnn uses HTP, and .neuron uses the MediaTek NPU.
+An explicit backend selection must match the model format.
+For .qnn and .neuron, n_ctx=0 uses the context length stored in the package.
 An LLM instance opens one model. Calling this again on an instance with an
 open model returns <a href="../../ailia_llm/AILIA_LLM_STATUS_INVALID_STATE-constant.html">AILIA_LLM_STATUS_INVALID_STATE</a> and keeps that model
 usable. To open another model, destroy the instance and create a new one.</p>
@@ -140,7 +139,7 @@ usable. To open another model, destroy the instance and create a new one.</p>
 <footer>
   <span class="no-break">
     ailia_llm
-      1.5.3
+      1.6.0
   </span>
 
   

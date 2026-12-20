@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 <meta name="generator" content="Doxygen 1.9.1"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>ailia_llm: QNN / Yocto Linuxでの実行</title>
+<title>ailia_llm: Qualcomm QNNでの実行</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -22,7 +22,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">ailia_llm
-   &#160;<span id="projectnumber">1.5.3.0</span>
+   &#160;<span id="projectnumber">1.6.0.0</span>
    </div>
   </td>
  </tr>
@@ -63,108 +63,143 @@ $(function() {
 </div><!-- top -->
 <div class="PageDoc"><div class="header">
   <div class="headertitle">
-<div class="title">QNN / Yocto Linuxでの実行 </div>  </div>
+<div class="title">Qualcomm QNNでの実行 </div>  </div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><h1><a class="anchor" id="autotoc_md22"></a>
-動作確認済み環境</h1>
+<div class="textblock"><p>Qualcomm 端末では、事前コンパイル済みの Gemma 4 <code>.qnn</code> を HTP (QNN) で実行できます。 ailia LLM の QNN プラグイン（<code>libailia_llm_qnn.so</code> / <code>ailia_llm_qnn.dll</code>）と、 Qualcomm QAIRT SDK 2.47 の QNN ランタイムが必要です。QNN ランタイムはパッケージに含まれません。 QNN ライブラリの再配布は SDK の条件に従います。ailia LLM 本体と QNN プラグインは同じビルドのものを使用してください。</p>
+<h2><a class="anchor" id="autotoc_md28"></a>
+対応 SoC とモデル</h2>
+<p>v1.6.0 のモデルを使用します。配布先は <code>ailia-models/gemma/qnn/v1.6.0</code> です。 <code>.qnn</code> は SoC 固有です。</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
-<th class="markdownTableHeadNone">項目   </th><th class="markdownTableHeadNone">環境    </th></tr>
+<th class="markdownTableHeadNone">SoC   </th><th class="markdownTableHeadNone">主な環境   </th><th class="markdownTableHeadNone">Hexagon   </th><th class="markdownTableHeadNone">精度   </th><th class="markdownTableHeadNone">E2B   </th><th class="markdownTableHeadNone">E4B    </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">ボード / SoC   </td><td class="markdownTableBodyNone">Advantech AOM-2721 / Qualcomm QCS6490    </td></tr>
+<td class="markdownTableBodyNone">SM7635   </td><td class="markdownTableBodyNone">Android   </td><td class="markdownTableBodyNone">v73   </td><td class="markdownTableBodyNone">INT16   </td><td class="markdownTableBodyNone">✓   </td><td class="markdownTableBodyNone">✓    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">Yocto   </td><td class="markdownTableBodyNone">4.0.22（Kirkstone）ベース    </td></tr>
+<td class="markdownTableBodyNone">SM8475   </td><td class="markdownTableBodyNone">Android   </td><td class="markdownTableBodyNone">v69   </td><td class="markdownTableBodyNone">FP16   </td><td class="markdownTableBodyNone">✓   </td><td class="markdownTableBodyNone"></td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">OS   </td><td class="markdownTableBodyNone">QCOM Robotics Reference Distro with ROS 1.3-ver.1.1    </td></tr>
+<td class="markdownTableBodyNone">SM8735（AQUOS R11）   </td><td class="markdownTableBodyNone">Android   </td><td class="markdownTableBodyNone">v73   </td><td class="markdownTableBodyNone">INT16   </td><td class="markdownTableBodyNone">✓   </td><td class="markdownTableBodyNone">✓    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">OS ID   </td><td class="markdownTableBodyNone">qcom-robotics-ros2-humble    </td></tr>
+<td class="markdownTableBodyNone">SC8380XP   </td><td class="markdownTableBodyNone">Windows ARM64   </td><td class="markdownTableBodyNone">v73   </td><td class="markdownTableBodyNone">INT16、FP16   </td><td class="markdownTableBodyNone">✓   </td><td class="markdownTableBodyNone">✓    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">Linuxカーネル   </td><td class="markdownTableBodyNone">6.6.52-yl01301-ga97804e47e26    </td></tr>
+<td class="markdownTableBodyNone">QCS6490   </td><td class="markdownTableBodyNone">Linux（Yocto）   </td><td class="markdownTableBodyNone">v68   </td><td class="markdownTableBodyNone">INT16   </td><td class="markdownTableBodyNone">✓   </td><td class="markdownTableBodyNone"></td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">CPUアーキテクチャ   </td><td class="markdownTableBodyNone">aarch64    </td></tr>
-<tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">glibc   </td><td class="markdownTableBodyNone">2.35    </td></tr>
-<tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">Python   </td><td class="markdownTableBodyNone">3.10.15    </td></tr>
-<tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">QNNランタイム   </td><td class="markdownTableBodyNone">QAIRT 2.47.0.260601 / Hexagon v68   </td></tr>
+<td class="markdownTableBodyNone">QCS9100（QCS9075）   </td><td class="markdownTableBodyNone">Linux（Ubuntu）   </td><td class="markdownTableBodyNone">v73   </td><td class="markdownTableBodyNone">INT16   </td><td class="markdownTableBodyNone">✓   </td><td class="markdownTableBodyNone"></td></tr>
 </table>
-<p>Linux ARM64版は、glibc 2.35以下・GLIBCXX_3.4.29以下を要求する構成でビルドしています。検証環境のシステムC++ランタイムで実行できます。</p>
-<p>以下では公開QCS6490モデルを使ってテキストを生成します。 BSPにはCDSPファームウェア、FastRPCのlibcdsprpc.so、CDSPデバイスへのアクセス権が必要です。 有効なailia LLMライセンスをセットアップ手順に従って配置してください。</p>
-<h1><a class="anchor" id="autotoc_md23"></a>
-1. 必要なファイルを取得する（ホストPC）</h1>
-<p>ailia LLM SDKパッケージを展開し、次のファイルをダウンロードしてください。</p>
+<p>SM8735 用の E2B・E4B は配布済みです。AQUOS R11 実機での推論は未確認です。</p>
+<h2><a class="anchor" id="autotoc_md29"></a>
+モデルを取得する</h2>
+<p>本体・MTP アシスタント・画像音声用プロジェクタは、同じモデル・SoC・精度の組を使います。 ファイル名は <code>gemma4-&lt;e2b|e4b&gt;-&lt;SoC&gt;-&lt;int16|fp16&gt;-</code> に続けて <code>mtp.qnn</code>、<code>mtp-assistant.qnn</code>、<code>mmproj.qnn</code> です。 実機で <code>ailia_llm_sample --model-name</code> を実行するか <a class="el" href="ailia__llm_8h.html#af2070b5d955e2bcfb7805c4eb9353ab3">ailiaLLMGetModelName</a> を呼ぶと SoC ID を確認できます。 次の例は SM7635 用の E2B です。</p>
 <ul>
-<li><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-qcs6490-int16-mtp.qnn">Gemma 4 E2B / QCS6490 INT16</a></li>
-<li><a href="https://apigwx-aws.qualcomm.com/qsc/public/v1/api/download/software/sdks/Qualcomm_AI_Runtime_Community/All/2.47.0.260601/v2.47.0.260601.zip">Qualcomm QAIRT SDK 2.47.0.260601</a></li>
+<li><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sm7635-int16-mtp.qnn">https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sm7635-int16-mtp.qnn</a></li>
+<li><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sm7635-int16-mtp-assistant.qnn">https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sm7635-int16-mtp-assistant.qnn</a></li>
+<li><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sm7635-int16-mmproj.qnn">https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sm7635-int16-mmproj.qnn</a></li>
 </ul>
-<p>パッケージのcpp/prebuilt/linux/arm64-v8a/には、ビルド済みサンプルと実行に必要なailia LLM、QNNプラグイン、GGML・llamaの共有ライブラリが含まれます。 サンプルをビルドする必要はありません。QualcommのQNNライブラリはQAIRT SDKからコピーします。 QAIRT SDKも展開して次を実行します。</p>
+<h2><a class="anchor" id="autotoc_md30"></a>
+Android</h2>
+<p>APK の <code>jniLibs/arm64-v8a</code> に、ailia LLM 本体・GGML・llama の共有ライブラリ、<code>libailia_llm_qnn.so</code>、 QAIRT SDK の <code>libQnnHtp.so</code>、<code>libQnnSystem.so</code>、端末の Hexagon 世代に合う Stub / Skel （例: v73 では <code>libQnnHtpV73Stub.so</code> と <code>libQnnHtpV73Skel.so</code>）をまとめて配置します。 同梱すれば環境変数の設定は不要です。モデルはアプリの書き込み可能な private storage にコピーまたはダウンロードしてから開きます。</p>
+<p>DSP が Skel を読み込めるように、ネイティブライブラリを実ファイルとして展開する必要があります。 アプリの <code>AndroidManifest.xml</code> の <code>&lt;application&gt;</code> に <code>android:extractNativeLibs="true"</code> を指定してください。 API レベル 31 以降を対象とするアプリでは、<code>libcdsprpc.so</code> の宣言も必要です。 Java AAR と Flutter プラグインでは <code>libcdsprpc.so</code> の宣言がマニフェストのマージ時に追加されますが、 <code>extractNativeLibs</code> はアプリ側で指定してください。</p>
+<div class="fragment"><div class="line">&lt;<span class="keywordtype">application</span> <span class="keyword">android:extractNativeLibs</span>=<span class="stringliteral">&quot;true&quot;</span>&gt;</div>
+<div class="line">    &lt;<span class="keywordtype">uses-native-library</span> <span class="keyword">android:name</span>=<span class="stringliteral">&quot;libcdsprpc.so&quot;</span> <span class="keyword">android:required</span>=<span class="stringliteral">&quot;false&quot;</span> /&gt;</div>
+<div class="line">&lt;/<span class="keywordtype">application</span>&gt;</div>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md31"></a>
+Linux</h2>
+<p>Linux ARM64 版は glibc 2.35 以上、GLIBCXX_3.4.29 以上（GCC 11 以上）のシステム C++ ランタイムと <code>libatomic1</code> が必要です。 BSP には CDSP ファームウェア、FastRPC の <code>libcdsprpc.so</code>、CDSP デバイスへのアクセス権が必要です。 <code>libailia_llm.so</code> と同じフォルダに、QAIRT 2.47 の次のファイルを置きます。BSP に含まれる古い QNN ランタイムは使用できません。</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">SoC   </th><th class="markdownTableHeadNone">QAIRT 2.47 のファイル    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">QCS6490   </td><td class="markdownTableBodyNone"><code>lib/aarch64-oe-linux-gcc11.2/</code> の <code>libQnnHtp.so</code>、<code>libQnnSystem.so</code>、<code>libQnnHtpV68Stub.so</code>、<code>lib/hexagon-v68/unsigned/libQnnHtpV68Skel.so</code>    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">QCS9100   </td><td class="markdownTableBodyNone"><code>lib/aarch64-oe-linux-gcc11.2/</code> の <code>libQnnHtp.so</code>、<code>libQnnSystem.so</code>、<code>libQnnHtpV73Stub.so</code>、<code>lib/hexagon-v73/unsigned/libQnnHtpV73Skel.so</code>   </td></tr>
+</table>
+<p>ailia LLM は自身のフォルダから QNN プラグインと QAIRT ライブラリを読み込むため、環境変数の設定は不要です。</p>
+<h3><a class="anchor" id="autotoc_md32"></a>
+C++ サンプルを実行する</h3>
+<p>パッケージの <code>cpp/prebuilt/linux/arm64-v8a/</code> には、ビルド済みサンプルと必要な共有ライブラリが含まれます。 次の例は QCS6490 です。ホスト PC で必要なファイルをまとめて実機へ転送します。</p>
 <div class="fragment"><div class="line">export LLM_PACKAGE=/path/to/ailia_llm_package</div>
 <div class="line">export QNN_SDK_PATH=/path/to/qairt/2.47.0.260601</div>
-<div class="line">export DEPLOY=&quot;$PWD/llm-qnn-yocto&quot;</div>
+<div class="line">export DEPLOY=&quot;$PWD/llm-qnn&quot;</div>
 <div class="line">mkdir -p &quot;$DEPLOY&quot;</div>
 <div class="line">cp -a &quot;$LLM_PACKAGE/cpp/prebuilt/linux/arm64-v8a/.&quot; &quot;$DEPLOY/&quot;</div>
 <div class="line">curl -L --fail -o &quot;$DEPLOY/gemma4-e2b-qcs6490-int16-mtp.qnn&quot; \</div>
-<div class="line">  https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-qcs6490-int16-mtp.qnn</div>
+<div class="line">  https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-qcs6490-int16-mtp.qnn</div>
 <div class="line">cp &quot;$QNN_SDK_PATH/lib/aarch64-oe-linux-gcc11.2/libQnnHtp.so&quot; &quot;$DEPLOY/&quot;</div>
 <div class="line">cp &quot;$QNN_SDK_PATH/lib/aarch64-oe-linux-gcc11.2/libQnnSystem.so&quot; &quot;$DEPLOY/&quot;</div>
 <div class="line">cp &quot;$QNN_SDK_PATH/lib/aarch64-oe-linux-gcc11.2/libQnnHtpV68Stub.so&quot; &quot;$DEPLOY/&quot;</div>
 <div class="line">cp &quot;$QNN_SDK_PATH/lib/hexagon-v68/unsigned/libQnnHtpV68Skel.so&quot; &quot;$DEPLOY/&quot;</div>
-<div class="line">scp -r &quot;$DEPLOY&quot; root@169.254.239.42:/home/root/</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md24"></a>
-2. C++サンプルを実行する（実機）</h1>
-<p>QNNライブラリとv68 skelをlibailia_llm_qnn.soの横に配置します。サンプルとライブラリは自身のフォルダから依存ライブラリを読み込むため、LD_LIBRARY_PATHの設定は不要です。 C++ランタイムはシステムのlibstdc++（GLIBCXX_3.4.29以上）を使用します。 モデルの拡張子からQNNが選択され、テキスト生成はHTP / NPUを使用します。 サンプルは2ターンの会話を実行し、応答を表示します。</p>
-<div class="fragment"><div class="line">cd /home/root/llm-qnn-yocto</div>
-<div class="line">chmod +x ./ailia_llm_sample</div>
-<div class="line">./ailia_llm_sample --model ./gemma4-e2b-qcs6490-int16-mtp.qnn</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md25"></a>
-3. Pythonから実行する（実機）</h1>
-<h2><a class="anchor" id="autotoc_md26"></a>
-Pythonパッケージをインストールする</h2>
-<p>Python 3とpip3を使用します。BSPにpip3がない場合は先に用意します。</p>
+<div class="line">scp -r &quot;$DEPLOY&quot; root@&lt;board&gt;:/home/root/</div>
+</div><!-- fragment --><p>実機で次を実行します。</p>
+<div class="fragment"><div class="line">cd /home/root/llm-qnn</div>
+<div class="line">./ailia_llm_sample -m ./gemma4-e2b-qcs6490-int16-mtp.qnn --context 0</div>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md33"></a>
+Python から実行する</h3>
+<p>Python 3 と pip3 を使用します。BSP に pip3 がない場合は先に用意します。</p>
 <div class="fragment"><div class="line">curl -L --fail -o get-pip.py https://bootstrap.pypa.io/get-pip.py</div>
 <div class="line">python3 get-pip.py</div>
-</div><!-- fragment --><p>SDKパッケージを実機にも展開し、bootstrap.pyでネイティブライブラリをコピーしてからインストールします。</p>
+</div><!-- fragment --><p>SDK パッケージを実機にも展開し、<code>bootstrap.py</code> でネイティブライブラリをコピーしてからインストールします。 公開版を使用する場合は、代わりに <code>pip3 install ailia_llm</code> を実行します。</p>
 <div class="fragment"><div class="line">cd /path/to/ailia_llm_package/python</div>
 <div class="line">python3 bootstrap.py</div>
 <div class="line">pip3 install .</div>
-</div><!-- fragment --><p>公開版を使用する場合は、代わりにpip3 install ailia_llmを実行します。</p>
-<h2><a class="anchor" id="autotoc_md27"></a>
-QNNライブラリをインストール先にコピーする</h2>
-<p>pip3 showのLocationの下にあるailia_llm/linux/arm64-v8a/へ、QNNライブラリとv68 skelをコピーします。 配置後にPythonを起動してください。GLIBCXX_3.4.29以上のシステムのC++ランタイムを使用するため、追加のLD_LIBRARY_PATH設定は不要です。</p>
-<div class="fragment"><div class="line">pip3 show ailia_llm</div>
+</div><!-- fragment --><p>上の C++ サンプルで実機に転送した QAIRT のファイルを、Python パッケージのライブラリと同じ場所にコピーします。 次は QCS6490 の例です。QCS9100 では Stub と Skel の <code>V68</code> を <code>V73</code> に置き換えてください。</p>
+<div class="fragment"><div class="line">cd /home/root/llm-qnn</div>
 <div class="line">SITE_PACKAGES=$(pip3 show ailia_llm | sed -n &#39;s/^Location: //p&#39;)</div>
-<div class="line">LLM_NATIVE=&quot;$SITE_PACKAGES/ailia_llm/linux/arm64-v8a&quot;</div>
-<div class="line">cd /home/root/llm-qnn-yocto</div>
-<div class="line">test -f &quot;$LLM_NATIVE/libailia_llm_qnn.so&quot;</div>
-<div class="line">cp libQnnHtp.so libQnnSystem.so libQnnHtpV68Stub.so libQnnHtpV68Skel.so &quot;$LLM_NATIVE/&quot;</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md28"></a>
-アプリケーションからローカルモデルを開く</h2>
-<p>Pythonからは、既存のopen()にダウンロード済みの.qnnファイルのパスを渡します。 以下はモデルの読み込みから応答生成までの例です。 get_qnn_model_name()で実機のモデル識別名を取得します。 open()にダウンロード済みのモデルを渡し、generate()で応答を順次表示します。 このテキスト生成例ではマルチモーダルprojectorやMTP assistantは使用しません。</p>
-<div class="fragment"><div class="line">import ailia_llm</div>
-<div class="line"> </div>
-<div class="line">llm = ailia_llm.AiliaLLM()</div>
-<div class="line">try:</div>
-<div class="line">    print(&quot;QNN model:&quot;, llm.get_qnn_model_name())</div>
-<div class="line">    llm.open(&quot;./gemma4-e2b-qcs6490-int16-mtp.qnn&quot;, n_ctx=8192)</div>
-<div class="line">    messages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;What is the capital of Japan? Answer briefly.&quot;}]</div>
-<div class="line">    for text in llm.generate(messages):</div>
-<div class="line">        print(text, end=&quot;&quot;, flush=True)</div>
-<div class="line">    print()</div>
-<div class="line">finally:</div>
-<div class="line">    llm.close()</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md29"></a>
-エラーの切り分け</h1>
+<div class="line">cp libQnnHtp.so libQnnSystem.so libQnnHtpV68Stub.so libQnnHtpV68Skel.so \</div>
+<div class="line">  &quot;$SITE_PACKAGES/ailia_llm/linux/arm64-v8a/&quot;</div>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md34"></a>
+動作確認済み環境</h3>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">項目   </th><th class="markdownTableHeadNone">QCS6490   </th><th class="markdownTableHeadNone">QCS9100    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">ボード   </td><td class="markdownTableBodyNone">Advantech AOM-2721   </td><td class="markdownTableBodyNone">QCS9075    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">OS   </td><td class="markdownTableBodyNone">QCOM Robotics Reference Distro with ROS 1.3-ver.1.1（Yocto 4.0.22 Kirkstone ベース、OS ID qcom-robotics-ros2-humble）   </td><td class="markdownTableBodyNone">Ubuntu 24.04    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Linux カーネル   </td><td class="markdownTableBodyNone">6.6.52-yl01301-ga97804e47e26   </td><td class="markdownTableBodyNone">—    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">glibc   </td><td class="markdownTableBodyNone">2.35   </td><td class="markdownTableBodyNone">2.39    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Python   </td><td class="markdownTableBodyNone">3.10.15   </td><td class="markdownTableBodyNone">—    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">QNN ランタイム   </td><td class="markdownTableBodyNone">QAIRT 2.47.0.260601 / Hexagon v68   </td><td class="markdownTableBodyNone">QAIRT 2.47.0.260601 / Hexagon v73   </td></tr>
+</table>
+<h2><a class="anchor" id="autotoc_md35"></a>
+Windows</h2>
+<p><code>library/windows/arm64</code> の <code>ailia_llm.dll</code>、<code>ailia_llm_qnn.dll</code> と GGML・llama の DLL に加え、 QAIRT 2.47 の <code>lib/aarch64-windows-msvc/</code> から <code>QnnHtp.dll</code>、<code>QnnSystem.dll</code>、<code>QnnHtpV73Stub.dll</code>、 <code>lib/hexagon-v73/unsigned/</code> から <code>libQnnHtpV73Skel.so</code> と <code>.cat</code> ファイルを、実行ファイルと同じフォルダに置きます。 FastRPC は端末の Qualcomm NPU ドライバが提供します。先にドライバをインストールしてください。 Python では、インストール先の <code>ailia_llm/windows/arm64/</code> に同じ QAIRT のファイルをコピーします。</p>
+<h2><a class="anchor" id="autotoc_md36"></a>
+アプリから開く</h2>
+<p><a class="el" href="ailia__llm_8h.html#af2070b5d955e2bcfb7805c4eb9353ab3">ailiaLLMGetModelName</a> で端末のモデル名を確認し、一致する本体 <code>.qnn</code> を <a class="el" href="ailia__llm_8h.html#a884a746fb28b8f71fdd846ae50150c3d">ailiaLLMOpenModelFileA</a> に渡します。<code>n_ctx=0</code> でパッケージのコンテキスト長を使用します。 MTP を使用する場合は、プロンプトを設定する前に <a class="el" href="ailia__llm_8h.html#aa04975c8c250bb364e58045c5db8a62a">ailiaLLMOpenMtpModelFileA</a> で <code>mtp-assistant.qnn</code> を開き、<code>n_draft</code> に 1〜3 を指定します。画像・音声を扱う場合は、 プロジェクタ <code>.qnn</code> を <a class="el" href="ailia__llm_8h.html#adf9eb2721656c69eca33fbfceaec306d">ailiaLLMOpenMultimodalProjectorFileA</a> に渡します。 バックエンド未選択なら <code>.qnn</code> は HTP (QNN) へ自動で振り分けられます。 明示選択する場合は、CPU/GPU で <code>.qnn</code> を、HTP (QNN) で GGUF を開けません。</p>
+<div class="fragment"><div class="line"><span class="keyword">const</span> <span class="keywordtype">char</span> *soc = NULL;</div>
+<div class="line"><span class="keywordtype">int</span> status = <a class="code" href="ailia__llm_8h.html#af2070b5d955e2bcfb7805c4eb9353ab3">ailiaLLMGetModelName</a>(&amp;soc); <span class="comment">/* e.g. &quot;sm7635&quot; */</span></div>
+<div class="line"><span class="keywordflow">if</span> (status != <a class="code" href="ailia__llm_8h.html#a72cbafcad4ce0dd29db5174e4348a67e">AILIA_LLM_STATUS_SUCCESS</a>) <span class="keywordflow">return</span> status;</div>
+<div class="line"><span class="comment">/* socに一致するText/MTP assistant/Projectorのパスを選択します。 */</span></div>
+<div class="line">status = <a class="code" href="ailia__llm_8h.html#a884a746fb28b8f71fdd846ae50150c3d">ailiaLLMOpenModelFileA</a>(llm, text_qnn_path, 0);</div>
+<div class="line"><span class="keywordflow">if</span> (status != <a class="code" href="ailia__llm_8h.html#a72cbafcad4ce0dd29db5174e4348a67e">AILIA_LLM_STATUS_SUCCESS</a>) <span class="keywordflow">return</span> status;</div>
+<div class="line">status = <a class="code" href="ailia__llm_8h.html#aa04975c8c250bb364e58045c5db8a62a">ailiaLLMOpenMtpModelFileA</a>(llm, mtp_assistant_qnn_path, 3);</div>
+<div class="line"><span class="keywordflow">if</span> (status != <a class="code" href="ailia__llm_8h.html#a72cbafcad4ce0dd29db5174e4348a67e">AILIA_LLM_STATUS_SUCCESS</a>) <span class="keywordflow">return</span> status;</div>
+<div class="line">status = <a class="code" href="ailia__llm_8h.html#adf9eb2721656c69eca33fbfceaec306d">ailiaLLMOpenMultimodalProjectorFileA</a>(llm, mmproj_qnn_path);</div>
+<div class="line"><span class="keywordflow">if</span> (status != <a class="code" href="ailia__llm_8h.html#a72cbafcad4ce0dd29db5174e4348a67e">AILIA_LLM_STATUS_SUCCESS</a>) <span class="keywordflow">return</span> status;</div>
+<div class="ttc" id="aailia__llm_8h_html_a72cbafcad4ce0dd29db5174e4348a67e"><div class="ttname"><a href="ailia__llm_8h.html#a72cbafcad4ce0dd29db5174e4348a67e">AILIA_LLM_STATUS_SUCCESS</a></div><div class="ttdeci">#define AILIA_LLM_STATUS_SUCCESS</div><div class="ttdoc">成功</div><div class="ttdef"><b>Definition:</b> ailia_llm.h:40</div></div>
+<div class="ttc" id="aailia__llm_8h_html_a884a746fb28b8f71fdd846ae50150c3d"><div class="ttname"><a href="ailia__llm_8h.html#a884a746fb28b8f71fdd846ae50150c3d">ailiaLLMOpenModelFileA</a></div><div class="ttdeci">AILIA_LLM_API int ailiaLLMOpenModelFileA(struct AILIALLM *llm, const char *path, unsigned int n_ctx)</div><div class="ttdoc">モデルファイルを読み込みます。</div></div>
+<div class="ttc" id="aailia__llm_8h_html_aa04975c8c250bb364e58045c5db8a62a"><div class="ttname"><a href="ailia__llm_8h.html#aa04975c8c250bb364e58045c5db8a62a">ailiaLLMOpenMtpModelFileA</a></div><div class="ttdeci">AILIA_LLM_API int ailiaLLMOpenMtpModelFileA(struct AILIALLM *llm, const char *path, unsigned int n_draft)</div><div class="ttdoc">MTP アシスタントを開き、ドラフトトークンの生成と検証を有効にします。</div></div>
+<div class="ttc" id="aailia__llm_8h_html_adf9eb2721656c69eca33fbfceaec306d"><div class="ttname"><a href="ailia__llm_8h.html#adf9eb2721656c69eca33fbfceaec306d">ailiaLLMOpenMultimodalProjectorFileA</a></div><div class="ttdeci">AILIA_LLM_API int ailiaLLMOpenMultimodalProjectorFileA(struct AILIALLM *llm, const char *mmproj_path)</div><div class="ttdoc">マルチモーダルプロジェクタファイルを読み込みます。</div></div>
+<div class="ttc" id="aailia__llm_8h_html_af2070b5d955e2bcfb7805c4eb9353ab3"><div class="ttname"><a href="ailia__llm_8h.html#af2070b5d955e2bcfb7805c4eb9353ab3">ailiaLLMGetModelName</a></div><div class="ttdeci">AILIA_LLM_API int ailiaLLMGetModelName(const char **model_name)</div><div class="ttdoc">現在の端末の SoC に対応する NPU モデル識別名を取得します。</div></div>
+</div><!-- fragment --><p>QNN の識別名取得では、QNN 非対応ビルドやプラグイン不在の場合に <code>UNIMPLEMENTED</code>、 端末情報の取得に失敗した場合や SoC を識別できない場合に <code>OTHER_ERROR</code> を返します。 識別名を取得できても、対応するモデルが配布されているとは限りません。上の表で確認してください。 識別名の取得結果は戻り値で確認します。<a class="el" href="ailia__llm_8h.html#ae5f87aa3627ae05d78c5d1050db5ee0f">ailiaLLMGetErrorDetail</a> はモデル読み込みや生成の失敗時に使用します。</p>
+<h3><a class="anchor" id="autotoc_md37"></a>
+音声入力</h3>
+<p>音声に対応したプロジェクタ <code>.qnn</code> を開くと、<a class="el" href="api.html">APIの使用方法</a> の音声入力と同じ API で音声を入力できます。 元の GGUF を端末へ配置する必要はありません。短い音声も長い音声もそのまま入力できます。 音声と画像を一つのプロンプトに混在させることはできません。別のプロンプトとして実行してください。 音声入力時は以前のプロンプトの KV を再利用しません。 音声から生成された token 列はモデルの context 容量内に収める必要があります。</p>
+<h2><a class="anchor" id="autotoc_md38"></a>
+エラーの切り分け</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">エラー   </th><th class="markdownTableHeadNone">確認事項    </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">GLIBCXX_x.x.xx not found   </td><td class="markdownTableBodyNone">GLIBCXX_3.4.29以上（GCC 11以上）のシステムC++ランタイムが必要です。    </td></tr>
+<td class="markdownTableBodyNone">GLIBCXX_x.x.xx not found   </td><td class="markdownTableBodyNone">GLIBCXX_3.4.29 以上（GCC 11 以上）のシステム C++ ランタイムが必要です。    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">QNNプラグインを読み込めない   </td><td class="markdownTableBodyNone">libailia_llm_qnn.soと同じビルドのailia LLM・GGML・llama共有ライブラリをまとめて配置します。    </td></tr>
+<td class="markdownTableBodyNone">QNN プラグインを読み込めない   </td><td class="markdownTableBodyNone">QNN プラグインと同じビルドの ailia LLM・GGML・llama 共有ライブラリをまとめて配置します。    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">QNNの初期化に失敗する   </td><td class="markdownTableBodyNone">QAIRT 2.47のYocto用ライブラリ、FastRPC、CDSPファームウェア、権限、v68 skelを確認します。   </td></tr>
+<td class="markdownTableBodyNone">QNN の初期化に失敗する   </td><td class="markdownTableBodyNone">QAIRT 2.47 のライブラリ、Hexagon 世代に合う Stub / Skel、FastRPC、CDSP ファームウェア、権限を確認します。   </td></tr>
 </table>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->

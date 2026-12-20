@@ -52,6 +52,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#ailia_llm.AiliaLLM.generated_token_count"><code class="docutils literal notranslate"><span class="pre">AiliaLLM.generated_token_count()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#ailia_llm.AiliaLLM.get_backend_list"><code class="docutils literal notranslate"><span class="pre">AiliaLLM.get_backend_list()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#ailia_llm.AiliaLLM.get_error_detail"><code class="docutils literal notranslate"><span class="pre">AiliaLLM.get_error_detail()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#ailia_llm.AiliaLLM.get_model_name"><code class="docutils literal notranslate"><span class="pre">AiliaLLM.get_model_name()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#ailia_llm.AiliaLLM.get_multimodal_capabilities"><code class="docutils literal notranslate"><span class="pre">AiliaLLM.get_multimodal_capabilities()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#ailia_llm.AiliaLLM.get_qnn_model_name"><code class="docutils literal notranslate"><span class="pre">AiliaLLM.get_qnn_model_name()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#ailia_llm.AiliaLLM.get_response_json"><code class="docutils literal notranslate"><span class="pre">AiliaLLM.get_response_json()</span></code></a></li>
@@ -322,6 +323,12 @@ to <a class="reference internal" href="#ailia_llm.AiliaLLM.set_backend" title="a
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="ailia_llm.AiliaLLM.get_model_name">
+<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">get_model_name</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#ailia_llm.AiliaLLM.get_model_name" title="Link to this definition">¶</a></dt>
+<dd><p>Return the device’s QNN or Neuron model identifier without opening a model.</p>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="ailia_llm.AiliaLLM.get_multimodal_capabilities">
 <span class="sig-name descname"><span class="pre">get_multimodal_capabilities</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#ailia_llm.AiliaLLM.get_multimodal_capabilities" title="Link to this definition">¶</a></dt>
 <dd><p>Query the multimodal capabilities of the loaded model.</p>
@@ -387,9 +394,10 @@ Does not require collecting the deltas. A new prompt resets the buffer.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>model_path</strong> (<em>str</em>) – Path to a GGUF model or a self-contained, SoC-specific QNN text
-package (<code class="docutils literal notranslate"><span class="pre">.qnn</span></code>). A matching QNN projector is opened separately
-with <a class="reference internal" href="#ailia_llm.AiliaLLM.open_multimodal_projector" title="ailia_llm.AiliaLLM.open_multimodal_projector"><code class="xref py py-meth docutils literal notranslate"><span class="pre">open_multimodal_projector()</span></code></a> for vision or audio.</p></li>
+<li><p><strong>model_path</strong> (<em>str</em>) – Path to a GGUF model, a SoC-specific QNN package (<code class="docutils literal notranslate"><span class="pre">.qnn</span></code>), or a
+MediaTek Neuron Adapter package (<code class="docutils literal notranslate"><span class="pre">.neuron</span></code>). Use
+<a class="reference internal" href="#ailia_llm.AiliaLLM.open_multimodal_projector" title="ailia_llm.AiliaLLM.open_multimodal_projector"><code class="xref py py-meth docutils literal notranslate"><span class="pre">open_multimodal_projector()</span></code></a> with the matching projector for
+vision or audio.</p></li>
 <li><p><strong>n_ctx</strong> (<em>int</em><em>, </em><em>optional</em><em>, </em><em>default=0</em>) – Context window size (number of tokens).
 When 0, the default context size of the model is used.</p></li>
 </ul>
@@ -410,10 +418,10 @@ When 0, the default context size of the model is used.</p></li>
 <dt class="sig sig-object py" id="ailia_llm.AiliaLLM.open_mtp_model">
 <span class="sig-name descname"><span class="pre">open_mtp_model</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_draft</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ailia_llm.AiliaLLM.open_mtp_model" title="Link to this definition">¶</a></dt>
 <dd><p>Open an MTP assistant and enable draft/target verification decoding.</p>
-<p>Use a matching Gemma 4 assistant GGUF, or assistant .qnn for a QNN target.
-Call once after opening the target and before setting a prompt.
-Supports text generation with CPU/GPU Gemma 4 GGUF and QNN models.
-n_draft is required: must be at least 1; QNN supports up to 3 draft tokens.</p>
+<p>Use the matching Gemma 4 assistant in the target’s format (GGUF,
+<code class="docutils literal notranslate"><span class="pre">.qnn</span></code>, or <code class="docutils literal notranslate"><span class="pre">.neuron</span></code>). Call after opening the target and before
+setting a prompt. Set n_draft to at least 1. Use 3 for Gemma 4
+Neuron Adapter models. QNN supports up to 3 draft tokens.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -424,7 +432,8 @@ n_draft is required: must be at least 1; QNN supports up to 3 draft tokens.</p>
 such as image or audio understanding.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>mmproj_path</strong> (<em>str</em>) – Path to the multimodal projector GGUF or self-contained QNN package.</p>
+<dd class="field-odd"><p><strong>mmproj_path</strong> (<em>str</em>) – Path to the matching multimodal projector in GGUF, <code class="docutils literal notranslate"><span class="pre">.qnn</span></code>, or
+<code class="docutils literal notranslate"><span class="pre">.neuron</span></code> format.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><strong>AiliaLLMError</strong> – If the projector file cannot be opened or loaded.</p>
@@ -467,9 +476,10 @@ such as image or audio understanding.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="ailia_llm.AiliaLLM.set_backend">
 <span class="sig-name descname"><span class="pre">set_backend</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">index</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ailia_llm.AiliaLLM.set_backend" title="Link to this definition">¶</a></dt>
-<dd><p>Select a backend before <a class="reference internal" href="#ailia_llm.AiliaLLM.open" title="ailia_llm.AiliaLLM.open"><code class="xref py py-meth docutils literal notranslate"><span class="pre">open()</span></code></a> (GPU, CPU, or HTP (QNN)).</p>
+<dd><p>Select a backend before <a class="reference internal" href="#ailia_llm.AiliaLLM.open" title="ailia_llm.AiliaLLM.open"><code class="xref py py-meth docutils literal notranslate"><span class="pre">open()</span></code></a>.</p>
 <p>With no selection, model format selects the backend automatically.
-Explicit CPU/GPU rejects .qnn and explicit HTP (QNN) rejects GGUF.</p>
+Select CPU/GPU for GGUF, HTP (QNN) for <code class="docutils literal notranslate"><span class="pre">.qnn</span></code>, or Neuron Adapter
+for <code class="docutils literal notranslate"><span class="pre">.neuron</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">

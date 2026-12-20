@@ -74,11 +74,11 @@
     
 <section class="desc markdown">
   <p>Open an MTP assistant and enable draft/target verification decoding.
-Use a matching Gemma 4 assistant GGUF, or assistant .qnn for a QNN target.
+Use the matching Gemma 4 assistant in GGUF, <code>.qnn</code>, or <code>.neuron</code> format.
 Call once after <a href="../../ailia_llm_model/AiliaLLMModel/open.html">open</a> and before setting a prompt.
-Supports text generation with CPU/GPU Gemma 4 GGUF and QNN models.
 <code>assistantPath</code> is the assistant model file path.
-<code>nDraft</code> is required: must be at least 1; QNN supports up to 3 draft tokens.
+<code>nDraft</code> must be at least 1. Use 3 for Gemma 4 Neuron Adapter models.
+QNN supports up to 3 draft tokens.
 Throws an <a href="https://api.flutter.dev/flutter/dart-core/ArgumentError-class.html">ArgumentError</a> if <code>nDraft</code> is not a positive unsigned 32-bit
 integer, or an <a href="https://api.flutter.dev/flutter/dart-core/Exception-class.html">Exception</a> if the target is unopened or loading fails.</p>
 </section>
@@ -103,7 +103,7 @@ integer, or an <a href="https://api.flutter.dev/flutter/dart-core/Exception-clas
         : dllHandle.ailiaLLMOpenMtpModelFileA(pLLm.value, path.cast&lt;Char&gt;(), nDraft);
     if (status != ailia_llm_dart.AILIA_LLM_STATUS_SUCCESS) {
       throw Exception(
-          &quot;ailiaLLMOpenMtpModelFile returned an error status $status&quot;);
+          &quot;ailiaLLMOpenMtpModelFile failed ($status) ${getErrorDetail()}&quot;);
     }
   } finally {
     malloc.free(path);
@@ -142,7 +142,7 @@ integer, or an <a href="https://api.flutter.dev/flutter/dart-core/Exception-clas
 <footer>
   <span class="no-break">
     ailia_llm
-      1.5.3
+      1.6.0
   </span>
 
   
