@@ -11,7 +11,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ailia LLM ベンチマーク</title>
-  <meta name="description" content="ailia LLM で Gemma 4 E2B を各プラットフォームの CPU・GPU・NPU で測定した結果のまとめです。">
+  <meta name="description" content="ailia LLM 1.6.0 と 1.5.1 で Gemma 4 E2B を各プラットフォームの CPU・GPU・NPU で測定した結果のまとめです。">
   <link rel="canonical" href="https://docs.ailia.ai/llm/benchmark.html">
   <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/llm/benchmark.html">
   <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/llm/benchmark.html">
@@ -22,11 +22,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta property="og:site_name" content="ailia Documentation">
   <meta property="og:url" content="https://docs.ailia.ai/llm/benchmark.html">
   <meta property="og:title" content="ailia LLM ベンチマーク">
-  <meta property="og:description" content="ailia LLM で Gemma 4 E2B を各プラットフォームの CPU・GPU・NPU で測定した結果のまとめです。">
+  <meta property="og:description" content="ailia LLM 1.6.0 と 1.5.1 で Gemma 4 E2B を各プラットフォームの CPU・GPU・NPU で測定した結果のまとめです。">
   <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="ailia LLM ベンチマーク">
-  <meta name="twitter:description" content="ailia LLM で Gemma 4 E2B を各プラットフォームの CPU・GPU・NPU で測定した結果のまとめです。">
+  <meta name="twitter:description" content="ailia LLM 1.6.0 と 1.5.1 で Gemma 4 E2B を各プラットフォームの CPU・GPU・NPU で測定した結果のまとめです。">
   <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
   <link rel="icon" type="image/png" href="../favicon.png">
   <link rel="stylesheet" href="../css/common.css">
@@ -36,6 +36,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .bench-figure { margin: 24px 0; }
     .bench-figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--white); }
     .bench-figure figcaption { margin-top: 8px; font-size: 0.9em; color: #666; text-align: center; }
+    .bench-switch { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; }
+    .bench-switch a { padding: 6px 16px; border: 1px solid var(--border); border-radius: 999px; background: var(--white); color: var(--text); font-size: 0.95em; }
+    .bench-switch a:hover { border-color: var(--accent); color: var(--accent); }
+    .bench-switch a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--white); }
   </style>
 </head>
 <body>
@@ -66,40 +70,84 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
   <section class="hero">
     <h1>ailia LLM ベンチマーク</h1>
-    <p>ailia LLM で Gemma 4 E2B を各プラットフォームの CPU・GPU・NPU で測定した結果のまとめです。</p>
+    <p>ailia LLM 1.6.0 と 1.5.1 で Gemma 4 E2B を各プラットフォームの CPU・GPU・NPU で測定した結果のまとめです。</p>
   </section>
 
   <div class="guide-content">
 
-    <p>ailia LLM の各プラットフォームでの測定結果をまとめています。測定条件と詳しい結果は <a href="mtp-bench.html">ailia LLM MTP ベンチマーク</a> と <a href="qnn-bench.html">ailia LLM NPU（QNN）ベンチマーク</a> を参照してください。</p>
+    <nav class="bench-switch" aria-label="製品別のベンチマーク"><a href="../llm/benchmark.html" aria-current="page">ailia LLM</a><a href="../speech/benchmark.html">ailia Speech</a><a href="../voice/benchmark.html">ailia Voice</a></nav>
 
-    <h2 id="summary">E2B プラットフォーム比較</h2>
+    <ul>
+      <li><a href="#v1-6-0">v1.6.0</a></li>
+      <li><a href="#summary">v1.5.1</a></li>
+    </ul>
 
-    <p>全プラットフォームの E2B の結果を、MTP ありの値で並べています。TPS は Decode スループット（1,000 トークン生成）、PPS（2048）は 2,048 トークン入力の Prefill スループットです。CPU / GPU は llama.cpp、NPU は ailia LLM の QNN モデルで実行しています。測定条件の詳細は <a href="mtp-bench.html">ailia LLM MTP ベンチマーク</a> の各プラットフォームの節を参照してください。Apple M2 は MacBook Air（Mac14,2、メモリ 24 GB）で 2026-12-12 に測定し、GPU は llama.cpp の Metal で実行しています。値は 2 回の中央値です。</p>
+    <h2 id="v1-6-0">v1.6.0</h2>
+
+    <p>ailia LLM 1.6.0 のモデルで Gemma 4 E2B を測定した結果です。</p>
+
     <div class="table-wrap">
     <table class="version-table">
-      <tr><th>端末名</th><th>演算精度</th><th>TPS（tokens/s）</th><th>PPS（2048）（tokens/s）</th></tr>
-      <tr><td rowspan="2"><a href="mtp-bench.html#sm8475">Snapdragon 8+ Gen 1（SM8475）</a><br>Android</td><td>CPU（Q4_K_M）</td><td class="num">8.658</td><td class="num">27.040</td></tr>
-      <tr><td>NPU（FP16）</td><td class="num">9.751</td><td class="num">300.197</td></tr>
-      <tr><td rowspan="2"><a href="mtp-bench.html#sm7635">Snapdragon 7s Gen 3（SM7635）</a><br>Android</td><td>CPU（Q4_K_M）</td><td class="num">11.336</td><td class="num">31.654</td></tr>
-      <tr><td>NPU（Int16）</td><td class="num">10.579</td><td class="num">129.264</td></tr>
-      <tr><td rowspan="3"><a href="mtp-bench.html#sc8380xp">Snapdragon X Plus（SC8380XP）</a><br>Windows</td><td>CPU（Q4_0）</td><td class="num">45.952</td><td class="num">159.733</td></tr>
-      <tr><td>GPU（Q4_0）</td><td class="num">7.956</td><td class="num">149.692</td></tr>
-      <tr><td>NPU（FP16）</td><td class="num">10.725</td><td class="num">549.844</td></tr>
-      <tr><td rowspan="2"><a href="mtp-bench.html#qcs6490">QCS6490</a><br>Windows</td><td>CPU（Q4_0）</td><td class="num">12.551</td><td class="num">54.221</td></tr>
-      <tr><td>NPU（Int16）</td><td class="num">7.131</td><td class="num">213.825</td></tr>
-      <tr><td rowspan="2"><a href="mtp-bench.html#qcs9100">QCS9100</a><br>Linux</td><td>CPU（Q4_0）</td><td class="num">16.674</td><td class="num">61.213</td></tr>
-      <tr><td>NPU（Int16）</td><td class="num">21.461</td><td class="num">420.533</td></tr>
-      <tr><td rowspan="2">Apple M2<br>macOS</td><td>CPU（Q4_0）</td><td class="num">50.797</td><td class="num">182.551</td></tr>
-      <tr><td>GPU（Q4_0、Metal）</td><td class="num">45.252</td><td class="num">554.451</td></tr>
+      <tr><th>端末名</th><th>実行環境</th><th>MTP</th><th>TPS（tokens/s）</th><th>PPS（2048）（tokens/s）</th></tr>
+      <tr><td rowspan="2"><a href="mtp-bench-v1.6.0.html#sm8475">Snapdragon 8+ Gen 1（SM8475）</a><br>Android</td><td>CPU（llama.cpp、Q4_K_M）</td><td>なし</td><td class="num">9.19</td><td class="num">27.20</td></tr>
+      <tr><td>NPU（QNN、FP16）</td><td>あり</td><td class="num">10.14</td><td class="num">947.26</td></tr>
+      <tr><td rowspan="2"><a href="mtp-bench-v1.6.0.html#sm7635">Snapdragon 7s Gen 3（SM7635）</a><br>Android</td><td>CPU（llama.cpp、Q4_K_M）</td><td>あり</td><td class="num">11.34</td><td class="num">31.65</td></tr>
+      <tr><td>NPU（QNN、Int16）</td><td>あり</td><td class="num">9.71</td><td class="num">336.57</td></tr>
+      <tr><td rowspan="3"><a href="mtp-bench-v1.6.0.html#sc8380xp">Snapdragon X Plus（SC8380XP）</a><br>Windows</td><td>CPU（llama.cpp、Q4_0）</td><td>あり</td><td class="num">45.95</td><td class="num">159.73</td></tr>
+      <tr><td>GPU（llama.cpp、Q4_0）</td><td>なし</td><td class="num">15.79</td><td class="num">155.79</td></tr>
+      <tr><td>NPU（QNN、Int16）</td><td>あり</td><td class="num">18.80</td><td class="num">1201.63</td></tr>
+      <tr><td rowspan="2"><a href="mtp-bench-v1.6.0.html#qcs9100">QCS9100</a><br>Linux</td><td>CPU（llama.cpp、Q4_0）</td><td>なし</td><td class="num">17.21</td><td class="num">62.47</td></tr>
+      <tr><td>NPU（QNN、Int16）</td><td>あり</td><td class="num">21.99</td><td class="num">969.51</td></tr>
+      <tr><td rowspan="2"><a href="neuron_adapter-bench.html#mt6991">MediaTek MT6991</a><br>Android</td><td>CPU（llama.cpp、Q4_0）</td><td>あり</td><td class="num">17.80</td><td class="num">20.75</td></tr>
+      <tr><td>NPU（Neuron Adapter、Int16）</td><td>あり</td><td class="num">16.59</td><td class="num">545.33</td></tr>
+      <tr><td rowspan="2"><a href="neuron_adapter-bench.html#mt8371">MediaTek Genio 520（MT8371）</a><br>Linux</td><td>CPU（llama.cpp、Q4_0）</td><td>あり</td><td class="num">8.84</td><td class="num">28.81</td></tr>
+      <tr><td>NPU（Neuron Adapter、Int16）</td><td>あり</td><td class="num">11.73</td><td class="num">400.50</td></tr>
+      <tr><td rowspan="2"><a href="neutron-bench.html#imx95">NXP i.MX 95</a><br>Linux</td><td>CPU（llama.cpp、Q4_K_M）</td><td>なし</td><td class="num">2.88</td><td class="num">5.49</td></tr>
+      <tr><td>NPU（Neutron、Int8）</td><td>なし</td><td class="num">3.32</td><td class="num">88.94</td></tr>
+      <tr><td rowspan="2">Apple M2<br>macOS</td><td>CPU（llama.cpp、Q4_0）</td><td>あり</td><td class="num">50.80</td><td class="num">182.55</td></tr>
+      <tr><td>GPU（llama.cpp Metal、Q4_0）</td><td>なし</td><td class="num">50.13</td><td class="num">563.53</td></tr>
     </table>
     </div>
+    <ul>
+      <li>TPS は 1,000 トークン生成時の Decode、PPS（2048）は 2,048 トークン入力時の Prefill のスループットです。</li>
+      <li>MTP 列は、TPS が速い方の設定です。PPS も同じ設定の値です。</li>
+    </ul>
+
+    <h2 id="summary">v1.5.1</h2>
+
+    <p>ailia LLM 1.5.1 のモデルで Gemma 4 E2B を測定した結果です。</p>
+
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>端末名</th><th>実行環境</th><th>MTP</th><th>TPS（tokens/s）</th><th>PPS（2048）（tokens/s）</th></tr>
+      <tr><td rowspan="2"><a href="mtp-bench.html#sm8475">Snapdragon 8+ Gen 1（SM8475）</a><br>Android</td><td>CPU（llama.cpp、Q4_K_M）</td><td>なし</td><td class="num">9.19</td><td class="num">27.20</td></tr>
+      <tr><td>NPU（QNN、FP16）</td><td>あり</td><td class="num">9.75</td><td class="num">300.20</td></tr>
+      <tr><td rowspan="2"><a href="mtp-bench.html#sm7635">Snapdragon 7s Gen 3（SM7635）</a><br>Android</td><td>CPU（llama.cpp、Q4_K_M）</td><td>あり</td><td class="num">11.34</td><td class="num">31.65</td></tr>
+      <tr><td>NPU（QNN、Int16）</td><td>あり</td><td class="num">10.58</td><td class="num">129.26</td></tr>
+      <tr><td rowspan="3"><a href="mtp-bench.html#sc8380xp">Snapdragon X Plus（SC8380XP）</a><br>Windows</td><td>CPU（llama.cpp、Q4_0）</td><td>あり</td><td class="num">45.95</td><td class="num">159.73</td></tr>
+      <tr><td>GPU（llama.cpp、Q4_0）</td><td>なし</td><td class="num">15.79</td><td class="num">155.79</td></tr>
+      <tr><td>NPU（QNN、FP16）</td><td>あり</td><td class="num">10.73</td><td class="num">549.84</td></tr>
+      <tr><td rowspan="2"><a href="mtp-bench.html#qcs6490">QCS6490</a><br>Windows</td><td>CPU（llama.cpp、Q4_0）</td><td>あり</td><td class="num">12.55</td><td class="num">54.22</td></tr>
+      <tr><td>NPU（QNN、Int16）</td><td>あり</td><td class="num">7.13</td><td class="num">213.83</td></tr>
+      <tr><td rowspan="2"><a href="mtp-bench.html#qcs9100">QCS9100</a><br>Linux</td><td>CPU（llama.cpp、Q4_0）</td><td>なし</td><td class="num">17.21</td><td class="num">62.47</td></tr>
+      <tr><td>NPU（QNN、Int16）</td><td>あり</td><td class="num">21.46</td><td class="num">420.53</td></tr>
+      <tr><td rowspan="2">Apple M2<br>macOS</td><td>CPU（llama.cpp、Q4_0）</td><td>あり</td><td class="num">50.80</td><td class="num">182.55</td></tr>
+      <tr><td>GPU（llama.cpp Metal、Q4_0）</td><td>なし</td><td class="num">50.13</td><td class="num">563.53</td></tr>
+    </table>
+    </div>
+    <ul>
+      <li>TPS は 1,000 トークン生成時の Decode、PPS（2048）は 2,048 トークン入力時の Prefill のスループットです。</li>
+      <li>MTP 列は、TPS が速い方の設定です。PPS も同じ設定の値です。</li>
+    </ul>
 
     <h2 id="details">詳細なベンチマーク</h2>
 
     <ul>
-      <li><a href="mtp-bench.html">ailia LLM MTP ベンチマーク</a>：各プラットフォームでの MTP なし / ありの Decode・Prefill・画像 / 音声入力・CPU 使用率の詳細</li>
-      <li><a href="qnn-bench.html">ailia LLM NPU（QNN）ベンチマーク</a>：QNN バックエンドでの CPU / NPU 比較の詳細</li>
+      <li><a href="mtp-bench-v1.6.0.html">ailia LLM MTP ベンチマーク（v1.6.0）</a>：SM8475、SM7635、SC8380XP、QCS9100</li>
+      <li><a href="mtp-bench.html">ailia LLM MTP ベンチマーク</a>：SM8475、SM7635、SC8380XP、QCS6490、QCS9100</li>
+      <li><a href="qnn-bench.html">ailia LLM NPU（QNN）ベンチマーク</a>：SM8475、SM7635、SC8380XP、QCS6490</li>
+      <li><a href="neuron_adapter-bench.html">ailia LLM NPU（Neuron Adapter）ベンチマーク</a>：MT6991、Genio 520</li>
+      <li><a href="neutron-bench.html">ailia LLM NPU（Neutron）ベンチマーク</a>：NXP i.MX 95</li>
     </ul>
 
   </div>

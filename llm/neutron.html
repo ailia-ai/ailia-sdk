@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-5Q579RMM');</script>
+<!-- End Google Tag Manager -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ailia LLM NPU（Neutron）ガイド</title>
+  <meta name="description" content="ailia LLM の Neutron バックエンドを使用して、NXP i.MX 95 の NPU で Gemma 4 を推論する方法を解説します。">
+  <link rel="canonical" href="https://docs.ailia.ai/llm/neutron.html">
+  <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/llm/neutron.html">
+  <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/llm/neutron.html">
+  <link rel="alternate" hreflang="x-default" href="https://docs.ailia.ai/en/llm/neutron.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:site_name" content="ailia Documentation">
+  <meta property="og:url" content="https://docs.ailia.ai/llm/neutron.html">
+  <meta property="og:title" content="ailia LLM NPU（Neutron）ガイド">
+  <meta property="og:description" content="ailia LLM の Neutron バックエンドを使用して、NXP i.MX 95 の NPU で Gemma 4 を推論する方法を解説します。">
+  <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ailia LLM NPU（Neutron）ガイド">
+  <meta name="twitter:description" content="ailia LLM の Neutron バックエンドを使用して、NXP i.MX 95 の NPU で Gemma 4 を推論する方法を解説します。">
+  <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <link rel="stylesheet" href="../css/common.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+  <style>
+    .arch-diagram { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 24px 0; }
+    .arch-box { background: var(--white); border: 1px solid var(--border); border-radius: 8px; padding: 10px 20px; text-align: center; min-width: 260px; max-width: 480px; }
+    .arch-box .arch-name { font-weight: 600; color: var(--primary); }
+    .arch-box .arch-desc { font-size: 13px; color: var(--text-light); }
+    .arch-arrow { color: var(--text-light); font-size: 18px; line-height: 1; }
+    .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
+    .table-wrap { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <a href="https://docs.ailia.ai/" class="logo-icon"><img src="../ailia_logo.png" alt="ailia"></a>
+        <a href="./" class="logo-text">ailia LLM Docs</a>
+      </div>
+      <button class="menu-toggle" aria-label="メニューを開く" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+      <div class="header-links">
+        <a href="../">Top</a>
+        <a href="../sdk/">SDK</a>
+        <a href="../tflite/">TFLite</a>
+        <a href="../llm/">LLM</a>
+        <a href="../speech/">Speech</a>
+        <a href="../voice/">Voice</a>
+        <a href="../tokenizer/">Tokenizer</a>
+        <a href="../tracker/">Tracker</a>
+        <a href="../js/">JS</a>
+        <a href="../mp/">MP</a>
+        <a href="../en/llm/neutron.html" hreflang="en" lang="en">EN</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>ailia LLM NPU（Neutron）ガイド</h1>
+    <p>ailia LLM の Neutron バックエンドを使用して、NXP i.MX 95 の NPU で LLM / VLM を推論する方法を説明します。</p>
+  </section>
+
+  <div class="guide-content">
+
+    <h2>概要</h2>
+    <p>ailia LLM は、NXP i.MX 95 の eIQ Neutron NPU を使用した推論に対応しています。Gemma 4 のテキスト・画像・音声入力とツール呼び出しを、NPU と CPU（NEON）で処理します。</p>
+    <p><a href="qnn.html">QNN</a> や <a href="neuron_adapter.html">Neuron Adapter</a> と異なり、モデルを SoC 専用の形式に変換する必要はありません。llama.cpp のモデル形式である GGUF をそのまま使用し、モデルを開く前にバックエンドとして Neutron を選択します。CPU（llama.cpp）で使用する GGUF と同じファイルを使用でき、キャリブレーション用のファイルも不要です。</p>
+    <div class="arch-diagram">
+      <div class="arch-box"><div class="arch-name">GGUF</div><div class="arch-desc">llama.cpp 互換のモデルファイル（CPU と共通）</div></div>
+      <div class="arch-arrow">↓</div>
+      <div class="arch-box"><div class="arch-name">ailia LLM（i.MX 95）</div><div class="arch-desc">ailia_llm_neutron プラグインが GGUF を読み込み、NPU 用の重みを準備</div></div>
+      <div class="arch-arrow">↓</div>
+      <div class="arch-box"><div class="arch-name">Neutron NPU + CPU（NEON）</div><div class="arch-desc">Prefill / MTP の検証 / Decode を NPU と CPU で分担して実行</div></div>
+    </div>
+    <div class="note">
+      <strong>注意:</strong> i.MX 95 向けのライブラリは、<a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo" target="_blank">ailia-sdk-nxp-demo</a> で個別に提供しています。<a href="#library">ライブラリの入手</a> を参照してください。
+    </div>
+
+    <h2>対応プラットフォーム</h2>
+    <ul>
+      <li>Linux ARM64（NXP i.MX 95、NXP i.MX Distro 6.18-wrynose。FRDM i.MX 95 で動作を確認しています）</li>
+    </ul>
+    <p>ボードのセットアップ、BSP、NPU 用のメモリ（CMA）の設定は、ailia SDK の <a href="../sdk/neutron.html">NXP i.MX 95 セットアップガイド</a> と共通です。</p>
+
+    <h2>対応モデル</h2>
+    <p>現在は <strong>Gemma 4 E2B</strong> と <strong>Gemma 4 E4B</strong>（いずれもテキスト・画像・音声入力とツール呼び出し）に対応しています。コンテキスト長は最大 8,192 トークンです。</p>
+
+    <h3>モデルのダウンロード</h3>
+    <p>下記の GGUF をそのまま使用します。本体・MTP Assistant・画像 / 音声プロジェクタは、同じモデルの組を使用してください。<a href="#demo">デモ</a> は、必要なファイルを初回の実行時にダウンロードし、SHA-256 で検証してから <code>models/gemma/</code> に保存します。</p>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>モデル</th><th>ファイル</th><th>内容</th><th>サイズ</th></tr>
+      <tr><td rowspan="3">Gemma 4 E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/gemma-4-E2B-it-Q4_K_M.gguf">gemma-4-E2B-it-Q4_K_M.gguf</a></td><td>本体（Q4_K_M）</td><td class="num">3.11 GB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/mtp-gemma-4-E2B-it-Q4_0.gguf">mtp-gemma-4-E2B-it-Q4_0.gguf</a></td><td>MTP Assistant（ドラフトモデル、Q4_0）</td><td class="num">59.2 MB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/gemma-4-E2B-it-mmproj-BF16.gguf">gemma-4-E2B-it-mmproj-BF16.gguf</a></td><td>画像 / 音声プロジェクタ（mmproj、BF16）</td><td class="num">0.99 GB</td></tr>
+      <tr><td rowspan="3">Gemma 4 E4B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/gemma-4-E4B-it-Q4_K_M.gguf">gemma-4-E4B-it-Q4_K_M.gguf</a></td><td>本体（Q4_K_M）</td><td class="num">4.98 GB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/mtp-gemma-4-E4B-it-Q4_0.gguf">mtp-gemma-4-E4B-it-Q4_0.gguf</a></td><td>MTP Assistant（ドラフトモデル、Q4_0）</td><td class="num">59.7 MB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/gemma-4-E4B-it-mmproj-BF16.gguf">gemma-4-E4B-it-mmproj-BF16.gguf</a></td><td>画像 / 音声プロジェクタ（mmproj、BF16）</td><td class="num">0.99 GB</td></tr>
+    </table>
+    </div>
+
+    <h2 id="library">ライブラリの入手</h2>
+    <p>i.MX 95 向けの ailia LLM のライブラリは、一般公開版とは別に、下記のリポジトリで個別に提供しています。</p>
+    <p><a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo" target="_blank">https://github.com/ailia-ai/ailia-sdk-nxp-demo</a></p>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>ファイル</th><th>内容</th></tr>
+      <tr><td><code>sdk/linux/arm64-v8a/libailia_llm.so</code></td><td>ailia LLM 本体（CPU バックエンドの llama.cpp を含む）</td></tr>
+      <tr><td><code>sdk/linux/arm64-v8a/libailia_llm_neutron.so</code></td><td>Neutron プラグイン（Gemma 4 の画像・音声エンコーダを含む）</td></tr>
+    </table>
+    </div>
+    <p>ライブラリは NXP i.MX Distro 6.18-wrynose 向けにビルドしており、GLIBC_2.43、GLIBCXX_3.4.32、CXXABI_1.3.15 が必要です。これより古い BSP では、対応するビルドが必要です。2 つのライブラリは同時に更新してください。</p>
+    <p>Python バインディングは pip の <code>ailia-llm</code> をそのまま使用します。リポジトリのルートで下記を実行すると、pip でインストールしたパッケージのライブラリが i.MX 95 向けのものに置き換わり、<code>libailia_llm_neutron.so</code> が <code>libailia_llm.so</code> と同じ場所に追加されます。ailia SDK と ailia Speech のライブラリも同時に置き換わります。</p>
+    <pre><code class="language-bash">python3 -m pip install --target ./python --no-deps ailia==1.7.0.0 ailia-llm==1.5.3 ailia-speech==1.6.1 ailia-tokenizer==1.7.0
+python3 scripts/copy_sdk.py --install-npu --package-dir ./python/ailia</code></pre>
+
+    <h2>プロジェクト設定</h2>
+    <p><code>libailia_llm_neutron.so</code> を <code>libailia_llm.so</code> と同じ場所に配置します。NPU で実行するには、下記が必要です。</p>
+    <ul>
+      <li>BSP が提供する Neutron ドライバ（<code>libNeutronDriver.so</code>）と、<code>/dev/neutron0</code> へのアクセス権</li>
+      <li><code>libgomp.so.1</code></li>
+      <li>NPU 用の物理的に連続した 512 MiB の領域（<a href="../sdk/neutron.html#memory">メモリ</a>を参照）</li>
+    </ul>
+    <p>バックエンドに CPU を選択した場合は llama.cpp で実行し、NPU 用の領域は確保しません。</p>
+
+    <h2>コードサンプル：バックエンドの選択とモデルのオープン</h2>
+    <p><code>ailiaLLMGetBackendCount</code> と <code>ailiaLLMGetBackendName</code> で <code>Neutron</code> のバックエンドを探し、モデルを開く前に <code>ailiaLLMSetBackend</code> で選択します。その後は CPU と同じく <code>ailiaLLMOpenModelFileA</code> で GGUF を開きます。MTP を使用する場合は、本体を開いた後、プロンプトを設定する前に <code>ailiaLLMOpenMtpModelFileA</code> で Assistant を開き、ドラフト数に 3 を指定します。スレッド数は、デモと同じく 6 を指定しています。</p>
+
+    <h3>C</h3>
+    <pre><code class="language-c">#include "ailia_llm.h"
+#include &lt;string.h&gt;
+
+/* Neutron バックエンドを選択してから GGUF を開く。成功時は呼び出し側が Destroy する。 */
+int open_neutron_model(const char *gguf, const char *assistant, struct AILIALLM **out) {
+    unsigned int count = 0, neutron = 0, found = 0;
+    ailiaLLMGetBackendCount(&amp;count);
+    for (unsigned int i = 0; i &lt; count; i++) {
+        const char *name = NULL;
+        if (ailiaLLMGetBackendName(&amp;name, i) == AILIA_LLM_STATUS_SUCCESS &amp;&amp; strcmp(name, "Neutron") == 0) {
+            neutron = i; found = 1; break;
+        }
+    }
+    if (!found) return AILIA_LLM_STATUS_INVALID_STATE;  /* プラグインまたは NPU が利用できない */
+    struct AILIALLM *llm = NULL;
+    int status = ailiaLLMCreate(&amp;llm);
+    if (status != AILIA_LLM_STATUS_SUCCESS) return status;
+    status = ailiaLLMSetBackend(llm, neutron);                  /* モデルを開く前に選択する */
+    if (status == AILIA_LLM_STATUS_SUCCESS) status = ailiaLLMSetNumThreads(llm, 6);
+    if (status == AILIA_LLM_STATUS_SUCCESS) status = ailiaLLMOpenModelFileA(llm, gguf, 8192);
+    if (status == AILIA_LLM_STATUS_SUCCESS &amp;&amp; assistant != NULL)
+        status = ailiaLLMOpenMtpModelFileA(llm, assistant, 3);  /* プロンプト設定の前に開く */
+    if (status != AILIA_LLM_STATUS_SUCCESS) { ailiaLLMDestroy(llm); return status; }
+    *out = llm;
+    return AILIA_LLM_STATUS_SUCCESS;
+}</code></pre>
+
+    <h3>Python</h3>
+    <p>pip の <code>ailia_llm</code> を使用します。<a href="#library">ライブラリの入手</a>の手順で <code>./python</code> にインストールした場合は、<code>PYTHONPATH=./python</code> を指定して実行します。</p>
+    <pre><code class="language-python">from ailia_llm import AiliaLLM
+
+llm = AiliaLLM()
+try:
+    devices = AiliaLLM.get_backend_list()
+    llm.set_backend(next(d["idx"] for d in devices if d["backend_name"] == "Neutron"))
+    llm.set_num_threads(6)
+    llm.open("models/gemma/gemma-4-E2B-it-Q4_K_M.gguf", n_ctx=8192)
+    llm.open_mtp_model("models/gemma/mtp-gemma-4-E2B-it-Q4_0.gguf", 3)  # MTP を使用する場合
+    llm.set_thinking(False)
+    messages = [{"role": "user", "content": "NPU の役割を一文で説明してください。"}]
+    for delta in llm.generate(messages, top_k=1, top_p=1.0, temp=0.0):
+        print(delta, end="", flush=True)
+finally:
+    llm.close()</code></pre>
+    <p>画像・音声を入力する場合は、<code>open_multimodal_projector</code> でプロジェクタを開きます。同じ GGUF に画像と音声のエンコーダが含まれています。<code>&lt;__media__&gt;</code> は、画像では質問の前、音声では質問の後に置きます。</p>
+    <pre><code class="language-python">llm.open_multimodal_projector("models/gemma/gemma-4-E2B-it-mmproj-BF16.gguf")
+
+# 画像：&lt;__media__&gt; を質問の前に置く
+messages = [{"role": "user", "content": "&lt;__media__&gt;\n画像を一文で説明してください。",
+             "media_data": [{"media_type": "image", "file_path": "photo.jpg"}]}]
+
+# 音声：&lt;__media__&gt; を質問の後に置く
+messages = [{"role": "user", "content": "音声を書き起こしてください。\n&lt;__media__&gt;",
+             "media_data": [{"media_type": "audio", "file_path": "audio/demo.wav"}]}]
+
+for delta in llm.generate(messages, top_k=1, top_p=1.0, temp=0.0):
+    print(delta, end="", flush=True)</code></pre>
+
+    <h2 id="demo">デモ</h2>
+    <p>同じリポジトリの i.MX 95 デモ（HDMI ディスプレイとマウスで操作する GUI アプリ）で、Gemma 4 とのチャットを試すことができます。セットアップはリポジトリの README を参照してください。</p>
+    <pre><code class="language-bash">sh launch.sh --model llm                      # テキストチャット（NPU）
+sh launch.sh --model vlm                      # 画像についてのチャット
+sh launch.sh --model alm                      # 音声についてのチャット（サンプル WAV またはマイク）
+sh launch.sh --model tool                     # ツール呼び出し
+sh launch.sh --model llm --backend llama.cpp  # CPU（llama.cpp）で開始
+sh launch.sh --model llm --gemma-size E4B     # E4B で開始</code></pre>
+    <p>ツールバーで E2B / E4B、llama.cpp（CPU）/ ailia LLM NPU、MTP の有無を切り替えられます。E2B で同梱の 10.5 秒の WAV を書き起こした場合、モデルの読み込みを含めて NPU で 28.8 秒、llama.cpp で 137.8 秒でした（MTP あり、6 スレッド）。</p>
+
+    <h2>ベンチマーク</h2>
+    <p>i.MX 95 で Gemma 4 E2B / E4B を測定した Decode / Prefill スループット、画像・音声入力の応答時間、CPU 使用率は <a href="neutron-bench.html">ailia LLM NPU（Neutron）ベンチマーク</a> を参照してください。</p>
+
+    <h2>制約</h2>
+    <ul>
+      <li>i.MX 95 の Linux ARM64（NXP i.MX Distro 6.18-wrynose）のみ対応しています。</li>
+      <li>コンテキスト長は最大 8,192 トークンです。</li>
+      <li>画像は 384×240（40 トークン）で処理します。CPU（llama.cpp）とは画像の解像度が異なるため、生成結果が異なる場合があります。</li>
+      <li>Neutron と CPU では計算の精度が異なるため、同じ GGUF でも生成結果が異なる場合があります。</li>
+      <li><code>libailia_llm_neutron.so</code> と <code>libailia_llm.so</code> は同じビルドのものを使用してください。</li>
+    </ul>
+
+  </div>
+
+  <footer>
+    <p><a href="https://ailia.ai/" target="_blank">ailia Inc.</a></p>
+    <p class="footer-copy">&copy; ailia Inc. All rights reserved.</p>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/c.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/dart.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <script>
+    document.querySelectorAll('.menu-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const links = btn.parentElement.querySelector('.header-links');
+        const isOpen = links.classList.toggle('open');
+        btn.setAttribute('aria-expanded', isOpen);
+      });
+    });
+  </script>
+</body>
+</html>

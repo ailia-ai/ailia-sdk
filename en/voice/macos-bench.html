@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-5Q579RMM');</script>
+<!-- End Google Tag Manager -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ailia Voice macOS Benchmark</title>
+  <meta name="description" content="GPT-SoVITS V2 Pro and Qwen3-TTS results with ailia Voice on the CPU and Core ML of Apple M2.">
+  <link rel="canonical" href="https://docs.ailia.ai/en/voice/macos-bench.html">
+  <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/voice/macos-bench.html">
+  <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/voice/macos-bench.html">
+  <link rel="alternate" hreflang="x-default" href="https://docs.ailia.ai/en/voice/macos-bench.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ja_JP">
+  <meta property="og:site_name" content="ailia Documentation">
+  <meta property="og:url" content="https://docs.ailia.ai/en/voice/macos-bench.html">
+  <meta property="og:title" content="ailia Voice macOS Benchmark">
+  <meta property="og:description" content="GPT-SoVITS V2 Pro and Qwen3-TTS results with ailia Voice on the CPU and Core ML of Apple M2.">
+  <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ailia Voice macOS Benchmark">
+  <meta name="twitter:description" content="GPT-SoVITS V2 Pro and Qwen3-TTS results with ailia Voice on the CPU and Core ML of Apple M2.">
+  <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <link rel="icon" type="image/png" href="../../favicon.png">
+  <link rel="stylesheet" href="../../css/common.css">
+  <style>
+    .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
+    .table-wrap { overflow-x: auto; }
+    .bench-figure { margin: 24px 0; }
+    .bench-figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--white); }
+    .bench-figure figcaption { margin-top: 8px; font-size: 0.9em; color: #666; text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <a href="https://docs.ailia.ai/en/" class="logo-icon"><img src="../../ailia_logo.png" alt="ailia"></a>
+        <a href="./" class="logo-text">ailia Voice Docs</a>
+      </div>
+      <button class="menu-toggle" aria-label="Open menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+      <div class="header-links">
+        <a href="../">Top</a>
+        <a href="../sdk/">SDK</a>
+        <a href="../tflite/">TFLite</a>
+        <a href="../llm/">LLM</a>
+        <a href="../speech/">Speech</a>
+        <a href="../voice/">Voice</a>
+        <a href="../tokenizer/">Tokenizer</a>
+        <a href="../tracker/">Tracker</a>
+        <a href="../js/">JS</a>
+        <a href="../mp/">MP</a>
+        <a href="../../voice/macos-bench.html" hreflang="ja" lang="ja">JA</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>ailia Voice macOS Benchmark</h1>
+    <p>Measured results for GPT-SoVITS V2 Pro and Qwen3-TTS running on Apple M2 with ailia Voice. Qwen3-TTS compares the CPU with Core ML.</p>
+  </section>
+
+  <div class="guide-content">
+    <p>For other platforms, see the <a href="benchmark.html">ailia Voice Benchmark</a>.</p>
+    <ul>
+      <li><a href="#m2">macOS (Apple M2)</a></li>
+    </ul>
+
+    <h2 id="m2">macOS (Apple M2)</h2>
+
+    <h3>Measurement Conditions</h3>
+    <p>We measured on December 20, 2026 on a MacBook Air (Apple M2, macOS 27.2.1, 8 cores, 24 GB memory). All tests used the non-streaming ailia Voice 1.7.0 C API. CPU runs used ONNX with automatic thread selection, and the Qwen3-TTS Core ML runs used the models for Core ML. GPT-SoVITS V2 Pro was measured on the CPU with the standard model and three distilled models.</p>
+    <ul>
+      <li>The input is one reference audio (<code>reference_audio_girl.wav</code> with the transcript 「水をマレーシアから買わなくてはならない。」) and three Japanese sentences (short, medium and long).</li>
+      <li>Each sentence and model runs in a separate process: after loading the model and setting the reference audio, one warm-up run and five synthesis runs are performed. Model loading, reference setup and the warm-up are excluded.</li>
+      <li>RTF is the time of Japanese G2P (GPT-SoVITS only) and <code>ailiaVoiceInference</code> divided by the duration of the generated audio. Weighted RTF is the total synthesis time divided by the total audio duration.</li>
+      <li>The input and procedure are the same as in the <a href="qnn-bench.html">QNN benchmark</a>. Synthesis uses the non-streaming C API.</li>
+      <li>Core ML runs use the CPU and the Neural Engine. The reference audio Encoder runs as ONNX on the CPU.</li>
+    </ul>
+
+    <h3>Synthesis Speed</h3>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Model</th><th>Path</th><th>Weighted RTF</th><th>Core ML speedup</th></tr>
+      <tr><td>GPT-SoVITS V2 Pro (standard)</td><td>CPU (ONNX)</td><td class="num">0.806</td><td class="num">—</td></tr>
+      <tr><td>GPT-SoVITS V2 Pro (distill base)</td><td>CPU (ONNX)</td><td class="num">0.332</td><td class="num">—</td></tr>
+      <tr><td>GPT-SoVITS V2 Pro (distill small)</td><td>CPU (ONNX)</td><td class="num">0.410</td><td class="num">—</td></tr>
+      <tr><td>GPT-SoVITS V2 Pro (distill tiny)</td><td>CPU (ONNX)</td><td class="num">0.225</td><td class="num">—</td></tr>
+      <tr><td rowspan="2">Qwen3-TTS Base 0.6B</td><td>CPU (ONNX)</td><td class="num">3.338</td><td rowspan="2" class="num">3.61×</td></tr>
+      <tr><td>Core ML</td><td class="num">0.926</td></tr>
+    </table>
+    </div>
+    <p>Lower RTF is faster. An RTF below 1 means synthesis takes less time than the generated audio lasts. GPT-SoVITS V2 Pro stayed below an RTF of 1 on the CPU alone in all 60 runs of the standard and three distilled models. Qwen3-TTS is about 3.61× faster with Core ML than on the CPU, with a weighted RTF of 0.926, and every one of its 15 runs finished in less time than the audio lasts. The distilled models use different weights and are shown for reference.</p>
+
+    <h3>RTF per Sentence</h3>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th rowspan="2">Sentence</th><th colspan="2">GPT-SoVITS V2 Pro (CPU, standard)</th><th colspan="2">Qwen3-TTS Base 0.6B (Core ML)</th></tr>
+      <tr><th>Mean audio duration</th><th>Weighted RTF (min–max)</th><th>Mean audio duration</th><th>Weighted RTF (min–max)</th></tr>
+      <tr><td>Short (こんにちは。今日はいい天気ですね。)</td><td class="num">2.37 s</td><td class="num">0.827 (0.804–0.840)</td><td class="num">3.04 s</td><td class="num">0.939 (0.937–0.941)</td></tr>
+      <tr><td>Medium (こんにちは。今日は新しいAIエンジンであるアイリアSDKを紹介します。)</td><td class="num">5.62 s</td><td class="num">0.777 (0.769–0.797)</td><td class="num">5.12 s</td><td class="num">0.923 (0.920–0.925)</td></tr>
+      <tr><td>Long (two sentences starting with 音声合成は、テキストから自然な音声を生成する技術です。)</td><td class="num">10.78 s</td><td class="num">0.816 (0.801–0.835)</td><td class="num">9.68 s</td><td class="num">0.924 (0.922–0.925)</td></tr>
+    </table>
+    </div>
+    <p>Loading the Qwen3-TTS Core ML models took 68.01 s in the first process and 1.09 s and 1.11 s in the next two. Peak RSS for Qwen3-TTS was 1.75 GiB with Core ML and 5.34 GiB on the CPU.</p>
+
+    <figure class="bench-figure">
+      <img src="../../voice/benchmark/rtf_m2.png" alt="Synthesis RTF of GPT-SoVITS V2 Pro and Qwen3-TTS on Apple M2 (CPU / Core ML)" loading="lazy">
+      <figcaption>Synthesis RTF on Apple M2 (lower is faster)</figcaption>
+    </figure>
+  </div>
+
+  <footer>
+    <p><a href="https://ailia.ai/" target="_blank">ailia Inc.</a></p>
+    <p class="footer-copy">&copy; ailia Inc. All rights reserved.</p>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.menu-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const links = btn.parentElement.querySelector('.header-links');
+        const isOpen = links.classList.toggle('open');
+        btn.setAttribute('aria-expanded', isOpen);
+      });
+    });
+  </script>
+</body>
+</html>

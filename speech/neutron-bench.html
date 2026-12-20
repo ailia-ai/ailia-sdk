@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-5Q579RMM');</script>
+<!-- End Google Tag Manager -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ailia Speech NPU（Neutron）ベンチマーク</title>
+  <meta name="description" content="ailia Speech の Neutron バックエンドで、NXP i.MX 95 の NPU における Whisper の文字起こし速度と CPU 使用率を測定した結果です。">
+  <link rel="canonical" href="https://docs.ailia.ai/speech/neutron-bench.html">
+  <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/speech/neutron-bench.html">
+  <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/speech/neutron-bench.html">
+  <link rel="alternate" hreflang="x-default" href="https://docs.ailia.ai/en/speech/neutron-bench.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:site_name" content="ailia Documentation">
+  <meta property="og:url" content="https://docs.ailia.ai/speech/neutron-bench.html">
+  <meta property="og:title" content="ailia Speech NPU（Neutron）ベンチマーク">
+  <meta property="og:description" content="ailia Speech の Neutron バックエンドで、NXP i.MX 95 の NPU における Whisper の文字起こし速度と CPU 使用率を測定した結果です。">
+  <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ailia Speech NPU（Neutron）ベンチマーク">
+  <meta name="twitter:description" content="ailia Speech の Neutron バックエンドで、NXP i.MX 95 の NPU における Whisper の文字起こし速度と CPU 使用率を測定した結果です。">
+  <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <link rel="stylesheet" href="../css/common.css">
+  <style>
+    .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
+    .table-wrap { overflow-x: auto; }
+    .bench-figure { margin: 24px 0; }
+    .bench-figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--white); }
+    .bench-figure figcaption { margin-top: 8px; font-size: 0.9em; color: #666; text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <a href="https://docs.ailia.ai/" class="logo-icon"><img src="../ailia_logo.png" alt="ailia"></a>
+        <a href="./" class="logo-text">ailia Speech Docs</a>
+      </div>
+      <button class="menu-toggle" aria-label="メニューを開く" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+      <div class="header-links">
+        <a href="../">Top</a>
+        <a href="../sdk/">SDK</a>
+        <a href="../tflite/">TFLite</a>
+        <a href="../llm/">LLM</a>
+        <a href="../speech/">Speech</a>
+        <a href="../voice/">Voice</a>
+        <a href="../tokenizer/">Tokenizer</a>
+        <a href="../tracker/">Tracker</a>
+        <a href="../js/">JS</a>
+        <a href="../mp/">MP</a>
+        <a href="../en/speech/neutron-bench.html" hreflang="en" lang="en">EN</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>ailia Speech NPU（Neutron）ベンチマーク</h1>
+    <p>ailia Speech の Neutron バックエンドで Whisper を NXP i.MX 95 の NPU で実行した測定結果を示します。</p>
+  </section>
+
+  <div class="guide-content">
+
+    <p>Neutron バックエンドの使い方は <a href="neutron.html">ailia Speech NPU（Neutron）ガイド</a> を参照してください。</p>
+    <ul>
+      <li><a href="#imx95">i.MX 95（Linux）</a></li>
+      <li><a href="#model-open">モデルの読み込み時間</a></li>
+    </ul>
+
+    <h2 id="imx95">i.MX 95（Linux）</h2>
+
+    <h3>測定条件</h3>
+    <p>2026 年 12 月 19 日に、NXP FRDM i.MX 95（Arm Cortex-A55 6 コア、eIQ Neutron NPU、NXP i.MX Distro 6.18、CPU ガバナー ondemand）で Whisper 5 モデルを測定した結果です。同じ ONNX を、ailia SDK の CPU 経路（CPU（ONNX））、ailia Speech の NEON バックエンド（CPU（NEON））、Neutron バックエンド（NPU（Neutron）、NPU と CPU の NEON を併用）の 3 つの経路で実行しています。</p>
+    <ul>
+      <li>音声は約 39.7 秒の日本語音声（48 kHz、ステレオ、PCM16）で、<a href="qnn-bench.html">QNN ベンチマーク</a>や <a href="neuron_adapter-bench.html">Neuron Adapter ベンチマーク</a>と同じファイルです。</li>
+      <li>言語は自動判定、タスクは transcribe、greedy デコード、VAD・話者分離なし、CPU スレッド数は AUTO です。</li>
+      <li>各経路を別のプロセスで順に実行しました。モデルを一度開き、1 回のウォームアップ後の 3 回を集計しています。モデルのオープン、WAV 読み込み、入力の push、ウォームアップは含みません。</li>
+      <li>処理時間と CPU 時間は同じ <code>ailiaSpeechTranscribe</code> 呼び出し区間で計測しています。</li>
+      <li>Tiny / Base / Small は通常版、Medium と Large V3 Turbo は FP16 版の ONNX を使用しています。Large と Large V3 は、ストレージ容量の制約で測定していません。</li>
+    </ul>
+
+    <h3>文字起こし速度</h3>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>モデル</th><th>経路</th><th>処理時間（平均）</th><th>実時間比</th><th>CPU（ONNX）比</th></tr>
+      <tr><td rowspan="3">Tiny</td><td>CPU（ONNX）</td><td class="num">24.506 秒</td><td class="num">1.62 倍</td><td class="num">—</td></tr>
+      <tr><td>CPU（NEON）</td><td class="num">2.589 秒</td><td class="num">15.35 倍</td><td class="num">9.47 倍高速</td></tr>
+      <tr><td>NPU（Neutron）</td><td class="num">2.614 秒</td><td class="num">15.20 倍</td><td class="num">9.37 倍高速</td></tr>
+      <tr><td rowspan="3">Base</td><td>CPU（ONNX）</td><td class="num">48.927 秒</td><td class="num">0.81 倍</td><td class="num">—</td></tr>
+      <tr><td>CPU（NEON）</td><td class="num">4.509 秒</td><td class="num">8.81 倍</td><td class="num">10.85 倍高速</td></tr>
+      <tr><td>NPU（Neutron）</td><td class="num">4.296 秒</td><td class="num">9.25 倍</td><td class="num">11.39 倍高速</td></tr>
+      <tr><td rowspan="3">Small</td><td>CPU（ONNX）</td><td class="num">149.467 秒</td><td class="num">0.27 倍</td><td class="num">—</td></tr>
+      <tr><td>CPU（NEON）</td><td class="num">13.370 秒</td><td class="num">2.97 倍</td><td class="num">11.18 倍高速</td></tr>
+      <tr><td>NPU（Neutron）</td><td class="num">10.793 秒</td><td class="num">3.68 倍</td><td class="num">13.85 倍高速</td></tr>
+      <tr><td rowspan="3">Medium</td><td>CPU（ONNX）</td><td class="num">259.049 秒</td><td class="num">0.15 倍</td><td class="num">—</td></tr>
+      <tr><td>CPU（NEON）</td><td class="num">47.915 秒</td><td class="num">0.83 倍</td><td class="num">5.41 倍高速</td></tr>
+      <tr><td>NPU（Neutron）</td><td class="num">31.479 秒</td><td class="num">1.26 倍</td><td class="num">8.23 倍高速</td></tr>
+      <tr><td rowspan="3">Large V3 Turbo</td><td>CPU（ONNX）</td><td class="num">198.228 秒</td><td class="num">0.20 倍</td><td class="num">—</td></tr>
+      <tr><td>CPU（NEON）</td><td class="num">60.554 秒</td><td class="num">0.66 倍</td><td class="num">3.27 倍高速</td></tr>
+      <tr><td>NPU（Neutron）</td><td class="num">23.727 秒</td><td class="num">1.68 倍</td><td class="num">8.35 倍高速</td></tr>
+    </table>
+    </div>
+    <ul>
+      <li>実時間比は <code>音声長 / 平均処理時間</code> で、1 倍を超えると音声長より短い時間で文字起こしできます。</li>
+    </ul>
+    <p>NPU は ailia SDK の CPU 実行に対して 8.2〜13.9 倍高速です。NEON と比べると、Tiny では同程度、モデルが大きいほど NPU の効果が大きく、Large V3 Turbo では 2.55 倍高速です。Large V3 Turbo の NPU 実行では、39.7 秒の音声を約 23.7 秒（実時間比 1.68 倍）で文字起こしできます。</p>
+
+    <figure class="bench-figure">
+      <img src="benchmark/transcription_speed_imx95.png" alt="i.MX 95 の Whisper 5 モデルの文字起こし速度（CPU（ONNX）/ CPU（NEON）/ NPU（Neutron））" loading="lazy">
+      <figcaption>i.MX 95 の文字起こし速度（実時間比）</figcaption>
+    </figure>
+
+    <h3>CPU 使用率</h3>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>モデル</th><th>CPU（ONNX）</th><th>CPU（NEON）</th><th>NPU（Neutron）</th></tr>
+      <tr><td>Tiny</td><td class="num">77.68%</td><td class="num">80.92%</td><td class="num">74.02%</td></tr>
+      <tr><td>Base</td><td class="num">76.39%</td><td class="num">88.54%</td><td class="num">78.87%</td></tr>
+      <tr><td>Small</td><td class="num">87.14%</td><td class="num">93.92%</td><td class="num">82.88%</td></tr>
+      <tr><td>Medium</td><td class="num">76.42%</td><td class="num">92.89%</td><td class="num">84.56%</td></tr>
+      <tr><td>Large V3 Turbo</td><td class="num">91.06%</td><td class="num">95.69%</td><td class="num">77.70%</td></tr>
+    </table>
+    </div>
+    <ul>
+      <li>CPU 使用率は <code>プロセス CPU 時間の合計 / 処理時間の合計 / 6 コア × 100</code> で、6 コアすべてを使い切った状態を 100% とします。</li>
+    </ul>
+    <p>Neutron バックエンドは NPU の実行中に CPU で Attention などを並行して処理するため、NPU 実行時も CPU 使用率は 74〜85% です。処理時間が短いため、文字起こし 1 回あたりの CPU 時間は CPU（ONNX）の 1/7〜1/15 程度です。</p>
+
+    <figure class="bench-figure">
+      <img src="benchmark/cpu_utilization_imx95.png" alt="i.MX 95 の Whisper 5 モデルの文字起こし中の CPU 使用率（CPU（ONNX）/ CPU（NEON）/ NPU（Neutron））" loading="lazy">
+      <figcaption>i.MX 95 の文字起こし中のプロセス CPU 使用率（6 コア全体比）</figcaption>
+    </figure>
+
+    <h3>入力からテキスト取得までの時間（参考）</h3>
+    <p>入力の push、認識、テキストの取得を含めた平均時間（秒）です。モデルのオープンと WAV 読み込みは含みません。</p>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>モデル</th><th>CPU（ONNX）</th><th>CPU（NEON）</th><th>NPU（Neutron）</th></tr>
+      <tr><td>Tiny</td><td class="num">25.897</td><td class="num">3.970</td><td class="num">3.997</td></tr>
+      <tr><td>Base</td><td class="num">50.323</td><td class="num">5.892</td><td class="num">5.679</td></tr>
+      <tr><td>Small</td><td class="num">150.862</td><td class="num">14.750</td><td class="num">12.177</td></tr>
+      <tr><td>Medium</td><td class="num">260.442</td><td class="num">49.296</td><td class="num">32.859</td></tr>
+      <tr><td>Large V3 Turbo</td><td class="num">199.813</td><td class="num">62.106</td><td class="num">25.278</td></tr>
+    </table>
+    </div>
+
+    <h3>認識結果</h3>
+    <p>すべてのモデルと経路で、ウォームアップを含む 4 回の認識結果は同じ文字列でした。NEON と Neutron の認識結果は全モデルで一致しています。ailia SDK の CPU 実行と比べると、Medium と Large V3 Turbo は一致し、Tiny / Base / Small は一部が異なります（空白・記号を除いて比較。正解原稿に対する認識率ではありません）。</p>
+
+    <h2 id="model-open">モデルの読み込み時間</h2>
+    <p>同じボードと ONNX で、<code>ailiaSpeechOpenModelFileA</code> にかかった時間（秒）です。毎回新しいプロセスで実行した 3 回の平均で、ダウンロードと最初の推論は含みません。</p>
+    <h3>再読み込み</h3>
+    <p>事前に一度開き、OS のファイルキャッシュが利用できる状態で測定しました。</p>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>モデル</th><th>NPU（Neutron）</th><th>CPU（NEON）</th></tr>
+      <tr><td>Tiny</td><td class="num">0.559</td><td class="num">0.406</td></tr>
+      <tr><td>Base</td><td class="num">0.964</td><td class="num">0.769</td></tr>
+      <tr><td>Small</td><td class="num">2.546</td><td class="num">2.162</td></tr>
+      <tr><td>Medium</td><td class="num">6.773</td><td class="num">5.901</td></tr>
+      <tr><td>Large V3 Turbo</td><td class="num">6.837</td><td class="num">5.532</td></tr>
+    </table>
+    </div>
+    <h3>初回</h3>
+    <p>OS のファイルキャッシュを破棄し、SD カードからの読み出しを含めて測定しました。</p>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>モデル</th><th>NPU（Neutron）</th></tr>
+      <tr><td>Medium</td><td class="num">21.038</td></tr>
+      <tr><td>Large V3 Turbo</td><td class="num">24.483</td></tr>
+    </table>
+    </div>
+
+  </div>
+
+  <footer>
+    <p><a href="https://ailia.ai/" target="_blank">ailia Inc.</a></p>
+    <p class="footer-copy">&copy; ailia Inc. All rights reserved.</p>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.menu-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const links = btn.parentElement.querySelector('.header-links');
+        const isOpen = links.classList.toggle('open');
+        btn.setAttribute('aria-expanded', isOpen);
+      });
+    });
+  </script>
+</body>
+</html>
