@@ -22,7 +22,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">ailia_voice
-   &#160;<span id="projectnumber">1.6.0.0</span>
+   &#160;<span id="projectnumber">1.7.0.0</span>
    </div>
   </td>
  </tr>
@@ -66,7 +66,7 @@ $(function() {
 <div class="title">API Usage </div>  </div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><h1><a class="anchor" id="autotoc_md9"></a>
+<div class="textblock"><h1><a class="anchor" id="autotoc_md8"></a>
 Basic Usage</h1>
 <p>Here is an example of speech synthesis using C#. Create an AiliaVoiceModel, open the models with the open function of the model (OpenTacotron2ModelFile, OpenGPTSoVITSV1ModelFile, OpenGPTSoVITSV2ModelFile, OpenGPTSoVITSV3ModelFile, OpenGPTSoVITSV2ProModelFile, OpenQwen3TTSModelFile), and call Inference to obtain an AudioClip. GPT-SoVITS takes text converted into phonemes by G2P. For GPT-SoVITS and Qwen3-TTS, give the AudioClip of the reference audio with SetReference before calling Inference. For V3, SetSampleSteps also changes the number of CFM sampling steps.</p>
 <p>Qwen3-TTS does not use G2P: pass the text to synthesize and the transcript of the reference audio as they are, and select the language with SetLanguage using a language code such as "ja". OpenQwen3TTSModelFile loads the models and the BPE vocabulary files (vocab.json, merges.txt). The ailia Tokenizer package is required.</p>
@@ -131,12 +131,12 @@ Basic Usage</h1>
 <div class="line">void Uninitialize(){</div>
 <div class="line">    voice.Close();</div>
 <div class="line">}</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md10"></a>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md9"></a>
 Using the User Dictionary</h1>
 <p>The userdic.dic created with pyopenjtalk can be loaded with SetUserDictionary before OpenDictionary.</p>
 <div class="fragment"><div class="line">voice.SetUserDictionary(path + &quot;/userdic.dic&quot;, AiliaVoice.AILIA_VOICE_DICTIONARY_TYPE_OPEN_JTALK);</div>
 <div class="line">voice.OpenDictionary(path, AiliaVoice.AILIA_VOICE_DICTIONARY_TYPE_OPEN_JTALK);</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md11"></a>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md10"></a>
 Saving and Restoring the Reference</h1>
 <p>With Qwen3-TTS, GetReferenceData returns what the model computed from the reference audio set with SetReference (the reference data). Set with SetReferenceData, saved reference data synthesizes the same voice without the reference audio, and the reference audio is not computed again.</p>
 <div class="fragment"><div class="line">// Save</div>
@@ -146,14 +146,25 @@ Saving and Restoring the Reference</h1>
 <div class="line"> </div>
 <div class="line">// Restore</div>
 <div class="line">voice.SetReferenceData(System.IO.File.ReadAllBytes(Application.persistentDataPath + &quot;/reference.bin&quot;));</div>
-</div><!-- fragment --><p>The reference data is for a Qwen3-TTS model of the same size. With GPT-SoVITS, GetReferenceData returns null and SetReferenceData returns false.</p>
+</div><!-- fragment --><p>For Qwen3-TTS, restore the data with a model of the same size.</p>
+<p>For GPT-SoVITS V2 Pro with ONNX VITS, use the same <code>t2s_encoder.onnx</code> and <a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/vits_ge.onnx">vits_ge.onnx</a> in both steps. Destroy the export instance before opening the synthesis instance to reduce peak memory use. The saved data contains no audio.</p>
+<p>For distilled models, use the same size of encoder and VITS for export and synthesis. Choose matching decoders for synthesis. Download the encrypted VITS model for your size from <a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro-distill/vits_distill_base_ge.onnx">vits_distill_base_ge.onnx</a>, <a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro-distill/vits_distill_small_ge.onnx">vits_distill_small_ge.onnx</a>, or <a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro-distill/vits_distill_tiny_ge.onnx">vits_distill_tiny_ge.onnx</a>.</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Purpose   </th><th class="markdownTableHeadNone">decoder1 / decoder2   </th><th class="markdownTableHeadNone">ssl / sv   </th><th class="markdownTableHeadNone">Call order    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Export   </td><td class="markdownTableBodyNone">Both null   </td><td class="markdownTableBodyNone">cnhubert.onnx / sv.onnx   </td><td class="markdownTableBodyNone">SetReference → GetReferenceData    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Synthesis   </td><td class="markdownTableBodyNone">ONNX: fsdec / sdec   </td><td class="markdownTableBodyNone">Both null   </td><td class="markdownTableBodyNone">SetReferenceData → Inference   </td></tr>
+</table>
+<p>For reference export and restoration on the device’s NPU, see <a class="el" href="qnn.html">Running on Qualcomm QNN</a> or <a class="el" href="neuron_adapter.html">Running on MediaTek Neuron Adapter</a>.</p>
 <p>See <a class="el" href="feature.html">Features</a> for what the reference data contains.</p>
-<h1><a class="anchor" id="autotoc_md12"></a>
+<h1><a class="anchor" id="autotoc_md11"></a>
 Using a GPU</h1>
 <p>To use a GPU, specify the GPU's env_id in the env_id argument of AiliaVoiceModel.Create. With AILIA_ENVIRONMENT_ID_AUTO, the inference runs on the CPU. GetEnvironmentId(true) returns the GPU's env_id. AiliaVoiceSample.cs gets the env_id this way.</p>
 <div class="fragment"><div class="line">int env_id = voice.GetEnvironmentId(true); // GPU</div>
 <div class="line">bool status = voice.Create(env_id, AiliaVoice.AILIA_VOICE_FLAG_NONE);</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md13"></a>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md12"></a>
 Qwen3-TTS Streaming</h1>
 <p>Text that arrives a little at a time, such as LLM output, can be turned into speech as it arrives. StreamingPushText and StreamingFlush only add text without computing; StreamingCompute generates up to 8 audio frames (0.64 s) of audio per call. Call it again while more is true, and wait for more text when it is false. After StreamingFlush, each StreamingCompute call still generates the audio a little at a time.</p>
 <p>Call StreamingFlush once, at the end of the text (the end of an LLM response). Add the text without regard to punctuation, and long text is split automatically at the ends of sentences and the like. Flushing at every sentence end generates short sentences on their own, which may lose their place and go on with garbled audio.</p>
@@ -189,10 +200,10 @@ Qwen3-TTS Streaming</h1>
 <div class="line">}</div>
 </div><!-- fragment --><p>To stop midway, stop the sound at once with player.Stop(), and stop the synthesis by calling StreamingEnd. The Stop button of the sample stops this way.</p>
 <p>When a sentence that reached the generation limit without generating the end of the sentence (EOS) ends after StreamingFlush, EosNotReached becomes true after StreamingCompute. The call succeeds with its audio, and streaming goes on with the next sentence (see EosNotReached).</p>
-<h1><a class="anchor" id="autotoc_md14"></a>
+<h1><a class="anchor" id="coreml_example_en"></a>
 Core ML for Qwen3-TTS (macOS / iOS)</h1>
 <p>On macOS 15+ and iOS 18+, giving .mlmodelc directories to OpenQwen3TTSModelFile selects Core ML. The Core ML Talker is split in two: pass _0.mlmodelc as talker and _1.mlmodelc as talker_1 (pass null as talker_1 for the ONNX Talker). The reference audio encoder uses ONNX.</p>
-<p>When Core ML opens a model, the OS compiles it for the device, so the first open takes about a minute. OpenQwen3TTSModelFile does not return until the compilation finishes, so calling it on the main thread leaves the app unresponsive meanwhile. Open the models on a worker thread as in the example below, and show a message only when it takes long. The license check inside OpenQwen3TTSModelFile uses a Unity API the first time, so call AiliaLicense.CheckAndDownloadLicense on the main thread beforehand. See <a class="el" href="feature.html">Features</a> for the cache and the cases in which the models are compiled again.</p>
+<p>When Core ML opens a model, the OS compiles it for the device, so the first open takes about a minute. OpenQwen3TTSModelFile does not return until the compilation finishes, so calling it on the main thread leaves the app unresponsive meanwhile. Open the models on a worker thread as in the example below, and show a message only when it takes long. The license check inside OpenQwen3TTSModelFile uses a Unity API the first time, so call AiliaLicense.CheckAndDownloadLicense on the main thread beforehand. See <a class="el" href="coreml.html">Running on Core ML (macOS / iOS)</a> for the cache and the cases in which the models are compiled again.</p>
 <div class="fragment"><div class="line">IEnumerator OpenCoreML(string path){</div>
 <div class="line">    AiliaLicense.CheckAndDownloadLicense(); // uses a Unity API the first time, so call it on the main thread first</div>
 <div class="line">    float start = Time.realtimeSinceStartup;</div>
@@ -213,14 +224,15 @@ Core ML for Qwen3-TTS (macOS / iOS)</h1>
 <div class="line">    }</div>
 <div class="line">}</div>
 </div><!-- fragment --><p>Do not call other APIs on the same instance while the models are opening. AiliaVoiceSample.cs lets you select the Core ML models on macOS and opens them this way.</p>
-<h1><a class="anchor" id="autotoc_md15"></a>
+<h1><a class="anchor" id="autotoc_md13"></a>
 Notes by Platform</h1>
-<h2><a class="anchor" id="autotoc_md16"></a>
+<h2><a class="anchor" id="autotoc_md14"></a>
 iOS</h2>
 <p>When operating on iOS, please specify Increased Memory Limit in Capability.</p>
-<h2><a class="anchor" id="autotoc_md17"></a>
+<h2><a class="anchor" id="autotoc_md15"></a>
 Android</h2>
-<p>Since direct access to StreamingAssets files is not possible on Android, the model file is transferred to TemporaryCachePath at startup. </p>
+<p>Since direct access to StreamingAssets files is not possible on Android, the model file is transferred to TemporaryCachePath at startup.</p>
+<p>For Qualcomm QNN and MediaTek Neuron Adapter, see <a class="el" href="qnn.html">Running on Qualcomm QNN</a> and <a class="el" href="neuron_adapter.html">Running on MediaTek Neuron Adapter</a>. </p>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->
 <!-- start footer part -->

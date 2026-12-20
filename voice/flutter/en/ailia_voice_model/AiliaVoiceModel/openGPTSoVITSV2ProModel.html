@@ -56,11 +56,11 @@
       
 <span class="returntype">void</span>
 <span class="name ">openGPTSoVITSV2ProModel</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="openGPTSoVITSV2ProModel-param-encoder"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">encoder</span>, </span></li>
-<li><span class="parameter" id="openGPTSoVITSV2ProModel-param-decoder1"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">decoder1</span>, </span></li>
-<li><span class="parameter" id="openGPTSoVITSV2ProModel-param-decoder2"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">decoder2</span>, </span></li>
-<li><span class="parameter" id="openGPTSoVITSV2ProModel-param-ssl"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">ssl</span>, </span></li>
-<li><span class="parameter" id="openGPTSoVITSV2ProModel-param-vits"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">vits</span>, </span></li>
-<li><span class="parameter" id="openGPTSoVITSV2ProModel-param-sv"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">sv</span>, </span></li>
+<li><span class="parameter" id="openGPTSoVITSV2ProModel-param-decoder1"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">decoder1</span>, </span></li>
+<li><span class="parameter" id="openGPTSoVITSV2ProModel-param-decoder2"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">decoder2</span>, </span></li>
+<li><span class="parameter" id="openGPTSoVITSV2ProModel-param-ssl"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">ssl</span>, </span></li>
+<li><span class="parameter" id="openGPTSoVITSV2ProModel-param-vits"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">vits</span>, </span></li>
+<li><span class="parameter" id="openGPTSoVITSV2ProModel-param-sv"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">sv</span>, </span></li>
 <li><span class="parameter" id="openGPTSoVITSV2ProModel-param-chineseBert"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">chineseBert</span>, </span></li>
 <li><span class="parameter" id="openGPTSoVITSV2ProModel-param-vocab"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">vocab</span>, </span></li>
 <li><span class="parameter" id="openGPTSoVITSV2ProModel-param-envId"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">envId</span>, </span></li>
@@ -80,7 +80,11 @@
 <code>sv</code> is the path to the speaker verification model file.
 <code>chineseBert</code> is the path to the Chinese BERT model file (optional).
 <code>vocab</code> is the path to the vocabulary file (optional).
-<code>envId</code> is the execution environment ID.</p>
+<code>envId</code> is the execution environment ID.
+For QNN or Neuron, pass <code>decoder1</code> and leave <code>decoder2</code> and <code>vits</code> null.
+For export only, pass the package as <code>vits</code>.
+Pass null for both decoders to export reference data,
+or for both <code>ssl</code> and <code>sv</code> to synthesize with <a href="../../ailia_voice_model/AiliaVoiceModel/setReferenceData.html">setReferenceData</a>.</p>
 </section>
 
 
@@ -89,27 +93,28 @@
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">void openGPTSoVITSV2ProModel(
   String encoder,
-  String decoder1,
-  String decoder2,
-  String ssl,
-  String vits,
-  String sv,
+  String? decoder1,
+  String? decoder2,
+  String? ssl,
+  String? vits,
+  String? sv,
   String? chineseBert,
   String? vocab,
   int envId,
 ) {
   _create(envId);
+  _applyQNNGraphSwitching();
 
   int status;
   if (Platform.isWindows){
     status = using((arena) =&gt; ailiaVoice.ailiaVoiceOpenGPTSoVITSV2ProModelFileW(
       ppAilia!.value,
       encoder.toNativeUtf16(allocator: arena).cast&lt;ffi.WChar&gt;(),
-      decoder1.toNativeUtf16(allocator: arena).cast&lt;ffi.WChar&gt;(),
-      decoder2.toNativeUtf16(allocator: arena).cast&lt;ffi.WChar&gt;(),
-      ssl.toNativeUtf16(allocator: arena).cast&lt;ffi.WChar&gt;(),
-      vits.toNativeUtf16(allocator: arena).cast&lt;ffi.WChar&gt;(),
-      sv.toNativeUtf16(allocator: arena).cast&lt;ffi.WChar&gt;(),
+      decoder1 != null ? decoder1.toNativeUtf16(allocator: arena).cast&lt;ffi.WChar&gt;() : ffi.nullptr,
+      decoder2 != null ? decoder2.toNativeUtf16(allocator: arena).cast&lt;ffi.WChar&gt;() : ffi.nullptr,
+      ssl != null ? ssl.toNativeUtf16(allocator: arena).cast&lt;ffi.WChar&gt;() : ffi.nullptr,
+      vits != null ? vits.toNativeUtf16(allocator: arena).cast&lt;ffi.WChar&gt;() : ffi.nullptr,
+      sv != null ? sv.toNativeUtf16(allocator: arena).cast&lt;ffi.WChar&gt;() : ffi.nullptr,
       (chineseBert != null) ? chineseBert.toNativeUtf16(allocator: arena).cast&lt;ffi.WChar&gt;() : ffi.nullptr,
       (vocab != null) ? vocab.toNativeUtf16(allocator: arena).cast&lt;ffi.WChar&gt;() : ffi.nullptr,
     ), malloc);
@@ -117,11 +122,11 @@
     status = using((arena) =&gt; ailiaVoice.ailiaVoiceOpenGPTSoVITSV2ProModelFileA(
       ppAilia!.value,
       encoder.toNativeUtf8(allocator: arena).cast&lt;ffi.Char&gt;(),
-      decoder1.toNativeUtf8(allocator: arena).cast&lt;ffi.Char&gt;(),
-      decoder2.toNativeUtf8(allocator: arena).cast&lt;ffi.Char&gt;(),
-      ssl.toNativeUtf8(allocator: arena).cast&lt;ffi.Char&gt;(),
-      vits.toNativeUtf8(allocator: arena).cast&lt;ffi.Char&gt;(),
-      sv.toNativeUtf8(allocator: arena).cast&lt;ffi.Char&gt;(),
+      decoder1 != null ? decoder1.toNativeUtf8(allocator: arena).cast&lt;ffi.Char&gt;() : ffi.nullptr,
+      decoder2 != null ? decoder2.toNativeUtf8(allocator: arena).cast&lt;ffi.Char&gt;() : ffi.nullptr,
+      ssl != null ? ssl.toNativeUtf8(allocator: arena).cast&lt;ffi.Char&gt;() : ffi.nullptr,
+      vits != null ? vits.toNativeUtf8(allocator: arena).cast&lt;ffi.Char&gt;() : ffi.nullptr,
+      sv != null ? sv.toNativeUtf8(allocator: arena).cast&lt;ffi.Char&gt;() : ffi.nullptr,
       (chineseBert != null) ? chineseBert.toNativeUtf8(allocator: arena).cast&lt;ffi.Char&gt;() : ffi.nullptr,
       (vocab != null) ? vocab.toNativeUtf8(allocator: arena).cast&lt;ffi.Char&gt;() : ffi.nullptr,
     ), malloc);
@@ -157,7 +162,7 @@
 <footer>
   <span class="no-break">
     ailia_voice
-      1.6.0
+      1.7.0
   </span>
   
 </footer>

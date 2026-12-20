@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['セットアップ_336',['セットアップ',['../setup.html',1,'']]]
+  ['mediatek_20neuron_20adapterでの実行_353',['MediaTek Neuron Adapterでの実行',['../neuron_adapter.html',1,'']]]
 ];

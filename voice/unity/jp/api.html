@@ -22,7 +22,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">ailia_voice
-   &#160;<span id="projectnumber">1.6.0.0</span>
+   &#160;<span id="projectnumber">1.7.0.0</span>
    </div>
   </td>
  </tr>
@@ -146,7 +146,18 @@ $(function() {
 <div class="line"> </div>
 <div class="line">// 復元</div>
 <div class="line">voice.SetReferenceData(System.IO.File.ReadAllBytes(Application.persistentDataPath + &quot;/reference.bin&quot;));</div>
-</div><!-- fragment --><p>リファレンスデータは、同じサイズのQwen3-TTSのモデルで使用できます。GPT-SoVITSでは、GetReferenceDataはnull、SetReferenceDataはfalseを返します。</p>
+</div><!-- fragment --><p>Qwen3-TTSでは同じサイズのモデルで復元してください。</p>
+<p>GPT-SoVITS V2 ProでVITSをONNXで実行する場合は、保存・復元の両方で同じ <code>t2s_encoder.onnx</code> と <a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/vits_ge.onnx">vits_ge.onnx</a> を指定します。保存用のインスタンスを破棄してから合成用を開くと、両方のモデルを同時に読み込まずに済みます。リファレンス音声は保存データに含まれません。</p>
+<p>蒸留モデルでは、保存と復元に同じサイズのエンコーダーとVITSを使い、合成時のデコーダーも同じサイズに揃えてください。配信用の暗号化済みVITSは<a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro-distill/vits_distill_base_ge.onnx">vits_distill_base_ge.onnx</a>、<a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro-distill/vits_distill_small_ge.onnx">vits_distill_small_ge.onnx</a>、<a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro-distill/vits_distill_tiny_ge.onnx">vits_distill_tiny_ge.onnx</a>から取得できます。</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">用途   </th><th class="markdownTableHeadNone">decoder1 / decoder2   </th><th class="markdownTableHeadNone">ssl / sv   </th><th class="markdownTableHeadNone">呼び出し順    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">保存   </td><td class="markdownTableBodyNone">両方 null   </td><td class="markdownTableBodyNone">cnhubert.onnx / sv.onnx   </td><td class="markdownTableBodyNone">SetReference → GetReferenceData    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">合成   </td><td class="markdownTableBodyNone">ONNX: fsdec / sdec   </td><td class="markdownTableBodyNone">両方 null   </td><td class="markdownTableBodyNone">SetReferenceData → Inference   </td></tr>
+</table>
+<p>端末のNPUで保存・復元する場合は <a class="el" href="qnn.html">Qualcomm QNNでの実行</a> または <a class="el" href="neuron_adapter.html">MediaTek Neuron Adapterでの実行</a> を参照してください。</p>
 <p>リファレンスデータに含まれる情報は <a class="el" href="feature.html">機能</a> を参照してください。</p>
 <h1><a class="anchor" id="autotoc_md3"></a>
 GPUの使用</h1>
@@ -189,10 +200,10 @@ Qwen3-TTSのストリーミング</h1>
 <div class="line">}</div>
 </div><!-- fragment --><p>途中で止めるときは、音声はplayer.Stop()ですぐに止め、合成はStreamingEndを呼んで止めます。サンプルのStopボタンはこの方法で止めています。</p>
 <p>StreamingFlushの後に、文章の終わり（EOS）を生成しないまま生成の上限に達した文章が終わると、StreamingComputeの後でEosNotReachedがtrueになります。呼び出しは成功して音声を取得でき、ストリーミングは次の文章へ続きます（詳細はEosNotReachedを参照）。</p>
-<h1><a class="anchor" id="autotoc_md5"></a>
+<h1><a class="anchor" id="coreml_example_jp"></a>
 Qwen3-TTSのCore ML（macOS / iOS）</h1>
 <p>macOS 15以降とiOS 18以降では、OpenQwen3TTSModelFileに.mlmodelcディレクトリを指定するとCore MLで推論します。Core MLのTalkerは2つに分割されているため、talkerに_0.mlmodelc、talker_1に_1.mlmodelcを指定します（ONNXのTalkerではtalker_1にnullを指定します）。リファレンス音声のEncoderはONNXを使用します。</p>
-<p>Core MLはモデルを開くときにOSがモデルを端末向けにコンパイルするため、初回は1分程度かかります。OpenQwen3TTSModelFileはコンパイルが終わるまで戻らないため、メインスレッドで呼ぶとその間アプリが応答しなくなります。下記の例のようにワーカースレッドで開き、時間がかかった場合だけメッセージを表示してください。OpenQwen3TTSModelFileの中で行うライセンスの確認は、初回のみUnityのAPIを使用するため、先にメインスレッドでAiliaLicense.CheckAndDownloadLicenseを呼んでおきます。コンパイル結果のキャッシュと再コンパイルされる条件は <a class="el" href="feature.html">機能</a> を参照してください。</p>
+<p>Core MLはモデルを開くときにOSがモデルを端末向けにコンパイルするため、初回は1分程度かかります。OpenQwen3TTSModelFileはコンパイルが終わるまで戻らないため、メインスレッドで呼ぶとその間アプリが応答しなくなります。下記の例のようにワーカースレッドで開き、時間がかかった場合だけメッセージを表示してください。OpenQwen3TTSModelFileの中で行うライセンスの確認は、初回のみUnityのAPIを使用するため、先にメインスレッドでAiliaLicense.CheckAndDownloadLicenseを呼んでおきます。コンパイル結果のキャッシュと再コンパイルされる条件は <a class="el" href="coreml.html">Core MLでの実行（macOS / iOS）</a> を参照してください。</p>
 <div class="fragment"><div class="line">IEnumerator OpenCoreML(string path){</div>
 <div class="line">    AiliaLicense.CheckAndDownloadLicense(); // 初回はUnityのAPIを使うため、メインスレッドで先に呼ぶ</div>
 <div class="line">    float start = Time.realtimeSinceStartup;</div>
@@ -213,14 +224,15 @@ Qwen3-TTSのCore ML（macOS / iOS）</h1>
 <div class="line">    }</div>
 <div class="line">}</div>
 </div><!-- fragment --><p>モデルを開いている間は、同じインスタンスの他のAPIを呼ばないでください。AiliaVoiceSample.csでは、macOSの場合にCore MLのモデルを選択でき、この方法でモデルを開いています。</p>
-<h1><a class="anchor" id="autotoc_md6"></a>
+<h1><a class="anchor" id="autotoc_md5"></a>
 プラットフォームごとの注意点</h1>
-<h2><a class="anchor" id="autotoc_md7"></a>
+<h2><a class="anchor" id="autotoc_md6"></a>
 iOS</h2>
 <p>iOSで動作させる場合は、CapabilityにIncreased Memory Limitを指定してください。</p>
-<h2><a class="anchor" id="autotoc_md8"></a>
+<h2><a class="anchor" id="autotoc_md7"></a>
 Android</h2>
-<p>AndroidではStreamingAssetsのファイルへの直接アクセスが行えないため、起動時にTemporaryCachePathにモデルファイルを転送します。 </p>
+<p>AndroidではStreamingAssetsのファイルへの直接アクセスが行えないため、起動時にTemporaryCachePathにモデルファイルを転送します。</p>
+<p>Qualcomm QNNとMediaTek Neuron Adapterでの実行は <a class="el" href="qnn.html">Qualcomm QNNでの実行</a> と <a class="el" href="neuron_adapter.html">MediaTek Neuron Adapterでの実行</a> を参照してください。 </p>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->
 <!-- start footer part -->

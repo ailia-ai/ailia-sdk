@@ -56,11 +56,11 @@
       
 <span class="returntype">void</span>
 <span class="name ">openQwen3TTSModel</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="openQwen3TTSModel-param-encoder"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">encoder</span>, </span></li>
-<li><span class="parameter" id="openQwen3TTSModel-param-prompt"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">prompt</span>, </span></li>
-<li><span class="parameter" id="openQwen3TTSModel-param-codecEmbedding"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">codecEmbedding</span>, </span></li>
-<li><span class="parameter" id="openQwen3TTSModel-param-talker"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">talker</span>, </span></li>
+<li><span class="parameter" id="openQwen3TTSModel-param-prompt"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">prompt</span>, </span></li>
+<li><span class="parameter" id="openQwen3TTSModel-param-codecEmbedding"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">codecEmbedding</span>, </span></li>
+<li><span class="parameter" id="openQwen3TTSModel-param-talker"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">talker</span>, </span></li>
 <li><span class="parameter" id="openQwen3TTSModel-param-talker1"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">talker1</span>, </span></li>
-<li><span class="parameter" id="openQwen3TTSModel-param-codePredictor"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">codePredictor</span>, </span></li>
+<li><span class="parameter" id="openQwen3TTSModel-param-codePredictor"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">codePredictor</span>, </span></li>
 <li><span class="parameter" id="openQwen3TTSModel-param-decoder"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">decoder</span>, </span></li>
 <li><span class="parameter" id="openQwen3TTSModel-param-vocab"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">vocab</span>, </span></li>
 <li><span class="parameter" id="openQwen3TTSModel-param-merges"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">merges</span>, </span></li>
@@ -80,13 +80,15 @@
 (qwen3_tts_talker_<em><em>static_fp16.onnx, or qwen3_tts_talker</em></em><em>0.mlmodelc
 for Core ML).
 <code>talker1</code> is the path to the second part of the Core ML talker
-(qwen3_tts_talker</em>*_1.mlmodelc), or null for the ONNX talker.
+(qwen3_tts_talker</em>*_1.mlmodelc), or null for ONNX or QNN.
 <code>codePredictor</code> is the path to the code predictor model file.
 <code>decoder</code> is the path to the window decoder model file.
 <code>vocab</code> is the path to the vocabulary file (vocab.json).
 <code>merges</code> is the path to the BPE merge file (merges.txt).
 <code>envId</code> is the execution environment ID.</p>
 <p>Throws if the ailia Tokenizer library (1.7.0 or later) is not available.
+For QNN or Neuron, use the ONNX <code>encoder</code> and pass the package in <code>decoder</code>.
+Leave <code>prompt</code>, <code>codecEmbedding</code>, <code>talker</code>, <code>talker1</code> and <code>codePredictor</code> null.
 Core ML models need macOS 15+ or iOS 18+; their first open compiles them
 and can take about a minute, so do not call it on the UI thread then.</p>
 </section>
@@ -97,28 +99,29 @@ and can take about a minute, so do not call it on the UI thread then.</p>
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">void openQwen3TTSModel(
   String encoder,
-  String prompt,
-  String codecEmbedding,
-  String talker,
+  String? prompt,
+  String? codecEmbedding,
+  String? talker,
   String? talker1,
-  String codePredictor,
+  String? codePredictor,
   String decoder,
   String vocab,
   String merges,
   int envId,
 ) {
   _create(envId);
+  _applyQNNGraphSwitching();
 
   int status;
   if (Platform.isWindows){
     status = using((arena) =&gt; ailiaVoice.ailiaVoiceOpenQwen3TTSModelFileW(
       ppAilia!.value,
       encoder.toNativeUtf16(allocator: arena).cast&lt;ffi.WChar&gt;(),
-      prompt.toNativeUtf16(allocator: arena).cast&lt;ffi.WChar&gt;(),
-      codecEmbedding.toNativeUtf16(allocator: arena).cast&lt;ffi.WChar&gt;(),
-      talker.toNativeUtf16(allocator: arena).cast&lt;ffi.WChar&gt;(),
+      prompt != null ? prompt.toNativeUtf16(allocator: arena).cast&lt;ffi.WChar&gt;() : ffi.nullptr,
+      codecEmbedding != null ? codecEmbedding.toNativeUtf16(allocator: arena).cast&lt;ffi.WChar&gt;() : ffi.nullptr,
+      talker != null ? talker.toNativeUtf16(allocator: arena).cast&lt;ffi.WChar&gt;() : ffi.nullptr,
       (talker1 != null) ? talker1.toNativeUtf16(allocator: arena).cast&lt;ffi.WChar&gt;() : ffi.nullptr,
-      codePredictor.toNativeUtf16(allocator: arena).cast&lt;ffi.WChar&gt;(),
+      codePredictor != null ? codePredictor.toNativeUtf16(allocator: arena).cast&lt;ffi.WChar&gt;() : ffi.nullptr,
       decoder.toNativeUtf16(allocator: arena).cast&lt;ffi.WChar&gt;(),
       vocab.toNativeUtf16(allocator: arena).cast&lt;ffi.WChar&gt;(),
       merges.toNativeUtf16(allocator: arena).cast&lt;ffi.WChar&gt;(),
@@ -127,11 +130,11 @@ and can take about a minute, so do not call it on the UI thread then.</p>
     status = using((arena) =&gt; ailiaVoice.ailiaVoiceOpenQwen3TTSModelFileA(
       ppAilia!.value,
       encoder.toNativeUtf8(allocator: arena).cast&lt;ffi.Char&gt;(),
-      prompt.toNativeUtf8(allocator: arena).cast&lt;ffi.Char&gt;(),
-      codecEmbedding.toNativeUtf8(allocator: arena).cast&lt;ffi.Char&gt;(),
-      talker.toNativeUtf8(allocator: arena).cast&lt;ffi.Char&gt;(),
+      prompt != null ? prompt.toNativeUtf8(allocator: arena).cast&lt;ffi.Char&gt;() : ffi.nullptr,
+      codecEmbedding != null ? codecEmbedding.toNativeUtf8(allocator: arena).cast&lt;ffi.Char&gt;() : ffi.nullptr,
+      talker != null ? talker.toNativeUtf8(allocator: arena).cast&lt;ffi.Char&gt;() : ffi.nullptr,
       (talker1 != null) ? talker1.toNativeUtf8(allocator: arena).cast&lt;ffi.Char&gt;() : ffi.nullptr,
-      codePredictor.toNativeUtf8(allocator: arena).cast&lt;ffi.Char&gt;(),
+      codePredictor != null ? codePredictor.toNativeUtf8(allocator: arena).cast&lt;ffi.Char&gt;() : ffi.nullptr,
       decoder.toNativeUtf8(allocator: arena).cast&lt;ffi.Char&gt;(),
       vocab.toNativeUtf8(allocator: arena).cast&lt;ffi.Char&gt;(),
       merges.toNativeUtf8(allocator: arena).cast&lt;ffi.Char&gt;(),
@@ -168,7 +171,7 @@ and can take about a minute, so do not call it on the UI thread then.</p>
 <footer>
   <span class="no-break">
     ailia_voice
-      1.6.0
+      1.7.0
   </span>
   
 </footer>

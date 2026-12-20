@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['unity_20packageのインポートとサンプルの実行_461',['Unity Packageのインポートとサンプルの実行',['../setup.html',1,'']]]
+  ['mediatek_20neuron_20adapterでの実行_482',['MediaTek Neuron Adapterでの実行',['../neuron_adapter.html',1,'']]]
 ];

@@ -22,7 +22,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">ailia_voice
-   &#160;<span id="projectnumber">1.6.0.0</span>
+   &#160;<span id="projectnumber">1.7.0.0</span>
    </div>
   </td>
  </tr>
@@ -222,7 +222,18 @@ Qwen3-TTS</h3>
 <div class="ttc" id="aailia__voice_8h_html_a260c26ec61ac77be5172221fbb0ef5c7"><div class="ttname"><a href="ailia__voice_8h.html#a260c26ec61ac77be5172221fbb0ef5c7">ailiaVoiceGetReferenceData</a></div><div class="ttdeci">int AILIA_API ailiaVoiceGetReferenceData(struct AILIAVoice *net, void *buf, unsigned int buf_size)</div><div class="ttdoc">リファレンスデータを取得します。</div></div>
 <div class="ttc" id="aailia__voice_8h_html_a8598dd150fe362d16e3e4a51d35a8f6b"><div class="ttname"><a href="ailia__voice_8h.html#a8598dd150fe362d16e3e4a51d35a8f6b">ailiaVoiceGetReferenceDataSize</a></div><div class="ttdeci">int AILIA_API ailiaVoiceGetReferenceDataSize(struct AILIAVoice *net, unsigned int *size)</div><div class="ttdoc">リファレンスデータのサイズを取得します。</div></div>
 <div class="ttc" id="aailia__voice_8h_html_ac44bf23cf3a6545610114fe848512b5d"><div class="ttname"><a href="ailia__voice_8h.html#ac44bf23cf3a6545610114fe848512b5d">ailiaVoiceSetReferenceData</a></div><div class="ttdeci">int AILIA_API ailiaVoiceSetReferenceData(struct AILIAVoice *net, const void *buf, unsigned int buf_size)</div><div class="ttdoc">ailiaVoiceGetReferenceDataで取得したリファレンスデータを、0ショット音声合成のリファレンスとして設定します。</div></div>
-</div><!-- fragment --><p>リファレンスデータは、同じサイズのQwen3-TTSのモデルで使用できます。GPT-SoVITSでは、 <a class="el" href="ailia__voice_8h.html#a260c26ec61ac77be5172221fbb0ef5c7">ailiaVoiceGetReferenceData</a> と <a class="el" href="ailia__voice_8h.html#ac44bf23cf3a6545610114fe848512b5d">ailiaVoiceSetReferenceData</a> は AILIA_VOICE_STATUS_UNIMPLEMENTEDを返します。リファレンスデータに含まれる情報は <a class="el" href="feature.html">機能</a> を参照してください。</p>
+</div><!-- fragment --><p>Qwen3-TTSでは同じサイズのモデルで復元してください。</p>
+<p>GPT-SoVITS V2 ProでVITSをONNXで実行する場合は、保存・復元の両方で同じ <code>t2s_encoder.onnx</code> と <a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/vits_ge.onnx">vits_ge.onnx</a> を指定します。保存用のインスタンスを破棄してから合成用を開くと、両方のモデルを同時に読み込まずに済みます。リファレンス音声は保存データに含まれません。</p>
+<p>蒸留モデルでは、保存と復元に同じサイズのエンコーダーとVITSを使い、合成時のデコーダーも同じサイズに揃えてください。配信用の暗号化済みVITSは<a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro-distill/vits_distill_base_ge.onnx">vits_distill_base_ge.onnx</a>、<a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro-distill/vits_distill_small_ge.onnx">vits_distill_small_ge.onnx</a>、<a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro-distill/vits_distill_tiny_ge.onnx">vits_distill_tiny_ge.onnx</a>から取得できます。</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">用途   </th><th class="markdownTableHeadNone">decoder1 / decoder2   </th><th class="markdownTableHeadNone">ssl / sv   </th><th class="markdownTableHeadNone">呼び出し順    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">保存   </td><td class="markdownTableBodyNone">両方 NULL   </td><td class="markdownTableBodyNone">cnhubert.onnx / sv.onnx   </td><td class="markdownTableBodyNone">ailiaVoiceSetReference → ailiaVoiceGetReferenceDataSize → ailiaVoiceGetReferenceData    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">合成   </td><td class="markdownTableBodyNone">ONNX: fsdec / sdec   </td><td class="markdownTableBodyNone">両方 NULL   </td><td class="markdownTableBodyNone">ailiaVoiceSetReferenceData → ailiaVoiceInference   </td></tr>
+</table>
+<p>端末のNPUで保存・復元する場合は <a class="el" href="qnn.html">Qualcomm QNNでの実行</a> または <a class="el" href="neuron_adapter.html">MediaTek Neuron Adapterでの実行</a> を参照してください。</p>
 <h2><a class="anchor" id="autotoc_md8"></a>
 GPUの使用</h2>
 <p>GPUを使用するには、 <a class="el" href="ailia__voice_8h.html#a6f807d69708ee2d64230fc575253a07b">ailiaVoiceCreate</a> のenv_id引数にGPUのenv_idを指定します。既定のAILIA_ENVIRONMENT_ID_AUTOではCPUで推論します。GPUのenv_idは、ailia SDKのailiaGetEnvironmentCountとailiaGetEnvironmentで取得できます。</p>
@@ -241,7 +252,7 @@ GPUの使用</h2>
 <div class="line"><a class="code" href="ailia__voice_8h.html#a6f807d69708ee2d64230fc575253a07b">ailiaVoiceCreate</a>(&amp;net, env_id, AILIA_MULTITHREAD_AUTO,</div>
 <div class="line">    AILIA_MEMORY_REDUCE_CONSTANT | AILIA_MEMORY_REDUCE_CONSTANT_WITH_INPUT_INITIALIZER | AILIA_MEMORY_REUSE_INTERSTAGE,</div>
 <div class="line">    <a class="code" href="ailia__voice_8h.html#a7a6bb7d45bcfee6705b622f30a33a246">AILIA_VOICE_FLAG_NONE</a>, ailiaVoiceUtilGetCallback(), <a class="code" href="ailia__voice_8h.html#ab2eb40be42730f1dd254b377b87fe516">AILIA_VOICE_API_CALLBACK_VERSION</a>);</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md9"></a>
+</div><!-- fragment --><h2><a class="anchor" id="coreml_example_jp"></a>
 Qwen3-TTSのCore ML（macOS / iOS）</h2>
 <p>macOS 15以降とiOS 18以降では、 <a class="el" href="ailia__voice_8h.html#ad0c7f04265ee8f0bc41b7cdcda414789">ailiaVoiceOpenQwen3TTSModelFileA</a> に.mlmodelcディレクトリを指定するとCore MLで推論します。Core MLのTalkerは2つに分割されているため、talkerに_0.mlmodelc、talker_1に_1.mlmodelcを指定します（ONNXのTalkerではtalker_1にNULLを指定します）。リファレンス音声のEncoderはONNXを使用します。Core MLのモデルは <a href="https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/coreml/">https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/coreml/</a> にzipで置かれています（例: qwen3_tts_prompt_0.6B.mlmodelc.zip）。</p>
 <div class="fragment"><div class="line"><span class="comment">// 初回はOSがモデルをコンパイルするため1分程度かかる。UIスレッドから呼ばない</span></div>
@@ -254,7 +265,7 @@ Qwen3-TTSのCore ML（macOS / iOS）</h2>
 <div class="line">    <span class="stringliteral">&quot;qwen3_tts_code_predictor_0.6B.mlmodelc&quot;</span>,</div>
 <div class="line">    <span class="stringliteral">&quot;qwen3_tts_decoder_window_0.6B.mlmodelc&quot;</span>,</div>
 <div class="line">    <span class="stringliteral">&quot;vocab.json&quot;</span>, <span class="stringliteral">&quot;merges.txt&quot;</span>);</div>
-</div><!-- fragment --><p>コンパイル結果のキャッシュ、再コンパイルされる条件、アプリでの対応方法は <a class="el" href="feature.html">機能</a> の「Qwen3-TTSの使用」の「Core ML（macOS / iOS）」を参照してください。 </p>
+</div><!-- fragment --><p>初回のコンパイルとキャッシュの扱いは <a class="el" href="coreml.html">Core MLでの実行（macOS / iOS）</a> を参照してください。 </p>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->
 <!-- start footer part -->

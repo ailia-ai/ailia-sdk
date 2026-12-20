@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['setup_165',['setup',['../md_md_c_setup.html',1,'']]],
-  ['setup_2emd_166',['setup.md',['../setup_8md.html',1,'']]]
+  ['index_2dc_2edox_169',['index-c.dox',['../index-c_8dox.html',1,'']]]
 ];
