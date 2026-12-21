@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-5Q579RMM');</script>
+<!-- End Google Tag Manager -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ailia LLM NPU (Neuron Adapter) Benchmark</title>
+  <meta name="description" content="Measured results for Gemma 4 E2B / E4B on the NPU of the MediaTek MT6991 and Genio 520 (MT8371) with the Neuron Adapter backend of ailia LLM 1.6.0, compared with the CPU (llama.cpp).">
+  <link rel="canonical" href="https://docs.ailia.ai/en/llm/neuron_adapter-bench.html">
+  <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/llm/neuron_adapter-bench.html">
+  <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/llm/neuron_adapter-bench.html">
+  <link rel="alternate" hreflang="x-default" href="https://docs.ailia.ai/en/llm/neuron_adapter-bench.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ja_JP">
+  <meta property="og:site_name" content="ailia Documentation">
+  <meta property="og:url" content="https://docs.ailia.ai/en/llm/neuron_adapter-bench.html">
+  <meta property="og:title" content="ailia LLM NPU (Neuron Adapter) Benchmark">
+  <meta property="og:description" content="Measured results for Gemma 4 E2B / E4B on the NPU of the MediaTek MT6991 and Genio 520 (MT8371) with the Neuron Adapter backend of ailia LLM 1.6.0, compared with the CPU (llama.cpp).">
+  <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ailia LLM NPU (Neuron Adapter) Benchmark">
+  <meta name="twitter:description" content="Measured results for Gemma 4 E2B / E4B on the NPU of the MediaTek MT6991 and Genio 520 (MT8371) with the Neuron Adapter backend of ailia LLM 1.6.0, compared with the CPU (llama.cpp).">
+  <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <link rel="icon" type="image/png" href="../../favicon.png">
+  <link rel="stylesheet" href="../../css/common.css">
+  <style>
+    .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
+    .table-wrap { overflow-x: auto; }
+    .bench-figure { margin: 24px 0; }
+    .bench-figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--white); }
+    .bench-figure figcaption { margin-top: 8px; font-size: 0.9em; color: #666; text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <a href="https://docs.ailia.ai/en/" class="logo-icon"><img src="../../ailia_logo.png" alt="ailia"></a>
+        <a href="./" class="logo-text">ailia LLM Docs</a>
+      </div>
+      <button class="menu-toggle" aria-label="Open menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+      <div class="header-links">
+        <a href="../">Top</a>
+        <a href="../sdk/">SDK</a>
+        <a href="../tflite/">TFLite</a>
+        <a href="../llm/">LLM</a>
+        <a href="../speech/">Speech</a>
+        <a href="../voice/">Voice</a>
+        <a href="../tokenizer/">Tokenizer</a>
+        <a href="../tracker/">Tracker</a>
+        <a href="../js/">JS</a>
+        <a href="../mp/">MP</a>
+        <a href="../../llm/neuron_adapter-bench.html" hreflang="ja" lang="ja">JA</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>ailia LLM NPU (Neuron Adapter) Benchmark</h1>
+    <p>Measured results for Gemma 4 E2B / E4B on the NPU of the MediaTek MT6991 and Genio 520 (MT8371) with the Neuron Adapter backend of ailia LLM 1.6.0, compared with the CPU (llama.cpp).</p>
+  </section>
+
+  <div class="guide-content">
+
+    <p>For how the Neuron Adapter works and how to use it, see the <a href="neuron_adapter.html">ailia LLM NPU (Neuron Adapter) Guide</a>.</p>
+    <ul>
+      <li><a href="#summary">Platform Comparison</a></li>
+      <li><a href="#mt6991">MT6991</a>: <a href="#mt6991-e2b">E2B</a> / <a href="#mt6991-e4b">E4B</a></li>
+      <li><a href="#mt8371">Genio 520 (MT8371)</a>: <a href="#mt8371-e2b">E2B</a> / <a href="#mt8371-e4b">E4B</a></li>
+    </ul>
+
+    <h2 id="summary">Platform Comparison</h2>
+
+    <p>Results for each platform, using the with-MTP values. TPS is the decode throughput (1,000 generated tokens) and PPS (2048) is the prefill throughput with 2,048 input tokens. CPU runs with llama.cpp and NPU runs the ailia LLM Neuron Adapter model. See each platform's section for the detailed test conditions. For QNN results, see the <a href="mtp-bench-v1.6.0.html">ailia LLM MTP Benchmark (v1.6.0)</a>.</p>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Device</th><th>Model</th><th>Precision</th><th>TPS (tokens/s)</th><th>PPS (2048) (tokens/s)</th></tr>
+      <tr><td rowspan="4">MT6991<br>Android</td><td rowspan="2">E2B</td><td>CPU (Q4_0)</td><td class="num">17.80</td><td class="num">20.75</td></tr>
+      <tr><td>NPU (Int16)</td><td class="num">16.59</td><td class="num">545.33</td></tr>
+      <tr><td rowspan="2">E4B</td><td>CPU (Q4_0)</td><td class="num">10.57</td><td class="num">15.02</td></tr>
+      <tr><td>NPU (Int16)</td><td class="num">10.92</td><td class="num">224.74</td></tr>
+      <tr><td rowspan="4">Genio 520 (MT8371)<br>Linux</td><td rowspan="2">E2B</td><td>CPU (Q4_0)</td><td class="num">8.84</td><td class="num">28.81</td></tr>
+      <tr><td>NPU (Int16)</td><td class="num">11.73</td><td class="num">400.50</td></tr>
+      <tr><td rowspan="2">E4B</td><td>CPU (Q4_0)</td><td class="num">5.51</td><td class="num">16.06</td></tr>
+      <tr><td>NPU (Int16)</td><td class="num">6.16</td><td class="num">129.69</td></tr>
+    </table>
+    </div>
+
+    <h2 id="mt6991">MT6991 (Android)</h2>
+
+    <h3>Test Conditions</h3>
+    <ul>
+      <li><strong>Device</strong>: OPPO CPH2651 (MT6991), Android 16 (<code>CPH2651_16.0.1.304(EX01)</code>).</li>
+      <li><strong>Runtime</strong>: ailia LLM 1.6.0. The NPU runs with the Android Neuron Adapter built into the device, and the CPU runs with llama.cpp. The NPU was measured on 2026-12-15 and the CPU on 2026-12-10.</li>
+      <li><strong>Models</strong>: The NPU uses the v1.6.0 Int16 packages compiled with Neuron Adapter SDK 8.0.10: the Int16 text model (context length 8192, AR-256 prefill / AR-4 MTP verification / AR-1 decode), the MTP assistant compiled for that package, and the 768×768 image and audio encoder. AR-1, AR-4 and AR-256 are loaded when the model is opened. The CPU uses GGUF files: QAT Q4_0 for the main model, Q4_0 for the MTP assistant and BF16 for the image and audio projector.</li>
+      <li><strong>MTP</strong>: "With MTP" opens the assistant (draft length 3).</li>
+      <li><strong>Method</strong>: Greedy (temperature 0, top-k 1, top-p 1, seed 1234), 4 threads, KV context 8192. For both CPU and NPU, each workload runs without MTP → with → with → without, each in a new process with a pause of at least 20 seconds between trials. Values are the median of two trials.</li>
+      <li><strong>Thermal state</strong>: Android reported thermal status 0 at the start of every trial. In the E4B CPU measurements, one trial ended at status 1. All other trials ended at 0. For the NPU measurements, each trial waited until CPU idle was at least 93%.</li>
+      <li><strong>Decode</strong>: 81 input tokens and 1,000 generated tokens. As a long-input check, 100 tokens generated after a 1,000-token input are also measured. Decode throughput excludes the first output. Each graph allocates its input and output buffers on its first run, so the first run of a graph first used after the first token is included in decode throughput.</li>
+      <li><strong>Prefill</strong>: 64 to 2,048 input tokens and 1 generated token. Before each point, the NPU warms up with the measured input length and 1 generated token, and the CPU warms up with 81 input tokens and 2 generated tokens. The prompt and KV are then discarded before timing. PPS is the input token count divided by the first Generate time.</li>
+      <li><strong>Image / audio input</strong>: One 768×768 image (318 input tokens, 100 output tokens) and a transcription of a 17.54-second English recording (471 input tokens, 32 output tokens). TTFT includes prompt setup and the first Generate call and excludes opening the model and projector. The CPU encodes the media and evaluates the prompt during prompt setup. The NPU evaluates the decoder prompt in the first Generate call.</li>
+      <li><strong>CPU usage</strong>: Process CPU usage, with all 8 cores fully used as 100%. With 4 threads, CPU inference tops out at about 50%.</li>
+    </ul>
+
+    <h3>MT6991</h3>
+
+    <h4 id="mt6991-e2b">E2B / Int16</h4>
+
+    <h5>Decode throughput and TTFT</h5>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Input</th><th>Input tokens</th><th>Output tokens</th><th>Path</th><th>Without MTP</th><th>With MTP</th><th>MTP speedup</th><th>TTFT (without MTP)</th><th>TTFT (with MTP)</th></tr>
+      <tr><td rowspan="2">Text</td><td class="num" rowspan="2">81</td><td class="num" rowspan="2">1,000</td><td>CPU</td><td class="num">17.20 tokens/s</td><td class="num">17.80 tokens/s</td><td class="num">1.03x</td><td class="num">1.64 s</td><td class="num">1.52 s</td></tr>
+      <tr><td>NPU</td><td class="num">13.89 tokens/s</td><td class="num">16.59 tokens/s</td><td class="num">1.19x</td><td class="num">0.68 s</td><td class="num">0.69 s</td></tr>
+      <tr><td rowspan="2">Image (vision-04)</td><td class="num" rowspan="2">318</td><td class="num" rowspan="2">100</td><td>CPU</td><td class="num">17.28 tokens/s</td><td class="num">21.03 tokens/s</td><td class="num">1.22x</td><td class="num">135.57 s</td><td class="num">135.63 s</td></tr>
+      <tr><td>NPU</td><td class="num">13.81 tokens/s</td><td class="num">18.46 tokens/s</td><td class="num">1.34x</td><td class="num">4.10 s</td><td class="num">4.08 s</td></tr>
+      <tr><td rowspan="2">Audio (en_us-0, 17.54 s)</td><td class="num" rowspan="2">471</td><td class="num" rowspan="2">32</td><td>CPU</td><td class="num">17.29 tokens/s</td><td class="num">33.28 tokens/s</td><td class="num">1.92x</td><td class="num">50.07 s</td><td class="num">50.18 s</td></tr>
+      <tr><td>NPU</td><td class="num">13.16 tokens/s</td><td class="num">26.26 tokens/s</td><td class="num">2.00x</td><td class="num">4.97 s</td><td class="num">4.93 s</td></tr>
+      <tr><td rowspan="2">Text (after a 1,000-token input)</td><td class="num" rowspan="2">1,000</td><td class="num" rowspan="2">100</td><td>CPU</td><td class="num">15.86 tokens/s</td><td class="num">17.99 tokens/s</td><td class="num">1.13x</td><td class="num">34.38 s</td><td class="num">36.53 s</td></tr>
+      <tr><td>NPU</td><td class="num">13.67 tokens/s</td><td class="num">15.06 tokens/s</td><td class="num">1.10x</td><td class="num">2.08 s</td><td class="num">2.08 s</td></tr>
+    </table>
+    </div>
+    <p>With MTP, text decode runs at 17.80 tokens/s on the CPU and 16.59 tokens/s on the NPU. Text TTFT is 1.52 s on the CPU and 0.69 s on the NPU. For image and audio input, the NPU (with MTP) TTFT is 1/33.2 (image) and 1/10.2 (audio) of the CPU (without MTP). With MTP, NPU decode became 1.19x for text, 1.34x for image input and 2.00x for audio input. Generating 100 tokens after a 1,000-token input became 1.10x.</p>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_text_tps_mt6991.png" alt="MT6991 (E2B) decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)" loading="lazy">
+      <figcaption>MT6991 (E2B) decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_text_tps_by_output_mt6991.png" alt="MT6991 (E2B) per-token decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)" loading="lazy">
+      <figcaption>MT6991 (E2B) per-token decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_text_ttft_mt6991.png" alt="MT6991 (E2B) TTFT for text input (81 input tokens)" loading="lazy">
+      <figcaption>MT6991 (E2B) TTFT for text input (81 input tokens)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_media_ttft_mt6991.png" alt="MT6991 (E2B) TTFT breakdown for VLM (left) / audio input (right) (prompt setup and first Generate)" loading="lazy">
+      <figcaption>MT6991 (E2B) TTFT breakdown for VLM (left) / audio input (right) (prompt setup and first Generate)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_media_tps_mt6991.png" alt="MT6991 (E2B) decode throughput for VLM (left) / audio input (right)" loading="lazy">
+      <figcaption>MT6991 (E2B) decode throughput for VLM (left) / audio input (right)</figcaption>
+    </figure>
+
+    <h5>Prefill throughput</h5>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Input tokens</th><th>CPU (without MTP)</th><th>CPU (with MTP)</th><th>NPU (without MTP)</th><th>NPU (with MTP)</th></tr>
+      <tr><td class="num">64</td><td class="num">92.85</td><td class="num">81.20</td><td class="num">126.40</td><td class="num">125.54</td></tr>
+      <tr><td class="num">128</td><td class="num">61.51</td><td class="num">54.08</td><td class="num">245.43</td><td class="num">249.83</td></tr>
+      <tr><td class="num">256</td><td class="num">49.04</td><td class="num">47.47</td><td class="num">502.86</td><td class="num">498.66</td></tr>
+      <tr><td class="num">512</td><td class="num">38.45</td><td class="num">37.57</td><td class="num">522.73</td><td class="num">530.81</td></tr>
+      <tr><td class="num">1,024</td><td class="num">28.29</td><td class="num">26.98</td><td class="num">553.19</td><td class="num">535.04</td></tr>
+      <tr><td class="num">2,048</td><td class="num">21.52</td><td class="num">20.75</td><td class="num">546.91</td><td class="num">545.33</td></tr>
+    </table>
+    </div>
+    <p>With 2,048 input tokens and MTP enabled, NPU prefill is 26.28x the CPU. CPU prefill slows down as the input grows. The NPU prefills in 256-token batches (AR-256), so inputs of up to 256 tokens take about the same time, and PPS stays roughly flat from 256 tokens up.</p>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_pps_mt6991.png" alt="MT6991 (E2B) prefill throughput (2,048 input tokens)" loading="lazy">
+      <figcaption>MT6991 (E2B) prefill throughput (2,048 input tokens)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_pps_by_input_mt6991.png" alt="MT6991 (E2B) prefill throughput by input token count" loading="lazy">
+      <figcaption>MT6991 (E2B) prefill throughput by input token count</figcaption>
+    </figure>
+
+    <h5>CPU usage</h5>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Input</th><th>CPU (without MTP)</th><th>CPU (with MTP)</th><th>NPU (without MTP)</th><th>NPU (with MTP)</th></tr>
+      <tr><td>Text</td><td class="num">48.0%</td><td class="num">46.9%</td><td class="num">0.8%</td><td class="num">1.8%</td></tr>
+      <tr><td>Image</td><td class="num">47.9%</td><td class="num">46.8%</td><td class="num">0.9%</td><td class="num">1.9%</td></tr>
+      <tr><td>Audio</td><td class="num">47.9%</td><td class="num">46.2%</td><td class="num">1.1%</td><td class="num">2.3%</td></tr>
+      <tr><td>Prefill (average)</td><td class="num">49.6%</td><td class="num">49.4%</td><td class="num">1.4%</td><td class="num">1.4%</td></tr>
+    </table>
+    </div>
+    <p>Process CPU usage during decode is 46.2–48.0% on the CPU and 0.8–2.3% on the NPU. Prefill (average) is the mean of the six input lengths from 64 to 2,048 tokens.</p>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_cpu_mt6991.png" alt="MT6991 (E2B) process CPU usage during text decode" loading="lazy">
+      <figcaption>MT6991 (E2B) process CPU usage during text decode</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_media_decode_cpu_mt6991.png" alt="MT6991 (E2B) process CPU usage during decode for image (left) / audio input (right)" loading="lazy">
+      <figcaption>MT6991 (E2B) process CPU usage during decode for image (left) / audio input (right)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_pps_cpu_mt6991.png" alt="MT6991 (E2B) average process CPU usage during prefill (average of 64 to 2,048 input tokens)" loading="lazy">
+      <figcaption>MT6991 (E2B) average process CPU usage during prefill (average of 64 to 2,048 input tokens)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_media_cpu_mt6991.png" alt="MT6991 (E2B) process CPU usage during TTFT for image (left) / audio input (right)" loading="lazy">
+      <figcaption>MT6991 (E2B) process CPU usage during TTFT for image (left) / audio input (right)</figcaption>
+    </figure>
+
+    <h4 id="mt6991-e4b">E4B / Int16</h4>
+
+    <h5>Decode throughput and TTFT</h5>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Input</th><th>Input tokens</th><th>Output tokens</th><th>Path</th><th>Without MTP</th><th>With MTP</th><th>MTP speedup</th><th>TTFT (without MTP)</th><th>TTFT (with MTP)</th></tr>
+      <tr><td rowspan="2">Text</td><td class="num" rowspan="2">81</td><td class="num" rowspan="2">1,000</td><td>CPU</td><td class="num">8.68 tokens/s</td><td class="num">10.57 tokens/s</td><td class="num">1.22x</td><td class="num">2.68 s</td><td class="num">2.58 s</td></tr>
+      <tr><td>NPU</td><td class="num">6.94 tokens/s</td><td class="num">10.92 tokens/s</td><td class="num">1.57x</td><td class="num">1.71 s</td><td class="num">1.67 s</td></tr>
+      <tr><td rowspan="2">Image (vision-04)</td><td class="num" rowspan="2">318</td><td class="num" rowspan="2">100</td><td>CPU</td><td class="num">9.66 tokens/s</td><td class="num">10.56 tokens/s</td><td class="num">1.09x</td><td class="num">139.80 s</td><td class="num">150.84 s</td></tr>
+      <tr><td>NPU</td><td class="num">6.73 tokens/s</td><td class="num">11.81 tokens/s</td><td class="num">1.75x</td><td class="num">6.60 s</td><td class="num">6.50 s</td></tr>
+      <tr><td rowspan="2">Audio (en_us-0, 17.54 s)</td><td class="num" rowspan="2">471</td><td class="num" rowspan="2">32</td><td>CPU</td><td class="num">9.75 tokens/s</td><td class="num">19.05 tokens/s</td><td class="num">1.95x</td><td class="num">56.83 s</td><td class="num">62.36 s</td></tr>
+      <tr><td>NPU</td><td class="num">6.36 tokens/s</td><td class="num">15.67 tokens/s</td><td class="num">2.46x</td><td class="num">7.03 s</td><td class="num">6.79 s</td></tr>
+      <tr><td rowspan="2">Text (after a 1,000-token input)</td><td class="num" rowspan="2">1,000</td><td class="num" rowspan="2">100</td><td>CPU</td><td class="num">8.68 tokens/s</td><td class="num">10.13 tokens/s</td><td class="num">1.17x</td><td class="num">48.61 s</td><td class="num">53.00 s</td></tr>
+      <tr><td>NPU</td><td class="num">6.74 tokens/s</td><td class="num">10.82 tokens/s</td><td class="num">1.61x</td><td class="num">5.10 s</td><td class="num">5.07 s</td></tr>
+    </table>
+    </div>
+    <p>With MTP, text decode runs at 10.57 tokens/s on the CPU and 10.92 tokens/s on the NPU. Text TTFT is 2.58 s on the CPU and 1.67 s on the NPU. For image and audio input, the NPU (with MTP) TTFT is 1/21.5 (image) and 1/8.4 (audio) of the CPU (without MTP). With MTP, NPU decode became 1.57x for text, 1.75x for image input and 2.46x for audio input. Generating 100 tokens after a 1,000-token input became 1.61x.</p>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_text_tps_e4b_mt6991.png" alt="MT6991 (E4B) decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)" loading="lazy">
+      <figcaption>MT6991 (E4B) decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_text_tps_by_output_e4b_mt6991.png" alt="MT6991 (E4B) per-token decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)" loading="lazy">
+      <figcaption>MT6991 (E4B) per-token decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_text_ttft_e4b_mt6991.png" alt="MT6991 (E4B) TTFT for text input (81 input tokens)" loading="lazy">
+      <figcaption>MT6991 (E4B) TTFT for text input (81 input tokens)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_media_ttft_e4b_mt6991.png" alt="MT6991 (E4B) TTFT breakdown for VLM (left) / audio input (right) (prompt setup and first Generate)" loading="lazy">
+      <figcaption>MT6991 (E4B) TTFT breakdown for VLM (left) / audio input (right) (prompt setup and first Generate)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_media_tps_e4b_mt6991.png" alt="MT6991 (E4B) decode throughput for VLM (left) / audio input (right)" loading="lazy">
+      <figcaption>MT6991 (E4B) decode throughput for VLM (left) / audio input (right)</figcaption>
+    </figure>
+
+    <h5>Prefill throughput</h5>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Input tokens</th><th>CPU (without MTP)</th><th>CPU (with MTP)</th><th>NPU (without MTP)</th><th>NPU (with MTP)</th></tr>
+      <tr><td class="num">64</td><td class="num">45.97</td><td class="num">38.52</td><td class="num">54.77</td><td class="num">54.50</td></tr>
+      <tr><td class="num">128</td><td class="num">35.61</td><td class="num">30.60</td><td class="num">111.25</td><td class="num">108.56</td></tr>
+      <tr><td class="num">256</td><td class="num">30.26</td><td class="num">27.67</td><td class="num">223.59</td><td class="num">211.29</td></tr>
+      <tr><td class="num">512</td><td class="num">25.43</td><td class="num">22.85</td><td class="num">223.08</td><td class="num">220.83</td></tr>
+      <tr><td class="num">1,024</td><td class="num">20.09</td><td class="num">18.29</td><td class="num">222.98</td><td class="num">225.26</td></tr>
+      <tr><td class="num">2,048</td><td class="num">16.24</td><td class="num">15.02</td><td class="num">227.11</td><td class="num">224.74</td></tr>
+    </table>
+    </div>
+    <p>With 2,048 input tokens and MTP enabled, NPU prefill is 14.96x the CPU. CPU prefill slows down as the input grows. The NPU prefills in 256-token batches (AR-256), so inputs of up to 256 tokens take about the same time, and PPS stays roughly flat from 256 tokens up.</p>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_pps_e4b_mt6991.png" alt="MT6991 (E4B) prefill throughput (2,048 input tokens)" loading="lazy">
+      <figcaption>MT6991 (E4B) prefill throughput (2,048 input tokens)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_pps_by_input_e4b_mt6991.png" alt="MT6991 (E4B) prefill throughput by input token count" loading="lazy">
+      <figcaption>MT6991 (E4B) prefill throughput by input token count</figcaption>
+    </figure>
+
+    <h5>CPU usage</h5>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Input</th><th>CPU (without MTP)</th><th>CPU (with MTP)</th><th>NPU (without MTP)</th><th>NPU (with MTP)</th></tr>
+      <tr><td>Text</td><td class="num">48.6%</td><td class="num">47.9%</td><td class="num">0.4%</td><td class="num">1.1%</td></tr>
+      <tr><td>Image</td><td class="num">48.7%</td><td class="num">47.8%</td><td class="num">0.6%</td><td class="num">1.5%</td></tr>
+      <tr><td>Audio</td><td class="num">48.6%</td><td class="num">47.3%</td><td class="num">1.1%</td><td class="num">2.8%</td></tr>
+      <tr><td>Prefill (average)</td><td class="num">49.6%</td><td class="num">49.5%</td><td class="num">0.6%</td><td class="num">0.6%</td></tr>
+    </table>
+    </div>
+    <p>Process CPU usage during decode is 47.3–48.7% on the CPU and 0.4–2.8% on the NPU. Prefill (average) is the mean of the six input lengths from 64 to 2,048 tokens.</p>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_cpu_e4b_mt6991.png" alt="MT6991 (E4B) process CPU usage during text decode" loading="lazy">
+      <figcaption>MT6991 (E4B) process CPU usage during text decode</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_media_decode_cpu_e4b_mt6991.png" alt="MT6991 (E4B) process CPU usage during decode for image (left) / audio input (right)" loading="lazy">
+      <figcaption>MT6991 (E4B) process CPU usage during decode for image (left) / audio input (right)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_pps_cpu_e4b_mt6991.png" alt="MT6991 (E4B) average process CPU usage during prefill (average of 64 to 2,048 input tokens)" loading="lazy">
+      <figcaption>MT6991 (E4B) average process CPU usage during prefill (average of 64 to 2,048 input tokens)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_media_cpu_e4b_mt6991.png" alt="MT6991 (E4B) process CPU usage during TTFT for image (left) / audio input (right)" loading="lazy">
+      <figcaption>MT6991 (E4B) process CPU usage during TTFT for image (left) / audio input (right)</figcaption>
+    </figure>
+
+    <h2 id="mt8371">Genio 520 / MT8371 (Linux)</h2>
+
+    <h3>Test Conditions</h3>
+    <ul>
+      <li><strong>Device</strong>: VISVIA SOM-5200 (MediaTek Genio 520 / MT8371, 8 cores), Debian 13 arm64.</li>
+      <li><strong>Runtime</strong>: ailia LLM 1.6.0. The NPU runs with the BSP's Neuron Adapter 8.2.16, and the CPU runs with llama.cpp. The NPU was measured on 2026-12-18 and the CPU on 2026-12-18 to 19 (E2B) and 2026-12-19 (E4B).</li>
+      <li><strong>Models</strong>: The NPU uses the Int16 packages for Genio 520 compiled with Neuron Adapter SDK 8.0.10, with the same layout as MT6991. The CPU uses GGUF files: QAT Q4_0 for the main model, Q4_0 for the MTP assistant and BF16 for the image and audio projector.</li>
+      <li><strong>MTP, method, decode, prefill, image / audio input and CPU usage</strong>: Same as <a href="#mt6991">MT6991</a> (greedy, 4 threads, KV context 8192, without MTP → with → with → without, each in a new process, median of two trials). The pause between trials is at least 22 seconds.</li>
+      <li><strong>Thermal state</strong>: Before each trial, CPU idle was confirmed to be at least 97%. The highest reading across all thermal sensors was 41.0–49.3 °C at the start of each trial and 43.6–54.4 °C at the end.</li>
+    </ul>
+
+    <h3>Genio 520 (MT8371)</h3>
+
+    <h4 id="mt8371-e2b">E2B / Int16</h4>
+
+    <h5>Decode throughput and TTFT</h5>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Input</th><th>Input tokens</th><th>Output tokens</th><th>Path</th><th>Without MTP</th><th>With MTP</th><th>MTP speedup</th><th>TTFT (without MTP)</th><th>TTFT (with MTP)</th></tr>
+      <tr><td rowspan="2">Text</td><td class="num" rowspan="2">81</td><td class="num" rowspan="2">1,000</td><td>CPU</td><td class="num">8.29 tokens/s</td><td class="num">8.84 tokens/s</td><td class="num">1.07x</td><td class="num">2.96 s</td><td class="num">2.39 s</td></tr>
+      <tr><td>NPU</td><td class="num">7.12 tokens/s</td><td class="num">11.73 tokens/s</td><td class="num">1.65x</td><td class="num">0.83 s</td><td class="num">0.85 s</td></tr>
+      <tr><td rowspan="2">Image (vision-04)</td><td class="num" rowspan="2">318</td><td class="num" rowspan="2">100</td><td>CPU</td><td class="num">8.66 tokens/s</td><td class="num">10.38 tokens/s</td><td class="num">1.20x</td><td class="num">140.35 s</td><td class="num">139.84 s</td></tr>
+      <tr><td>NPU</td><td class="num">7.07 tokens/s</td><td class="num">12.70 tokens/s</td><td class="num">1.80x</td><td class="num">5.17 s</td><td class="num">5.23 s</td></tr>
+      <tr><td rowspan="2">Audio (en_us-0, 17.54 s)</td><td class="num" rowspan="2">471</td><td class="num" rowspan="2">32</td><td>CPU</td><td class="num">8.66 tokens/s</td><td class="num">17.47 tokens/s</td><td class="num">2.02x</td><td class="num">60.12 s</td><td class="num">60.21 s</td></tr>
+      <tr><td>NPU</td><td class="num">6.98 tokens/s</td><td class="num">18.88 tokens/s</td><td class="num">2.70x</td><td class="num">4.69 s</td><td class="num">4.83 s</td></tr>
+      <tr><td rowspan="2">Text (after a 1,000-token input)</td><td class="num" rowspan="2">1,000</td><td class="num" rowspan="2">100</td><td>CPU</td><td class="num">7.37 tokens/s</td><td class="num">8.33 tokens/s</td><td class="num">1.13x</td><td class="num">31.39 s</td><td class="num">32.71 s</td></tr>
+      <tr><td>NPU</td><td class="num">7.08 tokens/s</td><td class="num">10.63 tokens/s</td><td class="num">1.50x</td><td class="num">2.69 s</td><td class="num">2.72 s</td></tr>
+    </table>
+    </div>
+    <p>With MTP, text decode runs at 8.84 tokens/s on the CPU and 11.73 tokens/s on the NPU. Text TTFT is 2.39 s on the CPU and 0.85 s on the NPU. For image and audio input, the NPU (with MTP) TTFT is 1/26.8 (image) and 1/12.4 (audio) of the CPU (without MTP). With MTP, NPU decode became 1.65x for text, 1.80x for image input and 2.70x for audio input. Generating 100 tokens after a 1,000-token input became 1.50x.</p>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_text_tps_mt8371.png" alt="Genio 520 (E2B) decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)" loading="lazy">
+      <figcaption>Genio 520 (E2B) decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_text_tps_by_output_mt8371.png" alt="Genio 520 (E2B) per-token decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)" loading="lazy">
+      <figcaption>Genio 520 (E2B) per-token decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_text_ttft_mt8371.png" alt="Genio 520 (E2B) TTFT for text input (81 input tokens)" loading="lazy">
+      <figcaption>Genio 520 (E2B) TTFT for text input (81 input tokens)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_media_ttft_mt8371.png" alt="Genio 520 (E2B) TTFT breakdown for VLM (left) / audio input (right) (prompt setup and first Generate)" loading="lazy">
+      <figcaption>Genio 520 (E2B) TTFT breakdown for VLM (left) / audio input (right) (prompt setup and first Generate)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_media_tps_mt8371.png" alt="Genio 520 (E2B) decode throughput for VLM (left) / audio input (right)" loading="lazy">
+      <figcaption>Genio 520 (E2B) decode throughput for VLM (left) / audio input (right)</figcaption>
+    </figure>
+
+    <h5>Prefill throughput</h5>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Input tokens</th><th>CPU (without MTP)</th><th>CPU (with MTP)</th><th>NPU (without MTP)</th><th>NPU (with MTP)</th></tr>
+      <tr><td class="num">64</td><td class="num">37.82</td><td class="num">33.48</td><td class="num">89.88</td><td class="num">89.23</td></tr>
+      <tr><td class="num">128</td><td class="num">37.98</td><td class="num">34.15</td><td class="num">179.55</td><td class="num">178.45</td></tr>
+      <tr><td class="num">256</td><td class="num">37.03</td><td class="num">33.99</td><td class="num">356.38</td><td class="num">353.84</td></tr>
+      <tr><td class="num">512</td><td class="num">34.17</td><td class="num">31.79</td><td class="num">383.11</td><td class="num">380.71</td></tr>
+      <tr><td class="num">1,024</td><td class="num">32.24</td><td class="num">31.09</td><td class="num">397.15</td><td class="num">394.63</td></tr>
+      <tr><td class="num">2,048</td><td class="num">29.46</td><td class="num">28.81</td><td class="num">403.04</td><td class="num">400.50</td></tr>
+    </table>
+    </div>
+    <p>With 2,048 input tokens and MTP enabled, NPU prefill is 13.90x the CPU. CPU prefill tends to slow down as the input grows. The NPU prefills in 256-token batches (AR-256), so inputs of up to 256 tokens take about the same time, and PPS stays roughly flat from 256 tokens up.</p>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_pps_mt8371.png" alt="Genio 520 (E2B) prefill throughput (2,048 input tokens)" loading="lazy">
+      <figcaption>Genio 520 (E2B) prefill throughput (2,048 input tokens)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_pps_by_input_mt8371.png" alt="Genio 520 (E2B) prefill throughput by input token count" loading="lazy">
+      <figcaption>Genio 520 (E2B) prefill throughput by input token count</figcaption>
+    </figure>
+
+    <h5>CPU usage</h5>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Input</th><th>CPU (without MTP)</th><th>CPU (with MTP)</th><th>NPU (without MTP)</th><th>NPU (with MTP)</th></tr>
+      <tr><td>Text</td><td class="num">49.5%</td><td class="num">49.3%</td><td class="num">0.5%</td><td class="num">0.7%</td></tr>
+      <tr><td>Image</td><td class="num">49.4%</td><td class="num">49.2%</td><td class="num">0.5%</td><td class="num">0.9%</td></tr>
+      <tr><td>Audio</td><td class="num">49.4%</td><td class="num">49.0%</td><td class="num">0.6%</td><td class="num">1.5%</td></tr>
+      <tr><td>Prefill (average)</td><td class="num">49.8%</td><td class="num">49.7%</td><td class="num">0.5%</td><td class="num">0.6%</td></tr>
+    </table>
+    </div>
+    <p>Process CPU usage during decode is 49.0–49.5% on the CPU and 0.5–1.5% on the NPU. Prefill (average) is the mean of the six input lengths from 64 to 2,048 tokens.</p>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_cpu_mt8371.png" alt="Genio 520 (E2B) process CPU usage during text decode" loading="lazy">
+      <figcaption>Genio 520 (E2B) process CPU usage during text decode</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_media_decode_cpu_mt8371.png" alt="Genio 520 (E2B) process CPU usage during decode for image (left) / audio input (right)" loading="lazy">
+      <figcaption>Genio 520 (E2B) process CPU usage during decode for image (left) / audio input (right)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_pps_cpu_mt8371.png" alt="Genio 520 (E2B) average process CPU usage during prefill (average of 64 to 2,048 input tokens)" loading="lazy">
+      <figcaption>Genio 520 (E2B) average process CPU usage during prefill (average of 64 to 2,048 input tokens)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_media_cpu_mt8371.png" alt="Genio 520 (E2B) process CPU usage during TTFT for image (left) / audio input (right)" loading="lazy">
+      <figcaption>Genio 520 (E2B) process CPU usage during TTFT for image (left) / audio input (right)</figcaption>
+    </figure>
+
+    <h4 id="mt8371-e4b">E4B / Int16</h4>
+
+    <h5>Decode throughput and TTFT</h5>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Input</th><th>Input tokens</th><th>Output tokens</th><th>Path</th><th>Without MTP</th><th>With MTP</th><th>MTP speedup</th><th>TTFT (without MTP)</th><th>TTFT (with MTP)</th></tr>
+      <tr><td rowspan="2">Text</td><td class="num" rowspan="2">81</td><td class="num" rowspan="2">1,000</td><td>CPU</td><td class="num">4.34 tokens/s</td><td class="num">5.51 tokens/s</td><td class="num">1.27x</td><td class="num">4.81 s</td><td class="num">4.73 s</td></tr>
+      <tr><td>NPU</td><td class="num">3.40 tokens/s</td><td class="num">6.16 tokens/s</td><td class="num">1.81x</td><td class="num">2.46 s</td><td class="num">2.46 s</td></tr>
+      <tr><td rowspan="2">Image (vision-04)</td><td class="num" rowspan="2">318</td><td class="num" rowspan="2">100</td><td>CPU</td><td class="num">4.84 tokens/s</td><td class="num">5.58 tokens/s</td><td class="num">1.15x</td><td class="num">148.70 s</td><td class="num">148.60 s</td></tr>
+      <tr><td>NPU</td><td class="num">3.39 tokens/s</td><td class="num">6.57 tokens/s</td><td class="num">1.94x</td><td class="num">9.47 s</td><td class="num">9.40 s</td></tr>
+      <tr><td rowspan="2">Audio (en_us-0, 17.54 s)</td><td class="num" rowspan="2">471</td><td class="num" rowspan="2">32</td><td>CPU</td><td class="num">4.81 tokens/s</td><td class="num">10.25 tokens/s</td><td class="num">2.13x</td><td class="num">73.54 s</td><td class="num">73.64 s</td></tr>
+      <tr><td>NPU</td><td class="num">3.34 tokens/s</td><td class="num">10.55 tokens/s</td><td class="num">3.16x</td><td class="num">7.87 s</td><td class="num">7.74 s</td></tr>
+      <tr><td rowspan="2">Text (after a 1,000-token input)</td><td class="num" rowspan="2">1,000</td><td class="num" rowspan="2">100</td><td>CPU</td><td class="num">4.10 tokens/s</td><td class="num">5.22 tokens/s</td><td class="num">1.27x</td><td class="num">58.46 s</td><td class="num">61.70 s</td></tr>
+      <tr><td>NPU</td><td class="num">3.40 tokens/s</td><td class="num">6.33 tokens/s</td><td class="num">1.86x</td><td class="num">8.25 s</td><td class="num">8.25 s</td></tr>
+    </table>
+    </div>
+    <p>With MTP, text decode runs at 5.51 tokens/s on the CPU and 6.16 tokens/s on the NPU. Text TTFT is 4.73 s on the CPU and 2.46 s on the NPU. For image and audio input, the NPU (with MTP) TTFT is 1/15.8 (image) and 1/9.5 (audio) of the CPU (without MTP). With MTP, NPU decode became 1.81x for text, 1.94x for image input and 3.16x for audio input. Generating 100 tokens after a 1,000-token input became 1.86x.</p>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_text_tps_e4b_mt8371.png" alt="Genio 520 (E4B) decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)" loading="lazy">
+      <figcaption>Genio 520 (E4B) decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_text_tps_by_output_e4b_mt8371.png" alt="Genio 520 (E4B) per-token decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)" loading="lazy">
+      <figcaption>Genio 520 (E4B) per-token decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_text_ttft_e4b_mt8371.png" alt="Genio 520 (E4B) TTFT for text input (81 input tokens)" loading="lazy">
+      <figcaption>Genio 520 (E4B) TTFT for text input (81 input tokens)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_media_ttft_e4b_mt8371.png" alt="Genio 520 (E4B) TTFT breakdown for VLM (left) / audio input (right) (prompt setup and first Generate)" loading="lazy">
+      <figcaption>Genio 520 (E4B) TTFT breakdown for VLM (left) / audio input (right) (prompt setup and first Generate)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_media_tps_e4b_mt8371.png" alt="Genio 520 (E4B) decode throughput for VLM (left) / audio input (right)" loading="lazy">
+      <figcaption>Genio 520 (E4B) decode throughput for VLM (left) / audio input (right)</figcaption>
+    </figure>
+
+    <h5>Prefill throughput</h5>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Input tokens</th><th>CPU (without MTP)</th><th>CPU (with MTP)</th><th>NPU (without MTP)</th><th>NPU (with MTP)</th></tr>
+      <tr><td class="num">64</td><td class="num">18.93</td><td class="num">16.72</td><td class="num">30.67</td><td class="num">30.68</td></tr>
+      <tr><td class="num">128</td><td class="num">18.87</td><td class="num">17.32</td><td class="num">61.44</td><td class="num">61.43</td></tr>
+      <tr><td class="num">256</td><td class="num">18.60</td><td class="num">17.34</td><td class="num">122.47</td><td class="num">122.47</td></tr>
+      <tr><td class="num">512</td><td class="num">17.58</td><td class="num">17.06</td><td class="num">126.66</td><td class="num">126.67</td></tr>
+      <tr><td class="num">1,024</td><td class="num">17.08</td><td class="num">16.43</td><td class="num">128.74</td><td class="num">128.77</td></tr>
+      <tr><td class="num">2,048</td><td class="num">16.27</td><td class="num">16.06</td><td class="num">129.67</td><td class="num">129.69</td></tr>
+    </table>
+    </div>
+    <p>With 2,048 input tokens and MTP enabled, NPU prefill is 8.08x the CPU. CPU prefill tends to slow down as the input grows. The NPU prefills in 256-token batches (AR-256), so inputs of up to 256 tokens take about the same time, and PPS stays roughly flat from 256 tokens up.</p>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_pps_e4b_mt8371.png" alt="Genio 520 (E4B) prefill throughput (2,048 input tokens)" loading="lazy">
+      <figcaption>Genio 520 (E4B) prefill throughput (2,048 input tokens)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_pps_by_input_e4b_mt8371.png" alt="Genio 520 (E4B) prefill throughput by input token count" loading="lazy">
+      <figcaption>Genio 520 (E4B) prefill throughput by input token count</figcaption>
+    </figure>
+
+    <h5>CPU usage</h5>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Input</th><th>CPU (without MTP)</th><th>CPU (with MTP)</th><th>NPU (without MTP)</th><th>NPU (with MTP)</th></tr>
+      <tr><td>Text</td><td class="num">49.5%</td><td class="num">49.5%</td><td class="num">0.5%</td><td class="num">0.7%</td></tr>
+      <tr><td>Image</td><td class="num">49.6%</td><td class="num">47.9%</td><td class="num">0.5%</td><td class="num">0.8%</td></tr>
+      <tr><td>Audio</td><td class="num">49.6%</td><td class="num">49.3%</td><td class="num">0.7%</td><td class="num">1.7%</td></tr>
+      <tr><td>Prefill (average)</td><td class="num">49.8%</td><td class="num">49.7%</td><td class="num">0.2%</td><td class="num">0.2%</td></tr>
+    </table>
+    </div>
+    <p>Process CPU usage during decode is 47.9–49.6% on the CPU and 0.5–1.7% on the NPU. Prefill (average) is the mean of the six input lengths from 64 to 2,048 tokens.</p>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_cpu_e4b_mt8371.png" alt="Genio 520 (E4B) process CPU usage during text decode" loading="lazy">
+      <figcaption>Genio 520 (E4B) process CPU usage during text decode</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_media_decode_cpu_e4b_mt8371.png" alt="Genio 520 (E4B) process CPU usage during decode for image (left) / audio input (right)" loading="lazy">
+      <figcaption>Genio 520 (E4B) process CPU usage during decode for image (left) / audio input (right)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_pps_cpu_e4b_mt8371.png" alt="Genio 520 (E4B) average process CPU usage during prefill (average of 64 to 2,048 input tokens)" loading="lazy">
+      <figcaption>Genio 520 (E4B) average process CPU usage during prefill (average of 64 to 2,048 input tokens)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/neuron_media_cpu_e4b_mt8371.png" alt="Genio 520 (E4B) process CPU usage during TTFT for image (left) / audio input (right)" loading="lazy">
+      <figcaption>Genio 520 (E4B) process CPU usage during TTFT for image (left) / audio input (right)</figcaption>
+    </figure>
+  </div>
+
+  <footer>
+    <p><a href="https://ailia.ai/" target="_blank">ailia Inc.</a></p>
+    <p class="footer-copy">&copy; ailia Inc. All rights reserved.</p>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.menu-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const links = btn.parentElement.querySelector('.header-links');
+        const isOpen = links.classList.toggle('open');
+        btn.setAttribute('aria-expanded', isOpen);
+      });
+    });
+  </script>
+</body>
+</html>

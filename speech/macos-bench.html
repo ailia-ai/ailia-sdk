@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-5Q579RMM');</script>
+<!-- End Google Tag Manager -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ailia Speech macOS ベンチマーク</title>
+  <meta name="description" content="ailia Speech を使用した、Apple M2 の CPU と Apple Accelerate における Whisper の測定結果です。">
+  <link rel="canonical" href="https://docs.ailia.ai/speech/macos-bench.html">
+  <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/speech/macos-bench.html">
+  <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/speech/macos-bench.html">
+  <link rel="alternate" hreflang="x-default" href="https://docs.ailia.ai/en/speech/macos-bench.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:site_name" content="ailia Documentation">
+  <meta property="og:url" content="https://docs.ailia.ai/speech/macos-bench.html">
+  <meta property="og:title" content="ailia Speech macOS ベンチマーク">
+  <meta property="og:description" content="ailia Speech を使用した、Apple M2 の CPU と Apple Accelerate における Whisper の測定結果です。">
+  <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ailia Speech macOS ベンチマーク">
+  <meta name="twitter:description" content="ailia Speech を使用した、Apple M2 の CPU と Apple Accelerate における Whisper の測定結果です。">
+  <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <link rel="stylesheet" href="../css/common.css">
+  <style>
+    .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
+    .table-wrap { overflow-x: auto; }
+    .bench-figure { margin: 24px 0; }
+    .bench-figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--white); }
+    .bench-figure figcaption { margin-top: 8px; font-size: 0.9em; color: #666; text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <a href="https://docs.ailia.ai/" class="logo-icon"><img src="../ailia_logo.png" alt="ailia"></a>
+        <a href="./" class="logo-text">ailia Speech Docs</a>
+      </div>
+      <button class="menu-toggle" aria-label="メニューを開く" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+      <div class="header-links">
+        <a href="../">Top</a>
+        <a href="../sdk/">SDK</a>
+        <a href="../tflite/">TFLite</a>
+        <a href="../llm/">LLM</a>
+        <a href="../speech/">Speech</a>
+        <a href="../voice/">Voice</a>
+        <a href="../tokenizer/">Tokenizer</a>
+        <a href="../tracker/">Tracker</a>
+        <a href="../js/">JS</a>
+        <a href="../mp/">MP</a>
+        <a href="../en/speech/macos-bench.html" hreflang="en" lang="en">EN</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>ailia Speech macOS ベンチマーク</h1>
+    <p>ailia Speech で Whisper を Apple M2 の CPU で実行した測定結果を示します。通常の CPU 経路と Apple Accelerate を使う CPU 経路を比較しています。</p>
+  </section>
+
+  <div class="guide-content">
+
+    <p>ほかのプラットフォームの結果は <a href="benchmark.html">ailia Speech ベンチマーク</a> を参照してください。</p>
+    <ul>
+      <li><a href="#m2">macOS（Apple M2）</a></li>
+    </ul>
+
+    <h2 id="m2">macOS（Apple M2）</h2>
+
+    <h3>測定条件</h3>
+    <p>2026 年 12 月 20 日に、MacBook Air（Apple M2、macOS 27.2.1、8 コア、メモリ 24 GB、AC 電源）で Whisper 7 モデルを測定した結果です。ailia Speech 1.7.0 で、元の ONNX モデルを ailia SDK の CPU 経路で実行した値（CPU）と、Apple Accelerate を使う CPU 経路（環境名 <code>CPU-AppleAccelerate</code>）で実行した値を比較しています。</p>
+    <ul>
+      <li>音声は約 39.7 秒の日本語音声（48 kHz、ステレオ、PCM16）で、<a href="qnn-bench.html">QNN ベンチマーク</a>と同じファイルです。</li>
+      <li>言語は自動判定、タスクは transcribe、greedy デコード（beam size 1）、VAD・話者分離なし、CPU スレッド数は AUTO です。</li>
+      <li>各経路を別のプロセスで実行し、モデルを一度開いて 1 回のウォームアップ後の 3 回を集計しています。モデルのオープン、WAV 読み込み、入力の push、ウォームアップは含みません。</li>
+      <li>処理時間と CPU 時間は同じ <code>ailiaSpeechTranscribe</code> 呼び出し区間で計測しています。</li>
+      <li>両方の経路で同じ ONNX モデルを使用し、文字起こし結果が経路間で一致することを確認しています。</li>
+    </ul>
+
+    <h3>文字起こし速度</h3>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>端末</th><th>モデル</th><th>経路</th><th>処理時間（平均）</th><th>実時間比</th><th>Apple Accelerate の効果</th></tr>
+      <tr><td rowspan="2">M2</td><td rowspan="2">Tiny</td><td>CPU（ONNX）</td><td class="num">1.694 秒</td><td class="num">23.46 倍</td><td rowspan="2" class="num">1.05 倍高速</td></tr>
+      <tr><td>CPU（Apple Accelerate）</td><td class="num">1.609 秒</td><td class="num">24.70 倍</td></tr>
+      <tr><td rowspan="2">M2</td><td rowspan="2">Base</td><td>CPU（ONNX）</td><td class="num">2.902 秒</td><td class="num">13.69 倍</td><td rowspan="2" class="num">1.08 倍高速</td></tr>
+      <tr><td>CPU（Apple Accelerate）</td><td class="num">2.693 秒</td><td class="num">14.76 倍</td></tr>
+      <tr><td rowspan="2">M2</td><td rowspan="2">Small</td><td>CPU（ONNX）</td><td class="num">8.954 秒</td><td class="num">4.44 倍</td><td rowspan="2" class="num">1.23 倍高速</td></tr>
+      <tr><td>CPU（Apple Accelerate）</td><td class="num">7.307 秒</td><td class="num">5.44 倍</td></tr>
+      <tr><td rowspan="2">M2</td><td rowspan="2">Medium</td><td>CPU（ONNX）</td><td class="num">29.235 秒</td><td class="num">1.36 倍</td><td rowspan="2" class="num">1.25 倍高速</td></tr>
+      <tr><td>CPU（Apple Accelerate）</td><td class="num">23.359 秒</td><td class="num">1.70 倍</td></tr>
+      <tr><td rowspan="2">M2</td><td rowspan="2">Large V3 Turbo</td><td>CPU（ONNX）</td><td class="num">22.429 秒</td><td class="num">1.77 倍</td><td rowspan="2" class="num">1.48 倍高速</td></tr>
+      <tr><td>CPU（Apple Accelerate）</td><td class="num">15.151 秒</td><td class="num">2.62 倍</td></tr>
+      <tr><td rowspan="2">M2</td><td rowspan="2">Large V3</td><td>CPU（ONNX）</td><td class="num">61.539 秒</td><td class="num">0.65 倍</td><td rowspan="2" class="num">1.43 倍高速</td></tr>
+      <tr><td>CPU（Apple Accelerate）</td><td class="num">43.163 秒</td><td class="num">0.92 倍</td></tr>
+      <tr><td rowspan="2">M2</td><td rowspan="2">Large</td><td>CPU（ONNX）</td><td class="num">64.778 秒</td><td class="num">0.61 倍</td><td rowspan="2" class="num">1.47 倍高速</td></tr>
+      <tr><td>CPU（Apple Accelerate）</td><td class="num">44.203 秒</td><td class="num">0.90 倍</td></tr>
+    </table>
+    </div>
+    <ul>
+      <li>実時間比は <code>音声長 / 平均処理時間</code> で、1 倍を超えると音声長より短い時間で文字起こしできます。</li>
+      <li>Apple Accelerate の効果は <code>CPU の平均処理時間 / Apple Accelerate の平均処理時間</code> です。</li>
+    </ul>
+    <p>Apple Accelerate は CPU に対して 1.05〜1.48 倍高速で、Large V3 Turbo、Large V3、Large では約 1.4〜1.5 倍です。Large V3 Turbo では、39.7 秒の音声を約 15.2 秒（実時間比 2.62 倍）で文字起こしでき、CPU の約 22.4 秒から約 1.48 倍高速です。</p>
+
+    <figure class="bench-figure">
+      <img src="benchmark/transcription_speed_m2.png" alt="Apple M2 の Whisper 7 モデルの文字起こし速度（CPU / Apple Accelerate）" loading="lazy">
+      <figcaption>Apple M2 の文字起こし速度（実時間比）</figcaption>
+    </figure>
+
+    <h3>CPU 使用率</h3>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>端末</th><th>モデル</th><th>CPU（ONNX）</th><th>CPU（Apple Accelerate）</th></tr>
+      <tr><td>M2</td><td>Tiny</td><td class="num">53.05%</td><td class="num">24.35%</td></tr>
+      <tr><td>M2</td><td>Base</td><td class="num">60.92%</td><td class="num">28.26%</td></tr>
+      <tr><td>M2</td><td>Small</td><td class="num">67.95%</td><td class="num">31.59%</td></tr>
+      <tr><td>M2</td><td>Medium</td><td class="num">73.46%</td><td class="num">30.48%</td></tr>
+      <tr><td>M2</td><td>Large V3 Turbo</td><td class="num">83.61%</td><td class="num">38.67%</td></tr>
+      <tr><td>M2</td><td>Large V3</td><td class="num">74.22%</td><td class="num">21.34%</td></tr>
+      <tr><td>M2</td><td>Large</td><td class="num">75.85%</td><td class="num">21.17%</td></tr>
+    </table>
+    </div>
+    <ul>
+      <li>CPU 使用率は <code>プロセス CPU 時間の合計 / 処理時間の合計 / 8 コア × 100</code> で、8 コアすべてを使い切った状態を 100% とします。</li>
+    </ul>
+    <p>Apple Accelerate の CPU 使用率は 21〜39% で、CPU 経路の 53〜84% の半分以下です。処理時間が短くなるうえ、CPU の使用率も下がります。</p>
+
+    <figure class="bench-figure">
+      <img src="benchmark/cpu_utilization_m2.png" alt="Apple M2 の Whisper 7 モデルの文字起こし中の CPU 使用率（CPU / Apple Accelerate）" loading="lazy">
+      <figcaption>Apple M2 の文字起こし中のプロセス CPU 使用率（8 コア全体比）</figcaption>
+    </figure>
+
+  </div>
+
+  <footer>
+    <p><a href="https://ailia.ai/" target="_blank">ailia Inc.</a></p>
+    <p class="footer-copy">&copy; ailia Inc. All rights reserved.</p>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.menu-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const links = btn.parentElement.querySelector('.header-links');
+        const isOpen = links.classList.toggle('open');
+        btn.setAttribute('aria-expanded', isOpen);
+      });
+    });
+  </script>
+</body>
+</html>

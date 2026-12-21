@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-5Q579RMM');</script>
+<!-- End Google Tag Manager -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ailia SDK ベンチマーク</title>
+  <meta name="description" content="ailia SDK で ailia MODELS の YOLOX-S と Detic を各プラットフォームで測定した結果のまとめです。">
+  <link rel="canonical" href="https://docs.ailia.ai/sdk/benchmark.html">
+  <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/sdk/benchmark.html">
+  <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/sdk/benchmark.html">
+  <link rel="alternate" hreflang="x-default" href="https://docs.ailia.ai/en/sdk/benchmark.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:site_name" content="ailia Documentation">
+  <meta property="og:url" content="https://docs.ailia.ai/sdk/benchmark.html">
+  <meta property="og:title" content="ailia SDK ベンチマーク">
+  <meta property="og:description" content="ailia SDK で ailia MODELS の YOLOX-S と Detic を各プラットフォームで測定した結果のまとめです。">
+  <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ailia SDK ベンチマーク">
+  <meta name="twitter:description" content="ailia SDK で ailia MODELS の YOLOX-S と Detic を各プラットフォームで測定した結果のまとめです。">
+  <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <link rel="stylesheet" href="../css/common.css">
+  <style>
+    .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
+    .table-wrap { overflow-x: auto; }
+    .bench-figure { margin: 24px 0; }
+    .bench-figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--white); }
+    /* Single-panel chart (1260px) drawn at the same scale as the two-panel charts (2196px) */
+    .bench-figure.single img { width: 57.4%; margin: 0 auto; }
+    .bench-figure figcaption { margin-top: 8px; font-size: 0.9em; color: #666; text-align: center; }
+    .bench-switch { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; }
+    .bench-switch a { padding: 6px 16px; border: 1px solid var(--border); border-radius: 999px; background: var(--white); color: var(--text); font-size: 0.95em; }
+    .bench-switch a:hover { border-color: var(--accent); color: var(--accent); }
+    .bench-switch a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--white); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <a href="https://docs.ailia.ai/" class="logo-icon"><img src="../ailia_logo.png" alt="ailia"></a>
+        <a href="../" class="logo-text">ailia SDK Docs</a>
+      </div>
+      <button class="menu-toggle" aria-label="メニューを開く" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+      <div class="header-links">
+        <a href="../">Top</a>
+        <a href="../sdk/">SDK</a>
+        <a href="../tflite/">TFLite</a>
+        <a href="../llm/">LLM</a>
+        <a href="../speech/">Speech</a>
+        <a href="../voice/">Voice</a>
+        <a href="../tokenizer/">Tokenizer</a>
+        <a href="../tracker/">Tracker</a>
+        <a href="../js/">JS</a>
+        <a href="../mp/">MP</a>
+        <a href="../en/sdk/benchmark.html" hreflang="en" lang="en">EN</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>ailia SDK ベンチマーク</h1>
+    <p>ailia SDK で ailia MODELS の YOLOX-S と Detic を各プラットフォームで測定した結果のまとめです。</p>
+  </section>
+
+  <div class="guide-content">
+
+    <nav class="bench-switch" aria-label="製品別のベンチマーク"><a href="../sdk/benchmark.html" aria-current="page">ailia SDK</a><a href="../llm/benchmark.html">ailia LLM</a><a href="../speech/benchmark.html">ailia Speech</a><a href="../voice/benchmark.html">ailia Voice</a></nav>
+
+    <h2 id="summary">プラットフォーム比較</h2>
+
+    <p>ailia MODELS の YOLOX-S と Detic で、画像 1 枚あたりの推論時間を測定した結果です。</p>
+
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>端末名</th><th>実行環境</th><th>YOLOX-S（ms）</th><th>Detic（ms）</th></tr>
+      <tr><td rowspan="2">MediaTek Genio 520（MT8371）<br>Linux</td><td>CPU</td><td class="num">450.9</td><td class="num">7,872.7</td></tr>
+      <tr><td>NPU（Neuron Adapter）</td><td class="num">27.5</td><td class="num">1,921.8</td></tr>
+      <tr><td rowspan="3">Apple M2<br>macOS</td><td>CPU</td><td class="num">82.0</td><td class="num">1,683.9</td></tr>
+      <tr><td>CPU（Apple Accelerate）</td><td class="num">77.6</td><td class="num">976.0</td></tr>
+      <tr><td>GPU（MPS）</td><td class="num">14.3</td><td class="num">—</td></tr>
+    </table>
+    </div>
+    <ul>
+      <li>値は小さいほど高速です。</li>
+      <li>画像 1 枚あたりの推論時間で、前処理と後処理を含みません。初回を除く 10 回の平均です。</li>
+      <li>YOLOX-S は入力 640×640、Detic は Swin-B（LVIS）モデルで入力 600×800 です。モデルと入力画像は ailia MODELS（<a href="https://github.com/ailia-ai/ailia-models/tree/1ebf26df">1ebf26df</a>）のものを使用しました。</li>
+      <li>Detic は GPU（MPS）では推論結果が正しくないため、値を載せていません。</li>
+      <li>Genio 520 は Debian 13 と Neuron Adapter 8.2.16 で、ailia SDK 1.7.0 の Genio 520 向け開発版ライブラリを使用しました。Apple M2 は MacBook Air（メモリ 24 GB）で、ailia SDK 1.7.0 を使用しました。</li>
+    </ul>
+
+    <h2 id="details">詳細なベンチマーク</h2>
+
+    <ul>
+      <li><a href="neuron.html">Neuron Adapter バックエンドガイド</a>：MT6991</li>
+      <li><a href="neutron-bench.html">NXP i.MX 95 ベンチマーク</a>：i.MX 95</li>
+    </ul>
+
+  </div>
+
+  <footer>
+    <p><a href="https://ailia.ai/" target="_blank">ailia Inc.</a></p>
+    <p class="footer-copy">&copy; ailia Inc. All rights reserved.</p>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.menu-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const links = btn.parentElement.querySelector('.header-links');
+        const isOpen = links.classList.toggle('open');
+        btn.setAttribute('aria-expanded', isOpen);
+      });
+    });
+  </script>
+</body>
+</html>

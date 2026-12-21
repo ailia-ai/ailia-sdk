@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-5Q579RMM');</script>
+<!-- End Google Tag Manager -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ailia Voice Benchmark</title>
+  <meta name="description" content="Summary of GPT-SoVITS V2 Pro and Qwen3-TTS results measured with ailia Voice on the CPU and NPU of each platform.">
+  <link rel="canonical" href="https://docs.ailia.ai/en/voice/benchmark.html">
+  <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/voice/benchmark.html">
+  <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/voice/benchmark.html">
+  <link rel="alternate" hreflang="x-default" href="https://docs.ailia.ai/en/voice/benchmark.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ja_JP">
+  <meta property="og:site_name" content="ailia Documentation">
+  <meta property="og:url" content="https://docs.ailia.ai/en/voice/benchmark.html">
+  <meta property="og:title" content="ailia Voice Benchmark">
+  <meta property="og:description" content="Summary of GPT-SoVITS V2 Pro and Qwen3-TTS results measured with ailia Voice on the CPU and NPU of each platform.">
+  <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ailia Voice Benchmark">
+  <meta name="twitter:description" content="Summary of GPT-SoVITS V2 Pro and Qwen3-TTS results measured with ailia Voice on the CPU and NPU of each platform.">
+  <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <link rel="icon" type="image/png" href="../../favicon.png">
+  <link rel="stylesheet" href="../../css/common.css">
+  <style>
+    .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
+    .table-wrap { overflow-x: auto; }
+    .bench-figure { margin: 24px 0; }
+    .bench-figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--white); }
+    /* Single-panel chart (1260px) drawn at the same scale as the two-panel charts (2196px) */
+    .bench-figure.single img { width: 57.4%; margin: 0 auto; }
+    .bench-figure figcaption { margin-top: 8px; font-size: 0.9em; color: #666; text-align: center; }
+    .bench-switch { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; }
+    .bench-switch a { padding: 6px 16px; border: 1px solid var(--border); border-radius: 999px; background: var(--white); color: var(--text); font-size: 0.95em; }
+    .bench-switch a:hover { border-color: var(--accent); color: var(--accent); }
+    .bench-switch a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--white); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <a href="https://docs.ailia.ai/en/" class="logo-icon"><img src="../../ailia_logo.png" alt="ailia"></a>
+        <a href="./" class="logo-text">ailia Voice Docs</a>
+      </div>
+      <button class="menu-toggle" aria-label="Open menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+      <div class="header-links">
+        <a href="../">Top</a>
+        <a href="../sdk/">SDK</a>
+        <a href="../tflite/">TFLite</a>
+        <a href="../llm/">LLM</a>
+        <a href="../speech/">Speech</a>
+        <a href="../voice/">Voice</a>
+        <a href="../tokenizer/">Tokenizer</a>
+        <a href="../tracker/">Tracker</a>
+        <a href="../js/">JS</a>
+        <a href="../mp/">MP</a>
+        <a href="../../voice/benchmark.html" hreflang="ja" lang="ja">JA</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>ailia Voice Benchmark</h1>
+    <p>Summary of GPT-SoVITS V2 Pro and Qwen3-TTS results measured with ailia Voice on the CPU and NPU of each platform.</p>
+  </section>
+
+  <div class="guide-content">
+
+    <nav class="bench-switch" aria-label="Benchmarks by product"><a href="../sdk/benchmark.html">ailia SDK</a><a href="../llm/benchmark.html">ailia LLM</a><a href="../speech/benchmark.html">ailia Speech</a><a href="../voice/benchmark.html" aria-current="page">ailia Voice</a></nav>
+
+    <h2 id="summary">Platform Comparison</h2>
+
+    <p>GPT-SoVITS V2 Pro (standard) and Qwen3-TTS Base 0.6B results with ailia Voice.</p>
+
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Device</th><th>Runtime</th><th>GPT-SoVITS V2 Pro (weighted RTF)</th><th>Qwen3-TTS Base 0.6B (weighted RTF)</th></tr>
+      <tr><td rowspan="2"><a href="qnn-bench.html#sm8475">Snapdragon 8+ Gen 1 (SM8475)</a><br>Android</td><td>CPU (ONNX)</td><td class="num">3.508</td><td class="num">12.546</td></tr>
+      <tr><td>NPU (QNN, Int16)</td><td class="num">0.302</td><td class="num">0.906</td></tr>
+      <tr><td rowspan="2"><a href="qnn-bench.html#android">Snapdragon 7s Gen 3 (SM7635)</a><br>Android</td><td>CPU (ONNX)</td><td class="num">3.976</td><td class="num">16.797</td></tr>
+      <tr><td>NPU (QNN, Int16)</td><td class="num">0.544</td><td class="num">2.376</td></tr>
+      <tr><td rowspan="2"><a href="qnn-bench.html#windows">Snapdragon X Plus (SC8380XP)</a><br>Windows</td><td>CPU (ONNX)</td><td class="num">1.004</td><td class="num">5.728</td></tr>
+      <tr><td>NPU (QNN, Int16)</td><td class="num">0.312</td><td class="num">0.712</td></tr>
+      <tr><td rowspan="2"><a href="qnn-bench.html#linux">QCS9100</a><br>Linux</td><td>CPU (ONNX)</td><td class="num">1.817</td><td class="num">6.280</td></tr>
+      <tr><td>NPU (QNN, Int16)</td><td class="num">0.323</td><td class="num">0.868</td></tr>
+      <tr><td rowspan="2"><a href="neuron-bench.html#android">MediaTek MT6991</a><br>Android</td><td>CPU (ONNX)</td><td class="num">2.283</td><td class="num">8.009</td></tr>
+      <tr><td>NPU (Neuron Adapter, Int16)</td><td class="num">0.310</td><td class="num">0.969</td></tr>
+      <tr><td rowspan="2"><a href="neuron-bench.html#linux">MediaTek Genio 520 (MT8371)</a><br>Linux</td><td>CPU (ONNX)</td><td class="num">6.793</td><td class="num">23.735</td></tr>
+      <tr><td>NPU (Neuron Adapter, Int16)</td><td class="num">0.496</td><td class="num">1.605</td></tr>
+      <tr><td rowspan="2"><a href="macos-bench.html#m2">Apple M2</a><br>macOS</td><td>CPU (ONNX)</td><td class="num">0.806</td><td class="num">3.338</td></tr>
+      <tr><td>Core ML</td><td class="num">—</td><td class="num">0.926</td></tr>
+    </table>
+    </div>
+    <ul>
+      <li>Weighted RTF is the total synthesis time divided by the total duration of the generated audio; lower is faster. Below 1 means the audio is synthesized faster than its duration.</li>
+    </ul>
+
+    <h2 id="details">Detailed Benchmarks</h2>
+
+    <ul>
+      <li><a href="qnn-bench.html">ailia Voice NPU (QNN) Benchmark</a>: SM8475, SM7635, SC8380XP, QCS9100</li>
+      <li><a href="neuron-bench.html">ailia Voice NPU (Neuron Adapter) Benchmark</a>: MT6991, Genio 520</li>
+      <li><a href="macos-bench.html">ailia Voice macOS Benchmark</a>: Apple M2</li>
+    </ul>
+
+  </div>
+
+  <footer>
+    <p><a href="https://ailia.ai/" target="_blank">ailia Inc.</a></p>
+    <p class="footer-copy">&copy; ailia Inc. All rights reserved.</p>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.menu-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const links = btn.parentElement.querySelector('.header-links');
+        const isOpen = links.classList.toggle('open');
+        btn.setAttribute('aria-expanded', isOpen);
+      });
+    });
+  </script>
+</body>
+</html>
