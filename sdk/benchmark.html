@@ -11,7 +11,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ailia SDK ベンチマーク</title>
-  <meta name="description" content="ailia SDK で ailia MODELS の YOLOX-S と Detic を測定した結果のまとめです。">
+  <meta name="description" content="ailia SDK で ailia MODELS の YOLOX-S と Detic を各プラットフォームで測定した結果のまとめです。">
   <link rel="canonical" href="https://docs.ailia.ai/sdk/benchmark.html">
   <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/sdk/benchmark.html">
   <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/sdk/benchmark.html">
@@ -22,11 +22,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta property="og:site_name" content="ailia Documentation">
   <meta property="og:url" content="https://docs.ailia.ai/sdk/benchmark.html">
   <meta property="og:title" content="ailia SDK ベンチマーク">
-  <meta property="og:description" content="ailia SDK で ailia MODELS の YOLOX-S と Detic を測定した結果のまとめです。">
+  <meta property="og:description" content="ailia SDK で ailia MODELS の YOLOX-S と Detic を各プラットフォームで測定した結果のまとめです。">
   <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="ailia SDK ベンチマーク">
-  <meta name="twitter:description" content="ailia SDK で ailia MODELS の YOLOX-S と Detic を測定した結果のまとめです。">
+  <meta name="twitter:description" content="ailia SDK で ailia MODELS の YOLOX-S と Detic を各プラットフォームで測定した結果のまとめです。">
   <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
   <link rel="icon" type="image/png" href="../favicon.png">
   <link rel="stylesheet" href="../css/common.css">
@@ -72,7 +72,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
   <section class="hero">
     <h1>ailia SDK ベンチマーク</h1>
-    <p>ailia SDK で ailia MODELS の YOLOX-S と Detic を測定した結果のまとめです。</p>
+    <p>ailia SDK で ailia MODELS の YOLOX-S と Detic を各プラットフォームで測定した結果のまとめです。</p>
   </section>
 
   <div class="guide-content">
@@ -86,17 +86,19 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>端末名</th><th>実行環境</th><th>YOLOX-S（ms）</th><th>Detic（ms）</th></tr>
-      <tr><td rowspan="3">Apple M2<br>macOS</td><td>CPU</td><td class="num">78.8</td><td class="num">1,552.9</td></tr>
-      <tr><td>CPU（Apple Accelerate）</td><td class="num">79.2</td><td class="num">949.6</td></tr>
-      <tr><td>GPU（MPS）</td><td class="num">15.3</td><td class="num">—</td></tr>
+      <tr><td rowspan="2">MediaTek Genio 520（MT8371）<br>Linux</td><td>CPU</td><td class="num">450.9</td><td class="num">7,872.7</td></tr>
+      <tr><td>NPU（Neuron Adapter）</td><td class="num">27.5</td><td class="num">1,921.8</td></tr>
+      <tr><td rowspan="3">Apple M2<br>macOS</td><td>CPU</td><td class="num">82.0</td><td class="num">1,683.9</td></tr>
+      <tr><td>CPU（Apple Accelerate）</td><td class="num">77.6</td><td class="num">976.0</td></tr>
+      <tr><td>GPU（MPS）</td><td class="num">14.3</td><td class="num">—</td></tr>
     </table>
     </div>
     <ul>
       <li>値は小さいほど高速です。</li>
-      <li>YOLOX-S は入力 640×640 で、推論のみの時間です。Detic は Swin-B（LVIS）モデルで、前処理と後処理を含みます。</li>
+      <li>画像 1 枚あたりの推論時間で、前処理と後処理を含みません。初回を除く 10 回の平均です。</li>
+      <li>YOLOX-S は入力 640×640、Detic は Swin-B（LVIS）モデルで入力 600×800 です。モデルと入力画像は ailia MODELS（<a href="https://github.com/ailia-ai/ailia-models/tree/1ebf26df">1ebf26df</a>）のものを使用しました。</li>
       <li>Detic は GPU（MPS）では推論結果が正しくないため、値を載せていません。</li>
-      <li>ailia SDK 1.7.0（Python）で、ailia MODELS（<a href="https://github.com/ailia-ai/ailia-models/tree/1ebf26df">1ebf26df</a>）の <code>yolox.py</code> と <code>detic.py</code> を <code>-b</code> オプションで実行しました。初回を除く YOLOX-S 20 回、Detic 10 回の平均です。</li>
-      <li>測定機は MacBook Air（M2、メモリ 24 GB）です。</li>
+      <li>Genio 520 は Debian 13 と Neuron Adapter 8.2.16 で、ailia SDK 1.7.0 の Genio 520 向け開発版ライブラリを使用しました。Apple M2 は MacBook Air（メモリ 24 GB）で、ailia SDK 1.7.0 を使用しました。</li>
     </ul>
 
     <h2 id="details">詳細なベンチマーク</h2>
