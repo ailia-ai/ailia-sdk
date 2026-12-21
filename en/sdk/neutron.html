@@ -129,7 +129,7 @@ curl -4 -fL https://axip-console.appspot.com/license/download/product/AILIA -o ~
     <p>Also make sure the system clock is set correctly.</p>
 
     <h2>Installing the NPU (Neutron) Build</h2>
-    <p>To use the Neutron NPU, use the ailia SDK NXP NPU build (beta). It is distributed in the <a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo" target="_blank">ailia-sdk-nxp-demo</a> repository. After installing the pip version, replace <code>libailia.so</code> in the package with the NXP NPU build.</p>
+    <p>To use the Neutron NPU, use the ailia SDK NXP NPU build (beta). It is distributed in the <a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo" target="_blank">ailia-sdk-nxp-demo</a> repository. The same repository also provides the ailia LLM and ailia Speech libraries for the i.MX 95 (<a href="../llm/neutron.html">ailia LLM NPU (Neutron) Guide</a>, <a href="../speech/neutron.html">ailia Speech NPU (Neutron) Guide</a>). After installing the pip version, replace <code>libailia.so</code> in the package with the NXP NPU build.</p>
     <pre><code class="language-bash">git clone https://github.com/ailia-ai/ailia-sdk-nxp-demo.git
 cd ailia-sdk-nxp-demo
 python3 scripts/copy_sdk.py --install-npu</code></pre>
@@ -169,16 +169,18 @@ python3 vit.py -e 0 -b -bc 11</code></pre>
       <strong>Note:</strong> When running from the serial console, save the result to an image file, for example with <code>-s output.png</code>.
     </div>
 
-    <h3>Vision Demo (ailia-sdk-nxp-demo)</h3>
-    <p><a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo" target="_blank">ailia-sdk-nxp-demo</a> is an HDMI demo that uses COCO-calibrated NPU models for SAM 2.1 Tiny, Grounding DINO, Depth Anything V2 and YOLOX-S 320, plus ViT-B/16 (INT4). It compares the speed of four backends, ailia and NXP ONNX Runtime on the CPU and NPU, on the same screen. Connect an HDMI display and a mouse, and run it as the same user as Weston.</p>
+    <h3>Demo (ailia-sdk-nxp-demo)</h3>
+    <p><a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo" target="_blank">ailia-sdk-nxp-demo</a> is an HDMI demo that uses COCO-calibrated NPU models for SAM 2.1 Tiny, Grounding DINO, Depth Anything V2 and YOLOX-S 320, plus ViT-B/16 (INT4). It compares the speed of four backends, ailia and NXP ONNX Runtime on the CPU and NPU, on the same screen. You can also try Whisper transcription with ailia Speech and chat with Gemma 4 on ailia LLM. Connect an HDMI display and a mouse, and run it as the same user as Weston.</p>
     <pre><code class="language-bash">cd ailia-sdk-nxp-demo
 python3 scripts/download_models.py   # Download SAM 2.1 auxiliary models and ViT (first time only)
-sh launch.sh                          # SAM 2.1 Tiny (ailia NPU)
+sh launch.sh                          # YOLOX-S 320 (ailia NPU)
+sh launch.sh --model sam
 sh launch.sh --model grounding --caption "Horse. Clouds. Grasses. Sky. Hill."
 sh launch.sh --model depth
-sh launch.sh --model yolox
-sh launch.sh --model vit</code></pre>
-    <p>Press <strong>Compare all 4</strong> on the screen to compare the inference time of the four backends. Switch the input with <strong>Image / Video / Camera</strong>; USB camera frames can be inferred continuously (Video is only for SAM 2.1 five-frame tracking). See the repository README for details.</p>
+sh launch.sh --model vit
+sh launch.sh --model speech           # Whisper (ailia Speech)
+sh launch.sh --model llm              # Gemma 4 (ailia LLM)</code></pre>
+    <p>Press <strong>Compare all 4</strong> on the screen to compare the inference time of the four backends. Switch the input with <strong>Image / Video / Camera</strong>; USB camera frames can be inferred continuously (Video is only for SAM 2.1 five-frame tracking). For Whisper and Gemma 4, see the <a href="../speech/neutron.html#demo">ailia Speech</a> and <a href="../llm/neutron.html#demo">ailia LLM</a> guides. See the repository README for details.</p>
 
     <h2>Benchmarks</h2>
     <p>We compared ailia SDK (NXP NPU build) with ONNX Runtime 1.24.3 (ORT) bundled with the NXP BSP on the FRDM i.MX 95. All models were measured on 2026-11-22. All measurements use 6 CPU threads with profiling disabled, and NPU results include CPU execution of unsupported layers. Each backend uses the same model.</p>
@@ -276,7 +278,7 @@ sh launch.sh --model vit</code></pre>
       <li><a href="https://www.nxp.com/document/guide/getting-started-with-frdm-imx95:GS-FRDM-IMX95" target="_blank">Quick Start Guide FRDM-IMX95 (NXP)</a></li>
       <li><a href="https://docs.nxp.com/bundle/UG10163/page/topics/overview.html" target="_blank">UG10163: i.MX Linux User's Guide</a></li>
       <li><a href="https://docs.nxp.com/bundle/UG10164/page/topics/overview.html" target="_blank">UG10164: i.MX Yocto Project User's Guide</a></li>
-      <li><a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo" target="_blank">ailia SDK NXP NPU build and vision demo (ailia-sdk-nxp-demo)</a></li>
+      <li><a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo" target="_blank">NXP NPU builds and demos for ailia SDK, ailia LLM and ailia Speech (ailia-sdk-nxp-demo)</a></li>
       <li><a href="https://ailia.ai/en/license/" target="_blank">ailia SDK License</a></li>
     </ul>
 

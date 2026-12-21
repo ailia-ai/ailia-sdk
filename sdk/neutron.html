@@ -129,7 +129,7 @@ curl -4 -fL https://axip-console.appspot.com/license/download/product/AILIA -o ~
     <p>システム時刻が正しく設定されていることも確認してください。</p>
 
     <h2>NPU (Neutron) 対応版の導入</h2>
-    <p>Neutron NPU を使用するには、ailia SDK の NXP NPU 対応版バイナリ (ベータ版) を使用します。NXP NPU 対応版は <a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo" target="_blank">ailia-sdk-nxp-demo</a> リポジトリで配布しています。pip 版をインストールした後、パッケージ内の <code>libailia.so</code> を NXP NPU 対応版に差し替えます。</p>
+    <p>Neutron NPU を使用するには、ailia SDK の NXP NPU 対応版バイナリ (ベータ版) を使用します。NXP NPU 対応版は <a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo" target="_blank">ailia-sdk-nxp-demo</a> リポジトリで配布しています。同じリポジトリで、i.MX 95 向けの ailia LLM と ailia Speech のライブラリも提供しています（<a href="../llm/neutron.html">ailia LLM NPU（Neutron）ガイド</a>、<a href="../speech/neutron.html">ailia Speech NPU（Neutron）ガイド</a>）。pip 版をインストールした後、パッケージ内の <code>libailia.so</code> を NXP NPU 対応版に差し替えます。</p>
     <pre><code class="language-bash">git clone https://github.com/ailia-ai/ailia-sdk-nxp-demo.git
 cd ailia-sdk-nxp-demo
 python3 scripts/copy_sdk.py --install-npu</code></pre>
@@ -169,16 +169,18 @@ python3 vit.py -e 0 -b -bc 11</code></pre>
       <strong>注意:</strong> シリアルコンソールから実行する場合は、<code>-s output.png</code> などで結果を画像ファイルとして保存してください。
     </div>
 
-    <h3>ビジョンデモ (ailia-sdk-nxp-demo)</h3>
-    <p><a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo" target="_blank">ailia-sdk-nxp-demo</a> は、SAM 2.1 Tiny、Grounding DINO、Depth Anything V2、YOLOX-S 320 の COCO 校正済み NPU 用モデルと、ViT-B/16 (INT4) を使用する HDMI 画面のデモです。ailia と NXP ONNX Runtime の CPU / NPU、計 4 方式の速度を同じ画面で比較できます。HDMI ディスプレイとマウスを接続し、Weston と同じユーザーで実行します。</p>
+    <h3>デモ (ailia-sdk-nxp-demo)</h3>
+    <p><a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo" target="_blank">ailia-sdk-nxp-demo</a> は、SAM 2.1 Tiny、Grounding DINO、Depth Anything V2、YOLOX-S 320 の COCO 校正済み NPU 用モデルと、ViT-B/16 (INT4) を使用する HDMI 画面のデモです。ailia と NXP ONNX Runtime の CPU / NPU、計 4 方式の速度を同じ画面で比較できます。ailia Speech の Whisper による文字起こしと、ailia LLM の Gemma 4 とのチャットも試せます。HDMI ディスプレイとマウスを接続し、Weston と同じユーザーで実行します。</p>
     <pre><code class="language-bash">cd ailia-sdk-nxp-demo
 python3 scripts/download_models.py   # SAM 2.1 の補助モデルと ViT を取得 (初回のみ)
-sh launch.sh                          # SAM 2.1 Tiny (ailia NPU)
+sh launch.sh                          # YOLOX-S 320 (ailia NPU)
+sh launch.sh --model sam
 sh launch.sh --model grounding --caption "Horse. Clouds. Grasses. Sky. Hill."
 sh launch.sh --model depth
-sh launch.sh --model yolox
-sh launch.sh --model vit</code></pre>
-    <p>画面の <strong>Compare all 4</strong> で 4 方式の推論時間を比較できます。入力は <strong>Image / Video / Camera</strong> で切り替えられ、USB カメラの映像を連続して推論することもできます (Video は SAM 2.1 の 5 フレーム追跡のみ)。詳細はリポジトリの README を参照してください。</p>
+sh launch.sh --model vit
+sh launch.sh --model speech           # Whisper (ailia Speech)
+sh launch.sh --model llm              # Gemma 4 (ailia LLM)</code></pre>
+    <p>画面の <strong>Compare all 4</strong> で 4 方式の推論時間を比較できます。入力は <strong>Image / Video / Camera</strong> で切り替えられ、USB カメラの映像を連続して推論することもできます (Video は SAM 2.1 の 5 フレーム追跡のみ)。Whisper と Gemma 4 の使い方は <a href="../speech/neutron.html#demo">ailia Speech</a> と <a href="../llm/neutron.html#demo">ailia LLM</a> のガイドを参照してください。詳細はリポジトリの README を参照してください。</p>
 
     <h2>ベンチマーク</h2>
     <p>FRDM i.MX 95 で、ailia SDK (NXP NPU 対応版) と NXP BSP 同梱の ONNX Runtime 1.24.3 (ORT) を比較しました。すべてのモデルを 2026-11-22 に測定しています。いずれも CPU 6 スレッド、プロファイル無効で、NPU の値は非対応レイヤーの CPU 実行を含みます。モデルは各方式で同じものを使用しています。</p>
@@ -276,7 +278,7 @@ sh launch.sh --model vit</code></pre>
       <li><a href="https://www.nxp.jp/document/guide/getting-started-with-frdm-imx95:GS-FRDM-IMX95" target="_blank">Quick Start Guide FRDM-IMX95 (NXP)</a></li>
       <li><a href="https://docs.nxp.com/bundle/UG10163/page/topics/overview.html" target="_blank">UG10163: i.MX Linux User's Guide</a></li>
       <li><a href="https://docs.nxp.com/bundle/UG10164/page/topics/overview.html" target="_blank">UG10164: i.MX Yocto Project User's Guide</a></li>
-      <li><a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo" target="_blank">ailia SDK NXP NPU 対応版・ビジョンデモ (ailia-sdk-nxp-demo)</a></li>
+      <li><a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo" target="_blank">ailia SDK・ailia LLM・ailia Speech の NXP NPU 対応版とデモ (ailia-sdk-nxp-demo)</a></li>
       <li><a href="https://ailia.ai/license/" target="_blank">ailia SDK ライセンス</a></li>
     </ul>
 
