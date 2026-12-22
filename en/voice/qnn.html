@@ -39,6 +39,15 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .arch-arrow { color: var(--text-light); font-size: 18px; line-height: 1; }
     .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
     .table-wrap { overflow-x: auto; }
+    .bench-switch { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; }
+    .bench-switch a { padding: 6px 16px; border: 1px solid var(--border); border-radius: 999px; background: var(--white); color: var(--text); font-size: 0.95em; }
+    .bench-switch a:hover { border-color: var(--accent); color: var(--accent); }
+    .bench-switch a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--white); }
+    .bench-switch + .page-switch { margin-top: -8px; }
+    .page-switch { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0 0 32px; border-bottom: 1px solid var(--border); }
+    .page-switch a { padding: 8px 2px; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--text); font-size: 0.95em; }
+    .page-switch a:hover { color: var(--accent); }
+    .page-switch a[aria-current="page"] { border-bottom-color: var(--accent); color: var(--accent); font-weight: 600; }
   </style>
 </head>
 <body>
@@ -73,6 +82,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </section>
 
   <div class="guide-content">
+
+    <nav class="bench-switch" aria-label="QNN guides by product"><a href="../sdk/qnn.html">ailia SDK</a><a href="../llm/qnn.html">ailia LLM</a><a href="../speech/qnn.html">ailia Speech</a><a href="../voice/qnn.html" aria-current="page">ailia Voice</a></nav>
+    <nav class="page-switch" aria-label="ailia Voice benchmark and NPU guides"><a href="benchmark.html">Benchmark</a><a href="qnn.html" aria-current="page">QNN</a><a href="neuron_adapter.html">Neuron Adapter</a></nav>
+
     <h2>Overview</h2>
     <p>ailia Voice 1.7.0 and later support speech synthesis on the NPU (Hexagon) of Qualcomm SoCs. The supported models are <strong>Qwen3-TTS Base 0.6B</strong> and <strong>GPT-SoVITS V2 Pro</strong>. Using the NPU, speech can be synthesized faster and with lower power consumption than on the CPU.</p>
     <p>QNN (Qualcomm AI Engine Direct) is the backend API provided by Qualcomm. ailia Voice uses files in which the compute-heavy parts of each model are converted to SoC-specific QNN Models (<code>.qnn</code>). Some models, such as the reference audio processing, run as ONNX on the CPU, so a model is opened with a combination of <code>.qnn</code> and ONNX files.</p>
@@ -266,7 +279,7 @@ qwen3.openQwen3TTSModelFile(
     <h2>Limitations</h2>
     <ul>
       <li>QNN Models must be converted for each SoC; files for other SoCs cannot be used.</li>
-      <li>GPT-SoVITS V2 Pro cannot combine QNN Models with <a href="neuron.html">Neuron Adapter</a> packages.</li>
+      <li>GPT-SoVITS V2 Pro cannot combine QNN Models with <a href="neuron_adapter.html">Neuron Adapter</a> packages.</li>
     </ul>
 
   </div>

@@ -12,15 +12,15 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ailia Voice NPU (Neuron Adapter) Guide</title>
   <meta name="description" content="How to run Qwen3-TTS and GPT-SoVITS V2 Pro speech synthesis on the NPU of MediaTek SoCs using the Neuron Adapter backend of ailia Voice.">
-  <link rel="canonical" href="https://docs.ailia.ai/en/voice/neuron.html">
-  <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/voice/neuron.html">
-  <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/voice/neuron.html">
-  <link rel="alternate" hreflang="x-default" href="https://docs.ailia.ai/en/voice/neuron.html">
+  <link rel="canonical" href="https://docs.ailia.ai/en/voice/neuron_adapter.html">
+  <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/voice/neuron_adapter.html">
+  <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/voice/neuron_adapter.html">
+  <link rel="alternate" hreflang="x-default" href="https://docs.ailia.ai/en/voice/neuron_adapter.html">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ja_JP">
   <meta property="og:site_name" content="ailia Documentation">
-  <meta property="og:url" content="https://docs.ailia.ai/en/voice/neuron.html">
+  <meta property="og:url" content="https://docs.ailia.ai/en/voice/neuron_adapter.html">
   <meta property="og:title" content="ailia Voice NPU (Neuron Adapter) Guide">
   <meta property="og:description" content="How to run Qwen3-TTS and GPT-SoVITS V2 Pro speech synthesis on the NPU of MediaTek SoCs using the Neuron Adapter backend of ailia Voice.">
   <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
@@ -39,6 +39,15 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .arch-arrow { color: var(--text-light); font-size: 18px; line-height: 1; }
     .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
     .table-wrap { overflow-x: auto; }
+    .bench-switch { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; }
+    .bench-switch a { padding: 6px 16px; border: 1px solid var(--border); border-radius: 999px; background: var(--white); color: var(--text); font-size: 0.95em; }
+    .bench-switch a:hover { border-color: var(--accent); color: var(--accent); }
+    .bench-switch a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--white); }
+    .bench-switch + .page-switch { margin-top: -8px; }
+    .page-switch { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0 0 32px; border-bottom: 1px solid var(--border); }
+    .page-switch a { padding: 8px 2px; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--text); font-size: 0.95em; }
+    .page-switch a:hover { color: var(--accent); }
+    .page-switch a[aria-current="page"] { border-bottom-color: var(--accent); color: var(--accent); font-weight: 600; }
   </style>
 </head>
 <body>
@@ -62,7 +71,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <a href="../tracker/">Tracker</a>
         <a href="../js/">JS</a>
         <a href="../mp/">MP</a>
-        <a href="../../voice/neuron.html" hreflang="ja" lang="ja">JA</a>
+        <a href="../../voice/neuron_adapter.html" hreflang="ja" lang="ja">JA</a>
       </div>
     </div>
   </header>
@@ -73,6 +82,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </section>
 
   <div class="guide-content">
+
+    <nav class="bench-switch" aria-label="Neuron Adapter guides by product"><a href="../sdk/neuron_adapter.html">ailia SDK</a><a href="../llm/neuron_adapter.html">ailia LLM</a><a href="../speech/neuron_adapter.html">ailia Speech</a><a href="../voice/neuron_adapter.html" aria-current="page">ailia Voice</a></nav>
+    <nav class="page-switch" aria-label="ailia Voice benchmark and NPU guides"><a href="benchmark.html">Benchmark</a><a href="qnn.html">QNN</a><a href="neuron_adapter.html" aria-current="page">Neuron Adapter</a></nav>
+
     <h2>Overview</h2>
     <p>ailia Voice 1.7.0 and later support speech synthesis on the NPU of MediaTek SoCs through the MediaTek Neuron Adapter. The supported models are <strong>Qwen3-TTS Base 0.6B</strong> and <strong>GPT-SoVITS V2 Pro</strong>. Using the NPU, speech can be synthesized faster and with lower power consumption than on the CPU.</p>
     <p>ailia Voice uses files in which the compute-heavy parts of each model are converted to SoC-specific Neuron packages (<code>.neuron</code>). As with <a href="qnn.html">QNN Models</a>, some models, such as the reference audio processing, run as ONNX on the CPU, so a model is opened with a combination of <code>.neuron</code> and ONNX files.</p>
