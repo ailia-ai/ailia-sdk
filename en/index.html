@@ -11,7 +11,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ailia Documentation</title>
-  <meta name="description" content="ailia SDK - Cross-platform inference engine with ONNX GPU inference using Metal and Vulkan. 400+ models, Python/C++/C#/Flutter bindings.">
+  <meta name="description" content="ailia SDK - Cross-platform inference engine with GPU inference via Metal and Vulkan, and NPU inference via QNN, Neuron Adapter, and Neutron. 400+ models, Python/C++/C#/Flutter bindings.">
   <link rel="canonical" href="https://docs.ailia.ai/en/">
   <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/">
   <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/">
@@ -22,31 +22,78 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta property="og:locale:alternate" content="ja_JP">
   <meta property="og:url" content="https://docs.ailia.ai/en/">
   <meta property="og:title" content="ailia Documentation">
-  <meta property="og:description" content="ailia SDK - Cross-platform inference engine with ONNX GPU inference using Metal and Vulkan. 400+ models, Python/C++/C#/Flutter bindings.">
+  <meta property="og:description" content="ailia SDK - Cross-platform inference engine with GPU inference via Metal and Vulkan, and NPU inference via QNN, Neuron Adapter, and Neutron. 400+ models, Python/C++/C#/Flutter bindings.">
   <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="ailia Documentation">
-  <meta name="twitter:description" content="ailia SDK - Cross-platform inference engine with ONNX GPU inference using Metal and Vulkan. 400+ models, Python/C++/C#/Flutter bindings.">
+  <meta name="twitter:description" content="ailia SDK - Cross-platform inference engine with GPU inference via Metal and Vulkan, and NPU inference via QNN, Neuron Adapter, and Neutron. 400+ models, Python/C++/C#/Flutter bindings.">
   <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
   <link rel="icon" type="image/png" href="../favicon.png">
   <link rel="stylesheet" href="../css/common.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
   <style>
     /* Top page overrides */
-    .hero { padding: 80px 24px 72px; }
-    .hero h1 { font-size: 40px; letter-spacing: -0.01em; margin-bottom: 20px; }
-    .hero p { font-size: 18px; margin-bottom: 36px; }
-
     .section { padding: 72px 24px; }
     .section-title { font-size: 28px; margin-bottom: 12px; }
-    .section-subtitle { font-size: 16px; color: var(--text-light); margin-bottom: 40px; }
+    .section-subtitle { font-size: 16px; color: var(--text-light); margin-top: 0; margin-bottom: 40px; }
 
-    .hero-badges { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-    .badge { display: inline-flex; align-items: center; gap: 6px; background: var(--bg); padding: 8px 18px; border-radius: 24px; font-size: 14px; font-weight: 500; color: var(--text); border: 1px solid var(--border); }
-    .badge svg { width: 16px; height: 16px; fill: currentColor; flex-shrink: 0; }
+    /* Hero: text on the left, code on the right */
+    .hero { padding: 64px 0; }
+    .hero-inner { max-width: 1100px; margin: 0 auto; padding: 0 24px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 48px; align-items: center; }
+    .hero h1 { font-size: 42px; line-height: 1.25; letter-spacing: -0.01em; margin-bottom: 20px; }
+    .hero p { font-size: 16px; max-width: none; margin: 0 0 28px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn { display: inline-flex; align-items: center; height: 46px; padding: 0 22px; border: 1px solid var(--border); border-radius: 8px; background: var(--white); color: var(--text); font-size: 15px; font-weight: 600; }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn.primary { background: var(--accent-hover); border-color: var(--accent-hover); color: #fff; }
+    .btn.primary:hover { background: #b83750; border-color: #b83750; }
+    .hero-code { min-width: 0; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .hero-code pre { padding: 16px 18px; font-size: 13px; line-height: 1.75; overflow-x: auto; font-family: "SFMono-Regular", Menlo, Consolas, monospace; }
+    .hero-code pre + pre { border-top: 1px solid var(--border); background: var(--white); }
+    .hero-code pre code, .hero-code pre code.hljs { padding: 0; background: transparent; font-family: inherit; }
 
-    .card { display: flex; flex-direction: column; }
-    .card-icon { width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; font-size: 22px; }
+    /* News */
+    .news { background: var(--white); border-bottom: 1px solid var(--border); }
+    .news-inner { max-width: 1100px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: baseline; gap: 24px; }
+    .news-title { font-size: 14px; }
+    .news-list { list-style: none; }
+    .news-list li { display: flex; flex-wrap: wrap; gap: 0 20px; font-size: 14px; }
+    .news-list time { color: var(--text-light); font-variant-numeric: tabular-nums; }
+    .news-list a { font-weight: 600; }
+
+    /* NPU benchmark (values from sdk/benchmark.html; --v is the time relative to the longest bar) */
+    .npu { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 56px; }
+    .npu .section-subtitle { margin-bottom: 20px; }
+    .npu-links { list-style: none; border-top: 1px solid var(--border); }
+    .npu-links a { display: flex; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid var(--border); font-size: 15px; font-weight: 600; color: var(--text); }
+    .npu-links a::after { content: "\2192"; color: var(--accent); }
+    .npu-links a:hover { color: var(--accent); }
+    .chart { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px 26px 20px; }
+    .chart-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; margin-bottom: 14px; font-size: 14px; }
+    .chart-title { font-weight: 700; color: var(--primary); }
+    .chart-legend { display: flex; gap: 16px; font-size: 13px; color: var(--text-light); }
+    .chart-legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; background: #b8bec9; }
+    .chart-legend .is-npu::before { background: var(--accent); }
+    .soc-row { display: grid; grid-template-columns: 150px minmax(0, 1fr) 72px; gap: 16px; align-items: center; padding: 16px 0; border-top: 1px solid var(--border); }
+    .soc-name { font-size: 14px; font-weight: 600; color: var(--primary); line-height: 1.35; }
+    .soc-name small { display: block; font-size: 12px; font-weight: 400; color: var(--text-light); }
+    .soc-bar { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 1.5; color: var(--text-light); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .soc-bar i { display: block; height: 9px; width: calc((100% - 72px) * var(--v)); border-radius: 0 3px 3px 0; background: #b8bec9; }
+    .soc-bar.is-npu { color: var(--primary); font-weight: 600; }
+    .soc-bar.is-npu i { background: var(--accent); }
+    .soc-ratio { text-align: right; font-size: 18px; font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums; }
+    .soc-ratio small { font-size: 12px; font-weight: 500; }
+    .chart-note { margin-top: 12px; font-size: 12px; color: var(--text-light); }
+
+    /* Libraries */
+    .libs { background: var(--white); border-top: 1px solid var(--border); }
+    .lib-group { margin: 36px 0 14px; font-size: 16px; font-weight: 700; color: var(--primary); }
+    .section-subtitle + .lib-group { margin-top: 0; }
+    .card { display: flex; flex-direction: column; padding: 22px 24px; box-shadow: none; }
+    .card-head { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+    .card-head h4 { font-size: 18px; font-weight: 700; color: var(--primary); }
+    .card-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin: 0; }
+    .card-icon svg { width: 20px; height: 20px; }
     .card-icon.sdk       { background: #eef2ff; color: #4f46e5; }
     .card-icon.js        { background: #fefce8; color: #ca8a04; }
     .card-icon.tokenizer { background: #fef3c7; color: #d97706; }
@@ -56,7 +103,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .card-icon.tracker   { background: #e0f2fe; color: #0284c7; }
     .card-icon.tflite    { background: #fff7ed; color: #ea580c; }
     .card-icon.mp        { background: #ffe4e6; color: #e11d48; }
-    .card h3 { margin-bottom: 8px; }
     .card p { font-size: 14px; color: var(--text-light); flex: 1; margin-bottom: 16px; }
     .card-platforms { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
     .platform-tag { font-size: 12px; padding: 3px 10px; border-radius: 6px; background: var(--bg); color: var(--text-light); font-weight: 500; }
@@ -64,11 +110,20 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .card-link:hover { gap: 10px; }
     .card-link::after { content: "\2192"; transition: margin-left 0.2s; }
 
+    @media (max-width: 900px) {
+      .hero-inner, .npu { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+    }
     @media (max-width: 768px) {
-      .hero h1 { font-size: 28px; }
-      .hero p { font-size: 16px; }
+      .hero { padding: 44px 0 36px; }
+      .hero-inner { padding: 0 16px; }
+      .hero h1 { font-size: 30px; }
+      .news-inner { padding: 14px 16px; gap: 16px; }
+      .news-list li { gap: 0 14px; }
       .section { padding: 48px 16px; }
-      .hero { padding: 56px 16px 48px; }
+      .chart { padding: 18px 16px; }
+      .soc-row { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; }
+      .soc-name small { display: inline; margin-left: 6px; }
+      .soc-bars { grid-column: 1 / -1; grid-row: 2; }
     }
   </style>
 </head>
@@ -85,226 +140,296 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
       </button>
       <div class="header-links">
+        <span class="nav-label">Inference Engines</span>
         <a href="sdk/">SDK</a>
         <a href="tflite/">TFLite</a>
+        <a href="js/">JS</a>
+        <span class="nav-label">Language and Speech</span>
         <a href="llm/">LLM</a>
         <a href="speech/">Speech</a>
         <a href="voice/">Voice</a>
-        <a href="tokenizer/">Tokenizer</a>
+        <span class="nav-label">Vision and Text Processing</span>
         <a href="tracker/">Tracker</a>
-        <a href="js/">JS</a>
+        <a href="tokenizer/">Tokenizer</a>
         <a href="mp/">MP</a>
-        <a href="../" hreflang="ja" lang="ja">JA</a>
+        <a class="nav-lang" href="../" hreflang="ja" lang="ja">JA</a>
       </div>
     </div>
   </header>
 
   <!-- Hero -->
   <section class="hero">
-    <h1>ailia Documentation</h1>
-    <p>Cross-platform inference engine supporting GPU inference via Metal and Vulkan. A model library with over 400 types, advanced pre/post-processing, and bindings for Python, C++, C#, and Flutter.</p>
-    <div class="hero-badges">
-      <span class="badge">
-        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-        ONNX &amp; TFLite
-      </span>
-      <span class="badge">
-        <svg viewBox="0 0 24 24"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/></svg>
-        400+ Models
-      </span>
-      <span class="badge">
-        <svg viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-        Metal &amp; Vulkan
-      </span>
-      <span class="badge">
-        <svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM9 9h6v6H9z"/></svg>
-        Cross-platform
-      </span>
+    <div class="hero-inner">
+      <div>
+        <h1>ailia Documentation</h1>
+        <p>Cross-platform inference engine supporting GPU inference via Metal and Vulkan, and NPU inference via QNN, Neuron Adapter, and Neutron. A model library with over 400 types, advanced pre/post-processing, and bindings for Python, C++, C#, and Flutter.</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="sdk/">Get Started with ailia SDK</a>
+          <a class="btn" href="sdk/benchmark.html">View Benchmarks</a>
+        </div>
+      </div>
+      <div class="hero-code">
+        <pre><code class="language-bash">pip3 install ailia numpy</code></pre>
+        <pre><code class="language-python">import os
+import urllib.request
+import ailia
+import numpy as np
+
+model = "resnet50.opt.onnx"
+url = "https://storage.googleapis.com/ailia-models/resnet50/"
+if not os.path.exists(model):
+    urllib.request.urlretrieve(url + model, model)
+
+net = ailia.Net(stream=None, weight=model)
+x = np.zeros((1, 3, 224, 224), dtype=np.float32)
+output = net.run(x)
+print(output[0].shape)</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- News -->
+  <section class="news">
+    <div class="news-inner">
+      <h2 class="news-title">News</h2>
+      <ul class="news-list">
+        <li><time datetime="2026-12-22">2026.12.22</time><a href="sdk/benchmark.html">Added NPU benchmarks</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- NPU -->
+  <section class="section">
+    <div class="npu">
+      <div>
+        <h2 class="section-title">Faster Inference on NPUs</h2>
+        <p class="section-subtitle">Supports the NPUs of Qualcomm, MediaTek, and NXP SoCs.</p>
+        <ul class="npu-links">
+          <li><a href="sdk/qnn.html">Qualcomm (QNN)</a></li>
+          <li><a href="sdk/neuron_adapter.html">MediaTek (Neuron Adapter)</a></li>
+          <li><a href="sdk/neutron.html">NXP (Neutron)</a></li>
+        </ul>
+      </div>
+      <div class="chart">
+        <div class="chart-head">
+          <span class="chart-title">YOLOX-S (640x640) inference time (shorter is faster)</span>
+          <div class="chart-legend"><span>CPU</span><span class="is-npu">NPU</span></div>
+        </div>
+        <div class="soc-row">
+          <div class="soc-name">MediaTek Genio 520<small>Neuron Adapter</small></div>
+          <div class="soc-bars">
+            <div class="soc-bar"><i style="--v:0.5027"></i>450.9 ms</div>
+            <div class="soc-bar is-npu"><i style="--v:0.0307"></i>27.5 ms</div>
+          </div>
+          <div class="soc-ratio">16.4×</div>
+        </div>
+        <div class="soc-row">
+          <div class="soc-name">MediaTek MT6991<small>Neuron Adapter</small></div>
+          <div class="soc-bars">
+            <div class="soc-bar"><i style="--v:0.1443"></i>129.4 ms</div>
+            <div class="soc-bar is-npu"><i style="--v:0.0254"></i>22.8 ms</div>
+          </div>
+          <div class="soc-ratio">5.7×</div>
+        </div>
+        <div class="soc-row">
+          <div class="soc-name">Snapdragon 8+ Gen 1<small>QNN</small></div>
+          <div class="soc-bars">
+            <div class="soc-bar"><i style="--v:0.2756"></i>247.2 ms</div>
+            <div class="soc-bar is-npu"><i style="--v:0.0627"></i>56.2 ms</div>
+          </div>
+          <div class="soc-ratio">4.4×</div>
+        </div>
+        <div class="soc-row">
+          <div class="soc-name">NXP i.MX 95<small>Neutron, INT8</small></div>
+          <div class="soc-bars">
+            <div class="soc-bar"><i style="--v:1.0000"></i>897.0 ms</div>
+            <div class="soc-bar is-npu"><i style="--v:0.3981"></i>357.1 ms</div>
+          </div>
+          <div class="soc-ratio">2.5×</div>
+        </div>
+        <p class="chart-note">The figures on the right show NPU speed relative to the CPU.</p>
+      </div>
     </div>
   </section>
 
   <!-- Library Documentation -->
-  <section class="section">
-    <h2 class="section-title">Library Documentation</h2>
-    <p class="section-subtitle">Comprehensive API references and guides for each component of the ailia SDK ecosystem.</p>
-    <div class="card-grid">
+  <div class="libs">
+    <section class="section">
+      <h2 class="section-title">Library Documentation</h2>
+      <p class="section-subtitle">API references and guides for each library.</p>
 
-      <div class="card">
-        <div class="card-icon sdk">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-        </div>
-        <h3>ailia SDK</h3>
-        <p>ONNX inference API for high-performance AI model execution on any platform.</p>
-        <div class="card-platforms">
-          <span class="platform-tag">Python</span>
-          <span class="platform-tag">C++</span>
-          <span class="platform-tag">Unity</span>
-          <span class="platform-tag">Flutter</span>
-          <span class="platform-tag">JNI</span>
-        </div>
-        <a href="sdk/" class="card-link">View Documentation</a>
-      </div>
-
-      <div class="card">
-        <div class="card-icon tflite">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
-        </div>
-        <h3>ailia TFLite Runtime</h3>
-        <p>TensorFlow Lite compatible runtime for lightweight model inference.</p>
-        <div class="card-platforms">
-          <span class="platform-tag">Python</span>
-          <span class="platform-tag">C</span>
-          <span class="platform-tag">Unity</span>
-          <span class="platform-tag">JNI</span>
-        </div>
-        <a href="tflite/" class="card-link">View Documentation</a>
-      </div>
-
-      <div class="card">
-        <div class="card-icon llm">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
-        </div>
-        <h3>ailia LLM</h3>
-        <p>Local large language model inference with GGUF format support.</p>
-        <div class="card-platforms">
-          <span class="platform-tag">Python</span>
-          <span class="platform-tag">C++</span>
-          <span class="platform-tag">Unity</span>
-          <span class="platform-tag">Flutter</span>
-          <span class="platform-tag">JNI</span>
-        </div>
-        <a href="llm/" class="card-link">View Documentation</a>
-      </div>
-
-      <div class="card">
-        <div class="card-icon speech">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg>
-        </div>
-        <h3>ailia Speech</h3>
-        <p>Speech recognition engine for accurate Speech-to-Text conversion.</p>
-        <div class="card-platforms">
-          <span class="platform-tag">Python</span>
-          <span class="platform-tag">C++</span>
-          <span class="platform-tag">Unity</span>
-          <span class="platform-tag">Flutter</span>
-          <span class="platform-tag">JNI</span>
-        </div>
-        <a href="speech/" class="card-link">View Documentation</a>
-      </div>
-
-      <div class="card">
-        <div class="card-icon voice">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-        </div>
-        <h3>ailia Voice</h3>
-        <p>Text-to-speech synthesis engine for natural voice generation.</p>
-        <div class="card-platforms">
-          <span class="platform-tag">Python</span>
-          <span class="platform-tag">C++</span>
-          <span class="platform-tag">Unity</span>
-          <span class="platform-tag">Flutter</span>
-          <span class="platform-tag">JNI</span>
-        </div>
-        <a href="voice/" class="card-link">View Documentation</a>
-      </div>
-
-      <div class="card">
-        <div class="card-icon tracker">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
-        </div>
-        <h3>ailia Tracker</h3>
-        <p>Object movement tracking for real-time video analysis and surveillance.</p>
-        <div class="card-platforms">
-          <span class="platform-tag">Python</span>
-          <span class="platform-tag">C++</span>
-          <span class="platform-tag">Unity</span>
-          <span class="platform-tag">Flutter</span>
-          <span class="platform-tag">JNI</span>
-        </div>
-        <a href="tracker/" class="card-link">View Documentation</a>
-      </div>
-
-      <div class="card">
-        <div class="card-icon tokenizer">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
-        </div>
-        <h3>ailia Tokenizer</h3>
-        <p>Tokenization library for NLP text encoding and decoding tasks.</p>
-        <div class="card-platforms">
-          <span class="platform-tag">Python</span>
-          <span class="platform-tag">C++</span>
-          <span class="platform-tag">Unity</span>
-          <span class="platform-tag">Flutter</span>
-          <span class="platform-tag">JNI</span>
-        </div>
-        <a href="tokenizer/" class="card-link">View Documentation</a>
-      </div>
-
-      <div class="card">
-        <div class="card-icon js">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20M6 6.5h.01"/></svg>
-        </div>
-        <h3>ailia JS</h3>
-        <p>AI inference library that runs machine learning models in the browser using WebAssembly.</p>
-        <div class="card-platforms">
-          <span class="platform-tag">WebAssembly</span>
-        </div>
-        <a href="js/" class="card-link">View Documentation</a>
-      </div>
-
-      <div class="card">
-        <div class="card-icon mp">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        </div>
-        <h3>ailia MotionPortrait</h3>
-        <p>Avatar library that generates facial expression and lip-sync animation from a single image.</p>
-        <div class="card-platforms">
-          <span class="platform-tag">JavaScript</span>
-          <span class="platform-tag">Unity</span>
-          <span class="platform-tag">Kotlin</span>
-        </div>
-        <a href="mp/" class="card-link">View Documentation</a>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- Materials -->
-  <section class="materials-section">
-    <div class="section">
-      <h2 class="section-title">Materials</h2>
-      <p class="section-subtitle">Resources, downloads, and additional information about the ailia SDK.</p>
-      <div class="materials-grid">
-
-        <a href="https://github.com/ailia-ai/ailia-sdk/wiki" target="_blank" class="material-item">
-          <div class="material-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+      <h3 class="lib-group">Inference Engines</h3>
+      <div class="card-grid">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-icon sdk">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            </div>
+            <h4>ailia SDK</h4>
           </div>
-          <div class="material-text">
-            Release Notes
-            <small>Changelog and version history</small>
+          <p>ONNX inference API for high-performance AI model execution on any platform.</p>
+          <div class="card-platforms">
+            <span class="platform-tag">Python</span>
+            <span class="platform-tag">C++</span>
+            <span class="platform-tag">Unity</span>
+            <span class="platform-tag">Flutter</span>
+            <span class="platform-tag">JNI</span>
           </div>
-        </a>
+          <a href="sdk/" class="card-link">View Documentation</a>
+        </div>
 
-        <a href="https://www.youtube.com/channel/UCN-KzWACywDpBNOQ6FkIm0g" target="_blank" class="material-item">
-          <div class="material-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 00-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 00-1.94 2A29 29 0 001 11.75a29 29 0 00.46 5.33A2.78 2.78 0 003.4 19.1c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 001.94-2 29 29 0 00.46-5.25 29 29 0 00-.46-5.43z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></svg>
+        <div class="card">
+          <div class="card-head">
+            <div class="card-icon tflite">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
+            </div>
+            <h4>ailia TFLite Runtime</h4>
           </div>
-          <div class="material-text">
-            YouTube Channel
-            <small>Tutorials and demos</small>
+          <p>TensorFlow Lite compatible inference runtime that also runs on embedded devices.</p>
+          <div class="card-platforms">
+            <span class="platform-tag">Python</span>
+            <span class="platform-tag">C</span>
+            <span class="platform-tag">Unity</span>
+            <span class="platform-tag">JNI</span>
           </div>
-        </a>
+          <a href="tflite/" class="card-link">View Documentation</a>
+        </div>
 
+        <div class="card">
+          <div class="card-head">
+            <div class="card-icon js">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20M6 6.5h.01"/></svg>
+            </div>
+            <h4>ailia JS</h4>
+          </div>
+          <p>AI inference library that runs machine learning models in the browser using WebAssembly.</p>
+          <div class="card-platforms">
+            <span class="platform-tag">WebAssembly</span>
+          </div>
+          <a href="js/" class="card-link">View Documentation</a>
+        </div>
       </div>
-    </div>
-  </section>
+
+      <h3 class="lib-group">Language and Speech</h3>
+      <div class="card-grid">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-icon llm">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+            </div>
+            <h4>ailia LLM</h4>
+          </div>
+          <p>Local large language model inference with GGUF format support.</p>
+          <div class="card-platforms">
+            <span class="platform-tag">Python</span>
+            <span class="platform-tag">C++</span>
+            <span class="platform-tag">Unity</span>
+            <span class="platform-tag">Flutter</span>
+            <span class="platform-tag">JNI</span>
+          </div>
+          <a href="llm/" class="card-link">View Documentation</a>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-icon speech">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg>
+            </div>
+            <h4>ailia Speech</h4>
+          </div>
+          <p>Speech recognition library that converts speech to text.</p>
+          <div class="card-platforms">
+            <span class="platform-tag">Python</span>
+            <span class="platform-tag">C++</span>
+            <span class="platform-tag">Unity</span>
+            <span class="platform-tag">Flutter</span>
+            <span class="platform-tag">JNI</span>
+          </div>
+          <a href="speech/" class="card-link">View Documentation</a>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-icon voice">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            </div>
+            <h4>ailia Voice</h4>
+          </div>
+          <p>Library that synthesizes speech from text.</p>
+          <div class="card-platforms">
+            <span class="platform-tag">Python</span>
+            <span class="platform-tag">C++</span>
+            <span class="platform-tag">Unity</span>
+            <span class="platform-tag">Flutter</span>
+            <span class="platform-tag">JNI</span>
+          </div>
+          <a href="voice/" class="card-link">View Documentation</a>
+        </div>
+      </div>
+
+      <h3 class="lib-group">Vision and Text Processing</h3>
+      <div class="card-grid">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-icon tracker">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+            </div>
+            <h4>ailia Tracker</h4>
+          </div>
+          <p>Object movement tracking for real-time video analysis and surveillance.</p>
+          <div class="card-platforms">
+            <span class="platform-tag">Python</span>
+            <span class="platform-tag">C++</span>
+            <span class="platform-tag">Unity</span>
+            <span class="platform-tag">Flutter</span>
+            <span class="platform-tag">JNI</span>
+          </div>
+          <a href="tracker/" class="card-link">View Documentation</a>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-icon tokenizer">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
+            </div>
+            <h4>ailia Tokenizer</h4>
+          </div>
+          <p>Tokenizer library that converts between text and tokens.</p>
+          <div class="card-platforms">
+            <span class="platform-tag">Python</span>
+            <span class="platform-tag">C++</span>
+            <span class="platform-tag">Unity</span>
+            <span class="platform-tag">Flutter</span>
+            <span class="platform-tag">JNI</span>
+          </div>
+          <a href="tokenizer/" class="card-link">View Documentation</a>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-icon mp">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            <h4>ailia MotionPortrait</h4>
+          </div>
+          <p>Avatar library that generates facial expression and lip-sync animation from a single image.</p>
+          <div class="card-platforms">
+            <span class="platform-tag">JavaScript</span>
+            <span class="platform-tag">Unity</span>
+            <span class="platform-tag">Kotlin</span>
+          </div>
+          <a href="mp/" class="card-link">View Documentation</a>
+        </div>
+      </div>
+    </section>
+  </div>
 
   <!-- Footer -->
   <footer>
     <p>
       <a href="https://ailia.ai/en/" target="_blank">ailia Inc.</a>
     </p>
+    <p class="footer-links"><a href="https://ailia.ai/en/trademarks/" target="_blank">Trademarks</a></p>
     <p class="footer-copy">&copy; ailia Inc. All rights reserved.</p>
   </footer>
 

@@ -62,16 +62,19 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       </button>
       <div class="header-links">
         <a href="../">Top</a>
+        <span class="nav-label">推論エンジン</span>
         <a href="../sdk/">SDK</a>
         <a href="../tflite/">TFLite</a>
+        <a href="../js/">JS</a>
+        <span class="nav-label">言語・音声</span>
         <a href="../llm/">LLM</a>
         <a href="../speech/">Speech</a>
         <a href="../voice/">Voice</a>
-        <a href="../tokenizer/">Tokenizer</a>
+        <span class="nav-label">画像・テキスト処理</span>
         <a href="../tracker/">Tracker</a>
-        <a href="../js/">JS</a>
+        <a href="../tokenizer/">Tokenizer</a>
         <a href="../mp/">MP</a>
-        <a href="../en/llm/neuron_adapter.html" hreflang="en" lang="en">EN</a>
+        <a class="nav-lang" href="../en/llm/neuron_adapter.html" hreflang="en" lang="en">EN</a>
       </div>
     </div>
   </header>
@@ -88,7 +91,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
     <h2>概要</h2>
     <p>ailia LLM 1.6.0 以降は、MediaTek SoC の NPU を MediaTek Neuron Adapter 経由で使用した推論に対応しています。<a href="qnn.html">Qualcomm SoC 向けの QNN バックエンド</a>と同じく、llama.cpp とは異なるアイリア社独自の実装で、Gemma 4 のテキスト・画像・音声入力を NPU で処理します。</p>
-    <p>ailia LLM では、llama.cpp のモデル形式である GGUF を PC（Linux x86_64）上で SoC 専用の Neuron パッケージ（<code>.neuron</code>）に変換し、端末上の ailia LLM で Neuron Adapter を使って実行します。端末には GGUF は不要で、<code>.neuron</code> のみを配置します。</p>
+    <p>ailia LLM では、llama.cpp のモデル形式である GGUF を PC（Linux x86_64）上で SoC 専用の Neuron パッケージ（<code>.neuron</code>）に変換し、端末上の ailia LLM で Neuron Adapter を使用して実行します。端末には GGUF は不要で、<code>.neuron</code> のみを配置します。</p>
     <div class="arch-diagram">
       <div class="arch-box"><div class="arch-name">GGUF</div><div class="arch-desc">llama.cpp 互換のモデルファイル</div></div>
       <div class="arch-arrow">↓</div>
@@ -224,7 +227,7 @@ llm.open(f"{stem}-mtp.neuron", n_ctx=0)
 llm.open_mtp_model(f"{stem}-mtp-assistant.neuron", 3)
 # 画像・音声を入力する場合
 llm.open_multimodal_projector(f"{stem}-mmproj.neuron")</code></pre>
-    <p>Linux ARM64 の端末では、SDK の <code>python/neuron_example.py</code> で、テキスト・画像・音声入力を試せます。</p>
+    <p>Linux ARM64 の端末では、SDK の <code>python/neuron_example.py</code> で、テキスト・画像・音声入力を実行できます。</p>
     <pre><code class="language-bash">python3 python/neuron_example.py models/neuron/v1.6.0 --mtp
 python3 python/neuron_example.py models/neuron/v1.6.0 --image /path/to/image.jpg
 python3 python/neuron_example.py models/neuron/v1.6.0 --audio /path/to/speech.wav</code></pre>
@@ -265,7 +268,6 @@ AiliaLLM().use { llm -&gt;
       <li>Neuron パッケージは SoC ごとに変換が必要で、他の SoC 向けのファイルは使用できません。</li>
       <li>コンテキスト長（2〜8,192）と Prefill の幅（AR、2〜256）は変換時に決定され、実行時には小さいコンテキスト長のみ指定できます。</li>
       <li>画像の解像度は変換時に固定されます（配布モデルは 768×768）。</li>
-      <li>E4B は MT6991 のみ対応です。</li>
       <li><code>libailia_llm_neuron.so</code> と <code>libailia_llm.so</code> は同じビルドのものを使用してください。</li>
       <li>本体と MTP Assistant は同じリリースの組を使用してください。Assistant は本体のマニフェストと埋め込みテーブルのチェックサムを記録しています。</li>
     </ul>
@@ -274,6 +276,7 @@ AiliaLLM().use { llm -&gt;
 
   <footer>
     <p><a href="https://ailia.ai/" target="_blank">ailia Inc.</a></p>
+    <p class="footer-links"><a href="https://ailia.ai/trademarks/" target="_blank">商標について</a></p>
     <p class="footer-copy">&copy; ailia Inc. All rights reserved.</p>
   </footer>
 

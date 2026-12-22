@@ -11,7 +11,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ailia Tracker - ドキュメント</title>
-  <meta name="description" content="ailia Tracker - Object movement tracking for real-time video analysis.">
+  <meta name="description" content="ailia Tracker - 物体検出結果をもとに物体の移動を追跡するライブラリです。">
   <link rel="canonical" href="https://docs.ailia.ai/tracker/">
   <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/tracker/">
   <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/tracker/">
@@ -22,11 +22,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta property="og:site_name" content="ailia Documentation">
   <meta property="og:url" content="https://docs.ailia.ai/tracker/">
   <meta property="og:title" content="ailia Tracker - ドキュメント">
-  <meta property="og:description" content="ailia Tracker - Object movement tracking for real-time video analysis.">
+  <meta property="og:description" content="ailia Tracker - 物体検出結果をもとに物体の移動を追跡するライブラリです。">
   <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="ailia Tracker - ドキュメント">
-  <meta name="twitter:description" content="ailia Tracker - Object movement tracking for real-time video analysis.">
+  <meta name="twitter:description" content="ailia Tracker - 物体検出結果をもとに物体の移動を追跡するライブラリです。">
   <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
   <link rel="icon" type="image/png" href="../favicon.png">
   <link rel="stylesheet" href="../css/common.css">
@@ -44,16 +44,19 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       </button>
       <div class="header-links">
         <a href="../">Top</a>
+        <span class="nav-label">推論エンジン</span>
         <a href="../sdk/">SDK</a>
         <a href="../tflite/">TFLite</a>
+        <a href="../js/">JS</a>
+        <span class="nav-label">言語・音声</span>
         <a href="../llm/">LLM</a>
         <a href="../speech/">Speech</a>
         <a href="../voice/">Voice</a>
-        <a href="../tokenizer/">Tokenizer</a>
+        <span class="nav-label">画像・テキスト処理</span>
         <a href="../tracker/">Tracker</a>
-        <a href="../js/">JS</a>
+        <a href="../tokenizer/">Tokenizer</a>
         <a href="../mp/">MP</a>
-        <a href="../en/tracker/" hreflang="en" lang="en">EN</a>
+        <a class="nav-lang" href="../en/tracker/" hreflang="en" lang="en">EN</a>
       </div>
     </div>
   </header>
@@ -67,7 +70,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <section class="getting-started-section">
     <div class="section">
       <h2 class="section-title">はじめに</h2>
-      <p class="section-subtitle">プラットフォームを選び、YOLOX-S 検出と ByteTrack の組合せで動画中の物体を追跡してみましょう。</p>
 
       <div class="platform-tabs" role="tablist">
         <button class="platform-tab active" data-platform="python" role="tab">Python</button>
@@ -148,7 +150,7 @@ cd object_tracking/bytetrack
             <h3>UPM でインストール</h3>
             <p>Unity (2021.3.10f1 以降) で <em>Window &gt; Package Manager</em> を開き、<em>+ &gt; Add package from git URL</em> をクリックして下記のバインディング URL を入力します。</p>
             <pre><code class="language-bash">https://github.com/ailia-ai/ailia-tracker-unity.git</code></pre>
-            <a href="../tracker/unity/en/" class="card-link">Unity API リファレンス</a>
+            <a href="../tracker/unity/jp/" class="card-link">Unity API リファレンス</a>
           </div>
           <div class="step">
             <div class="step-number">2</div>
@@ -215,7 +217,7 @@ git submodule update --init --recursive</code></pre>
   <!-- System Requirements -->
   <section class="section">
     <h2 class="section-title">動作環境</h2>
-    <p class="section-subtitle">ailia Tracker はデスクトップとモバイルで動作します。物体検出部分は Windows / Linux で GPU 推論に対応しています。</p>
+    <p class="section-subtitle">ailia Tracker はデスクトップとモバイルで動作します。物体検出は GPU 推論に対応しています (Windows / Linux は CUDA、macOS / iOS は Metal)。</p>
     <div class="req-grid">
       <div class="req-card">
         <h3>対応 OS</h3>
@@ -259,14 +261,14 @@ git submodule update --init --recursive</code></pre>
   <section class="getting-started-section">
     <div class="section">
       <h2 class="section-title">機能</h2>
-      <p class="section-subtitle">Python / C / C# / Flutter / JNI API で利用できる物体追跡機能。</p>
+      <p class="section-subtitle">Python / C / C# / Flutter / JNI API で利用できる物体追跡機能です。</p>
       <div class="req-grid">
         <div class="req-card">
           <h3>検出と対応付け</h3>
           <ul>
             <li>YOLOX-S 検出器 (80 COCO クラス)</li>
             <li>ByteTrack による ID 対応付け</li>
-            <li>GPU 推論によるフレームごとの推論</li>
+            <li>GPU によるフレームごとの検出</li>
           </ul>
         </div>
         <div class="req-card">
@@ -290,7 +292,7 @@ git submodule update --init --recursive</code></pre>
           <ul>
             <li>Windows / Linux で cuDNN + CUDA (検出処理)</li>
             <li>macOS / iOS で Metal</li>
-            <li>GPU がない環境では CPU フォールバック</li>
+            <li>GPU がない環境では CPU で動作</li>
           </ul>
         </div>
       </div>
@@ -301,7 +303,7 @@ git submodule update --init --recursive</code></pre>
   <section class="getting-started-section">
     <div class="section">
       <h2 class="section-title">プロジェクトで API を使う</h2>
-      <p class="section-subtitle">既存の検出器に ByteTrack の追跡処理を組み合わせる最小サンプル。</p>
+      <p class="section-subtitle">既存の検出器に ByteTrack の追跡処理を組み合わせる最小サンプルです。</p>
 
       <div class="platform-tabs" role="tablist">
         <button class="platform-tab active" data-platform="python" role="tab">Python</button>
@@ -479,11 +481,11 @@ tracker.close()</code></pre>
   <!-- FAQ -->
   <section class="section">
     <h2 class="section-title">よくある質問</h2>
-    <p class="section-subtitle">ailia Tracker についてのよくある質問。</p>
+    <p class="section-subtitle">ailia Tracker についてのよくある質問です。</p>
     <div class="faq-list">
 
       <details class="faq-item">
-        <summary>ailia Tracker は内部でどんなモデルを使っていますか?</summary>
+        <summary>ailia Tracker はどのモデルを使用していますか?</summary>
         <p>フレームごとの物体検出を 80 の COCO カテゴリで行うのが YOLOX-S、フレーム間で検出結果を安定した追跡 ID に対応付けるのが ByteTrack です。</p>
       </details>
 
@@ -497,11 +499,11 @@ tracker.close()</code></pre>
 
       <details class="faq-item">
         <summary>人物だけなど特定カテゴリのみ追跡するには?</summary>
-        <p>各 <code>AILIATrackerObject</code> には COCO ラベルに対応する整数の <code>category</code> 属性があります。アプリ側でフィルタしてください — たとえば人物だけ追跡するなら <code>category == 0</code> のみ残す、必要なラベルだけのルックアップを作るなど。</p>
+        <p>各 <code>AILIATrackerObject</code> には COCO ラベルに対応する整数の <code>category</code> 属性があります。アプリ側でフィルタしてください。たとえば人物だけを追跡する場合は、<code>category == 0</code> のみを残します。</p>
       </details>
 
       <details class="faq-item">
-        <summary>Tracker からはどんな情報が得られますか?</summary>
+        <summary>Tracker で取得できる情報は?</summary>
         <p>各追跡オブジェクトに対して、フレーム間で一貫した <code>id</code>、<code>category</code>、検出 <code>prob</code>、および正規化バウンディングボックス (<code>x</code>, <code>y</code>, <code>w</code>, <code>h</code>) が得られます。0 が左 / 上端、1 が右 / 下端です。</p>
       </details>
 
@@ -511,7 +513,7 @@ tracker.close()</code></pre>
       </details>
 
       <details class="faq-item">
-        <summary>Web カメラでも使えますか?</summary>
+        <summary>Web カメラでも使用できますか?</summary>
         <p>はい。Python サンプルはデフォルトで Web カメラ入力です (<code>-v &lt;index&gt;</code> でカメラ番号を指定)。C++ サンプルでは <code>-w &lt;index&gt;</code> を渡すとファイルの代わりに Web カメラ入力になります。Unity バインディングも <code>ailia-tracker-unity</code> パッケージで同じカメラ入力モードを提供します。</p>
       </details>
 
@@ -522,7 +524,7 @@ tracker.close()</code></pre>
 
       <details class="faq-item">
         <summary>ライセンスはどう扱われますか?</summary>
-        <p>C++ バインディングは評価版パッケージの <code>ailia.lic</code> をランタイムライブラリと同じ場所に配置する必要があります。</p>
+        <p>C++ では、評価版パッケージの <code>ailia.lic</code> を次の場所に配置してください。</p>
         <p><strong>Windows:</strong> <code>ailia.dll</code> と同じフォルダ。<br/>
         <strong>macOS:</strong> <code>~/Library/SHALO/</code><br/>
         <strong>Linux:</strong> <code>~/.shalo/</code></p>
@@ -534,15 +536,15 @@ tracker.close()</code></pre>
 
   <section class="materials-section">
     <div class="section">
-      <h2 class="section-title">資料</h2>
+      <h2 class="section-title">関連リンク</h2>
       <div class="materials-grid">
         <a href="https://axip-console.appspot.com/trial/terms/AILIA-TRACKER" target="_blank" class="material-item">
           <div class="material-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
           </div>
           <div class="material-text">
-            Free Trial
-            <small>Download evaluation version</small>
+            評価版
+            <small>評価版をダウンロード</small>
           </div>
         </a>
       </div>
@@ -551,8 +553,8 @@ tracker.close()</code></pre>
 
 <!-- Related Articles -->
 <section class="section">
-  <h2 class="section-title">関連記事</h2>
-  <p class="section-subtitle">ailia Tech Blog のモデル解説・リリースノート・チュートリアルです。</p>
+  <h2 class="section-title">技術記事</h2>
+  <p class="section-subtitle">モデルや技術を解説した ailia Tech Blog の記事です。</p>
   <div class="articles-grid">
       <a class="article-card" href="https://tech.ailia.ai/ailia-tracker-unity%E3%82%84c-%E3%81%8B%E3%82%89%E4%BD%BF%E7%94%A8%E3%81%A7%E3%81%8D%E3%82%8B%E7%89%A9%E4%BD%93%E8%BF%BD%E8%B7%A1%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA-980052ea0156/" target="_blank" rel="noopener">
     <div class="article-title">ailia Tracker: 物体追跡ライブラリ</div>
@@ -572,6 +574,7 @@ tracker.close()</code></pre>
 
   <footer>
     <p><a href="https://ailia.ai/" target="_blank">ailia Inc.</a></p>
+    <p class="footer-links"><a href="https://ailia.ai/trademarks/" target="_blank">商標について</a></p>
     <p class="footer-copy">&copy; ailia Inc. All rights reserved.</p>
   </footer>
 

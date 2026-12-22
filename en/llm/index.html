@@ -11,7 +11,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ailia LLM - Documentation</title>
-  <meta name="description" content="ailia LLM - Library for running local LLMs with GGUF support.">
+  <meta name="description" content="ailia LLM - A library for running local LLMs in GGUF format on CPUs, GPUs, and NPUs (QNN, Neuron Adapter, and Neutron).">
   <link rel="canonical" href="https://docs.ailia.ai/en/llm/">
   <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/llm/">
   <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/llm/">
@@ -22,11 +22,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta property="og:site_name" content="ailia Documentation">
   <meta property="og:url" content="https://docs.ailia.ai/en/llm/">
   <meta property="og:title" content="ailia LLM - Documentation">
-  <meta property="og:description" content="ailia LLM - Library for running local LLMs with GGUF support.">
+  <meta property="og:description" content="ailia LLM - A library for running local LLMs in GGUF format on CPUs, GPUs, and NPUs (QNN, Neuron Adapter, and Neutron).">
   <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="ailia LLM - Documentation">
-  <meta name="twitter:description" content="ailia LLM - Library for running local LLMs with GGUF support.">
+  <meta name="twitter:description" content="ailia LLM - A library for running local LLMs in GGUF format on CPUs, GPUs, and NPUs (QNN, Neuron Adapter, and Neutron).">
   <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
   <link rel="icon" type="image/png" href="../../favicon.png">
   <link rel="stylesheet" href="../../css/common.css">
@@ -44,30 +44,32 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       </button>
       <div class="header-links">
         <a href="../">Top</a>
+        <span class="nav-label">Inference Engines</span>
         <a href="../sdk/">SDK</a>
         <a href="../tflite/">TFLite</a>
+        <a href="../js/">JS</a>
+        <span class="nav-label">Language and Speech</span>
         <a href="../llm/">LLM</a>
         <a href="../speech/">Speech</a>
         <a href="../voice/">Voice</a>
-        <a href="../tokenizer/">Tokenizer</a>
+        <span class="nav-label">Vision and Text Processing</span>
         <a href="../tracker/">Tracker</a>
-        <a href="../js/">JS</a>
+        <a href="../tokenizer/">Tokenizer</a>
         <a href="../mp/">MP</a>
-        <a href="../../llm/" hreflang="ja" lang="ja">JA</a>
+        <a class="nav-lang" href="../../llm/" hreflang="ja" lang="ja">JA</a>
       </div>
     </div>
   </header>
 
   <section class="hero">
     <h1>ailia LLM</h1>
-    <p>A library for running local LLMs. It can load GGUF and easily implement chat functionality. It also supports NPUs (QNN) for fast inference on the NPU.</p>
+    <p>A library for running local LLMs in GGUF format on CPUs, GPUs, and NPUs (QNN, Neuron Adapter, and Neutron).</p>
   </section>
 
   <!-- Getting Started -->
   <section class="getting-started-section">
     <div class="section">
       <h2 class="section-title">Getting Started</h2>
-      <p class="section-subtitle">Choose your platform and run your first local chat completion.</p>
 
       <div class="platform-tabs" role="tablist">
         <button class="platform-tab active" data-platform="python" role="tab">Python</button>
@@ -343,10 +345,6 @@ while (!done) {
       <h2 class="section-title">Advanced Usage</h2>
       <p class="section-subtitle">Guides for image and audio input, tool use, and NPU inference.</p>
       <div class="articles-grid">
-      <a class="article-card" href="benchmark.html">
-        <div class="article-title">ailia LLM Benchmark</div>
-        <div class="article-source">docs.ailia.ai</div>
-      </a>
       <a class="article-card" href="multimodal.html">
         <div class="article-title">ailia LLM Multimodal Guide</div>
         <div class="article-source">docs.ailia.ai</div>
@@ -440,7 +438,7 @@ while (!done) {
 
         <details class="faq-item">
           <summary>How do I stream tokens as they are generated?</summary>
-          <p><code>model.generate(messages)</code> returns an iterator that yields delta strings as the model decodes each token. Iterate over it and append to a buffer (or print directly) for streaming UX.</p>
+          <p><code>model.generate(messages)</code> returns an iterator that yields delta strings as the model decodes each token. Iterate over it and print each string to show the response as it is generated.</p>
         </details>
 
         <details class="faq-item">
@@ -454,7 +452,12 @@ while (!done) {
         </details>
         <details class="faq-item">
           <summary>Does it support NPU acceleration?</summary>
-          <p>Yes. On supported Android and Windows on Arm devices, the QNN backend runs inference on the <strong>Hexagon NPU</strong>. A GGUF file is converted into an SoC-specific QNN Model on a PC and executed on the device. Gemma 4 E2B / E4B support text, image, and audio input, depending on the SoC. See the <a href="qnn.html">ailia LLM NPU (QNN) Guide</a> for details.</p>
+          <p>Yes. ailia LLM runs Gemma 4 E2B / E4B with text, image, and audio input on the NPUs of Qualcomm, MediaTek, and NXP SoCs. The available models depend on the SoC.</p>
+          <ul>
+            <li><strong>Qualcomm (QNN)</strong>: Uses the Hexagon NPU on supported Android, Windows on Arm, and Linux devices. A GGUF file is converted into an SoC-specific QNN Model on a PC and executed on the device. See the <a href="qnn.html">ailia LLM NPU (QNN) Guide</a> for details.</li>
+            <li><strong>MediaTek (Neuron Adapter)</strong>: Supports MT6991 (Android) and Genio 520 (Linux). A GGUF file is converted into an SoC-specific Neuron package on a PC and executed on the device. See the <a href="neuron_adapter.html">ailia LLM NPU (Neuron Adapter) Guide</a> for details.</li>
+            <li><strong>NXP (Neutron)</strong>: Supports i.MX 95 (Linux). No model conversion is needed; the same GGUF files as on the CPU are used as is. See the <a href="neutron.html">ailia LLM NPU (Neutron) Guide</a> for details.</li>
+          </ul>
         </details>
         <details class="faq-item">
           <summary>Does it support VLM / ALM?</summary>
@@ -471,7 +474,7 @@ while (!done) {
 
   <section class="materials-section">
     <div class="section">
-      <h2 class="section-title">Materials</h2>
+      <h2 class="section-title">Links</h2>
       <div class="materials-grid">
         <a href="https://ailia.ai/en/llm/" target="_blank" class="material-item">
           <div class="material-icon">
@@ -506,8 +509,8 @@ while (!done) {
 
 <!-- Related Articles -->
 <section class="section">
-  <h2 class="section-title">Related Articles</h2>
-  <p class="section-subtitle">Model deep dives, release notes, and tutorials from the ailia tech blog.</p>
+  <h2 class="section-title">Technical Articles</h2>
+  <p class="section-subtitle">Articles from the ailia Tech Blog that explain models and techniques.</p>
   <div class="articles-grid">
       <a class="article-card" href="https://tech.ailia.ai/en/ailia-llm-implementation-of-llm-on-edge-devices-c721de6aeef8/" target="_blank" rel="noopener">
     <div class="article-title">ailia LLM: Implement LLM on edge devices</div>
@@ -539,6 +542,7 @@ while (!done) {
 
   <footer>
     <p><a href="https://ailia.ai/en/" target="_blank">ailia Inc.</a></p>
+    <p class="footer-links"><a href="https://ailia.ai/en/trademarks/" target="_blank">Trademarks</a></p>
     <p class="footer-copy">&copy; ailia Inc. All rights reserved.</p>
   </footer>
 

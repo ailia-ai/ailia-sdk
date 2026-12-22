@@ -11,7 +11,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ailia TFLite Runtime - Documentation</title>
-  <meta name="description" content="ailia TFLite Runtime - AI inference engine for embedded devices such as NonOS and RTOS.">
+  <meta name="description" content="ailia TFLite Runtime - AI inference engine for embedded devices such as NonOS and RTOS. TFLite compatible inference API.">
   <link rel="canonical" href="https://docs.ailia.ai/en/tflite/">
   <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/tflite/">
   <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/tflite/">
@@ -22,11 +22,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta property="og:site_name" content="ailia Documentation">
   <meta property="og:url" content="https://docs.ailia.ai/en/tflite/">
   <meta property="og:title" content="ailia TFLite Runtime - Documentation">
-  <meta property="og:description" content="ailia TFLite Runtime - AI inference engine for embedded devices such as NonOS and RTOS.">
+  <meta property="og:description" content="ailia TFLite Runtime - AI inference engine for embedded devices such as NonOS and RTOS. TFLite compatible inference API.">
   <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="ailia TFLite Runtime - Documentation">
-  <meta name="twitter:description" content="ailia TFLite Runtime - AI inference engine for embedded devices such as NonOS and RTOS.">
+  <meta name="twitter:description" content="ailia TFLite Runtime - AI inference engine for embedded devices such as NonOS and RTOS. TFLite compatible inference API.">
   <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
   <link rel="icon" type="image/png" href="../../favicon.png">
   <link rel="stylesheet" href="../../css/common.css">
@@ -44,16 +44,19 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       </button>
       <div class="header-links">
         <a href="../">Top</a>
+        <span class="nav-label">Inference Engines</span>
         <a href="../sdk/">SDK</a>
         <a href="../tflite/">TFLite</a>
+        <a href="../js/">JS</a>
+        <span class="nav-label">Language and Speech</span>
         <a href="../llm/">LLM</a>
         <a href="../speech/">Speech</a>
         <a href="../voice/">Voice</a>
-        <a href="../tokenizer/">Tokenizer</a>
+        <span class="nav-label">Vision and Text Processing</span>
         <a href="../tracker/">Tracker</a>
-        <a href="../js/">JS</a>
+        <a href="../tokenizer/">Tokenizer</a>
         <a href="../mp/">MP</a>
-        <a href="../../tflite/" hreflang="ja" lang="ja">JA</a>
+        <a class="nav-lang" href="../../tflite/" hreflang="ja" lang="ja">JA</a>
       </div>
     </div>
   </header>
@@ -67,7 +70,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <section class="getting-started-section">
     <div class="section">
       <h2 class="section-title">Getting Started</h2>
-      <p class="section-subtitle">Choose your platform and run your first TFLite inference.</p>
 
       <div class="platform-tabs" role="tablist">
         <button class="platform-tab active" data-platform="python" role="tab">Python</button>
@@ -155,7 +157,7 @@ cd object_detection/yolox_tflite
           <div class="step">
             <div class="step-number">2</div>
             <h3>Run a Sample</h3>
-            <p>Clone <code>ailia-models-unity</code>, open it in the Unity Editor (2021.3.10f1+), and play <code>ObjectDetection/ObjectDetectionSample.unity</code>. The YOLOX TFLite path delegates to <code>AiliaTFLiteYoloxSample.cs</code> for NNAPI / mobile inference.</p>
+            <p>Clone <code>ailia-models-unity</code>, open it in the Unity Editor (2021.3.10f1+), and play <code>ObjectDetection/ObjectDetectionSample.unity</code>.</p>
             <pre><code class="language-bash">git clone https://github.com/ailia-ai/ailia-models-unity.git</code></pre>
             <a href="https://github.com/ailia-ai/ailia-models-unity/blob/master/Assets/AXIP/AILIA-MODELS/ObjectDetection/AiliaTFLiteYoloxSample.cs" target="_blank" class="card-link">AiliaTFLiteYoloxSample.cs</a>
           </div>
@@ -216,7 +218,7 @@ git submodule update --init --recursive</code></pre>
         <ul>
           <li>Intel MKL (PC)</li>
           <li>Android NNAPI / NPU</li>
-          <li>Optimized C99 fallback</li>
+          <li>Optimized C99 implementation (CPU)</li>
         </ul>
       </div>
       <div class="req-card">
@@ -394,19 +396,19 @@ tflite.close()</code></pre>
     <div class="faq-list">
 
       <details class="faq-item">
-        <summary>Is it really a drop-in replacement for TensorFlow Lite?</summary>
+        <summary>Is it a drop-in replacement for TensorFlow Lite?</summary>
         <p>Yes. The Python <code>ailia_tflite.Interpreter</code> class mirrors <code>tflite_runtime.interpreter.Interpreter</code> — same constructor, same <code>allocate_tensors() / set_tensor() / invoke() / get_tensor()</code> methods. Existing TFLite Python scripts typically need only an import change.</p>
       </details>
 
       <details class="faq-item">
-        <summary>Where does ailia TFLite shine compared to upstream TFLite?</summary>
-        <p>Two main areas: <strong>high-speed PC inference</strong> via Intel MKL, and <strong>embedded deployment</strong> on NonOS / RTOS thanks to a lightweight C99 implementation. On Android it can also drive the on-device NPU through NNAPI.</p>
+        <summary>How does it differ from TensorFlow Lite?</summary>
+        <p>There are two main differences: <strong>high-speed PC inference</strong> via Intel MKL, and <strong>embedded deployment</strong> on NonOS / RTOS thanks to a lightweight C99 implementation. On Android it can also use the on-device NPU through NNAPI.</p>
         <p>You can compare against upstream behaviour by passing <code>--tflite</code> to the sample scripts in ailia-models-tflite.</p>
       </details>
 
       <details class="faq-item">
         <summary>Does it support quantized models?</summary>
-        <p>Yes. INT8 quantized TFLite models are first-class — quantization is the recommended path for embedded targets and NPUs. The model zoo at <a href="https://github.com/ailia-ai/ailia-models-tflite" target="_blank">ailia-models-tflite</a> is built around quantized variants.</p>
+        <p>Yes. INT8 quantized TFLite models are supported. We recommend quantized models for embedded devices and NPUs. The model zoo at <a href="https://github.com/ailia-ai/ailia-models-tflite" target="_blank">ailia-models-tflite</a> is built around quantized variants.</p>
       </details>
 
       <details class="faq-item">
@@ -438,7 +440,7 @@ tflite.close()</code></pre>
 
   <section class="materials-section">
     <div class="section">
-      <h2 class="section-title">Materials</h2>
+      <h2 class="section-title">Links</h2>
       <div class="materials-grid">
         <a href="https://ailia.ai/en/tflite/" target="_blank" class="material-item">
           <div class="material-icon">
@@ -473,8 +475,8 @@ tflite.close()</code></pre>
 
 <!-- Related Articles -->
 <section class="section">
-  <h2 class="section-title">Related Articles</h2>
-  <p class="section-subtitle">Model deep dives, release notes, and tutorials from the ailia tech blog.</p>
+  <h2 class="section-title">Technical Articles</h2>
+  <p class="section-subtitle">Articles from the ailia Tech Blog that explain models and techniques.</p>
   <div class="articles-grid">
       <a class="article-card" href="https://tech.ailia.ai/en/ailia-tflite-runtime-runtime-for-implementing-ai-on-nonos-and-rtos-devices-8b12e412df2b/" target="_blank" rel="noopener">
     <div class="article-title">ailia TFLite Runtime: AI on NonOS / RTOS</div>
@@ -498,6 +500,7 @@ tflite.close()</code></pre>
 
   <footer>
     <p><a href="https://ailia.ai/en/" target="_blank">ailia Inc.</a></p>
+    <p class="footer-links"><a href="https://ailia.ai/en/trademarks/" target="_blank">Trademarks</a></p>
     <p class="footer-copy">&copy; ailia Inc. All rights reserved.</p>
   </footer>
 

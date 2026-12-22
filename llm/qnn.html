@@ -75,16 +75,19 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       </button>
       <div class="header-links">
         <a href="../">Top</a>
+        <span class="nav-label">推論エンジン</span>
         <a href="../sdk/">SDK</a>
         <a href="../tflite/">TFLite</a>
+        <a href="../js/">JS</a>
+        <span class="nav-label">言語・音声</span>
         <a href="../llm/">LLM</a>
         <a href="../speech/">Speech</a>
         <a href="../voice/">Voice</a>
-        <a href="../tokenizer/">Tokenizer</a>
+        <span class="nav-label">画像・テキスト処理</span>
         <a href="../tracker/">Tracker</a>
-        <a href="../js/">JS</a>
+        <a href="../tokenizer/">Tokenizer</a>
         <a href="../mp/">MP</a>
-        <a href="../en/llm/qnn.html" hreflang="en" lang="en">EN</a>
+        <a class="nav-lang" href="../en/llm/qnn.html" hreflang="en" lang="en">EN</a>
       </div>
     </div>
   </header>
@@ -103,7 +106,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>ailia LLM 1.5.0 以降は Qualcomm SoC の NPU（Hexagon）を使用した高速推論に対応しています。NPU 向けには、llama.cpp とは異なるアイリア社独自の実装を搭載しています。</p>
     <p>NPU を使用することで、高速・低消費電力に LLM を実行可能です。テキストの LLM だけでなく、画像を入力する VLM（Vision Language Model）や音声入力にも対応し、NPU で処理できます。また、Snapdragon 7s など、ミドルレンジの端末でも Gemma 4 E2B や E4B を実行可能です。</p>
     <p>実測値では、Android 端末上で Prefill を最大 4.2 倍高速化し、Prefill 中の CPU 使用率を 1/30 以下に抑えられます（Snapdragon 8+ Gen 1、2,048 トークン入力時の同端末 CPU 比）。</p>
-    <p>QNN（Qualcomm AI Engine Direct）は Qualcomm が提供するバックエンド API です。ailia LLM では、llama.cpp のモデル形式である GGUF を PC 上で SoC 専用の QNN Model（<code>.qnn</code>）に変換し、端末上の ailia LLM で NPU を使って実行します。端末には GGUF は不要で、QNN Model のみを配置します。</p>
+    <p>QNN（Qualcomm AI Engine Direct）は Qualcomm が提供するバックエンド API です。ailia LLM では、llama.cpp のモデル形式である GGUF を PC 上で SoC 専用の QNN Model（<code>.qnn</code>）に変換し、端末上の ailia LLM で NPU を使用して実行します。端末には GGUF は不要で、QNN Model のみを配置します。</p>
     <div class="arch-diagram">
       <div class="arch-box"><div class="arch-name">GGUF</div><div class="arch-desc">llama.cpp 互換のモデルファイル（Q4 量子化）</div></div>
       <div class="arch-arrow">↓</div>
@@ -303,7 +306,7 @@ if (!llm.Open(modelPath, 0)) throw new Exception(llm.GetErrorDetail());
     <p>Snapdragon 8+ Gen 1（SM8475）、Snapdragon 7s Gen 3（SM7635）、Snapdragon X Plus（SC8380XP）、QCS6490 で Gemma 4 E2B / E4B を測定した Decode / Prefill スループット、Prefill 中の CPU 使用率、VLM・音声入力の応答時間、メモリ使用量は <a href="qnn-bench.html">ailia LLM NPU（QNN）ベンチマーク</a> を参照してください。</p>
 
     <h2>MTP による Decode の高速化</h2>
-    <p>Decode は 1 トークンずつ処理するため、NPU では重みの読み出しが支配的になり、CPU と同等か下回る場合があります。ailia LLM 1.5.1 以降では、小さな Assistant（ドラフトモデル）で次の数トークンを予想し、本体でまとめて検証する MTP（Multi-Token Prediction）を使用できます。MTP 対応の本体（<code>-mtp.qnn</code>）と Assistant（<code>-mtp-assistant.qnn</code>）を使用し、本体を開いた後に <code>ailiaLLMOpenMtpModelFileA</code> / <code>W</code> を呼び出すだけで有効になります。詳しくは <a href="mtp.html">ailia LLM MTP ガイド</a> と <a href="mtp-bench.html">ailia LLM MTP ベンチマーク</a> を参照してください。</p>
+    <p>Decode は 1 トークンずつ処理するため、NPU では重みの読み出しが支配的になり、CPU と同等か下回る場合があります。ailia LLM 1.5.1 以降では、小さな Assistant（ドラフトモデル）で次の数トークンを予想し、本体でまとめて検証する MTP（Multi-Token Prediction）を使用できます。MTP 対応の本体（<code>-mtp.qnn</code>）と Assistant（<code>-mtp-assistant.qnn</code>）を使用し、本体を開いた後に <code>ailiaLLMOpenMtpModelFileA</code> / <code>W</code> を呼び出すと有効になります。詳しくは <a href="mtp.html">ailia LLM MTP ガイド</a> と <a href="mtp-bench.html">ailia LLM MTP ベンチマーク</a> を参照してください。</p>
 
     <h2>評価版アプリ</h2>
     <p>Android 向けの評価版 APK は <a href="https://github.com/ailia-ai/ailia-models-kotlin/releases/tag/v260927">ailia-models-kotlin-qnn.apk</a> です。</p>
@@ -335,6 +338,7 @@ if (!llm.Open(modelPath, 0)) throw new Exception(llm.GetErrorDetail());
 
   <footer>
     <p><a href="https://ailia.ai/" target="_blank">ailia Inc.</a></p>
+    <p class="footer-links"><a href="https://ailia.ai/trademarks/" target="_blank">商標について</a></p>
     <p class="footer-copy">&copy; ailia Inc. All rights reserved.</p>
   </footer>
 
