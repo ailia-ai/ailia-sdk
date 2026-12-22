@@ -43,15 +43,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .arch-split { display: flex; justify-content: center; align-items: flex-start; gap: 24px; flex-wrap: wrap; }
     .arch-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
     .arch-col .arch-box { min-width: 220px; max-width: 320px; }
-    .bench-switch { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; }
-    .bench-switch a { padding: 6px 16px; border: 1px solid var(--border); border-radius: 999px; background: var(--white); color: var(--text); font-size: 0.95em; }
-    .bench-switch a:hover { border-color: var(--accent); color: var(--accent); }
-    .bench-switch a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--white); }
-    .bench-switch + .page-switch { margin-top: -8px; }
-    .page-switch { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0 0 32px; border-bottom: 1px solid var(--border); }
-    .page-switch a { padding: 8px 2px; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--text); font-size: 0.95em; }
-    .page-switch a:hover { color: var(--accent); }
-    .page-switch a[aria-current="page"] { border-bottom-color: var(--accent); color: var(--accent); font-weight: 600; }
   </style>
 </head>
 <body>
@@ -89,9 +80,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </section>
 
   <div class="guide-content">
-
-    <nav class="bench-switch" aria-label="Neutron guides by product"><a href="../sdk/neutron.html" aria-current="page">ailia SDK</a><a href="../llm/neutron.html">ailia LLM</a><a href="../speech/neutron.html">ailia Speech</a></nav>
-    <nav class="page-switch" aria-label="ailia SDK benchmark and NPU guides"><a href="benchmark.html">Benchmark</a><a href="qnn.html">QNN</a><a href="neuron_adapter.html">Neuron Adapter</a><a href="neutron.html" aria-current="page">Neutron</a></nav>
+    <nav class="page-switch" aria-label="ailia SDK benchmark and NPU guides"><a href="neutron-bench.html">Benchmark</a><a href="neutron.html" aria-current="true">Using the NPU</a></nav>
+    <nav class="product-switch" aria-label="NPU guides by product"><a href="../sdk/neutron.html" aria-current="page">ailia SDK</a><a href="../llm/neutron.html">ailia LLM</a><a href="../speech/neutron.html">ailia Speech</a></nav>
+    <nav class="platform-switch" aria-label="ailia SDK NPU guides by platform"><a href="qnn.html">QNN</a><a href="neuron_adapter.html">Neuron Adapter</a><a href="neutron.html" aria-current="page">Neutron</a></nav>
 
     <h2>Overview</h2>
     <p>The NXP i.MX 95 is an application processor for industrial and automotive use with an Arm Cortex-A55 CPU, an Arm Mali-G310 GPU and an NXP eIQ Neutron NPU. This page explains how to set up ailia SDK on Yocto Linux on the FRDM i.MX 95 development board, how to run models, and the benchmark results.</p>
@@ -198,7 +189,7 @@ sh launch.sh --model llm              # Gemma 4 (ailia LLM)</code></pre>
     <p>Press <strong>Compare all 4</strong> on the screen to compare the inference time of the four backends. Switch the input with <strong>Image / Video / Camera</strong>; USB camera frames can be inferred continuously (Video is only for SAM 2.1 five-frame tracking). For Whisper and Gemma 4, see the <a href="../speech/neutron.html#demo">ailia Speech</a> and <a href="../llm/neutron.html#demo">ailia LLM</a> guides. See the repository README for details.</p>
 
     <h2>Benchmarks</h2>
-    <p>We compared ailia SDK (NXP NPU build) with ONNX Runtime 1.24.3 (ORT) bundled with the NXP BSP on the FRDM i.MX 95. All models were measured on 2026-11-22. All measurements use 6 CPU threads with profiling disabled, and NPU results include CPU execution of unsupported layers. Each backend uses the same model.</p>
+    <p>We compared ailia SDK (NXP NPU build) with ONNX Runtime 1.24.3 (ORT) bundled with the NXP BSP on the FRDM i.MX 95. All measurements use 6 CPU threads with profiling disabled, and NPU results include CPU execution of unsupported layers. Each backend uses the same model.</p>
 
     <div class="table-wrap">
     <table class="version-table">
@@ -208,7 +199,9 @@ sh launch.sh --model llm              # Gemma 4 (ailia LLM)</code></pre>
       <tr><td><a href="neutron-bench.html#sam2">SAM 2.1 Tiny (video tracking, average per frame)</a></td><td>MatMulInteger (fixed weights, Attention)</td><td class="num">4,064 ms</td><td class="num">3,962 ms*</td><td class="num">2,962 ms</td><td class="num">1,742 ms</td><td class="num">1.7x</td></tr>
       <tr><td><a href="neutron-bench.html#grounding-dino">Grounding DINO (detection)</a></td><td>MatMulInteger (fixed weights)</td><td class="num">7,531.2 ms</td><td class="num">6,979.8 ms</td><td class="num">6,104.4 ms</td><td class="num">3,840.2 ms</td><td class="num">1.6x</td></tr>
       <tr><td><a href="neutron-bench.html#depth-anything-v2">Depth Anything V2 Small (depth)</a></td><td>MatMulInteger (fixed weights, Attention), ConvInteger (2D)</td><td class="num">2,796.2 ms</td><td class="num">2,575.9 ms</td><td class="num">3,125.7 ms</td><td class="num">2,045.1 ms</td><td class="num">1.5x</td></tr>
-      <tr><td><a href="neutron-bench.html#yolox">YOLOX-S 320 (detection)</a></td><td>ConvInteger (2D)</td><td class="num">793.9 ms</td><td class="num">795.7 ms</td><td class="num">436.9 ms</td><td class="num">114.8 ms</td><td class="num">3.8x</td></tr>
+      <tr><td><a href="neutron-bench.html#yolox">YOLOX-S 320 (detection)</a></td><td>ConvInteger (2D)</td><td class="num">798.2 ms</td><td class="num">807.1 ms</td><td class="num">428.2 ms</td><td class="num">108.1 ms</td><td class="num">4.0x</td></tr>
+      <tr><td><a href="neutron-bench.html#yolox">YOLOX-S 640 (detection)</a></td><td>ConvInteger (2D)</td><td class="num">2,651.0 ms</td><td class="num">2,650.9 ms</td><td class="num">1,390.1 ms</td><td class="num">357.1 ms</td><td class="num">3.9x</td></tr>
+      <tr><td><a href="neutron-bench.html#detic">Detic Swin-B (detection and segmentation)</a></td><td>MatMulInteger (fixed weights), ConvInteger (2D)</td><td class="num">11,627.7 ms</td><td class="num">9,855.0 ms</td><td class="num">11,936.5 ms</td><td class="num">8,259.3 ms</td><td class="num">1.4x</td></tr>
     </table>
     </div>
     <p>For SAM 2.1, the still image value is the sum of the Image Encoder and Mask Decoder, and the video tracking value is the total time for the 5 Bedroom frames (including pre/post-processing) divided by 5. * The SAM 2.1 ORT NPU result is timing-only because its tracking masks are incorrect. ORT was measured with its NPU CMA allocation fixed to 512 MiB.</p>
@@ -265,7 +258,7 @@ sh launch.sh --model llm              # Gemma 4 (ailia LLM)</code></pre>
 
     <h3>Fast on Both Transformers and CNNs</h3>
     <p>With MatMulNBits and MatMulInteger NPU execution, ViT takes 328.8 ms on ailia NPU versus 385.9 ms on ORT NPU (approximately 1.17x faster), and Grounding DINO takes 3,840.2 ms versus 6,979.8 ms (approximately 1.82x faster). For the COCO-calibrated SAM 2.1 model, the Image Encoder takes 886.4 ms on ailia NPU versus 1,807.7 ms on ailia CPU, and video tracking takes 1,742 ms per frame on average versus 2,962 ms.</p>
-    <p>CNN convolutions also run on the NPU as 2D <code>ConvInteger</code>. The ORT Neutron EP runs ConvInteger on the CPU, so for YOLOX-S ailia NPU takes 114.8 ms versus 795.7 ms on ORT NPU (approximately 6.9x faster). Depth Anything V2, which combines a Transformer and convolutions, also runs both MatMuls and convolutions on the NPU and takes 2,045.1 ms versus 2,575.9 ms on ORT NPU.</p>
+    <p>CNN convolutions also run on the NPU as 2D <code>ConvInteger</code>. The ORT Neutron EP runs ConvInteger on the CPU, so for YOLOX-S 320 ailia NPU takes 108.1 ms versus 807.1 ms on ORT NPU (approximately 7.5x faster). Depth Anything V2, which combines a Transformer and convolutions, also runs both MatMuls and convolutions on the NPU and takes 2,045.1 ms versus 2,575.9 ms on ORT NPU.</p>
 
     <h3>Attention MatMuls with Two Dynamic Inputs Also Run on the NPU</h3>
     <p>The ONNX Runtime Neutron EP can run only matrix multiplications whose right-hand side is a constant weight on the NPU. MatMuls whose two inputs both change at each inference, such as QK and AV in Attention, stay on the CPU. ailia packs the right-hand side for the NPU at each inference, so it can also run <code>MatMulInteger</code> with two dynamic inputs on the NPU. In SAM 2.1 Memory Attention, the Attention matrix multiplications run on the NPU as <code>MatMulInteger</code>. In Depth Anything V2 as well, the 24 Attention <code>MatMulInteger</code> nodes, with both inputs quantized by calibrated <code>QuantizeLinear</code>, run on the NPU. FP32 MatMuls are never implicitly converted to INT8; quantization is expressed explicitly in the model with standard ONNX operators.</p>

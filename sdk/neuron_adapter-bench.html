@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-5Q579RMM');</script>
+<!-- End Google Tag Manager -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neuron Adapter ベンチマーク - ailia SDK</title>
+  <meta name="description" content="ailia SDK の Neuron Adapter バックエンドで YOLOX-S と Detic を MediaTek SoC の NPU で実行した推論時間を、CPU・GPU や ONNX Runtime と比較した測定結果です。">
+  <link rel="canonical" href="https://docs.ailia.ai/sdk/neuron_adapter-bench.html">
+  <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/sdk/neuron_adapter-bench.html">
+  <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/sdk/neuron_adapter-bench.html">
+  <link rel="alternate" hreflang="x-default" href="https://docs.ailia.ai/en/sdk/neuron_adapter-bench.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:site_name" content="ailia Documentation">
+  <meta property="og:url" content="https://docs.ailia.ai/sdk/neuron_adapter-bench.html">
+  <meta property="og:title" content="Neuron Adapter ベンチマーク - ailia SDK">
+  <meta property="og:description" content="ailia SDK の Neuron Adapter バックエンドで YOLOX-S と Detic を MediaTek SoC の NPU で実行した推論時間を、CPU・GPU や ONNX Runtime と比較した測定結果です。">
+  <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Neuron Adapter ベンチマーク - ailia SDK">
+  <meta name="twitter:description" content="ailia SDK の Neuron Adapter バックエンドで YOLOX-S と Detic を MediaTek SoC の NPU で実行した推論時間を、CPU・GPU や ONNX Runtime と比較した測定結果です。">
+  <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <link rel="stylesheet" href="../css/common.css">
+  <style>
+    .guide-content .table-wrap { overflow-x: auto; margin-bottom: 16px; }
+    .guide-content .table-wrap .version-table { margin-bottom: 0; min-width: 480px; }
+    .guide-content .version-table td.num, .guide-content .version-table th.num { text-align: right; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <a href="https://docs.ailia.ai/" class="logo-icon"><img src="../ailia_logo.png" alt="ailia"></a>
+        <a href="../" class="logo-text">ailia SDK Docs</a>
+      </div>
+      <button class="menu-toggle" aria-label="メニューを開く" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+      <div class="header-links">
+        <a href="../">Top</a>
+        <span class="nav-label">推論エンジン</span>
+        <a href="../sdk/">SDK</a>
+        <a href="../tflite/">TFLite</a>
+        <a href="../js/">JS</a>
+        <span class="nav-label">言語・音声</span>
+        <a href="../llm/">LLM</a>
+        <a href="../speech/">Speech</a>
+        <a href="../voice/">Voice</a>
+        <span class="nav-label">画像・テキスト処理</span>
+        <a href="../tracker/">Tracker</a>
+        <a href="../tokenizer/">Tokenizer</a>
+        <a href="../mp/">MP</a>
+        <a class="nav-lang" href="../en/sdk/neuron_adapter-bench.html" hreflang="en" lang="en">EN</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>Neuron Adapter ベンチマーク</h1>
+    <p>ailia SDK の Neuron Adapter バックエンドで YOLOX-S と Detic を MediaTek SoC の NPU で実行した推論時間を、CPU・GPU や ONNX Runtime と比較した測定結果です。</p>
+  </section>
+
+  <div class="guide-content">
+    <nav class="page-switch" aria-label="ailia SDK のベンチマークと NPU の使用方法"><a href="neuron_adapter-bench.html" aria-current="true">ベンチマーク</a><a href="neuron_adapter.html">NPU の使用方法</a></nav>
+    <nav class="product-switch" aria-label="製品別のベンチマーク"><a href="../sdk/neuron_adapter-bench.html" aria-current="page">ailia SDK</a><a href="../llm/neuron_adapter-bench.html">ailia LLM</a><a href="../speech/neuron_adapter-bench.html">ailia Speech</a><a href="../voice/neuron-bench.html">ailia Voice</a></nav>
+    <nav class="platform-switch" aria-label="ailia SDK のプラットフォーム別ベンチマーク"><a href="benchmark.html">サマリー</a><a href="qnn-bench.html">QNN</a><a href="neuron_adapter-bench.html" aria-current="page">Neuron Adapter</a><a href="neutron-bench.html">Neutron</a><a href="macos-bench.html">macOS</a></nav>
+
+    <p>Neuron Adapter バックエンドの使用方法は <a href="neuron_adapter.html">Neuron Adapter バックエンドガイド</a> を参照してください。</p>
+    <ul>
+      <li><a href="#android">Android（MT6991）</a></li>
+      <li><a href="#linux">Linux（Genio 520 / MT8371）</a></li>
+    </ul>
+
+    <h2 id="android">Android</h2>
+
+    <h3>測定条件</h3>
+    <ul>
+      <li>OPPO CPH2651（MT6991、Android 16）を使用しています。</li>
+      <li>ailia SDK 1.7.0 の Neuron Adapter 対応の開発版ライブラリを使用しています。</li>
+      <li>ONNX Runtime は 1.24.3 で、NPU は MediaTek の NeuroPilot Execution Provider を使用しています。</li>
+      <li>ailia SDK と ONNX Runtime は、どちらも 8 スレッドで実行しています。ailia SDK は Android アプリ、ONNX Runtime はコマンドラインのプログラムで測定しています。</li>
+      <li>ONNX Runtime の NPU で Detic を実行する際は、入力サイズを固定し、畳み込みのみを NPU で実行しています。正しく動作した設定のうち、最も高速な設定です。</li>
+      <li>モデルと入力画像は ailia MODELS の <a href="https://github.com/ailia-ai/ailia-models/tree/1ebf26df/object_detection/yolox" target="_blank">YOLOX-S</a>（入力 640×640）と <a href="https://github.com/ailia-ai/ailia-models/tree/1ebf26df/object_detection/detic" target="_blank">Detic</a>（Swin-B LVIS、入力 600×800）のものを使用しています。</li>
+      <li>値は画像 1 枚あたりの推論時間で、初回を除く 10 回の平均です。モデルのオープン、前処理、後処理を含みません。</li>
+      <li>ailia SDK の 1 回ごとの測定値と測定用のコードは <a href="https://github.com/ailia-ai/ailia-models-kotlin/tree/main/benchmark" target="_blank">ailia MODELS Kotlin</a> を参照してください。</li>
+    </ul>
+
+    <h3>推論時間</h3>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>端末名</th><th>フレームワーク</th><th>実行環境</th><th>YOLOX-S（ms）</th><th>Detic（ms）</th></tr>
+      <tr><td rowspan="6">MediaTek MT6991</td><td rowspan="4">ailia SDK</td><td>CPU</td><td class="num">129.4</td><td class="num">2,704.5</td></tr>
+      <tr><td>GPU（Vulkan、FP32）</td><td class="num">65.8</td><td class="num">1,985.1</td></tr>
+      <tr><td>GPU（Vulkan、FP16）</td><td class="num">42.3</td><td class="num">—</td></tr>
+      <tr><td>NPU（Neuron Adapter）</td><td class="num">22.8</td><td class="num">1,996.4</td></tr>
+      <tr><td rowspan="2">ONNX Runtime</td><td>CPU</td><td class="num">165.7</td><td class="num">2,621.4</td></tr>
+      <tr><td>NPU（NeuroPilot）</td><td class="num">28.6</td><td class="num">2,509.6</td></tr>
+    </table>
+    </div>
+    <ul>
+      <li>ailia SDK の NPU は、ailia SDK の CPU に対して YOLOX-S で 5.7 倍、Detic で 1.4 倍高速です。</li>
+      <li>ailia SDK の NPU は、ONNX Runtime の NPU に対して YOLOX-S、Detic ともに 1.3 倍高速です。</li>
+      <li>Detic は GPU（Vulkan、FP16）では推論結果が正しくないため、値を載せていません。</li>
+    </ul>
+
+    <h2 id="linux">Linux</h2>
+
+    <h3>測定条件</h3>
+    <ul>
+      <li>Genio 520（MT8371）の Debian 13（arm64）と Neuron Adapter 8.2.16 を使用しています。</li>
+      <li>ailia SDK 1.7.0 の Genio 520 向け開発版ライブラリを使用しています。</li>
+      <li>ONNX Runtime は 1.32.0 で、NPU は MediaTek の NeuroPilot Execution Provider を使用しています。スレッド数は既定値です。</li>
+      <li>ONNX Runtime の NPU で Detic を実行する際は、入力サイズを固定し、検出結果が CPU と一致するように Gather、Pow、Resize を CPU で実行しています。</li>
+      <li>モデルと入力画像は ailia MODELS の <a href="https://github.com/ailia-ai/ailia-models/tree/1ebf26df/object_detection/yolox" target="_blank">YOLOX-S</a>（入力 640×640）と <a href="https://github.com/ailia-ai/ailia-models/tree/1ebf26df/object_detection/detic" target="_blank">Detic</a>（Swin-B LVIS、入力 600×800）のものを使用しています。</li>
+      <li>値は画像 1 枚あたりの推論時間で、初回を除く 10 回の平均です。モデルのオープン、前処理、後処理を含みません。</li>
+    </ul>
+
+    <h3>推論時間</h3>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>端末名</th><th>フレームワーク</th><th>実行環境</th><th>YOLOX-S（ms）</th><th>Detic（ms）</th></tr>
+      <tr><td rowspan="4">MediaTek Genio 520（MT8371）</td><td rowspan="2">ailia SDK</td><td>CPU</td><td class="num">450.9</td><td class="num">7,872.7</td></tr>
+      <tr><td>NPU（Neuron Adapter）</td><td class="num">27.5</td><td class="num">1,921.8</td></tr>
+      <tr><td rowspan="2">ONNX Runtime</td><td>CPU</td><td class="num">638.7</td><td class="num">10,666.3</td></tr>
+      <tr><td>NPU（NeuroPilot）</td><td class="num">22.2</td><td class="num">10,972.3</td></tr>
+    </table>
+    </div>
+    <ul>
+      <li>ailia SDK の NPU は、ailia SDK の CPU に対して YOLOX-S で 16.4 倍、Detic で 4.1 倍高速です。</li>
+      <li>Detic では、ONNX Runtime の NPU は CPU とほぼ同じ速度ですが、ailia SDK の NPU は ONNX Runtime の NPU に対して 5.7 倍高速です。</li>
+    </ul>
+
+  </div>
+
+  <footer>
+    <p><a href="https://ailia.ai/" target="_blank">ailia Inc.</a></p>
+    <p class="footer-links"><a href="https://ailia.ai/trademarks/" target="_blank">商標について</a></p>
+    <p class="footer-copy">&copy; ailia Inc. All rights reserved.</p>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.menu-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const links = btn.parentElement.querySelector('.header-links');
+        const isOpen = links.classList.toggle('open');
+        btn.setAttribute('aria-expanded', isOpen);
+      });
+    });
+  </script>
+</body>
+</html>
