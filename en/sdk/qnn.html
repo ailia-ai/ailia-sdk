@@ -138,20 +138,32 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
 
     <h3>Using on Linux</h3>
-    <p>These steps are for Ubuntu 24.04 on QCS9100. The QNN runtime is provided by the <code>libqnn1</code> package (2.40.0.251030) installed on the device. You can check the installed version with the following command:</p>
+    <p>These steps are for Ubuntu 24.04 on QCS9100. ailia loads the QNN libraries from the folder that contains <code>libailia.so</code>. No environment variables need to be set. QNN 2.47.0 is recommended.</p>
+    <h4>Using QNN 2.47.0 (Recommended)</h4>
+    <p>Download and extract <a href="https://apigwx-aws.qualcomm.com/qsc/public/v1/api/download/software/sdks/Qualcomm_AI_Runtime_Community/All/2.47.0.260601/v2.47.0.260601.zip" target="_blank">v2.47.0.260601.zip</a>, and copy the following files to the folder that contains <code>libailia.so</code>.</p>
+    <pre><code class="language-bash">QAIRT=/path/to/qairt/2.47.0.260601
+cd ailia-sdk-cpp/library/linux/arm64-v8a
+cp $QAIRT/lib/aarch64-oe-linux-gcc11.2/libQnnHtp.so .
+cp $QAIRT/lib/aarch64-oe-linux-gcc11.2/libQnnHtpPrepare.so .
+cp $QAIRT/lib/aarch64-oe-linux-gcc11.2/libQnnSystem.so .
+cp $QAIRT/lib/aarch64-oe-linux-gcc11.2/libQnnHtpV73Stub.so .
+cp $QAIRT/lib/hexagon-v73/unsigned/libQnnHtpV73Skel.so .</code></pre>
+    <h4>Using QNN 2.40 Included in the BSP</h4>
+    <p>The <code>libqnn1</code> package (2.40.0.251030) installed on the device can also be used. You can check the installed version with the following command:</p>
     <pre><code class="language-bash">dpkg-query -W libqnn1</code></pre>
-    <p>ailia loads the QNN libraries from the folder that contains <code>libailia.so</code>. Create symbolic links to the QNN libraries in that folder. No environment variables need to be set.</p>
+    <p>Create symbolic links to the QNN libraries in the folder that contains <code>libailia.so</code>.</p>
     <pre><code class="language-bash">cd ailia-sdk-cpp/library/linux/arm64-v8a
 ln -s /usr/lib/libQnnHtp.so .
 ln -s /usr/lib/libQnnHtpPrepare.so .
 ln -s /usr/lib/libQnnSystem.so .
 ln -s /usr/lib/libQnnHtpV73Stub.so .
 ln -s /usr/lib/rfsa/adsp/libQnnHtpV73Skel.so .</code></pre>
+    <div class="note">
+      <strong>Note:</strong> All of the files above must be from the same QNN version. If versions are mixed, the model runs on the CPU instead of the NPU.
+    </div>
+    <h4>Selecting and Checking the Environment</h4>
     <p>When the QNN libraries are loaded and the device is detected, an environment whose backend is <code>AILIA_ENVIRONMENT_BACKEND_QNN</code> appears in the <code>ailiaGetEnvironment()</code> list. Pass its environment ID to <code>ailiaCreate()</code>.</p>
     <p>After inference, the model ran on the NPU if the <code>SegmentList</code> in <code>ailiaSummary()</code> shows <code>executed</code>.</p>
-    <div class="note">
-      <strong>Note:</strong> The QNN version verified on Linux is 2.40.0.251030, which differs from the 2.47.0 used on Android and Windows.
-    </div>
 
     <h2>Architecture</h2>
     <p>ailia SDK takes ONNX as input, parses the graph, instantiates the layers, and performs inference using QNN in each layer. QNN (Qualcomm AI Engine Direct) offloads processing to the Hexagon NPU via libcdsprpc.so (FastRPC), and computation is executed on the HVX (vector unit) and HMX (matrix unit) inside the NPU. Operators not supported by QNN are executed by ailia_cpu, so the NPU and CPU operate in parallel. Computation is performed in FP16.</p>
