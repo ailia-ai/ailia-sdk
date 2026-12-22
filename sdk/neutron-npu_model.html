@@ -89,7 +89,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <table class="version-table">
       <tr><th>前段の量子化</th><th>入力の scale</th><th>特徴</th></tr>
       <tr><td><code>DynamicQuantizeLinear</code> (動的)</td><td>推論ごとにテンソル全体の最小値・最大値から計算</td><td>キャリブレーション不要。<code>DynamicQuantizeLinear</code> 自体は CPU で実行します。scale が定数でないため、<code>ConvInteger</code> の後続の scale・bias・活性化はセグメント内で融合できず、通常の CPU レイヤーとして処理します。</td></tr>
-      <tr><td><code>QuantizeLinear</code> (静的)</td><td>校正データセットで決めた定数</td><td>校正データが必要。scale が定数なので、<code>ConvInteger</code> の後続の scale・bias・活性化と UINT8 への再量子化を NPU セグメント内で融合でき、FP32 の中間テンソルを作らずに UINT8 で出力できます。CNN の高速化に向いています。</td></tr>
+      <tr><td><code>QuantizeLinear</code> (静的)</td><td>校正データセットで決めた定数</td><td>校正データが必要。scale が定数のため、<code>ConvInteger</code> の後続の scale・bias・活性化と UINT8 への再量子化を NPU セグメント内で融合でき、FP32 の中間テンソルを作らずに UINT8 で出力できます。CNN の高速化に向いています。</td></tr>
     </table>
     </div>
     <p>いずれの方式でも、モデル全体を量子化する必要はありません。条件を満たさないノードは自動的に CPU (FP32) で実行されます。</p>
@@ -106,7 +106,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>MatMulInteger、MatMulIntegerToFloat、QLinearMatMul、QGemm</td><td>定数重み、N % 16 == 0</td></tr>
     </table>
     </div>
-    <p>FP32 の <code>MatMul</code> や Attention は、サイズにかかわらず FP32 のまま実行し、ランタイムが暗黙に INT8 化することはありません。整数演算で実行するには、モデル内で <code>DynamicQuantizeLinear</code> または <code>QuantizeLinear</code> と <code>MatMulInteger</code> を使って量子化を明示してください。両入力が動的な <code>MatMulInteger</code> は、行列の大きさに応じて NPU か CPU (NEON の整数演算) で実行します。小さい行列や細長い行列は、NPU の起動とパディングの負荷を避けるため CPU で実行します。</p>
+    <p>FP32 の <code>MatMul</code> や Attention は、サイズにかかわらず FP32 のまま実行し、ランタイムが暗黙に INT8 化することはありません。整数演算で実行するには、モデル内で <code>DynamicQuantizeLinear</code> または <code>QuantizeLinear</code> と <code>MatMulInteger</code> を使用して量子化を明示してください。両入力が動的な <code>MatMulInteger</code> は、行列の大きさに応じて NPU か CPU (NEON の整数演算) で実行します。小さい行列や細長い行列は、NPU の起動とパディングの負荷を避けるため CPU で実行します。</p>
     <p>ailia SDK の NPU フロントエンドは static QDQ パターン (<code>DequantizeLinear → MatMul / Conv</code>) を直接 NPU 化しません。QDQ モデルを使用する場合は、量子化テンソル、scale、zero point、乗算順序を維持したまま、対象演算を事前に <code>MatMulInteger</code> または <code>ConvInteger</code> へ変換してください (<a href="#int8-static">例 2</a>〜<a href="#int8-conv">例 4</a> を参照)。条件を満たさないノードは CPU で実行されます。</p>
 
     <h2 id="int4">例 1: ViT-B/16 — INT4 weight-only 量子化 (MatMulNBits)</h2>
@@ -129,7 +129,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </ul>
 
     <h3>MatMulNBits への変換</h3>
-    <p>変換は PC で ONNX Runtime の <code>MatMulNBitsQuantizer</code> を使って行います。ailia-models の ViT のエクスポートサンプル <a href="https://github.com/ailia-ai/ailia-models/blob/master/image_classification/vit/export/export_int4.py" target="_blank">image_classification/vit/export/export_int4.py</a> が参考になります。MatMulNBits の仕組みについては <a href="https://tech.ailia.ai/matmulnbits-llm-vlm%E3%82%92onnx%E3%81%A7%E5%8B%95%E3%81%8B%E3%81%99%E3%81%9F%E3%82%81%E3%81%AE4bit%E9%87%8F%E5%AD%90%E5%8C%96-6cb572b43c19/" target="_blank">MatMulNBits : LLM や VLM を ONNX で動かすための 4bit 量子化</a> を参照してください。</p>
+    <p>変換は PC で ONNX Runtime の <code>MatMulNBitsQuantizer</code> を使用して行います。ailia-models の ViT のエクスポートサンプル <a href="https://github.com/ailia-ai/ailia-models/blob/master/image_classification/vit/export/export_int4.py" target="_blank">image_classification/vit/export/export_int4.py</a> が参考になります。MatMulNBits の仕組みについては <a href="https://tech.ailia.ai/matmulnbits-llm-vlm%E3%82%92onnx%E3%81%A7%E5%8B%95%E3%81%8B%E3%81%99%E3%81%9F%E3%82%81%E3%81%AE4bit%E9%87%8F%E5%AD%90%E5%8C%96-6cb572b43c19/" target="_blank">MatMulNBits : LLM や VLM を ONNX で動かすための 4bit 量子化</a> を参照してください。</p>
     <pre><code class="language-bash">pip3 install onnxruntime onnx numpy
 cd ailia-models/image_classification/vit/export
 python3 export_int4.py</code></pre>

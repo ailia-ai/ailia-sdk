@@ -185,7 +185,7 @@ python3 vit.py -e 0 -b -bc 11</code></pre>
     </div>
 
     <h3>デモ (ailia-sdk-nxp-demo)</h3>
-    <p><a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo" target="_blank">ailia-sdk-nxp-demo</a> は、SAM 2.1 Tiny、Grounding DINO、Depth Anything V2、YOLOX-S 320 の COCO 校正済み NPU 用モデルと、ViT-B/16 (INT4) を使用する HDMI 画面のデモです。ailia と NXP ONNX Runtime の CPU / NPU、計 4 方式の速度を同じ画面で比較できます。ailia Speech の Whisper による文字起こしと、ailia LLM の Gemma 4 とのチャットも試せます。HDMI ディスプレイとマウスを接続し、Weston と同じユーザーで実行します。</p>
+    <p><a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo" target="_blank">ailia-sdk-nxp-demo</a> は、SAM 2.1 Tiny、Grounding DINO、Depth Anything V2、YOLOX-S 320 の COCO 校正済み NPU 用モデルと、ViT-B/16 (INT4) を使用する HDMI 画面のデモです。ailia と NXP ONNX Runtime の CPU / NPU、計 4 方式の速度を同じ画面で比較できます。ailia Speech の Whisper による文字起こしと、ailia LLM の Gemma 4 とのチャットも実行できます。HDMI ディスプレイとマウスを接続し、Weston と同じユーザーで実行します。</p>
     <pre><code class="language-bash">cd ailia-sdk-nxp-demo
 python3 scripts/download_models.py   # SAM 2.1 の補助モデルと ViT を取得 (初回のみ)
 sh launch.sh                          # YOLOX-S 320 (ailia NPU)
@@ -271,7 +271,7 @@ sh launch.sh --model llm              # Gemma 4 (ailia LLM)</code></pre>
     <p>ONNX Runtime の Neutron EP が NPU で実行できるのは、右辺が定数重みの行列積だけです。Attention の QK・AV のように両入力が推論ごとに変わる MatMul は CPU に残ります。ailia は右辺を推論ごとに NPU 向けにパックすることで、両入力が動的な <code>MatMulInteger</code> も NPU で実行できます。SAM 2.1 の Memory Attention では、Attention の行列積を <code>MatMulInteger</code> として NPU で実行しています。Depth Anything V2 でも、両入力を校正済みの <code>QuantizeLinear</code> で量子化した Attention の <code>MatMulInteger</code> 24 個を NPU で実行します。FP32 の MatMul は暗黙に INT8 化せず、量子化はモデル内の標準 ONNX 演算で明示します。</p>
 
     <h3>CPU・GPU・NPU を同じ API で切り替え</h3>
-    <p>実行環境 ID を変えるだけで、同じモデル・同じコードを CPU、Mali-G310 (Vulkan)、Neutron NPU で実行できます。Windows、macOS、Linux、Android、iOS と共通の C++ / Python / C# / Flutter API のため、PC で開発したアプリケーションをそのまま i.MX 95 へ移植できます。</p>
+    <p>実行環境 ID を変更すると、同じモデルとコードを CPU、Mali-G310 (Vulkan)、Neutron NPU で実行できます。Windows、macOS、Linux、Android、iOS と共通の C++ / Python / C# / Flutter API のため、PC で開発したアプリケーションをそのまま i.MX 95 へ移植できます。</p>
 
     <h3>400 以上のモデルと前後処理</h3>
     <p><a href="https://github.com/ailia-ai/ailia-models" target="_blank">ailia-models</a> の 400 種類以上のモデルを i.MX 95 で試すことができます。また、ailia Speech (Whisper)、ailia Tokenizer、ailia LLM などのライブラリと組み合わせて、音声認識や生成 AI を組み込み機器に実装できます。</p>
