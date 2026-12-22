@@ -107,9 +107,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>The ailia SDK libraries with QNN support can be downloaded from the following links:</p>
     <ul>
       <li>Android (arm64-v8a): <a href="https://github.com/ailia-ai/ailia-sdk-jni/tree/qnn" target="_blank">https://github.com/ailia-ai/ailia-sdk-jni/tree/qnn</a></li>
-      <li>C++ (Linux arm64): <a href="https://github.com/ailia-ai/ailia-sdk-cpp/tree/qnn" target="_blank">https://github.com/ailia-ai/ailia-sdk-cpp/tree/qnn</a></li>
+      <li>C++ (Windows arm64, Linux arm64): <a href="https://github.com/ailia-ai/ailia-sdk-cpp/tree/qnn" target="_blank">https://github.com/ailia-ai/ailia-sdk-cpp/tree/qnn</a></li>
     </ul>
-    <p>The C++ (Linux arm64) library requires a license file. Get an evaluation license with <code>download_license.py</code> in the repository.</p>
+    <p>The C++ libraries require a license file. Get an evaluation license with <code>download_license.py</code> in the repository.</p>
 
     <h3>Using on Android</h3>
     <p>You need to declare the execution permission for libcdsprpc.so in AndroidManifest.xml:</p>
@@ -120,11 +120,19 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>A sample is available in <a href="https://github.com/ailia-ai/ailia-models-kotlin/pull/33" target="_blank">ailia-models-kotlin</a>.</p>
 
     <h3>Using on Windows</h3>
-    <p>After running <code>pip3 install ailia</code>, download QNN and copy the following files from the zip to <code>site-packages/ailia/windows/arm64</code>, based on the path shown by <code>pip3 show ailia</code>.</p>
-    <ul>
-      <li>The DLLs in <code>qairt\2.47.0.260601\lib\aarch64-windows-msvc</code> (QnnHtp.dll, etc.)</li>
-      <li>The so files (libQnnHtpV73.so, etc.) and cat files (libsnpehtpv73.cat, etc.) in <code>qairt\2.47.0.260601\lib\hexagon-v73\unsigned</code></li>
-    </ul>
+    <p>Install ailia SDK with pip, overwrite its DLLs with the ones that support QNN, and then copy the QNN files.</p>
+    <ol>
+      <li>Run <code>pip3 install ailia</code>.</li>
+      <li>Open the <code>site-packages\ailia\windows\arm64</code> folder, based on the path shown by <code>pip3 show ailia</code>.</li>
+      <li>Copy the DLLs (ailia.dll, etc.) in <code>library\windows\arm64</code> of the <a href="https://github.com/ailia-ai/ailia-sdk-cpp/tree/qnn" target="_blank">qnn branch of ailia-sdk-cpp</a> to the folder from step 2, overwriting the existing files.</li>
+      <li>Download QNN and copy the following files from the zip to the folder from step 2.
+        <ul>
+          <li>The DLLs in <code>qairt\2.47.0.260601\lib\aarch64-windows-msvc</code> (QnnHtp.dll, etc.)</li>
+          <li>The so files (libQnnHtpV73.so, etc.) and cat files (libsnpehtpv73.cat, etc.) in <code>qairt\2.47.0.260601\lib\hexagon-v73\unsigned</code></li>
+        </ul>
+      </li>
+    </ol>
+    <p>For C++, copy the files from step 4 to the same folder as <code>ailia.dll</code>, which is in <code>library\windows\arm64</code> of ailia-sdk-cpp.</p>
     <p><a href="https://www.qualcomm.com/developer/software/qualcomm-ai-engine-direct-sdk" target="_blank">https://www.qualcomm.com/developer/software/qualcomm-ai-engine-direct-sdk</a></p>
     <div class="note">
       <strong>Note:</strong> QNN has version dependencies, so please use the following:<br>
