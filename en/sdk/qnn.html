@@ -94,6 +94,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <ul>
       <li>Windows on Arm (Snapdragon X Plus)</li>
       <li>Android (Snapdragon 8 Gen 1 or later)</li>
+      <li>Linux arm64 (such as QCS9100)</li>
     </ul>
     <div class="note">
       <strong>Note:</strong> FP16 computation on the HMX of QNN requires Hexagon v69 or later. Therefore, a device with Snapdragon 8 Gen 1 or later is required.
@@ -102,8 +103,16 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <h2>Usage</h2>
     <p>QNN is planned to become available experimentally from ailia SDK 1.8 onwards.</p>
 
+    <h3 id="download">Downloading the Libraries</h3>
+    <p>The ailia SDK libraries with QNN support can be downloaded from the following links:</p>
+    <ul>
+      <li>Android (arm64-v8a): <a href="https://github.com/ailia-ai/ailia-sdk-jni/tree/qnn" target="_blank">https://github.com/ailia-ai/ailia-sdk-jni/tree/qnn</a></li>
+      <li>C++ (Linux arm64): <a href="https://github.com/ailia-ai/ailia-sdk-cpp/tree/qnn" target="_blank">https://github.com/ailia-ai/ailia-sdk-cpp/tree/qnn</a></li>
+    </ul>
+    <p>The C++ (Linux arm64) library requires a license file. Get an evaluation license with <code>download_license.py</code> in the repository.</p>
+
     <h3>Using on Android</h3>
-    <p>In addition to libailia.so, bundle libailia_qnn.so with your application.</p>
+    <p>The QNN backend is included in <code>libailia.so</code>, so <code>libailia_qnn.so</code> does not need to be bundled.</p>
     <p>You need to declare the execution permission for libcdsprpc.so in AndroidManifest.xml:</p>
     <pre><code class="language-xml">&lt;uses-native-library android:name="libcdsprpc.so" android:required="false"/&gt;</code></pre>
     <p>You also need to add the following to build.gradle:</p>
@@ -127,6 +136,22 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <div class="note">
       <strong>Note:</strong> The so files are not Windows libraries — they are binaries executed on the NPU (Hexagon). The DLLs run on Windows and dispatch processing to the NPU via FastRPC, while libQnnHtpV73.so is transferred to the NPU via FastRPC and loaded onto the Hexagon processor to execute the actual computation. Since Hexagon binaries use the ELF format (.so), the extension remains .so even when the host OS is Windows.
+    </div>
+
+    <h3>Using on Linux</h3>
+    <p>These steps are for Ubuntu 24.04 on QCS9100. The QNN runtime is provided by the <code>libqnn1</code> package (2.40.0.251030) installed on the device. You can check the installed version with the following command:</p>
+    <pre><code class="language-bash">dpkg-query -W libqnn1</code></pre>
+    <p>ailia loads the QNN libraries from the folder that contains <code>libailia.so</code>. Create symbolic links to the QNN libraries in that folder. No environment variables need to be set.</p>
+    <pre><code class="language-bash">cd ailia-sdk-cpp/library/linux/arm64-v8a
+ln -s /usr/lib/libQnnHtp.so .
+ln -s /usr/lib/libQnnHtpPrepare.so .
+ln -s /usr/lib/libQnnSystem.so .
+ln -s /usr/lib/libQnnHtpV73Stub.so .
+ln -s /usr/lib/rfsa/adsp/libQnnHtpV73Skel.so .</code></pre>
+    <p>When the QNN libraries are loaded and the device is detected, an environment whose backend is <code>AILIA_ENVIRONMENT_BACKEND_QNN</code> appears in the <code>ailiaGetEnvironment()</code> list. Pass its environment ID to <code>ailiaCreate()</code>.</p>
+    <p>After inference, the model ran on the NPU if the <code>SegmentList</code> in <code>ailiaSummary()</code> shows <code>executed</code>.</p>
+    <div class="note">
+      <strong>Note:</strong> The QNN version verified on Linux is 2.40.0.251030, which differs from the 2.47.0 used on Android and Windows.
     </div>
 
     <h2>Architecture</h2>
