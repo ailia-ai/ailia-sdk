@@ -63,14 +63,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
   <section class="hero">
     <h1>ailia Voice</h1>
-    <p>A library for generating speech from text. Easily integrate AI powered text-to-speech into your applications.</p>
+    <p>A library that synthesizes speech from text. It supports models such as GPT-SoVITS and Qwen3-TTS, and can also clone voices.</p>
   </section>
 
   <!-- Getting Started -->
   <section class="getting-started-section">
     <div class="section">
       <h2 class="section-title">Getting Started</h2>
-      <p class="section-subtitle">Choose your platform and synthesize your first voice clip.</p>
 
       <div class="platform-tabs" role="tablist">
         <button class="platform-tab active" data-platform="python" role="tab">Python</button>
@@ -113,7 +112,7 @@ python3 example_ailia_voice.py</code></pre>
           <div class="step">
             <div class="step-number">1</div>
             <h3>Clone Samples</h3>
-            <p>Clone the C++ sample repository and initialize submodules. The ailia-sdk-cpp binding is included as a submodule.</p>
+            <p>Clone the C++ sample repository and initialize submodules. The ailia-voice-cpp binding is included as a submodule.</p>
             <pre><code class="language-bash">git clone https://github.com/ailia-ai/ailia-models-cpp.git
 cd ailia-models-cpp
 git submodule init
@@ -289,7 +288,7 @@ git submodule update --init --recursive</code></pre>
         <div class="req-card">
           <h3>TTS Models</h3>
           <ul>
-            <li>Tacotron2 — fast English baseline</li>
+            <li>Tacotron2 — fast English synthesis</li>
             <li>GPT-SoVITS v1 / v2 / v2-pro / v3</li>
             <li>Qwen3-TTS — multilingual zero-shot TTS in 10 languages</li>
             <li>Qwen3-TTS streaming (speaks text that arrives a little at a time, such as LLM output, as it arrives)</li>
@@ -309,7 +308,7 @@ git submodule update --init --recursive</code></pre>
           <h3>Multi-Language</h3>
           <ul>
             <li>Japanese accent support (v2 onward)</li>
-            <li>OpenJtalk built in for JA phonemes</li>
+            <li>OpenJTalk built in for JA phonemes</li>
             <li>g2pw + jieba for Chinese (v2 onward)</li>
           </ul>
         </div>
@@ -543,7 +542,7 @@ val result = voice.synthesizeVoice(feature)</code></pre>
 
         <details class="faq-item">
           <summary>Which TTS models are supported?</summary>
-          <p>Three families: <strong>Tacotron2</strong> (English baseline), <strong>GPT-SoVITS</strong> (zero-shot voice cloning), and <strong>Qwen3-TTS</strong> (multilingual zero-shot TTS in 10 languages).</p>
+          <p>Three families: <strong>Tacotron2</strong> (English), <strong>GPT-SoVITS</strong> (zero-shot voice cloning), and <strong>Qwen3-TTS</strong> (multilingual zero-shot TTS in 10 languages).</p>
           <p>GPT-SoVITS comes in four versions — v1, v2, v2-pro, and v3 — each with Japanese, English, and Chinese variants. Pick a sample model with the CLI argument (<code>tacotron2</code>, <code>gpt-sovits</code>, <code>gpt-sovits-v2-en</code>, etc.).</p>
           <p>Qwen3-TTS takes the text as it is, so it uses no dictionary such as OpenJTalk, and it tokenizes the text with ailia Tokenizer. It supports streaming synthesis, and on macOS / iOS it can use the Neural Engine with Core ML.</p>
         </details>
@@ -565,7 +564,7 @@ val result = voice.synthesizeVoice(feature)</code></pre>
 
         <details class="faq-item">
           <summary>How do I create a custom pronunciation dictionary?</summary>
-          <p>ailia Voice integrates OpenJtalk for Japanese phoneme conversion. To override pronunciations, prepare a <code>userdic.csv</code> in MeCab format (the trailing <code>0/5</code> means 5 morae with accent on position 0) and convert it to a binary <code>.dic</code> with pyopenjtalk:</p>
+          <p>ailia Voice integrates OpenJTalk for Japanese phoneme conversion. To override pronunciations, prepare a <code>userdic.csv</code> in MeCab format (the trailing <code>0/5</code> means 5 morae with accent on position 0) and convert it to a binary <code>.dic</code> with pyopenjtalk:</p>
           <pre><code class="language-bash">import pyopenjtalk
 pyopenjtalk.mecab_dict_index("userdic.csv", "userdic.dic")</code></pre>
           <p>Then pass <code>user_dict_path</code> to <code>initialize_model()</code> (Python) or call <code>ailiaVoiceSetUserDictionary</code> (C). A <a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v3/user.dict" target="_blank">standard user dictionary</a> for v3 is also available.</p>
@@ -579,7 +578,7 @@ pyopenjtalk.mecab_dict_index("userdic.csv", "userdic.dic")</code></pre>
 
         <details class="faq-item">
           <summary>Where do I place the license file when using C++?</summary>
-          <p>The C++ binding requires <code>ailia.lic</code> next to the runtime libraries:</p>
+          <p>For C++, place <code>ailia.lic</code> in the following location:</p>
           <p><strong>Windows:</strong> same folder as <code>ailia.dll</code> (or in <code>cpp/</code> for the sample).<br/>
           <strong>macOS:</strong> <code>~/Library/SHALO/</code><br/>
           <strong>Linux:</strong> <code>~/.shalo/</code></p>

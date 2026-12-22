@@ -70,7 +70,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <section class="getting-started-section">
     <div class="section">
       <h2 class="section-title">Getting Started</h2>
-      <p class="section-subtitle">Choose your platform and run your first TFLite inference.</p>
 
       <div class="platform-tabs" role="tablist">
         <button class="platform-tab active" data-platform="python" role="tab">Python</button>
@@ -158,7 +157,7 @@ cd object_detection/yolox_tflite
           <div class="step">
             <div class="step-number">2</div>
             <h3>Run a Sample</h3>
-            <p>Clone <code>ailia-models-unity</code>, open it in the Unity Editor (2021.3.10f1+), and play <code>ObjectDetection/ObjectDetectionSample.unity</code>. The YOLOX TFLite path delegates to <code>AiliaTFLiteYoloxSample.cs</code> for NNAPI / mobile inference.</p>
+            <p>Clone <code>ailia-models-unity</code>, open it in the Unity Editor (2021.3.10f1+), and play <code>ObjectDetection/ObjectDetectionSample.unity</code>.</p>
             <pre><code class="language-bash">git clone https://github.com/ailia-ai/ailia-models-unity.git</code></pre>
             <a href="https://github.com/ailia-ai/ailia-models-unity/blob/master/Assets/AXIP/AILIA-MODELS/ObjectDetection/AiliaTFLiteYoloxSample.cs" target="_blank" class="card-link">AiliaTFLiteYoloxSample.cs</a>
           </div>
@@ -219,7 +218,7 @@ git submodule update --init --recursive</code></pre>
         <ul>
           <li>Intel MKL (PC)</li>
           <li>Android NNAPI / NPU</li>
-          <li>Optimized C99 fallback</li>
+          <li>Optimized C99 implementation (CPU)</li>
         </ul>
       </div>
       <div class="req-card">
@@ -397,19 +396,19 @@ tflite.close()</code></pre>
     <div class="faq-list">
 
       <details class="faq-item">
-        <summary>Is it really a drop-in replacement for TensorFlow Lite?</summary>
+        <summary>Is it a drop-in replacement for TensorFlow Lite?</summary>
         <p>Yes. The Python <code>ailia_tflite.Interpreter</code> class mirrors <code>tflite_runtime.interpreter.Interpreter</code> — same constructor, same <code>allocate_tensors() / set_tensor() / invoke() / get_tensor()</code> methods. Existing TFLite Python scripts typically need only an import change.</p>
       </details>
 
       <details class="faq-item">
-        <summary>Where does ailia TFLite shine compared to upstream TFLite?</summary>
-        <p>Two main areas: <strong>high-speed PC inference</strong> via Intel MKL, and <strong>embedded deployment</strong> on NonOS / RTOS thanks to a lightweight C99 implementation. On Android it can also drive the on-device NPU through NNAPI.</p>
+        <summary>How does it differ from TensorFlow Lite?</summary>
+        <p>There are two main differences: <strong>high-speed PC inference</strong> via Intel MKL, and <strong>embedded deployment</strong> on NonOS / RTOS thanks to a lightweight C99 implementation. On Android it can also use the on-device NPU through NNAPI.</p>
         <p>You can compare against upstream behaviour by passing <code>--tflite</code> to the sample scripts in ailia-models-tflite.</p>
       </details>
 
       <details class="faq-item">
         <summary>Does it support quantized models?</summary>
-        <p>Yes. INT8 quantized TFLite models are first-class — quantization is the recommended path for embedded targets and NPUs. The model zoo at <a href="https://github.com/ailia-ai/ailia-models-tflite" target="_blank">ailia-models-tflite</a> is built around quantized variants.</p>
+        <p>Yes. INT8 quantized TFLite models are supported. We recommend quantized models for embedded devices and NPUs. The model zoo at <a href="https://github.com/ailia-ai/ailia-models-tflite" target="_blank">ailia-models-tflite</a> is built around quantized variants.</p>
       </details>
 
       <details class="faq-item">
