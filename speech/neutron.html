@@ -145,15 +145,16 @@ python3 scripts/copy_sdk.py --install-npu --package-dir ./python/ailia</code></p
     <p>NEON バックエンドは NPU を使用しないため、Neutron ドライバと NPU 用の領域は不要です。</p>
 
     <h2>バックエンドの選択</h2>
-    <p><code>ailiaSpeechCreate</code> の環境 ID で、Whisper を実行するバックエンドを選択します。ailia SDK の環境 ID の最大値に 1 を加えると Neutron、2 を加えると NEON になります。それ以外の環境 ID は通常の ailia SDK で実行します。</p>
+    <p><code>ailiaSpeechCreate</code> の環境 ID で、Whisper を実行するバックエンドを選択します。Neutron は 100、NEON は 99 です。それ以外の環境 ID は通常の ailia SDK で実行します。</p>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>環境 ID</th><th>バックエンド</th></tr>
-      <tr><td>ailia SDK の環境 ID の最大値 + 1</td><td>Neutron（NPU と CPU の NEON を併用）</td></tr>
-      <tr><td>ailia SDK の環境 ID の最大値 + 2</td><td>NEON（CPU のみ）</td></tr>
+      <tr><td>100</td><td>Neutron（NPU と CPU の NEON を併用）</td></tr>
+      <tr><td>99</td><td>NEON（CPU のみ）</td></tr>
       <tr><td>ailia SDK の環境 ID（0 など）</td><td>ailia SDK（ONNX を浮動小数点で実行）</td></tr>
     </table>
     </div>
+    <p>以前のライブラリでは、環境 ID の値が異なります。<a href="#library">ライブラリの入手</a>の手順で、最新のライブラリに更新してください。</p>
     <p>Neutron と NEON を選択した場合も、VAD・話者分離・後処理は ailia SDK の自動選択の環境で実行します。</p>
 
     <h2>コードサンプル：Neutron の選択とモデルのオープン</h2>
@@ -163,21 +164,10 @@ python3 scripts/copy_sdk.py --install-npu --package-dir ./python/ailia</code></p
 #include "ailia_speech.h"
 #include "ailia_speech_util.h"
 
-/* ailia SDK の環境 ID の最大値 + 1 が Neutron、+ 2 が NEON */
-int neutron_environment_id(void) {
-    unsigned int count = 0;
-    int last = 0;
-    ailiaGetEnvironmentCount(&amp;count);
-    for (unsigned int i = 0; i &lt; count; i++) {
-        AILIAEnvironment *env = NULL;
-        if (ailiaGetEnvironment(&amp;env, i, AILIA_ENVIRONMENT_VERSION) == AILIA_STATUS_SUCCESS &amp;&amp; env-&gt;id &gt; last)
-            last = env-&gt;id;
-    }
-    return last + 1;
-}
+const int env_id = 100; /* 100: Neutron、99: NEON */
 
 struct AILIASpeech *speech = NULL;
-ailiaSpeechCreate(&amp;speech, neutron_environment_id(), AILIA_MULTITHREAD_AUTO, memory_mode,
+ailiaSpeechCreate(&amp;speech, env_id, AILIA_MULTITHREAD_AUTO, memory_mode,
                   AILIA_SPEECH_TASK_TRANSCRIBE, AILIA_SPEECH_FLAG_NONE,
                   ailiaSpeechUtilGetCallback(), AILIA_SPEECH_API_CALLBACK_VERSION);
 ailiaSpeechOpenModelFileA(speech, "encoder_turbo_fp16.opt.onnx", "decoder_turbo_fix_kv_cache_fp16.opt.onnx",
@@ -185,11 +175,9 @@ ailiaSpeechOpenModelFileA(speech, "encoder_turbo_fp16.opt.onnx", "decoder_turbo_
 
     <h3>Python</h3>
     <p><a href="#library">ライブラリの入手</a>の手順で <code>./python</code> にインストールした場合は、<code>PYTHONPATH=./python</code> を指定して実行します。<code>initialize_model</code> は、指定したモデルをダウンロードしてから開きます。<code>is_fp16=True</code> で FP16 版を使用します。</p>
-    <pre><code class="language-python">import ailia
-import ailia_speech
+    <pre><code class="language-python">import ailia_speech
 
-last = max(ailia.get_environment(i).id for i in range(ailia.get_environment_count()))
-speech = ailia_speech.Whisper(env_id=last + 1)  # NEON は last + 2
+speech = ailia_speech.Whisper(env_id=100)  # 100: Neutron、99: NEON
 speech.initialize_model(model_path="./models/",
                         model_type=ailia_speech.AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_LARGE_V3_TURBO,
                         is_fp16=True)

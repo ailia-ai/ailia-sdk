@@ -145,15 +145,16 @@ python3 scripts/copy_sdk.py --install-npu --package-dir ./python/ailia</code></p
     <p>The NEON backend does not use the NPU, so it does not need the Neutron driver or the NPU region.</p>
 
     <h2>Selecting the Backend</h2>
-    <p>The environment ID passed to <code>ailiaSpeechCreate</code> selects the backend that runs Whisper. The highest ailia SDK environment ID plus one selects Neutron, and plus two selects NEON. Other environment IDs run on the regular ailia SDK.</p>
+    <p>The environment ID passed to <code>ailiaSpeechCreate</code> selects the backend that runs Whisper. Specify 100 for Neutron and 99 for NEON. Other environment IDs run on the regular ailia SDK.</p>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Environment ID</th><th>Backend</th></tr>
-      <tr><td>Highest ailia SDK environment ID + 1</td><td>Neutron (NPU together with the CPU NEON)</td></tr>
-      <tr><td>Highest ailia SDK environment ID + 2</td><td>NEON (CPU only)</td></tr>
+      <tr><td>100</td><td>Neutron (NPU together with the CPU NEON)</td></tr>
+      <tr><td>99</td><td>NEON (CPU only)</td></tr>
       <tr><td>An ailia SDK environment ID (such as 0)</td><td>ailia SDK (runs the ONNX in floating point)</td></tr>
     </table>
     </div>
+    <p>Earlier libraries use different environment ID values. Update to the latest library as described in <a href="#library">Obtaining the Library</a>.</p>
     <p>With Neutron or NEON, VAD, speaker diarization and postprocessing still run on the automatically selected ailia SDK environment.</p>
 
     <h2>Code Sample: Selecting Neutron and Opening the Model</h2>
@@ -163,21 +164,10 @@ python3 scripts/copy_sdk.py --install-npu --package-dir ./python/ailia</code></p
 #include "ailia_speech.h"
 #include "ailia_speech_util.h"
 
-/* Highest ailia SDK environment ID + 1 is Neutron, + 2 is NEON */
-int neutron_environment_id(void) {
-    unsigned int count = 0;
-    int last = 0;
-    ailiaGetEnvironmentCount(&amp;count);
-    for (unsigned int i = 0; i &lt; count; i++) {
-        AILIAEnvironment *env = NULL;
-        if (ailiaGetEnvironment(&amp;env, i, AILIA_ENVIRONMENT_VERSION) == AILIA_STATUS_SUCCESS &amp;&amp; env-&gt;id &gt; last)
-            last = env-&gt;id;
-    }
-    return last + 1;
-}
+const int env_id = 100; /* 100: Neutron, 99: NEON */
 
 struct AILIASpeech *speech = NULL;
-ailiaSpeechCreate(&amp;speech, neutron_environment_id(), AILIA_MULTITHREAD_AUTO, memory_mode,
+ailiaSpeechCreate(&amp;speech, env_id, AILIA_MULTITHREAD_AUTO, memory_mode,
                   AILIA_SPEECH_TASK_TRANSCRIBE, AILIA_SPEECH_FLAG_NONE,
                   ailiaSpeechUtilGetCallback(), AILIA_SPEECH_API_CALLBACK_VERSION);
 ailiaSpeechOpenModelFileA(speech, "encoder_turbo_fp16.opt.onnx", "decoder_turbo_fix_kv_cache_fp16.opt.onnx",
@@ -185,11 +175,9 @@ ailiaSpeechOpenModelFileA(speech, "encoder_turbo_fp16.opt.onnx", "decoder_turbo_
 
     <h3>Python</h3>
     <p>If you installed the packages into <code>./python</code> as described in <a href="#library">Obtaining the Library</a>, run with <code>PYTHONPATH=./python</code>. <code>initialize_model</code> downloads the specified model and opens it. <code>is_fp16=True</code> selects the FP16 version.</p>
-    <pre><code class="language-python">import ailia
-import ailia_speech
+    <pre><code class="language-python">import ailia_speech
 
-last = max(ailia.get_environment(i).id for i in range(ailia.get_environment_count()))
-speech = ailia_speech.Whisper(env_id=last + 1)  # NEON: last + 2
+speech = ailia_speech.Whisper(env_id=100)  # 100: Neutron, 99: NEON
 speech.initialize_model(model_path="./models/",
                         model_type=ailia_speech.AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_LARGE_V3_TURBO,
                         is_fp16=True)
