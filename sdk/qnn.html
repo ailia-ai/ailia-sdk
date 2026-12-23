@@ -40,15 +40,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .arch-split { display: flex; justify-content: center; align-items: flex-start; gap: 24px; flex-wrap: wrap; }
     .arch-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
     .arch-col .arch-box { min-width: 220px; max-width: 320px; }
-    .bench-switch { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; }
-    .bench-switch a { padding: 6px 16px; border: 1px solid var(--border); border-radius: 999px; background: var(--white); color: var(--text); font-size: 0.95em; }
-    .bench-switch a:hover { border-color: var(--accent); color: var(--accent); }
-    .bench-switch a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--white); }
-    .bench-switch + .page-switch { margin-top: -8px; }
-    .page-switch { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0 0 32px; border-bottom: 1px solid var(--border); }
-    .page-switch a { padding: 8px 2px; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--text); font-size: 0.95em; }
-    .page-switch a:hover { color: var(--accent); }
-    .page-switch a[aria-current="page"] { border-bottom-color: var(--accent); color: var(--accent); font-weight: 600; }
   </style>
 </head>
 <body>
@@ -86,9 +77,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </section>
 
   <div class="guide-content">
-
-    <nav class="bench-switch" aria-label="製品別の QNN ガイド"><a href="../sdk/qnn.html" aria-current="page">ailia SDK</a><a href="../llm/qnn.html">ailia LLM</a><a href="../speech/qnn.html">ailia Speech</a><a href="../voice/qnn.html">ailia Voice</a></nav>
-    <nav class="page-switch" aria-label="ailia SDK のベンチマークと NPU ガイド"><a href="benchmark.html">ベンチマーク</a><a href="qnn.html" aria-current="page">QNN</a><a href="neuron_adapter.html">Neuron Adapter</a><a href="neutron.html">Neutron</a></nav>
+    <nav class="page-switch" aria-label="ailia SDK のベンチマークと NPU の使用方法"><a href="qnn-bench.html">ベンチマーク</a><a href="qnn.html" aria-current="true">NPU の使用方法</a></nav>
+    <nav class="product-switch" aria-label="製品別の NPU の使用方法"><a href="../sdk/qnn.html" aria-current="page">ailia SDK</a><a href="../llm/qnn.html">ailia LLM</a><a href="../speech/qnn.html">ailia Speech</a><a href="../voice/qnn.html">ailia Voice</a></nav>
+    <nav class="platform-switch" aria-label="ailia SDK のプラットフォーム別 NPU の使用方法"><a href="qnn.html" aria-current="page">QNN</a><a href="neuron_adapter.html">Neuron Adapter</a><a href="neutron.html">Neutron</a></nav>
 
     <h2>概要</h2>
     <p>QNN は Qualcomm の提供するバックエンド API です。NVIDIA の cuDNN に相当します。ailia の QNN バックエンドを使用することで、Qualcomm の SoC で NPU を使用することができます。</p>
@@ -100,7 +91,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <li>Linux arm64（QCS9100 など）</li>
     </ul>
     <div class="note">
-      <strong>注意:</strong> QNN の HMX による FP16 演算には Hexagon v69 以降が必要です。そのため、Snapdragon 8 Gen 1 以降のデバイスが必要です。
+      <strong>注意:</strong> ailia SDK の QNN バックエンドは FP16 で演算するため、FP16 に対応した Hexagon v69 以降の NPU が必要です。Snapdragon 7s Gen 3 は Hexagon v73 ですが、NPU が FP16 に対応していないため使用できません。
     </div>
 
     <h2>使用方法</h2>
@@ -115,12 +106,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>C++ のライブラリの使用にはライセンスファイルが必要です。リポジトリの <code>download_license.py</code> で評価ライセンスを取得してください。</p>
 
     <h3>Android での使用方法</h3>
-    <p>libcdsprpc.so の実行権限を AndroidManifest.xml に記載する必要があります。</p>
+    <p>libcdsprpc.so を使用することを、AndroidManifest.xml の <code>&lt;application&gt;</code> 内で宣言する必要があります。</p>
     <pre><code class="language-xml">&lt;uses-native-library android:name="libcdsprpc.so" android:required="false"/&gt;</code></pre>
     <p>build.gradle に下記を追加する必要があります。</p>
     <pre><code class="language-groovy">implementation 'com.qualcomm.qti:qnn-runtime:2.47.0'</code></pre>
     <p>build.gradle に記載すると、自動的に apk に QNN が同梱されます。</p>
-    <p>サンプルは <a href="https://github.com/ailia-ai/ailia-models-kotlin/pull/33" target="_blank">ailia-models-kotlin</a> にあります。</p>
+    <p>サンプルは <a href="https://github.com/ailia-ai/ailia-models-kotlin/tree/qnn" target="_blank">ailia-models-kotlin</a> にあります。</p>
 
     <h3>Windows での使用方法</h3>
     <p>pip で ailia SDK をインストールしたあと、QNN に対応した DLL で上書きし、QNN のファイルをコピーします。</p>
@@ -177,7 +168,7 @@ ln -s /usr/lib/rfsa/adsp/libQnnHtpV73Skel.so .</code></pre>
     <p>推論後に <code>ailiaSummary()</code> の <code>SegmentList</code> が <code>executed</code> になっていれば、NPU で実行されています。</p>
 
     <h2>アーキテクチャ</h2>
-    <p>ailia SDK は ONNX を入力し、グラフをパースし、レイヤーをインスタンス化、各レイヤーで QNN を使用した推論を行います。QNN（Qualcomm AI Engine Direct）は libcdsprpc.so（FastRPC）を経由して Hexagon NPU に処理をオフロードし、NPU 内の HVX（ベクトル演算ユニット）と HMX（行列演算ユニット）で演算が実行されます。QNN 非対応のオペレータは ailia_cpu で実行され、NPU と CPU が並列に動作します。演算は FP16 で行います。</p>
+    <p>ailia SDK は ONNX を入力し、グラフをパースし、QNN で実行できる連続した演算をセグメントにまとめて実行します。QNN（Qualcomm AI Engine Direct）は libcdsprpc.so（FastRPC）を経由して Hexagon NPU に処理をオフロードし、NPU 内の HVX（ベクトル演算ユニット）と HMX（行列演算ユニット）で演算が実行されます。QNN 非対応のオペレータは ailia_cpu で実行されます。演算は FP16 で行います。</p>
     <div class="arch-diagram">
       <div class="arch-box"><div class="arch-name">ONNX</div><div class="arch-desc">モデルファイル</div></div>
       <div class="arch-arrow">↓</div>
@@ -185,7 +176,7 @@ ln -s /usr/lib/rfsa/adsp/libQnnHtpV73Skel.so .</code></pre>
       <div class="arch-arrow">↙ ↘</div>
       <div class="arch-split">
         <div class="arch-col">
-          <div class="arch-box"><div class="arch-name">ailia_qnn</div><div class="arch-desc">レイヤー管理</div></div>
+          <div class="arch-box"><div class="arch-name">ailia QNN バックエンド</div><div class="arch-desc">セグメント管理</div></div>
           <div class="arch-arrow">↓</div>
           <div class="arch-box"><div class="arch-name">QNN</div><div class="arch-desc">推論ランタイム（Qualcomm AI Engine Direct / HTP バックエンド）</div></div>
           <div class="arch-arrow">↓</div>
@@ -202,7 +193,7 @@ ln -s /usr/lib/rfsa/adsp/libQnnHtpV73Skel.so .</code></pre>
     </div>
 
     <h2>パフォーマンス</h2>
-    <p>CPU 推論に比べて NPU は 5〜10 倍程度高速です。ailia は QNN の非対応オペレータについて自動的に CPU オフロードを行います。</p>
+    <p>Snapdragon 8+ Gen 1（SM8475）と QCS9100 での測定結果は <a href="qnn-bench.html">QNN ベンチマーク</a> を参照してください。ailia は QNN の非対応オペレータについて自動的に CPU オフロードを行います。</p>
     <p>Android 向けのデモアプリは下記からダウンロードできます。</p>
     <p><a href="https://github.com/ailia-ai/ailia-models-kotlin/wiki/QNN" target="_blank">https://github.com/ailia-ai/ailia-models-kotlin/wiki/QNN</a></p>
     <p>Windows 向けのデモアプリは下記からダウンロードできます。</p>

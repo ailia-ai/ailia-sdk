@@ -73,8 +73,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </section>
 
   <div class="guide-content">
-
-    <p><a href="benchmark.html">← ailia LLM Benchmark</a></p>
+    <nav class="page-switch" aria-label="ailia LLM benchmark and NPU guides"><a href="neuron_adapter-bench.html" aria-current="true">Benchmark</a><a href="neuron_adapter.html">Using the NPU</a></nav>
+    <nav class="product-switch" aria-label="Benchmarks by product"><a href="../sdk/neuron_adapter-bench.html">ailia SDK</a><a href="../llm/neuron_adapter-bench.html" aria-current="page">ailia LLM</a><a href="../speech/neuron_adapter-bench.html">ailia Speech</a><a href="../voice/neuron-bench.html">ailia Voice</a></nav>
+    <nav class="platform-switch" aria-label="ailia LLM benchmarks by platform"><a href="benchmark.html">Summary</a><a href="qnn-bench.html">QNN</a><a href="neuron_adapter-bench.html" aria-current="page">Neuron Adapter</a><a href="neutron-bench.html">Neutron</a><a href="mtp-bench-v1.6.0.html">MTP (v1.6.0)</a><a href="mtp-bench.html">MTP (v1.5.1)</a></nav>
 
     <p>For how the Neuron Adapter works and how to use it, see the <a href="neuron_adapter.html">ailia LLM NPU (Neuron Adapter) Guide</a>.</p>
     <ul>
@@ -90,13 +91,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <table class="version-table">
       <tr><th>Device</th><th>Model</th><th>Precision</th><th>TPS (tokens/s)</th><th>PPS (2048) (tokens/s)</th></tr>
       <tr><td rowspan="4">MT6991<br>Android</td><td rowspan="2">E2B</td><td>CPU (Q4_0)</td><td class="num">17.80</td><td class="num">20.75</td></tr>
-      <tr><td>NPU (Int16)</td><td class="num">16.59</td><td class="num">545.33</td></tr>
+      <tr><td>NPU (INT16)</td><td class="num">16.59</td><td class="num">545.33</td></tr>
       <tr><td rowspan="2">E4B</td><td>CPU (Q4_0)</td><td class="num">10.57</td><td class="num">15.02</td></tr>
-      <tr><td>NPU (Int16)</td><td class="num">10.92</td><td class="num">224.74</td></tr>
+      <tr><td>NPU (INT16)</td><td class="num">10.92</td><td class="num">224.74</td></tr>
       <tr><td rowspan="4">Genio 520 (MT8371)<br>Linux</td><td rowspan="2">E2B</td><td>CPU (Q4_0)</td><td class="num">8.84</td><td class="num">28.81</td></tr>
-      <tr><td>NPU (Int16)</td><td class="num">11.73</td><td class="num">400.50</td></tr>
+      <tr><td>NPU (INT16)</td><td class="num">11.73</td><td class="num">400.50</td></tr>
       <tr><td rowspan="2">E4B</td><td>CPU (Q4_0)</td><td class="num">5.51</td><td class="num">16.06</td></tr>
-      <tr><td>NPU (Int16)</td><td class="num">6.16</td><td class="num">129.69</td></tr>
+      <tr><td>NPU (INT16)</td><td class="num">6.16</td><td class="num">129.69</td></tr>
     </table>
     </div>
 
@@ -106,7 +107,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <ul>
       <li><strong>Device</strong>: OPPO CPH2651 (MT6991), Android 16 (<code>CPH2651_16.0.1.304(EX01)</code>).</li>
       <li><strong>Runtime</strong>: ailia LLM 1.6.0. The NPU runs with the Android Neuron Adapter built into the device, and the CPU runs with llama.cpp. The NPU was measured on 2026-12-15 and the CPU on 2026-12-10.</li>
-      <li><strong>Models</strong>: The NPU uses the v1.6.0 Int16 packages compiled with Neuron Adapter SDK 8.0.10: the Int16 text model (context length 8192, AR-256 prefill / AR-4 MTP verification / AR-1 decode), the MTP assistant compiled for that package, and the 768×768 image and audio encoder. AR-1, AR-4 and AR-256 are loaded when the model is opened. The CPU uses GGUF files: QAT Q4_0 for the main model, Q4_0 for the MTP assistant and BF16 for the image and audio projector.</li>
+      <li><strong>Models</strong>: The NPU uses the v1.6.0 INT16 packages compiled with Neuron Adapter SDK 8.0.10: the INT16 text model (context length 8192, AR-256 prefill / AR-4 MTP verification / AR-1 decode), the MTP assistant compiled for that package, and the 768×768 image and audio encoder. AR-1, AR-4 and AR-256 are loaded when the model is opened. The CPU uses GGUF files: QAT Q4_0 for the main model, Q4_0 for the MTP assistant and BF16 for the image and audio projector.</li>
       <li><strong>MTP</strong>: "With MTP" opens the assistant (draft length 3).</li>
       <li><strong>Method</strong>: Greedy (temperature 0, top-k 1, top-p 1, seed 1234), 4 threads, KV context 8192. For both CPU and NPU, each workload runs without MTP → with → with → without, each in a new process with a pause of at least 20 seconds between trials. Values are the median of two trials.</li>
       <li><strong>Thermal state</strong>: Android reported thermal status 0 at the start of every trial. In the E4B CPU measurements, one trial ended at status 1. All other trials ended at 0. For the NPU measurements, each trial waited until CPU idle was at least 93%.</li>
@@ -118,7 +119,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
     <h3>MT6991</h3>
 
-    <h4 id="mt6991-e2b">E2B / Int16</h4>
+    <h4 id="mt6991-e2b">E2B / INT16</h4>
 
     <h5>Decode throughput and TTFT</h5>
     <div class="table-wrap">
@@ -206,7 +207,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <figcaption>MT6991 (E2B) process CPU usage during TTFT for image (left) / audio input (right)</figcaption>
     </figure>
 
-    <h4 id="mt6991-e4b">E4B / Int16</h4>
+    <h4 id="mt6991-e4b">E4B / INT16</h4>
 
     <h5>Decode throughput and TTFT</h5>
     <div class="table-wrap">
@@ -300,14 +301,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <ul>
       <li><strong>Device</strong>: VISVIA SOM-5200 (MediaTek Genio 520 / MT8371, 8 cores), Debian 13 arm64.</li>
       <li><strong>Runtime</strong>: ailia LLM 1.6.0. The NPU runs with the BSP's Neuron Adapter 8.2.16, and the CPU runs with llama.cpp. The NPU was measured on 2026-12-18 and the CPU on 2026-12-18 to 19 (E2B) and 2026-12-19 (E4B).</li>
-      <li><strong>Models</strong>: The NPU uses the Int16 packages for Genio 520 compiled with Neuron Adapter SDK 8.0.10, with the same layout as MT6991. The CPU uses GGUF files: QAT Q4_0 for the main model, Q4_0 for the MTP assistant and BF16 for the image and audio projector.</li>
+      <li><strong>Models</strong>: The NPU uses the INT16 packages for Genio 520 compiled with Neuron Adapter SDK 8.0.10, with the same layout as MT6991. The CPU uses GGUF files: QAT Q4_0 for the main model, Q4_0 for the MTP assistant and BF16 for the image and audio projector.</li>
       <li><strong>MTP, method, decode, prefill, image / audio input and CPU usage</strong>: Same as <a href="#mt6991">MT6991</a> (greedy, 4 threads, KV context 8192, without MTP → with → with → without, each in a new process, median of two trials). The pause between trials is at least 22 seconds.</li>
       <li><strong>Thermal state</strong>: Before each trial, CPU idle was confirmed to be at least 97%. The highest reading across all thermal sensors was 41.0–49.3 °C at the start of each trial and 43.6–54.4 °C at the end.</li>
     </ul>
 
     <h3>Genio 520 (MT8371)</h3>
 
-    <h4 id="mt8371-e2b">E2B / Int16</h4>
+    <h4 id="mt8371-e2b">E2B / INT16</h4>
 
     <h5>Decode throughput and TTFT</h5>
     <div class="table-wrap">
@@ -395,7 +396,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <figcaption>Genio 520 (E2B) process CPU usage during TTFT for image (left) / audio input (right)</figcaption>
     </figure>
 
-    <h4 id="mt8371-e4b">E4B / Int16</h4>
+    <h4 id="mt8371-e4b">E4B / INT16</h4>
 
     <h5>Decode throughput and TTFT</h5>
     <div class="table-wrap">

@@ -39,15 +39,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .arch-arrow { color: var(--text-light); font-size: 18px; line-height: 1; }
     .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
     .table-wrap { overflow-x: auto; }
-    .bench-switch { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; }
-    .bench-switch a { padding: 6px 16px; border: 1px solid var(--border); border-radius: 999px; background: var(--white); color: var(--text); font-size: 0.95em; }
-    .bench-switch a:hover { border-color: var(--accent); color: var(--accent); }
-    .bench-switch a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--white); }
-    .bench-switch + .page-switch { margin-top: -8px; }
-    .page-switch { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0 0 32px; border-bottom: 1px solid var(--border); }
-    .page-switch a { padding: 8px 2px; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--text); font-size: 0.95em; }
-    .page-switch a:hover { color: var(--accent); }
-    .page-switch a[aria-current="page"] { border-bottom-color: var(--accent); color: var(--accent); font-weight: 600; }
   </style>
 </head>
 <body>
@@ -85,9 +76,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </section>
 
   <div class="guide-content">
-
-    <nav class="bench-switch" aria-label="QNN guides by product"><a href="../sdk/qnn.html">ailia SDK</a><a href="../llm/qnn.html">ailia LLM</a><a href="../speech/qnn.html">ailia Speech</a><a href="../voice/qnn.html" aria-current="page">ailia Voice</a></nav>
-    <nav class="page-switch" aria-label="ailia Voice benchmark and NPU guides"><a href="benchmark.html">Benchmark</a><a href="qnn.html" aria-current="page">QNN</a><a href="neuron_adapter.html">Neuron Adapter</a></nav>
+    <nav class="page-switch" aria-label="ailia Voice benchmark and NPU guides"><a href="qnn-bench.html">Benchmark</a><a href="qnn.html" aria-current="true">Using the NPU</a></nav>
+    <nav class="product-switch" aria-label="NPU guides by product"><a href="../sdk/qnn.html">ailia SDK</a><a href="../llm/qnn.html">ailia LLM</a><a href="../speech/qnn.html">ailia Speech</a><a href="../voice/qnn.html" aria-current="page">ailia Voice</a></nav>
+    <nav class="platform-switch" aria-label="ailia Voice NPU guides by platform"><a href="qnn.html" aria-current="page">QNN</a><a href="neuron_adapter.html">Neuron Adapter</a></nav>
 
     <h2>Overview</h2>
     <p>ailia Voice 1.7.0 and later support speech synthesis on the NPU (Hexagon) of Qualcomm SoCs. The supported models are <strong>Qwen3-TTS Base 0.6B</strong> and <strong>GPT-SoVITS V2 Pro</strong>. Using the NPU, speech can be synthesized faster and with lower power consumption than on the CPU.</p>
@@ -145,6 +136,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>Obtaining and placing the QNN runtime is the same as for ailia SDK. For the Android <code>AndroidManifest.xml</code> and <code>build.gradle</code> settings, and for placing the QNN DLLs and NPU-side <code>.so</code> / <code>.cat</code> files on Windows on Arm, see the <a href="../sdk/qnn.html">ailia SDK QNN Setup</a>. Use QAIRT 2.47.0.260601, the same version used to generate the models.</p>
     <p>Place the QNN plug-in (<code>libailia_voice_qnn.so</code> on Android and Linux ARM64, <code>ailia_voice_qnn.dll</code> on Windows) in the same location as <code>libailia_voice.so</code> (<code>ailia_voice.dll</code>). The Unity and Flutter packages include it. The plug-in is loaded when a <code>.qnn</code> file is opened. ONNX models work as usual without the plug-in.</p>
     <p>On Android, <code>.qnn</code> files cannot be opened directly from assets. Copy or download them to the app's private storage on first launch and pass the real file paths to the API.</p>
+
+    <h3>Linux ARM64: Placing the QNN Runtime</h3>
+    <p>Place the following files of QAIRT 2.47.0.260601 in the same folder as <code>libailia_voice.so</code> and <code>libailia_voice_qnn.so</code>. No environment variables are needed.</p>
+    <ul>
+      <li><code>libQnnHtp.so</code>, <code>libQnnSystem.so</code> and <code>libQnnHtpV&lt;arch&gt;Stub.so</code> from <code>lib/aarch64-oe-linux-gcc11.2</code></li>
+      <li><code>libQnnHtpV&lt;arch&gt;Skel.so</code> from <code>lib/hexagon-v&lt;arch&gt;/unsigned</code></li>
+    </ul>
+    <p><code>&lt;arch&gt;</code> is 73 for QCS9100. <code>libcdsprpc.so</code> and the CDSP firmware are provided by the BSP.</p>
 
     <h2>Code Sample: Getting the SoC Name and Opening Models</h2>
     <p><code>ailiaVoiceGetModelName</code> returns the SoC name used in the distributed file names (e.g. <code>sm7635</code>). It can be called before opening a model.</p>

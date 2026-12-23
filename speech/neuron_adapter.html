@@ -39,15 +39,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .arch-arrow { color: var(--text-light); font-size: 18px; line-height: 1; }
     .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
     .table-wrap { overflow-x: auto; }
-    .bench-switch { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; }
-    .bench-switch a { padding: 6px 16px; border: 1px solid var(--border); border-radius: 999px; background: var(--white); color: var(--text); font-size: 0.95em; }
-    .bench-switch a:hover { border-color: var(--accent); color: var(--accent); }
-    .bench-switch a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--white); }
-    .bench-switch + .page-switch { margin-top: -8px; }
-    .page-switch { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0 0 32px; border-bottom: 1px solid var(--border); }
-    .page-switch a { padding: 8px 2px; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--text); font-size: 0.95em; }
-    .page-switch a:hover { color: var(--accent); }
-    .page-switch a[aria-current="page"] { border-bottom-color: var(--accent); color: var(--accent); font-weight: 600; }
   </style>
 </head>
 <body>
@@ -85,9 +76,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </section>
 
   <div class="guide-content">
-
-    <nav class="bench-switch" aria-label="製品別の Neuron Adapter ガイド"><a href="../sdk/neuron_adapter.html">ailia SDK</a><a href="../llm/neuron_adapter.html">ailia LLM</a><a href="../speech/neuron_adapter.html" aria-current="page">ailia Speech</a><a href="../voice/neuron_adapter.html">ailia Voice</a></nav>
-    <nav class="page-switch" aria-label="ailia Speech のベンチマークと NPU ガイド"><a href="benchmark.html">ベンチマーク</a><a href="qnn.html">QNN</a><a href="neuron_adapter.html" aria-current="page">Neuron Adapter</a><a href="neutron.html">Neutron</a></nav>
+    <nav class="page-switch" aria-label="ailia Speech のベンチマークと NPU の使用方法"><a href="neuron_adapter-bench.html">ベンチマーク</a><a href="neuron_adapter.html" aria-current="true">NPU の使用方法</a></nav>
+    <nav class="product-switch" aria-label="製品別の NPU の使用方法"><a href="../sdk/neuron_adapter.html">ailia SDK</a><a href="../llm/neuron_adapter.html">ailia LLM</a><a href="../speech/neuron_adapter.html" aria-current="page">ailia Speech</a><a href="../voice/neuron_adapter.html">ailia Voice</a></nav>
+    <nav class="platform-switch" aria-label="ailia Speech のプラットフォーム別 NPU の使用方法"><a href="qnn.html">QNN</a><a href="neuron_adapter.html" aria-current="page">Neuron Adapter</a><a href="neutron.html">Neutron</a></nav>
 
     <h2>概要</h2>
     <p>ailia Speech 1.7.0 以降は、MediaTek SoC の NPU を MediaTek Neuron Adapter 経由で使用した Whisper の推論に対応しています。NPU を使用することで、高速・低消費電力に音声認識を実行できます。</p>
@@ -111,7 +102,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>MT6991 用と Genio 520 用のモデルは、いずれも Neuron Adapter SDK 8.0.10 で変換しています。いずれも Neuron Adapter 8 系のランタイムが必要です。MT6991 では端末に搭載された Neuron Adapter、Genio 520 では Genio BSP の Neuron Adapter 8 ランタイムを使用してください。端末の Neuron Adapter は、DLA の読み込み拡張（<code>com.mediatek.compiled_network</code>）に対応し、<code>/dev/dma_heap/system</code> にアクセスできる必要があります。Neuron パッケージは SoC ごとに別ファイルになります。異なる SoC 向けのモデルは流用できません。</p>
 
     <h2>対応モデル</h2>
-    <p><strong>Whisper Tiny / Base / Small / Medium / Large V3 / Large V3 Turbo</strong> の 6 モデルに対応しています。いずれも Int16 に量子化したモデルで、MT6991 と Genio 520 の両方で同じモデルを利用できます。</p>
+    <p><strong>Whisper Tiny / Base / Small / Medium / Large V3 / Large V3 Turbo</strong> の 6 モデルに対応しています。いずれも INT16 に量子化したモデルで、MT6991 と Genio 520 の両方で同じモデルを利用できます。</p>
 
     <h3>モデルのダウンロード</h3>
     <p>変換済みの Whisper の Neuron パッケージは下記からダウンロードできます。対象端末の SoC に対応したファイルをご利用ください。ファイル名は <code>whisper-&lt;model&gt;-&lt;soc&gt;-int16.neuron</code> です。</p>
@@ -162,7 +153,7 @@ LD_LIBRARY_PATH=. ./ailia_speech_sample input.wav \
 
     <h2>コードサンプル：SoC 名の取得とモデルのオープン</h2>
     <p><code>ailiaSpeechGetModelName</code> で、配布ファイル名に使われる SoC 名（例: <code>mt6991</code>。Genio 520（MT8371）では BSP の識別名である <code>mt8391</code>）を取得できます。モデルを開く前に呼び出せます。Qualcomm SoC では QNN のファイル名に使われる SoC 名（例: <code>qcs6490</code>）を返します。</p>
-    <p>QNN Model と同じく、エンコーダとデコーダの両方に<strong>同じ <code>.neuron</code> のパス</strong>を指定します。C API では <code>AILIA_SPEECH_MODEL_TYPE_AUTO</code> を指定すると、パッケージからモデルタイプを判定します。以降の文字起こしの API は ONNX を使用する場合と同じです。</p>
+    <p>QNN Model と同じく、エンコーダとデコーダの両方に<strong>同じ <code>.neuron</code> のパス</strong>を指定します。モデルタイプには <code>.neuron</code> の元になったモデルを指定します。Python 以外では、Large V3 Turbo と Large V3 は、どちらも <code>AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_LARGE_V3</code> です。以降の文字起こしの API は ONNX を使用する場合と同じです。</p>
     <div class="note">
       <strong>注意:</strong> Genio 520 と Genio 720 は SDK のプラットフォーム名 <code>mt8189</code> を共有しています。ファームウェアがこのファミリー ID しか公開していない場合は、端末に合ったパッケージを手動で選んでください。
     </div>
@@ -182,8 +173,9 @@ struct AILIASpeech *speech = NULL;
 ailiaSpeechCreate(&amp;speech, AILIA_ENVIRONMENT_ID_AUTO, AILIA_MULTITHREAD_AUTO, memory_mode,
                   AILIA_SPEECH_TASK_TRANSCRIBE, AILIA_SPEECH_FLAG_NONE,
                   ailiaSpeechUtilGetCallback(), AILIA_SPEECH_API_CALLBACK_VERSION);
-/* エンコーダとデコーダに同じ .neuron を指定し、モデルタイプはパッケージから自動判定する */
-ailiaSpeechOpenModelFileA(speech, path, path, AILIA_SPEECH_MODEL_TYPE_AUTO);</code></pre>
+/* エンコーダとデコーダに同じ .neuron を指定する */
+ailiaSpeechOpenModelFileA(speech, path, path,
+                          AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_LARGE_V3);</code></pre>
 
     <h3>Python</h3>
     <pre><code class="language-python">import ailia_speech
@@ -204,7 +196,7 @@ final speech = AiliaSpeechModel();
 await speech.open(
   encoderFile: modelPath,
   decoderFile: modelPath,
-  modelType: AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_LARGE_V3_TURBO,
+  modelType: AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_LARGE_V3,
 );</code></pre>
 
     <h3>JNI（Kotlin）</h3>
@@ -218,7 +210,7 @@ val speech = AiliaSpeech(
 )
 // エンコーダとデコーダに同じ .neuron を指定する
 speech.openModel(modelPath, modelPath,
-    AiliaSpeech.AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_LARGE_V3_TURBO)</code></pre>
+    AiliaSpeech.AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_LARGE_V3)</code></pre>
 
     <h3>Unity（C#）</h3>
     <pre><code class="language-csharp">using System.IO;
@@ -230,7 +222,7 @@ string modelPath = Path.Combine(Application.persistentDataPath, $"whisper-large-
 var speech = new AiliaSpeechModel();
 // エンコーダとデコーダに同じ .neuron を指定する
 speech.Open(modelPath, modelPath, envId, memoryMode,
-            AiliaSpeech.AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_LARGE_V3_TURBO,
+            AiliaSpeech.AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_LARGE_V3,
             AiliaSpeech.AILIA_SPEECH_TASK_TRANSCRIBE,
             AiliaSpeech.AILIA_SPEECH_FLAG_NONE, "auto");</code></pre>
 

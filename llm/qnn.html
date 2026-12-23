@@ -52,15 +52,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
     .guide-content .version-table a.method-link { text-decoration: underline; }
     .table-wrap { overflow-x: auto; }
-    .bench-switch { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; }
-    .bench-switch a { padding: 6px 16px; border: 1px solid var(--border); border-radius: 999px; background: var(--white); color: var(--text); font-size: 0.95em; }
-    .bench-switch a:hover { border-color: var(--accent); color: var(--accent); }
-    .bench-switch a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--white); }
-    .bench-switch + .page-switch { margin-top: -8px; }
-    .page-switch { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0 0 32px; border-bottom: 1px solid var(--border); }
-    .page-switch a { padding: 8px 2px; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--text); font-size: 0.95em; }
-    .page-switch a:hover { color: var(--accent); }
-    .page-switch a[aria-current="page"] { border-bottom-color: var(--accent); color: var(--accent); font-weight: 600; }
   </style>
 </head>
 <body>
@@ -98,9 +89,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </section>
 
   <div class="guide-content">
-
-    <nav class="bench-switch" aria-label="製品別の QNN ガイド"><a href="../sdk/qnn.html">ailia SDK</a><a href="../llm/qnn.html" aria-current="page">ailia LLM</a><a href="../speech/qnn.html">ailia Speech</a><a href="../voice/qnn.html">ailia Voice</a></nav>
-    <nav class="page-switch" aria-label="ailia LLM のベンチマークと NPU ガイド"><a href="benchmark.html">ベンチマーク</a><a href="qnn.html" aria-current="page">QNN</a><a href="neuron_adapter.html">Neuron Adapter</a><a href="neutron.html">Neutron</a></nav>
+    <nav class="page-switch" aria-label="ailia LLM のベンチマークと NPU の使用方法"><a href="qnn-bench.html">ベンチマーク</a><a href="qnn.html" aria-current="true">NPU の使用方法</a></nav>
+    <nav class="product-switch" aria-label="製品別の NPU の使用方法"><a href="../sdk/qnn.html">ailia SDK</a><a href="../llm/qnn.html" aria-current="page">ailia LLM</a><a href="../speech/qnn.html">ailia Speech</a><a href="../voice/qnn.html">ailia Voice</a></nav>
+    <nav class="platform-switch" aria-label="ailia LLM のプラットフォーム別 NPU の使用方法"><a href="qnn.html" aria-current="page">QNN</a><a href="neuron_adapter.html">Neuron Adapter</a><a href="neutron.html">Neutron</a><a href="mtp.html">MTP</a></nav>
 
     <h2>概要</h2>
     <p>ailia LLM 1.5.0 以降は Qualcomm SoC の NPU（Hexagon）を使用した高速推論に対応しています。NPU 向けには、llama.cpp とは異なるアイリア社独自の実装を搭載しています。</p>
@@ -129,6 +120,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <li>Windows on Arm（Snapdragon X Plus / sc8380xp、Hexagon v73）</li>
       <li>QCS6490（Windows、Hexagon v68、E2B のみ。ailia LLM 1.5.0.1 以降）</li>
       <li>QCS6490（Yocto Linux、Hexagon v68、E2B のみ。ailia LLM 1.5.2.0 以降）</li>
+      <li>QCS9100（Ubuntu Linux、Hexagon v73。ailia LLM 1.5.3 以降。変換済みモデルは E2B を提供しています）</li>
     </ul>
     <p>Windows on Arm では QNN 対応の ailia LLM ARM64 ビルドと、端末の SoC に一致する <code>.qnn</code> を使用します。Snapdragon X Plus 実機と QCS6490 実機（Windows 11 IoT Enterprise）で E2B のテキスト・画像・音声パッケージの動作を確認しています。異なる SoC 向けのモデルは流用できません。</p>
     <div class="note">
@@ -142,7 +134,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><th>Hexagon バージョン</th><th>SoC の例</th><th>対応モデル</th><th>コンテキスト長</th></tr>
       <tr><td>v68</td><td>QCS6490</td><td>Gemma 4 E2B</td><td>8K</td></tr>
       <tr><td>v69</td><td>Snapdragon 8 Gen 1 / 8+ Gen 1</td><td>Gemma 4 E2B</td><td>8K</td></tr>
-      <tr><td>v73 以降</td><td>Snapdragon 7s Gen 3、8 Gen 2 以降</td><td>Gemma 4 E2B / E4B</td><td>8K</td></tr>
+      <tr><td>v73 以降</td><td>Snapdragon 7s Gen 3、8 Gen 2 以降、QCS9100</td><td>Gemma 4 E2B / E4B</td><td>8K</td></tr>
     </table>
     </div>
     <div class="note">
@@ -163,7 +155,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><th>SoC</th><th>端末の例</th><th>モデル</th><th>ファイル</th><th>内容</th><th>サイズ</th></tr>
       <tr><td rowspan="2">sm8475<br>（Hexagon v69 / FP16）</td><td rowspan="2">Snapdragon 8+ Gen 1</td><td rowspan="2">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.0/gemma4-e2b-sm8475.qnn">gemma4-e2b-sm8475.qnn</a></td><td>テキストモデル（Prefill + Decode）</td><td class="num">3.60 GB</td></tr>
       <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.0/gemma4-e2b-sm8475-mmproj.qnn">gemma4-e2b-sm8475-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">1.10 GB</td></tr>
-      <tr><td rowspan="4">sm7635<br>（Hexagon v73 / Int16）</td><td rowspan="4">Snapdragon 7s Gen 3</td><td rowspan="2">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.0/gemma4-e2b-sm7635.qnn">gemma4-e2b-sm7635.qnn</a></td><td>テキストモデル（Prefill + Decode）</td><td class="num">3.56 GB</td></tr>
+      <tr><td rowspan="4">sm7635<br>（Hexagon v73 / INT16）</td><td rowspan="4">Snapdragon 7s Gen 3</td><td rowspan="2">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.0/gemma4-e2b-sm7635.qnn">gemma4-e2b-sm7635.qnn</a></td><td>テキストモデル（Prefill + Decode）</td><td class="num">3.56 GB</td></tr>
       <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.0/gemma4-e2b-sm7635-mmproj.qnn">gemma4-e2b-sm7635-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">0.63 GB</td></tr>
       <tr><td rowspan="2">E4B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.0/gemma4-e4b-sm7635.qnn">gemma4-e4b-sm7635.qnn</a></td><td>テキストモデル（Prefill + Decode）</td><td class="num">5.54 GB</td></tr>
       <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.0/gemma4-e4b-sm7635-mmproj.qnn">gemma4-e4b-sm7635-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">0.64 GB</td></tr>
@@ -171,13 +163,16 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.0/gemma4-e2b-sc8380xp-mmproj.qnn">gemma4-e2b-sc8380xp-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">1.09 GB</td></tr>
       <tr><td rowspan="2">E4B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.0/gemma4-e4b-sc8380xp.qnn">gemma4-e4b-sc8380xp.qnn</a></td><td>テキストモデル（Prefill + Decode）</td><td class="num">5.58 GB</td></tr>
       <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.0/gemma4-e4b-sc8380xp-mmproj.qnn">gemma4-e4b-sc8380xp-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">1.10 GB</td></tr>
-      <tr><td rowspan="2">qcs6490<br>（Hexagon v68 / Int16）</td><td rowspan="2">QCS6490</td><td rowspan="2">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.0/gemma4-e2b-qcs6490.qnn">gemma4-e2b-qcs6490.qnn</a></td><td>テキストモデル（Prefill + Decode）</td><td class="num">3.60 GB</td></tr>
+      <tr><td rowspan="2">qcs6490<br>（Hexagon v68 / INT16）</td><td rowspan="2">QCS6490</td><td rowspan="2">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.0/gemma4-e2b-qcs6490.qnn">gemma4-e2b-qcs6490.qnn</a></td><td>テキストモデル（Prefill + Decode）</td><td class="num">3.60 GB</td></tr>
       <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.0/gemma4-e2b-qcs6490-mmproj.qnn">gemma4-e2b-qcs6490-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">0.63 GB</td></tr>
+      <tr><td rowspan="2">qcs9100<br>（Hexagon v73 / INT16）</td><td rowspan="2">QCS9100</td><td rowspan="2">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-qcs9100-int16-mtp.qnn">gemma4-e2b-qcs9100-int16-mtp.qnn</a></td><td>テキストモデル（Prefill + Decode、MTP 対応）</td><td class="num">3.59 GB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-qcs9100-int16-mmproj.qnn">gemma4-e2b-qcs9100-int16-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">0.58 GB</td></tr>
     </table>
     </div>
-    <p>いずれも ailia LLM 1.5.0（QAIRT 2.47.0.260601）向けで、コンテキスト長は 8192、AR-256 / AR-1 構成です。</p>
+    <p>qcs9100 以外は ailia LLM 1.5.0（QAIRT 2.47.0.260601）向けで、コンテキスト長は 8192、AR-256 / AR-1 構成です。</p>
+    <p>qcs9100 は ailia LLM 1.5.1 向けの MTP 対応モデルです。Assistant を開かなければ、MTP なしで動作します。ファイル名がほかの SoC と異なるため、下記のコードサンプルを使用する場合は、ファイル名を合わせてください。Assistant のファイルは <a href="mtp.html">ailia LLM MTP ガイド</a> を参照してください。</p>
     <div class="note">
-      <strong>その他の SoC について:</strong> 現在モデルファイルを公開しているのは sm8475、sm7635、sc8380xp、qcs6490 です。その他の SoC 向けの変換については、対象の SoC（<code>ailiaLLMGetQNNModelName</code> API で取得できる名称）を添えて <a href="https://ailia.ai/">ailia</a> までお問い合わせください。
+      <strong>その他の SoC について:</strong> 現在モデルファイルを公開しているのは sm8475、sm7635、sc8380xp、qcs6490、qcs9100 です。その他の SoC 向けの変換については、対象の SoC（<code>ailiaLLMGetQNNModelName</code> API で取得できる名称）を添えて <a href="https://ailia.ai/">ailia</a> までお問い合わせください。
     </div>
 
     <div class="note">
@@ -202,6 +197,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     implementation 'com.qualcomm.qti:qnn-runtime:2.47.0'
 }</code></pre>
     <p><code>.qnn</code> は assets 内のパスを直接指定できません。初回起動時にアプリのプライベートストレージへコピーするかダウンロードし、その実ファイルパスを以下の API に渡してください。</p>
+
+    <h3>Linux ARM64：QNN ランタイムの配置</h3>
+    <p><code>libailia_llm.so</code>、<code>libailia_llm_qnn.so</code> と同じフォルダに、QAIRT 2.47.0.260601 の下記のファイルを配置します。環境変数の設定は不要です。</p>
+    <ul>
+      <li><code>lib/aarch64-oe-linux-gcc11.2</code> の <code>libQnnHtp.so</code>、<code>libQnnSystem.so</code>、<code>libQnnHtpV&lt;arch&gt;Stub.so</code></li>
+      <li><code>lib/hexagon-v&lt;arch&gt;/unsigned</code> の <code>libQnnHtpV&lt;arch&gt;Skel.so</code></li>
+    </ul>
+    <p><code>&lt;arch&gt;</code> は、QCS6490 では 68、QCS9100 では 73 です。<code>libcdsprpc.so</code> と CDSP のファームウェアは、BSP が提供するものを使用します。</p>
 
     <h2>コードサンプル：SoC 名の取得とモデルのオープン</h2>
     <p>まず SoC 名（例: <code>sm7635</code>）を取得し、同じ SoC 用にコンパイルした <code>gemma4-e2b-&lt;soc&gt;.qnn</code> などのテキストモデルを選びます。返る文字列はファイル名全体ではなく SoC 名です。<code>n_ctx=0</code> はパッケージに埋め込まれたコンテキスト長を選択します。モデル未公開の SoC に別 SoC 用のファイルを流用しないでください。画像・音声入力には、テキストモデルを開いた後、同じモデル・SoC の <code>-mmproj.qnn</code> を通常のプロジェクタ API で追加します。</p>
@@ -272,8 +275,8 @@ if (!llm.Open(modelPath, 0)) throw new Exception(llm.GetErrorDetail());
 
     <h2>アーキテクチャ詳細</h2>
     <p>QNN Model は Prefill 用の固定長グラフ（AR-N）と Decode 用のグラフ（AR-1）を同じ QNN Context に格納し、重みと KV キャッシュを共有します。重みは変換時に 4bit（W4）に量子化され、FP16 モデルでは活性値と KV キャッシュは FP16 で処理されます。</p>
-    <p>ailia LLM Compiler は FP16 と Int16 の両方に対応しており、対象の SoC に応じて変換時に切り替えられます。Snapdragon 7s Gen 3 の NPU は Hexagon v73 ですが、FP16 に対応していないため、ailia LLM では Int16 に量子化したモデルを使用します。<a href="https://docs.qualcomm.com/doc/87-78936-1/87-78936-1_REV_A_Snapdragon_7s_Gen_3_Mobile_Platform_Product_Brief.pdf">Qualcomm の Snapdragon 7s Gen 3 製品資料（PDF、2 ページの Artificial Intelligence）</a>では、NPU の対応精度として INT4、INT8、INT16 が記載されており、FP16 は含まれていません。Hexagon のバージョンだけでなく、SoC ごとの対応精度に合わせてモデルを選択してください。</p>
-    <p>ailia LLM は QNN Model を mmap で読み込み、QNN Context を復元して Hexagon NPU（HTP）上で実行します。Prefill は固定長の AR-N グラフで処理し、プロンプトが AR の倍数でない場合は最後のスライスをパディングします。Decode は同じ Context 内の AR-1 グラフで処理し、Prefill 後の KV キャッシュのコピーは発生しません。VLM では画像のパッチ化と位置埋め込みを CPU で行い、16 層の Vision Transformer からプーリング、プロジェクションまでを 1 つの QNN グラフで実行します。音声入力には Audio グラフを使用し、音声エンコーダを NPU で実行します。また、層別トークン埋め込み（PLE）のフロントエンドも各 Transformer グラフ内で実行し、CPU 側にはトークン行の参照とメディア埋め込みの差し替えのみを残しています。これにより、入力処理を CPU で行う場合に比べて Int16 モデルの Prefill が改善します。</p>
+    <p>ailia LLM Compiler は FP16 と INT16 の両方に対応しており、対象の SoC に応じて変換時に切り替えられます。Snapdragon 7s Gen 3 の NPU は Hexagon v73 ですが、FP16 に対応していないため、ailia LLM では INT16 に量子化したモデルを使用します。<a href="https://docs.qualcomm.com/doc/87-78936-1/87-78936-1_REV_A_Snapdragon_7s_Gen_3_Mobile_Platform_Product_Brief.pdf">Qualcomm の Snapdragon 7s Gen 3 製品資料（PDF、2 ページの Artificial Intelligence）</a>では、NPU の対応精度として INT4、INT8、INT16 が記載されており、FP16 は含まれていません。Hexagon のバージョンだけでなく、SoC ごとの対応精度に合わせてモデルを選択してください。</p>
+    <p>ailia LLM は QNN Model を mmap で読み込み、QNN Context を復元して Hexagon NPU（HTP）上で実行します。Prefill は固定長の AR-N グラフで処理し、プロンプトが AR の倍数でない場合は最後のスライスをパディングします。Decode は同じ Context 内の AR-1 グラフで処理し、Prefill 後の KV キャッシュのコピーは発生しません。VLM では画像のパッチ化と位置埋め込みを CPU で行い、16 層の Vision Transformer からプーリング、プロジェクションまでを 1 つの QNN グラフで実行します。音声入力には Audio グラフを使用し、音声エンコーダを NPU で実行します。また、層別トークン埋め込み（PLE）のフロントエンドも各 Transformer グラフ内で実行し、CPU 側にはトークン行の参照とメディア埋め込みの差し替えのみを残しています。これにより、入力処理を CPU で行う場合に比べて INT16 モデルの Prefill が改善します。</p>
     <div class="arch-side">
       <div class="arch-group">
         <div class="arch-group-title">QNN Model（.qnn）<small>SoC 固有・自己完結のモデルファイル</small></div>
@@ -330,7 +333,7 @@ if (!llm.Open(modelPath, 0)) throw new Exception(llm.GetErrorDetail());
       <tr><td>QNN（<a class="method-link" href="https://docs.qualcomm.com/nav/home/general_introduction.html?product=1601111740009302">Qualcomm AI Engine Direct</a>）</td><td>○</td><td>×</td><td>Hexagon v65 以降（Snapdragon 845 以降）</td><td>低レベルの推論 API で、LLM のランタイムは提供されません。</td></tr>
       <tr><td>QNN GenAI（Qualcomm Genie / <a class="method-link" href="https://github.com/qualcomm/GenieX">GenieX</a>）</td><td>○</td><td>×</td><td>Hexagon v79 以降（Snapdragon 8 Elite 以降）</td><td>公式の対応 Android SoC は Snapdragon 8 Elite 系のみで、Hexagon v79 以降が必須です。Gemma 4 の NPU 用（QAIRT）モデルは提供されていません。</td></tr>
       <tr><td><a class="method-link" href="https://developers.google.com/edge/litert/next/litert_lm_npu">LiteRT-LM NPU</a></td><td>○</td><td>×</td><td>Snapdragon 8 Gen 2 / 8 Gen 3 / 8 Elite（SM8550 / SM8650 / SM8750）</td><td>Qualcomm 向けに公開されている NPU モデルは Gemma3-1B（4bit、コンテキスト長 1,280）のみです。Gemma 4 の NPU モデルは Google Tensor と Intel 向けにのみ提供されています。テキスト専用で、画像・音声入力には対応していません。</td></tr>
-      <tr><td><strong><a class="method-link" href="https://ailia.ai/llm/">ailia LLM</a></strong></td><td>○</td><td>○</td><td>Hexagon v69 以降（Snapdragon 8 Gen 1 以降、7s Gen 3 など）</td><td>Snapdragon 8+ Gen 1 などの古い SoC でも NPU を使用でき、Gemma 4 E2B / E4B をテキスト・VLM・ALM とも NPU で実行できます。Int16 への量子化に対応しており、FP16 に非対応の Snapdragon 7s でも実行可能です。</td></tr>
+      <tr><td><strong><a class="method-link" href="https://ailia.ai/llm/">ailia LLM</a></strong></td><td>○</td><td>○</td><td>Hexagon v69 以降（Snapdragon 8 Gen 1 以降、7s Gen 3 など）</td><td>Snapdragon 8+ Gen 1 などの古い SoC でも NPU を使用でき、Gemma 4 E2B / E4B をテキスト・VLM・ALM とも NPU で実行できます。INT16 への量子化に対応しており、FP16 に非対応の Snapdragon 7s でも実行可能です。</td></tr>
     </table>
     </div>
 

@@ -42,15 +42,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .arch-col .arch-box { min-width: 220px; max-width: 320px; }
     .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
     .table-wrap { overflow-x: auto; }
-    .bench-switch { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; }
-    .bench-switch a { padding: 6px 16px; border: 1px solid var(--border); border-radius: 999px; background: var(--white); color: var(--text); font-size: 0.95em; }
-    .bench-switch a:hover { border-color: var(--accent); color: var(--accent); }
-    .bench-switch a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--white); }
-    .bench-switch + .page-switch { margin-top: -8px; }
-    .page-switch { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0 0 32px; border-bottom: 1px solid var(--border); }
-    .page-switch a { padding: 8px 2px; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--text); font-size: 0.95em; }
-    .page-switch a:hover { color: var(--accent); }
-    .page-switch a[aria-current="page"] { border-bottom-color: var(--accent); color: var(--accent); font-weight: 600; }
   </style>
 </head>
 <body>
@@ -88,9 +79,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </section>
 
   <div class="guide-content">
-
-    <nav class="bench-switch" aria-label="Neuron Adapter guides by product"><a href="../sdk/neuron_adapter.html" aria-current="page">ailia SDK</a><a href="../llm/neuron_adapter.html">ailia LLM</a><a href="../speech/neuron_adapter.html">ailia Speech</a><a href="../voice/neuron_adapter.html">ailia Voice</a></nav>
-    <nav class="page-switch" aria-label="ailia SDK benchmark and NPU guides"><a href="benchmark.html">Benchmark</a><a href="qnn.html">QNN</a><a href="neuron_adapter.html" aria-current="page">Neuron Adapter</a><a href="neutron.html">Neutron</a></nav>
+    <nav class="page-switch" aria-label="ailia SDK benchmark and NPU guides"><a href="neuron_adapter-bench.html">Benchmark</a><a href="neuron_adapter.html" aria-current="true">Using the NPU</a></nav>
+    <nav class="product-switch" aria-label="NPU guides by product"><a href="../sdk/neuron_adapter.html" aria-current="page">ailia SDK</a><a href="../llm/neuron_adapter.html">ailia LLM</a><a href="../speech/neuron_adapter.html">ailia Speech</a><a href="../voice/neuron_adapter.html">ailia Voice</a></nav>
+    <nav class="platform-switch" aria-label="ailia SDK NPU guides by platform"><a href="qnn.html">QNN</a><a href="neuron_adapter.html" aria-current="page">Neuron Adapter</a><a href="neutron.html">Neutron</a></nav>
 
     <h2>Overview</h2>
     <p>Neuron Adapter is a backend API that MediaTek provides as part of NeuroPilot, equivalent to NVIDIA's cuDNN or Qualcomm's <a href="qnn.html">QNN</a>. By using the Neuron Adapter backend of ailia, you can use the NPU (APU) on MediaTek SoCs.</p>
@@ -116,7 +107,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>The C++ (Linux arm64) library requires a license file. Get an evaluation license with <code>download_license.py</code> in the repository.</p>
 
     <h3>Using on Android</h3>
-    <p>At runtime, ailia looks up and loads the device's <code>libneuronusdk_adapter.mtk.so</code> and the versioned <code>libneuronusdk_adapter.8.mtk.so</code>, <code>libneuronusdk_adapter.9.mtk.so</code> and <code>libneuronusdk_adapter.10.mtk.so</code>.</p>
+    <p>At runtime, ailia searches the device for <code>libneuronusdk_adapter.8.mtk.so</code>, <code>libneuronusdk_adapter.mtk.so</code>, <code>libneuronusdk_adapter.so</code> and <code>libneuronusdk_adapter.9.mtk.so</code> in this order and gives priority to a Neuron Adapter 8 runtime.</p>
     <p>Apps targeting Android 12 or later need to declare the library name exposed by the target device inside <code>&lt;application&gt;</code> in AndroidManifest.xml:</p>
     <pre><code class="language-xml">&lt;uses-native-library
     android:name="libneuronusdk_adapter.8.mtk.so"
@@ -125,12 +116,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     android:name="libneuronusdk_adapter.mtk.so"
     android:required="false" /&gt;</code></pre>
     <p>Unlike QNN, the Neuron Adapter runtime does not need to be bundled in the APK.</p>
-    <p>A sample is available in <a href="https://github.com/ailia-ai/ailia-models-kotlin/pull/33" target="_blank">ailia-models-kotlin</a>.</p>
+    <p>A sample is available in <a href="https://github.com/ailia-ai/ailia-models-kotlin/tree/qnn" target="_blank">ailia-models-kotlin</a>.</p>
 
     <h3>Using on Linux</h3>
     <p>On Linux arm64 devices such as Genio 520, use <code>libailia.so</code> in <code>library/linux/arm64-v8a</code> of the following repository. A <a href="#download">license file</a> is required.</p>
     <p><a href="https://github.com/ailia-ai/ailia-sdk-cpp/tree/qnn" target="_blank">https://github.com/ailia-ai/ailia-sdk-cpp/tree/qnn</a></p>
-    <p>At runtime, ailia loads the OS-provided <code>libneuron_adapter.so</code>. If it is not found, ailia also looks for <code>libneuron_adapter.so.9</code> and <code>libneuron_adapter.so.8</code>. On Genio 520, use the Neuron Adapter 8 runtime included in the Genio BSP. For details on the runtime, see the following page:</p>
+    <p>At runtime, ailia searches for the OS-provided <code>libneuron_adapter.so.8</code>, <code>libneuronusdk_adapter.mtk.so.8</code>, <code>libneuron_adapter.so</code>, <code>libneuronusdk_adapter.mtk.so</code> and <code>libneuron_adapter.so.9</code> in this order and gives priority to a Neuron Adapter 8 runtime. On Genio 520, use the Neuron Adapter 8 runtime included in the Genio BSP. For details on the runtime, see the following page:</p>
     <p><a href="https://genio.mediatek.com/doc/iot-aihub/ai_hub/related_resource.html" target="_blank">https://genio.mediatek.com/doc/iot-aihub/ai_hub/related_resource.html</a></p>
 
     <h3>Selecting the Environment</h3>
@@ -203,20 +194,11 @@ net = ailia.Net("model.onnx.prototxt", "model.onnx", env_id=env_id)</code></pre>
     <p>The <code>SegmentList</code> in <code>ailiaSummary()</code> shows whether each segment ran on the Neuron Adapter (<code>executed</code>) or fell back to the CPU (<code>layer fallback</code>). Layers that ran on the Neuron Adapter individually are suffixed with <code>_Neuron</code>.</p>
 
     <h2>Performance</h2>
-    <p>Inference time on MT6991 compared with ONNX Runtime (ORT) 1.24.3. The ORT NPU column uses the NeuroPilot Execution Provider.</p>
-    <div class="table-wrap">
-    <table class="version-table">
-      <tr><th>Model</th><th>ORT 1.24.3 CPU</th><th>ORT 1.24.3 NPU</th><th>ailia CPU</th><th>ailia NPU</th></tr>
-      <tr><td>YOLOX-S</td><td class="num">263.5 ms</td><td class="num">26.6 ms</td><td class="num">213.1 ms</td><td class="num">19.74 ms</td></tr>
-      <tr><td>Detic</td><td class="num">4,227 ms</td><td class="num">3,910 ms</td><td class="num">4,268 ms</td><td class="num">2,078 ms</td></tr>
-      <tr><td>SAM 2.1 Tiny (1024)</td><td class="num">3,522 ms</td><td class="num">2,930 ms</td><td class="num">3,158 ms</td><td class="num">600 ms</td></tr>
-    </table>
-    </div>
-    <p>ailia on the NPU is the fastest for every model. For Detic and SAM 2.1 Tiny, ORT on the NPU is about as fast as the CPU, while ailia places most of the graph on the NPU and runs 2–5x faster than the CPU.</p>
+    <p>For results on MT6991 and Genio 520 (MT8371), see the <a href="neuron_adapter-bench.html">Neuron Adapter Benchmark</a>.</p>
     <p>The first inference takes longer because the Neuron Adapter compiles the model.</p>
     <p>A demo app for Android can be downloaded from the following link. It is the same APK as for QNN.</p>
     <p><a href="https://github.com/ailia-ai/ailia-models-kotlin/releases/tag/v261221" target="_blank">https://github.com/ailia-ai/ailia-models-kotlin/releases/tag/v261221</a></p>
-    <p>ailia LLM and ailia Speech run on the NPU with precompiled <code>.neuron</code> packages. See the <a href="../llm/neuron_adapter.html">ailia LLM NPU (Neuron Adapter) Guide</a> and the <a href="../speech/neuron_adapter.html">ailia Speech NPU (Neuron Adapter) Guide</a>.</p>
+    <p>ailia LLM, ailia Speech and ailia Voice run on the NPU with precompiled <code>.neuron</code> packages. See the <a href="../llm/neuron_adapter.html">ailia LLM NPU (Neuron Adapter) Guide</a>, the <a href="../speech/neuron_adapter.html">ailia Speech NPU (Neuron Adapter) Guide</a> and the <a href="../voice/neuron_adapter.html">ailia Voice NPU (Neuron Adapter) Guide</a>.</p>
 
     <h2>Limitations</h2>
     <ul>

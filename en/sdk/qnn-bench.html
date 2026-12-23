@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-5Q579RMM');</script>
+<!-- End Google Tag Manager -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QNN Benchmark - ailia SDK</title>
+  <meta name="description" content="Inference time of YOLOX-S and Detic on the NPU of Qualcomm SoCs with the QNN backend of ailia SDK, compared with the CPU and GPU.">
+  <link rel="canonical" href="https://docs.ailia.ai/en/sdk/qnn-bench.html">
+  <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/sdk/qnn-bench.html">
+  <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/sdk/qnn-bench.html">
+  <link rel="alternate" hreflang="x-default" href="https://docs.ailia.ai/en/sdk/qnn-bench.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ja_JP">
+  <meta property="og:site_name" content="ailia Documentation">
+  <meta property="og:url" content="https://docs.ailia.ai/en/sdk/qnn-bench.html">
+  <meta property="og:title" content="QNN Benchmark - ailia SDK">
+  <meta property="og:description" content="Inference time of YOLOX-S and Detic on the NPU of Qualcomm SoCs with the QNN backend of ailia SDK, compared with the CPU and GPU.">
+  <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="QNN Benchmark - ailia SDK">
+  <meta name="twitter:description" content="Inference time of YOLOX-S and Detic on the NPU of Qualcomm SoCs with the QNN backend of ailia SDK, compared with the CPU and GPU.">
+  <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <link rel="icon" type="image/png" href="../../ailia_logo.png">
+  <link rel="stylesheet" href="../../css/common.css">
+  <style>
+    .guide-content .table-wrap { overflow-x: auto; margin-bottom: 16px; }
+    .guide-content .table-wrap .version-table { margin-bottom: 0; min-width: 480px; }
+    .guide-content .version-table td.num, .guide-content .version-table th.num { text-align: right; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <a href="https://docs.ailia.ai/en/" class="logo-icon"><img src="../../ailia_logo.png" alt="ailia"></a>
+        <a href="../" class="logo-text">ailia SDK Docs</a>
+      </div>
+      <button class="menu-toggle" aria-label="Open menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+      <div class="header-links">
+        <a href="../">Top</a>
+        <span class="nav-label">Inference Engines</span>
+        <a href="../sdk/">SDK</a>
+        <a href="../tflite/">TFLite</a>
+        <a href="../js/">JS</a>
+        <span class="nav-label">Language and Speech</span>
+        <a href="../llm/">LLM</a>
+        <a href="../speech/">Speech</a>
+        <a href="../voice/">Voice</a>
+        <span class="nav-label">Vision and Text Processing</span>
+        <a href="../tracker/">Tracker</a>
+        <a href="../tokenizer/">Tokenizer</a>
+        <a href="../mp/">MP</a>
+        <a class="nav-lang" href="../../sdk/qnn-bench.html" hreflang="ja" lang="ja">JA</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>QNN Benchmark</h1>
+    <p>Inference time of YOLOX-S and Detic on the NPU of Qualcomm SoCs with the QNN backend of ailia SDK, compared with the CPU and GPU.</p>
+  </section>
+
+  <div class="guide-content">
+    <nav class="page-switch" aria-label="ailia SDK benchmark and NPU guides"><a href="qnn-bench.html" aria-current="true">Benchmark</a><a href="qnn.html">Using the NPU</a></nav>
+    <nav class="product-switch" aria-label="Benchmarks by product"><a href="../sdk/qnn-bench.html" aria-current="page">ailia SDK</a><a href="../llm/qnn-bench.html">ailia LLM</a><a href="../speech/qnn-bench.html">ailia Speech</a><a href="../voice/qnn-bench.html">ailia Voice</a></nav>
+    <nav class="platform-switch" aria-label="ailia SDK benchmarks by platform"><a href="benchmark.html">Summary</a><a href="qnn-bench.html" aria-current="page">QNN</a><a href="neuron_adapter-bench.html">Neuron Adapter</a><a href="neutron-bench.html">Neutron</a><a href="macos-bench.html">macOS</a></nav>
+
+    <p>For how to use the QNN backend, see the <a href="qnn.html">QNN Backend Guide</a>.</p>
+    <ul>
+      <li><a href="#android">Android (Snapdragon 8+ Gen 1 / SM8475, Snapdragon 7s Gen 3 / SM7635)</a></li>
+      <li><a href="#linux">Linux (QCS9100)</a></li>
+    </ul>
+
+    <h2 id="android">Android</h2>
+
+    <h3>Test conditions</h3>
+    <ul>
+      <li>Snapdragon 8+ Gen 1 is an ASUS AI2202 (Android 14), and Snapdragon 7s Gen 3 is a SHARP SH-M33 (Android 17).</li>
+      <li>A development build of ailia SDK 1.7.0 with QNN support is used.</li>
+      <li>The models and input images are <a href="https://github.com/ailia-ai/ailia-models/tree/1ebf26df/object_detection/yolox" target="_blank">YOLOX-S</a> (640×640 input) and <a href="https://github.com/ailia-ai/ailia-models/tree/1ebf26df/object_detection/detic" target="_blank">Detic</a> (Swin-B LVIS, 600×800 input) from ailia MODELS.</li>
+      <li>Values are the inference time for one image, averaged over 10 runs after the first. Model opening, preprocessing and postprocessing are excluded.</li>
+      <li>For the per-run values and the measurement code, see <a href="https://github.com/ailia-ai/ailia-models-kotlin/tree/main/benchmark" target="_blank">ailia MODELS Kotlin</a>.</li>
+    </ul>
+
+    <h3>Inference time</h3>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Device</th><th>Environment</th><th>YOLOX-S (ms)</th><th>Detic (ms)</th></tr>
+      <tr><td rowspan="3">Snapdragon 8+ Gen 1 (SM8475)</td><td>CPU</td><td class="num">247.2</td><td class="num">4,248.8</td></tr>
+      <tr><td>GPU (Vulkan, FP32)</td><td class="num">125.4</td><td class="num">4,089.6</td></tr>
+      <tr><td>NPU (QNN)</td><td class="num">56.2</td><td class="num">3,178.6</td></tr>
+      <tr><td rowspan="3">Snapdragon 7s Gen 3 (SM7635)</td><td>CPU</td><td class="num">244.6</td><td class="num">4,527.6</td></tr>
+      <tr><td>GPU (Vulkan, FP32)</td><td class="num">372.1</td><td class="num">8,179.7</td></tr>
+      <tr><td>GPU (Vulkan, FP16)</td><td class="num">242.7</td><td class="num">—</td></tr>
+    </table>
+    </div>
+    <ul>
+      <li>On Snapdragon 8+ Gen 1, the NPU is 4.4x faster than the CPU for YOLOX-S and 1.3x faster for Detic.</li>
+      <li>The NPU of Snapdragon 7s Gen 3 does not support FP16, so it is not measured with QNN in ailia SDK.</li>
+      <li>No value is shown for Detic on the GPU (Vulkan, FP16) because its output is not correct.</li>
+    </ul>
+
+    <h2 id="linux">Linux</h2>
+
+    <h3>Test conditions</h3>
+    <ul>
+      <li>The board is an Advantech AIR055 A1 (QCS9100 / Hexagon v73, 8 cores) with Ubuntu 24.04.3 LTS and QAIRT 2.40.</li>
+      <li>A development build of ailia SDK 1.7.0 is used.</li>
+      <li>The models and input images are <a href="https://github.com/ailia-ai/ailia-models/tree/1ebf26df/object_detection/yolox" target="_blank">YOLOX-S</a> (640×640 input) and <a href="https://github.com/ailia-ai/ailia-models/tree/1ebf26df/object_detection/detic" target="_blank">Detic</a> (Swin-B LVIS, 600×800 input) from ailia MODELS.</li>
+      <li>Values are the inference time for one image, averaged over 10 runs after the first. Model opening, preprocessing and postprocessing are excluded.</li>
+    </ul>
+
+    <h3>Inference time</h3>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Device</th><th>Environment</th><th>YOLOX-S (ms)</th><th>Detic (ms)</th></tr>
+      <tr><td rowspan="2">QCS9100</td><td>CPU</td><td class="num">114.5</td><td class="num">2,580.3</td></tr>
+      <tr><td>NPU (QNN)</td><td class="num">40.2</td><td class="num">1,607.4</td></tr>
+    </table>
+    </div>
+    <ul>
+      <li>The NPU is 2.85x faster than the CPU for YOLOX-S and 1.61x faster for Detic.</li>
+      <li>The first inference compiles the model on the device and takes 1.21 seconds for YOLOX-S and 625.3 seconds for Detic.</li>
+    </ul>
+
+  </div>
+
+  <footer>
+    <p><a href="https://ailia.ai/en/" target="_blank">ailia Inc.</a></p>
+    <p class="footer-links"><a href="https://ailia.ai/en/trademarks/" target="_blank">Trademarks</a></p>
+    <p class="footer-copy">&copy; ailia Inc. All rights reserved.</p>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.menu-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const links = btn.parentElement.querySelector('.header-links');
+        const isOpen = links.classList.toggle('open');
+        btn.setAttribute('aria-expanded', isOpen);
+      });
+    });
+  </script>
+</body>
+</html>

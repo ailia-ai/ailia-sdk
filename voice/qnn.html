@@ -39,15 +39,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .arch-arrow { color: var(--text-light); font-size: 18px; line-height: 1; }
     .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
     .table-wrap { overflow-x: auto; }
-    .bench-switch { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; }
-    .bench-switch a { padding: 6px 16px; border: 1px solid var(--border); border-radius: 999px; background: var(--white); color: var(--text); font-size: 0.95em; }
-    .bench-switch a:hover { border-color: var(--accent); color: var(--accent); }
-    .bench-switch a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--white); }
-    .bench-switch + .page-switch { margin-top: -8px; }
-    .page-switch { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0 0 32px; border-bottom: 1px solid var(--border); }
-    .page-switch a { padding: 8px 2px; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--text); font-size: 0.95em; }
-    .page-switch a:hover { color: var(--accent); }
-    .page-switch a[aria-current="page"] { border-bottom-color: var(--accent); color: var(--accent); font-weight: 600; }
   </style>
 </head>
 <body>
@@ -85,9 +76,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </section>
 
   <div class="guide-content">
-
-    <nav class="bench-switch" aria-label="製品別の QNN ガイド"><a href="../sdk/qnn.html">ailia SDK</a><a href="../llm/qnn.html">ailia LLM</a><a href="../speech/qnn.html">ailia Speech</a><a href="../voice/qnn.html" aria-current="page">ailia Voice</a></nav>
-    <nav class="page-switch" aria-label="ailia Voice のベンチマークと NPU ガイド"><a href="benchmark.html">ベンチマーク</a><a href="qnn.html" aria-current="page">QNN</a><a href="neuron_adapter.html">Neuron Adapter</a></nav>
+    <nav class="page-switch" aria-label="ailia Voice のベンチマークと NPU の使用方法"><a href="qnn-bench.html">ベンチマーク</a><a href="qnn.html" aria-current="true">NPU の使用方法</a></nav>
+    <nav class="product-switch" aria-label="製品別の NPU の使用方法"><a href="../sdk/qnn.html">ailia SDK</a><a href="../llm/qnn.html">ailia LLM</a><a href="../speech/qnn.html">ailia Speech</a><a href="../voice/qnn.html" aria-current="page">ailia Voice</a></nav>
+    <nav class="platform-switch" aria-label="ailia Voice のプラットフォーム別 NPU の使用方法"><a href="qnn.html" aria-current="page">QNN</a><a href="neuron_adapter.html">Neuron Adapter</a></nav>
 
     <h2>概要</h2>
     <p>ailia Voice 1.7.0 以降は、Qualcomm SoC の NPU（Hexagon）を使用した音声合成に対応しています。対象のモデルは <strong>Qwen3-TTS Base 0.6B</strong> と <strong>GPT-SoVITS V2 Pro</strong> です。NPU を使用することで、CPU より高速・低消費電力に音声を合成できます。</p>
@@ -145,6 +136,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>QNN ランタイムの取得と配置は ailia SDK と共通です。Android の <code>AndroidManifest.xml</code> と <code>build.gradle</code> の設定、Windows on Arm での QNN DLL と NPU 側の <code>.so</code> / <code>.cat</code> の配置は <a href="../sdk/qnn.html">ailia SDK の QNN セットアップ</a>を参照してください。QNN ランタイムはモデル生成時と同じ QAIRT 2.47.0.260601 を使用してください。</p>
     <p>QNN プラグイン（Android と Linux ARM64 は <code>libailia_voice_qnn.so</code>、Windows は <code>ailia_voice_qnn.dll</code>）を <code>libailia_voice.so</code>（<code>ailia_voice.dll</code>）と同じ場所に配置します。Unity と Flutter のパッケージには同梱されています。<code>.qnn</code> を開いた時点でプラグインが読み込まれます。プラグインがなくても、ONNX のモデルは通常どおり使用できます。</p>
     <p>Android では <code>.qnn</code> は assets 内のパスを直接指定できません。初回起動時にアプリのプライベートストレージへコピーするかダウンロードし、その実ファイルパスを API に渡してください。</p>
+
+    <h3>Linux ARM64：QNN ランタイムの配置</h3>
+    <p><code>libailia_voice.so</code>、<code>libailia_voice_qnn.so</code> と同じフォルダに、QAIRT 2.47.0.260601 の下記のファイルを配置します。環境変数の設定は不要です。</p>
+    <ul>
+      <li><code>lib/aarch64-oe-linux-gcc11.2</code> の <code>libQnnHtp.so</code>、<code>libQnnSystem.so</code>、<code>libQnnHtpV&lt;arch&gt;Stub.so</code></li>
+      <li><code>lib/hexagon-v&lt;arch&gt;/unsigned</code> の <code>libQnnHtpV&lt;arch&gt;Skel.so</code></li>
+    </ul>
+    <p><code>&lt;arch&gt;</code> は、QCS9100 では 73 です。<code>libcdsprpc.so</code> と CDSP のファームウェアは、BSP が提供するものを使用します。</p>
 
     <h2>コードサンプル：SoC 名の取得とモデルのオープン</h2>
     <p><code>ailiaVoiceGetModelName</code> で、配布ファイル名に使われる SoC 名（例: <code>sm7635</code>）を取得できます。モデルを開く前に呼び出せます。</p>

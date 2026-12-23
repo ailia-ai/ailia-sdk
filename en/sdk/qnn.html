@@ -40,15 +40,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .arch-split { display: flex; justify-content: center; align-items: flex-start; gap: 24px; flex-wrap: wrap; }
     .arch-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
     .arch-col .arch-box { min-width: 220px; max-width: 320px; }
-    .bench-switch { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; }
-    .bench-switch a { padding: 6px 16px; border: 1px solid var(--border); border-radius: 999px; background: var(--white); color: var(--text); font-size: 0.95em; }
-    .bench-switch a:hover { border-color: var(--accent); color: var(--accent); }
-    .bench-switch a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--white); }
-    .bench-switch + .page-switch { margin-top: -8px; }
-    .page-switch { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0 0 32px; border-bottom: 1px solid var(--border); }
-    .page-switch a { padding: 8px 2px; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--text); font-size: 0.95em; }
-    .page-switch a:hover { color: var(--accent); }
-    .page-switch a[aria-current="page"] { border-bottom-color: var(--accent); color: var(--accent); font-weight: 600; }
   </style>
 </head>
 <body>
@@ -86,9 +77,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </section>
 
   <div class="guide-content">
-
-    <nav class="bench-switch" aria-label="QNN guides by product"><a href="../sdk/qnn.html" aria-current="page">ailia SDK</a><a href="../llm/qnn.html">ailia LLM</a><a href="../speech/qnn.html">ailia Speech</a><a href="../voice/qnn.html">ailia Voice</a></nav>
-    <nav class="page-switch" aria-label="ailia SDK benchmark and NPU guides"><a href="benchmark.html">Benchmark</a><a href="qnn.html" aria-current="page">QNN</a><a href="neuron_adapter.html">Neuron Adapter</a><a href="neutron.html">Neutron</a></nav>
+    <nav class="page-switch" aria-label="ailia SDK benchmark and NPU guides"><a href="qnn-bench.html">Benchmark</a><a href="qnn.html" aria-current="true">Using the NPU</a></nav>
+    <nav class="product-switch" aria-label="NPU guides by product"><a href="../sdk/qnn.html" aria-current="page">ailia SDK</a><a href="../llm/qnn.html">ailia LLM</a><a href="../speech/qnn.html">ailia Speech</a><a href="../voice/qnn.html">ailia Voice</a></nav>
+    <nav class="platform-switch" aria-label="ailia SDK NPU guides by platform"><a href="qnn.html" aria-current="page">QNN</a><a href="neuron_adapter.html">Neuron Adapter</a><a href="neutron.html">Neutron</a></nav>
 
     <h2>Overview</h2>
     <p>QNN is a backend API provided by Qualcomm, equivalent to NVIDIA's cuDNN. By using the QNN backend of ailia, you can use the NPU on Qualcomm SoCs.</p>
@@ -100,7 +91,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <li>Linux arm64 (such as QCS9100)</li>
     </ul>
     <div class="note">
-      <strong>Note:</strong> FP16 computation on the HMX of QNN requires Hexagon v69 or later. Therefore, a device with Snapdragon 8 Gen 1 or later is required.
+      <strong>Note:</strong> The QNN backend of ailia SDK computes in FP16, so it requires an NPU with Hexagon v69 or later that supports FP16. Snapdragon 7s Gen 3 has Hexagon v73, but its NPU does not support FP16, so it cannot be used.
     </div>
 
     <h2>Usage</h2>
@@ -115,12 +106,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>The C++ libraries require a license file. Get an evaluation license with <code>download_license.py</code> in the repository.</p>
 
     <h3>Using on Android</h3>
-    <p>You need to declare the execution permission for libcdsprpc.so in AndroidManifest.xml:</p>
+    <p>You need to declare the use of libcdsprpc.so inside <code>&lt;application&gt;</code> in AndroidManifest.xml:</p>
     <pre><code class="language-xml">&lt;uses-native-library android:name="libcdsprpc.so" android:required="false"/&gt;</code></pre>
     <p>You also need to add the following to build.gradle:</p>
     <pre><code class="language-groovy">implementation 'com.qualcomm.qti:qnn-runtime:2.47.0'</code></pre>
     <p>Once added to build.gradle, QNN is automatically bundled into the apk.</p>
-    <p>A sample is available in <a href="https://github.com/ailia-ai/ailia-models-kotlin/pull/33" target="_blank">ailia-models-kotlin</a>.</p>
+    <p>A sample is available in <a href="https://github.com/ailia-ai/ailia-models-kotlin/tree/qnn" target="_blank">ailia-models-kotlin</a>.</p>
 
     <h3>Using on Windows</h3>
     <p>Install ailia SDK with pip, overwrite its DLLs with the ones that support QNN, and then copy the QNN files.</p>
@@ -177,7 +168,7 @@ ln -s /usr/lib/rfsa/adsp/libQnnHtpV73Skel.so .</code></pre>
     <p>After inference, the model ran on the NPU if the <code>SegmentList</code> in <code>ailiaSummary()</code> shows <code>executed</code>.</p>
 
     <h2>Architecture</h2>
-    <p>ailia SDK takes ONNX as input, parses the graph, instantiates the layers, and performs inference using QNN in each layer. QNN (Qualcomm AI Engine Direct) offloads processing to the Hexagon NPU via libcdsprpc.so (FastRPC), and computation is executed on the HVX (vector unit) and HMX (matrix unit) inside the NPU. Operators not supported by QNN are executed by ailia_cpu, so the NPU and CPU operate in parallel. Computation is performed in FP16.</p>
+    <p>ailia SDK takes ONNX as input, parses the graph, and groups consecutive operations that QNN can run into segments for execution. QNN (Qualcomm AI Engine Direct) offloads processing to the Hexagon NPU via libcdsprpc.so (FastRPC), and computation is executed on the HVX (vector unit) and HMX (matrix unit) inside the NPU. Operators not supported by QNN are executed by ailia_cpu. Computation is performed in FP16.</p>
     <div class="arch-diagram">
       <div class="arch-box"><div class="arch-name">ONNX</div><div class="arch-desc">Model file</div></div>
       <div class="arch-arrow">↓</div>
@@ -185,7 +176,7 @@ ln -s /usr/lib/rfsa/adsp/libQnnHtpV73Skel.so .</code></pre>
       <div class="arch-arrow">↙ ↘</div>
       <div class="arch-split">
         <div class="arch-col">
-          <div class="arch-box"><div class="arch-name">ailia_qnn</div><div class="arch-desc">Layer management</div></div>
+          <div class="arch-box"><div class="arch-name">ailia QNN backend</div><div class="arch-desc">Segment management</div></div>
           <div class="arch-arrow">↓</div>
           <div class="arch-box"><div class="arch-name">QNN</div><div class="arch-desc">Inference runtime (Qualcomm AI Engine Direct / HTP backend)</div></div>
           <div class="arch-arrow">↓</div>
@@ -202,7 +193,7 @@ ln -s /usr/lib/rfsa/adsp/libQnnHtpV73Skel.so .</code></pre>
     </div>
 
     <h2>Performance</h2>
-    <p>The NPU is approximately 5–10x faster than CPU inference. ailia automatically offloads operators not supported by QNN to the CPU.</p>
+    <p>For results on Snapdragon 8+ Gen 1 (SM8475) and QCS9100, see the <a href="qnn-bench.html">QNN Benchmark</a>. ailia automatically offloads operators not supported by QNN to the CPU.</p>
     <p>A demo app for Android can be downloaded from the following link:</p>
     <p><a href="https://github.com/ailia-ai/ailia-models-kotlin/wiki/QNN" target="_blank">https://github.com/ailia-ai/ailia-models-kotlin/wiki/QNN</a></p>
     <p>A demo app for Windows can be downloaded from the following link:</p>

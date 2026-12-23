@@ -39,15 +39,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .arch-arrow { color: var(--text-light); font-size: 18px; line-height: 1; }
     .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
     .table-wrap { overflow-x: auto; }
-    .bench-switch { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; }
-    .bench-switch a { padding: 6px 16px; border: 1px solid var(--border); border-radius: 999px; background: var(--white); color: var(--text); font-size: 0.95em; }
-    .bench-switch a:hover { border-color: var(--accent); color: var(--accent); }
-    .bench-switch a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--white); }
-    .bench-switch + .page-switch { margin-top: -8px; }
-    .page-switch { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0 0 32px; border-bottom: 1px solid var(--border); }
-    .page-switch a { padding: 8px 2px; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--text); font-size: 0.95em; }
-    .page-switch a:hover { color: var(--accent); }
-    .page-switch a[aria-current="page"] { border-bottom-color: var(--accent); color: var(--accent); font-weight: 600; }
   </style>
 </head>
 <body>
@@ -85,9 +76,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </section>
 
   <div class="guide-content">
-
-    <nav class="bench-switch" aria-label="Neutron guides by product"><a href="../sdk/neutron.html">ailia SDK</a><a href="../llm/neutron.html" aria-current="page">ailia LLM</a><a href="../speech/neutron.html">ailia Speech</a></nav>
-    <nav class="page-switch" aria-label="ailia LLM benchmark and NPU guides"><a href="benchmark.html">Benchmark</a><a href="qnn.html">QNN</a><a href="neuron_adapter.html">Neuron Adapter</a><a href="neutron.html" aria-current="page">Neutron</a></nav>
+    <nav class="page-switch" aria-label="ailia LLM benchmark and NPU guides"><a href="neutron-bench.html">Benchmark</a><a href="neutron.html" aria-current="true">Using the NPU</a></nav>
+    <nav class="product-switch" aria-label="NPU guides by product"><a href="../sdk/neutron.html">ailia SDK</a><a href="../llm/neutron.html" aria-current="page">ailia LLM</a><a href="../speech/neutron.html">ailia Speech</a></nav>
+    <nav class="platform-switch" aria-label="ailia LLM NPU guides by platform"><a href="qnn.html">QNN</a><a href="neuron_adapter.html">Neuron Adapter</a><a href="neutron.html" aria-current="page">Neutron</a><a href="mtp.html">MTP</a></nav>
 
     <h2>Overview</h2>
     <p>ailia LLM supports inference on the eIQ Neutron NPU of NXP i.MX 95. It processes text, image and audio input and tool calls for Gemma 4 with the NPU and the CPU (NEON).</p>
@@ -146,7 +137,7 @@ python3 scripts/copy_sdk.py --install-npu --package-dir ./python/ailia</code></p
     <ul>
       <li>The Neutron driver provided by the BSP (<code>libNeutronDriver.so</code>) and access to <code>/dev/neutron0</code></li>
       <li><code>libgomp.so.1</code></li>
-      <li>A physically contiguous 512 MiB region for the NPU (see <a href="../sdk/neutron.html#memory">Memory</a>)</li>
+      <li>A physically contiguous region for the NPU (512 MiB by default; the size can be changed with an <a href="../sdk/neutron.html#cma-size">environment variable</a>)</li>
     </ul>
     <p>When the CPU backend is selected, llama.cpp runs the model and no NPU region is allocated.</p>
 
@@ -229,7 +220,7 @@ sh launch.sh --model llm --gemma-size E4B     # Start with E4B</code></pre>
     <ul>
       <li>Only Linux ARM64 on i.MX 95 (NXP i.MX Distro 6.18-wrynose) is supported.</li>
       <li>The maximum context length is 8,192 tokens.</li>
-      <li>Images are processed at 384×240 (40 tokens). Because the image resolution differs from the CPU (llama.cpp), the output may differ.</li>
+      <li>Images keep their aspect ratio and are processed with up to 256 tokens. Larger images take longer to process. The image resolution can differ from the CPU (llama.cpp), so the output may differ.</li>
       <li>Because Neutron and the CPU compute with different precision, the output may differ even with the same GGUF.</li>
       <li>Use <code>libailia_llm_neutron.so</code> and <code>libailia_llm.so</code> from the same build.</li>
     </ul>
