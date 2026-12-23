@@ -176,7 +176,7 @@ python3 vit.py -e 0 -b -bc 11</code></pre>
     </div>
 
     <h3>Demo (ailia-sdk-nxp-demo)</h3>
-    <p><a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo" target="_blank">ailia-sdk-nxp-demo</a> is an HDMI demo that uses COCO-calibrated NPU models for SAM 2.1 Tiny, Grounding DINO, Depth Anything V2 and YOLOX-S 320, plus ViT-B/16 (INT4). It compares the speed of four backends, ailia and NXP ONNX Runtime on the CPU and NPU, on the same screen. You can also try Whisper transcription with ailia Speech and chat with Gemma 4 on ailia LLM. Connect an HDMI display and a mouse, and run it as the same user as Weston.</p>
+    <p><a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo" target="_blank">ailia-sdk-nxp-demo</a> is an HDMI demo that uses COCO-calibrated NPU models for SAM 2.1 Tiny, Grounding DINO, Depth Anything V2 and YOLOX-S 320, plus ViT-B/16 (INT4). It compares the speed of four backends, ailia and ONNX Runtime bundled with the NXP BSP, each on the CPU and NPU, on the same screen. You can also try Whisper transcription with ailia Speech and chat with Gemma 4 on ailia LLM. Connect an HDMI display and a mouse, and run it as the same user as Weston.</p>
     <pre><code class="language-bash">cd ailia-sdk-nxp-demo
 python3 scripts/download_models.py   # Download SAM 2.1 auxiliary models and ViT (first time only)
 sh launch.sh                          # YOLOX-S 320 (ailia NPU)
@@ -268,7 +268,7 @@ export AILIA_SPEECH_NEUTRON_CMA_MIB=192</code></pre>
 
     <h2>Benefits of Using ailia SDK</h2>
     <h3>NPU Results That Do Not Change Between Runs</h3>
-    <p>With NXP ONNX Runtime on Neutron, we confirmed that ViT and SAM 2.1 outputs change from run to run for the same input. ailia achieves zero output variation by splitting large matrices into sizes the NPU processes reliably. This suits products that need reproducibility, such as threshold decisions and regression testing.</p>
+    <p>With ONNX Runtime bundled with the NXP BSP running on Neutron, we confirmed that ViT and SAM 2.1 outputs change from run to run for the same input. ailia achieves zero output variation by splitting large matrices into sizes the NPU processes reliably. This suits products that need reproducibility, such as threshold decisions and regression testing.</p>
 
     <h3>Fast on Both Transformers and CNNs</h3>
     <p>With MatMulNBits and MatMulInteger NPU execution, ViT takes 328.8 ms on ailia NPU versus 385.9 ms on ORT NPU (approximately 1.17x faster), and Grounding DINO takes 3,840.2 ms versus 6,979.8 ms (approximately 1.82x faster). For the COCO-calibrated SAM 2.1 model, the Image Encoder takes 886.4 ms on ailia NPU versus 1,807.7 ms on ailia CPU, and video tracking takes 1,742 ms per frame on average versus 2,962 ms.</p>
