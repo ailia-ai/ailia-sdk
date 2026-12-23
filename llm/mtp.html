@@ -10,7 +10,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <!-- End Google Tag Manager -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ailia LLM MTP（Multi-Token Prediction）ガイド</title>
+  <title>ailia LLM QNN (MTP) ガイド</title>
   <meta name="description" content="ailia LLM 1.5.1 で対応した MTP（Multi-Token Prediction）を使用して、Gemma 4 のトークン生成を高速化する方法を解説します。">
   <link rel="canonical" href="https://docs.ailia.ai/llm/mtp.html">
   <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/llm/mtp.html">
@@ -21,11 +21,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:site_name" content="ailia Documentation">
   <meta property="og:url" content="https://docs.ailia.ai/llm/mtp.html">
-  <meta property="og:title" content="ailia LLM MTP（Multi-Token Prediction）ガイド">
+  <meta property="og:title" content="ailia LLM QNN (MTP) ガイド">
   <meta property="og:description" content="ailia LLM 1.5.1 で対応した MTP（Multi-Token Prediction）を使用して、Gemma 4 のトークン生成を高速化する方法を解説します。">
   <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="ailia LLM MTP（Multi-Token Prediction）ガイド">
+  <meta name="twitter:title" content="ailia LLM QNN (MTP) ガイド">
   <meta name="twitter:description" content="ailia LLM 1.5.1 で対応した MTP（Multi-Token Prediction）を使用して、Gemma 4 のトークン生成を高速化する方法を解説します。">
   <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
   <link rel="icon" type="image/png" href="../favicon.png">
@@ -77,8 +77,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </header>
 
   <section class="hero">
-    <h1>ailia LLM MTP（Multi-Token Prediction）ガイド</h1>
-    <p>ailia LLM 1.5.1 で対応した MTP を使用して、Gemma 4 のトークン生成（Decode）を高速化する方法を説明します。</p>
+    <h1>ailia LLM QNN (MTP) ガイド</h1>
+    <p>ailia LLM 1.5.1 で対応した MTP（Multi-Token Prediction）を使用して、Gemma 4 のトークン生成（Decode）を高速化する方法を説明します。</p>
   </section>
 
   <div class="guide-content">
@@ -86,7 +86,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <nav class="product-switch" aria-label="製品別の NPU の使用方法"><a href="../sdk/qnn.html">ailia SDK</a><a href="../llm/mtp.html" aria-current="page">ailia LLM</a><a href="../speech/qnn.html">ailia Speech</a><a href="../voice/qnn.html">ailia Voice</a></nav>
     <nav class="platform-switch" aria-label="ailia LLM のプラットフォーム別 NPU の使用方法"><a href="qnn.html">QNN</a><a href="mtp.html" aria-current="page">QNN (MTP)</a><a href="neuron_adapter.html">Neuron Adapter</a><a href="neutron.html">Neutron</a></nav>
 
-    <p>このページは <a href="qnn.html">ailia LLM NPU（QNN）ガイド</a> からの差分として、MTP に必要なモデルと API を説明します。NPU のセットアップ（QNN ランタイムの配置、Android の設定、SoC 名の取得）は QNN ガイドと共通です。測定結果は <a href="mtp-bench.html">ailia LLM MTP ベンチマーク</a> を参照してください。</p>
+    <p>このページは <a href="qnn.html">ailia LLM QNN ガイド</a> からの差分として、MTP に必要なモデルと API を説明します。NPU のセットアップ（QNN ランタイムの配置、Android の設定、SoC 名の取得）は QNN ガイドと共通です。測定結果は <a href="mtp-bench.html">ailia LLM QNN (MTP) ベンチマーク（v1.5.1）</a> を参照してください。</p>
 
     <h2>MTP とは</h2>
     <p>LLM は通常、1 回の推論で 1 トークンずつ文章を生成します。次のトークンは直前までのトークンに依存するため、1,000 トークンを生成するには大きな本体モデルを 1,000 回、順番に実行する必要があります。NPU は多くの行を同時に計算するのが得意ですが、1 トークンずつの処理では重みの読み出しが支配的になり、その性能を活かしにくくなります。</p>
@@ -309,7 +309,7 @@ ailiaLLMOpenMultimodalProjectorFileA(llm, "gemma4-e2b-sm7635-int16-mmproj.qnn");
     <ul>
       <li>NPU の本体に CPU 用の GGUF Assistant は組み合わせられません。</li>
       <li>MTP は Decode（トークン生成）を高速化する手法です。Prefill（プロンプト処理）と TTFT はほぼ変わりません。</li>
-      <li>高速化の度合いは入力の内容とモデルに依存します。測定結果は <a href="mtp-bench.html">ailia LLM MTP ベンチマーク</a> を参照してください。</li>
+      <li>高速化の度合いは入力の内容とモデルに依存します。測定結果は <a href="mtp-bench.html">ailia LLM QNN (MTP) ベンチマーク（v1.5.1）</a> を参照してください。</li>
     </ul>
 
   </div>
