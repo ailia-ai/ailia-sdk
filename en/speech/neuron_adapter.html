@@ -102,7 +102,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>The MT6991 and Genio 520 models are both compiled with Neuron Adapter SDK 8.0.10. Both require a Neuron Adapter 8 runtime. Use the Neuron Adapter installed on the device on MT6991 and the Neuron Adapter 8 runtime in the Genio BSP on Genio 520. The device's Neuron Adapter must support the DLA loading extension (<code>com.mediatek.compiled_network</code>) and have access to <code>/dev/dma_heap/system</code>. Each SoC has its own Neuron package; models for other SoCs cannot be reused.</p>
 
     <h2>Supported Models</h2>
-    <p>Six models are supported: <strong>Whisper Tiny / Base / Small / Medium / Large V3 / Large V3 Turbo</strong>. All are quantized to Int16, and the same models are available for both MT6991 and Genio 520.</p>
+    <p>Six models are supported: <strong>Whisper Tiny / Base / Small / Medium / Large V3 / Large V3 Turbo</strong>. All are quantized to INT16, and the same models are available for both MT6991 and Genio 520.</p>
 
     <h3>Model Downloads</h3>
     <p>The converted Whisper Neuron packages can be downloaded below. Use the file for your device's SoC. Filenames follow <code>whisper-&lt;model&gt;-&lt;soc&gt;-int16.neuron</code>.</p>
@@ -153,7 +153,7 @@ LD_LIBRARY_PATH=. ./ailia_speech_sample input.wav \
 
     <h2>Code Sample: Getting the SoC Name and Opening a Model</h2>
     <p><code>ailiaSpeechGetModelName</code> returns the SoC name used in the package filename (for example <code>mt6991</code>; on Genio 520 (MT8371), the BSP identifier <code>mt8391</code>). It can be called before opening a model. On Qualcomm SoCs it returns the SoC name used in QNN filenames (for example <code>qcs6490</code>).</p>
-    <p>As with QNN Models, pass <strong>the same <code>.neuron</code> path</strong> as both the encoder and the decoder. In the C API, <code>AILIA_SPEECH_MODEL_TYPE_AUTO</code> detects the model type from the package. The transcription API is the same as with ONNX.</p>
+    <p>As with QNN Models, pass <strong>the same <code>.neuron</code> path</strong> as both the encoder and the decoder. For the model type, specify the model the <code>.neuron</code> was built from. Except in Python, Large V3 Turbo and Large V3 both use <code>AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_LARGE_V3</code>. The transcription API is the same as with ONNX.</p>
     <div class="note">
       <strong>Note:</strong> Genio 520 and Genio 720 share the SDK platform name <code>mt8189</code>. If the firmware exposes only that family ID, select the device's package manually.
     </div>
@@ -173,8 +173,9 @@ struct AILIASpeech *speech = NULL;
 ailiaSpeechCreate(&amp;speech, AILIA_ENVIRONMENT_ID_AUTO, AILIA_MULTITHREAD_AUTO, memory_mode,
                   AILIA_SPEECH_TASK_TRANSCRIBE, AILIA_SPEECH_FLAG_NONE,
                   ailiaSpeechUtilGetCallback(), AILIA_SPEECH_API_CALLBACK_VERSION);
-/* Pass the same .neuron as encoder and decoder; detect the model type from the package */
-ailiaSpeechOpenModelFileA(speech, path, path, AILIA_SPEECH_MODEL_TYPE_AUTO);</code></pre>
+/* Pass the same .neuron as encoder and decoder */
+ailiaSpeechOpenModelFileA(speech, path, path,
+                          AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_LARGE_V3);</code></pre>
 
     <h3>Python</h3>
     <pre><code class="language-python">import ailia_speech
@@ -195,7 +196,7 @@ final speech = AiliaSpeechModel();
 await speech.open(
   encoderFile: modelPath,
   decoderFile: modelPath,
-  modelType: AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_LARGE_V3_TURBO,
+  modelType: AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_LARGE_V3,
 );</code></pre>
 
     <h3>JNI (Kotlin)</h3>
@@ -209,7 +210,7 @@ val speech = AiliaSpeech(
 )
 // Pass the same .neuron as encoder and decoder
 speech.openModel(modelPath, modelPath,
-    AiliaSpeech.AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_LARGE_V3_TURBO)</code></pre>
+    AiliaSpeech.AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_LARGE_V3)</code></pre>
 
     <h3>Unity (C#)</h3>
     <pre><code class="language-csharp">using System.IO;
@@ -221,7 +222,7 @@ string modelPath = Path.Combine(Application.persistentDataPath, $"whisper-large-
 var speech = new AiliaSpeechModel();
 // Pass the same .neuron as encoder and decoder
 speech.Open(modelPath, modelPath, envId, memoryMode,
-            AiliaSpeech.AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_LARGE_V3_TURBO,
+            AiliaSpeech.AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_LARGE_V3,
             AiliaSpeech.AILIA_SPEECH_TASK_TRANSCRIBE,
             AiliaSpeech.AILIA_SPEECH_FLAG_NONE, "auto");</code></pre>
 

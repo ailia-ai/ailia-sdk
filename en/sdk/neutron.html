@@ -150,7 +150,7 @@ python3 scripts/copy_sdk.py --install-npu</code></pre>
 2 VulkanDNN-Mali-G310 (FP16)
 3 Neutron-i.MX95-NPU</code></pre>
     <p>If <code>Neutron-i.MX95-NPU</code> is listed, the installation is complete. If it is not, see <a href="#troubleshooting">Troubleshooting</a>.</p>
-    <p>When the NPU is first used, ailia allocates one physically contiguous 512 MiB region from CMA (see <a href="#memory">Memory</a>). The BSP image of the tested environment (<code>imx-image-full</code>) allocates it without additional configuration. If the allocation fails, check the CMA size with <code>grep Cma /proc/meminfo</code> and enlarge it with the <code>cma=</code> kernel boot argument.</p>
+    <p>When the NPU is first used, ailia allocates one physically contiguous region (512 MiB by default) from CMA (see <a href="#memory">Memory</a>). The BSP image of the tested environment (<code>imx-image-full</code>) allocates it without additional configuration. If the allocation fails, check the CMA size with <code>grep Cma /proc/meminfo</code> and enlarge it with the <code>cma=</code> kernel boot argument.</p>
     <p>To run on the NPU, use a model in which matrix multiplications and convolutions are converted to standard ONNX integer operators (MatMulNBits, MatMulInteger and ConvInteger) (see <a href="neutron-npu_model.html">Creating Models for the NPU</a>). Nodes the NPU does not support run on the CPU automatically. Weights are converted for the NPU on the first inference, so only the first run takes longer.</p>
 
     <h2 id="npu-model">Creating Models for the NPU</h2>
@@ -245,12 +245,27 @@ sh launch.sh --model llm              # Gemma 4 (ailia LLM)</code></pre>
     </div>
 
     <h3 id="memory">Memory</h3>
-    <p>The i.MX 95 Neutron NPU shares the same DRAM as the Arm CPU. ailia allocates one physically contiguous 512 MiB CMA region with <code>allocateBuffer</code> and receives it as a pointer mapped into the process address space. The CPU reads and writes this region directly and the NPU accesses the same physical memory, so there is no transfer to device memory as with a PCIe GPU.</p>
+    <p>The i.MX 95 Neutron NPU shares the same DRAM as the Arm CPU. ailia allocates one physically contiguous CMA region (512 MiB by default) with <code>allocateBuffer</code> and receives it as a pointer mapped into the process address space. The CPU reads and writes this region directly and the NPU accesses the same physical memory, so there is no transfer to device memory as with a PCIe GPU. The default 512 MiB is used as follows.</p>
     <ul>
       <li>First 320 MiB: data kept for the session, such as packed weights</li>
       <li>Last 192 MiB: per-inference work area, such as quantized inputs, INT32 outputs and the matrix multiplication settings (header)</li>
     </ul>
     <p>The settings header records the locations of the weights, inputs and outputs as offsets within the same region. ailia writes back data written by the CPU with <code>clean_cache</code> before calling <code>matmul</code>, and after completion it maintains the cache for the output region before reading it on the CPU. Because the region is shared by multiple models, NPU executions are serialized with a lock.</p>
+
+    <h4 id="cma-size">Changing the Region Size</h4>
+    <p>Set the region size with an environment variable before the NPU is first used. The unit is MiB.</p>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Library</th><th>Environment variable</th><th>Default</th></tr>
+      <tr><td>ailia SDK</td><td><code>AILIA_NEUTRON_CMA_MIB</code></td><td>512 MiB</td></tr>
+      <tr><td>ailia LLM</td><td><code>AILIA_LLM_NEUTRON_CMA_MIB</code></td><td>512 MiB</td></tr>
+      <tr><td>ailia Speech</td><td><code>AILIA_SPEECH_NEUTRON_CMA_MIB</code></td><td>512 MiB</td></tr>
+    </table>
+    </div>
+    <p>When using multiple libraries in one process, set the size for every library you use. This example assigns 320 MiB to Gemma 4 E2B and 192 MiB to Whisper Tiny.</p>
+    <pre><code class="language-bash">export AILIA_LLM_NEUTRON_CMA_MIB=320
+export AILIA_SPEECH_NEUTRON_CMA_MIB=192</code></pre>
+    <p>Specify a value from 129 to 512. With a smaller region, fewer layers may run on the NPU, or copying weights may slow down inference.</p>
 
     <h2>Benefits of Using ailia SDK</h2>
     <h3>NPU Results That Do Not Change Between Runs</h3>
@@ -275,7 +290,7 @@ sh launch.sh --model llm              # Gemma 4 (ailia LLM)</code></pre>
       <tr><th>Symptom</th><th>What to check</th></tr>
       <tr><td><code>Neutron-i.MX95-NPU</code> is not listed</td><td>Check the kernel driver with <code>ls /dev/neutron0</code> and the Neutron driver with <code>ls /usr/lib/libNeutronDriver.so</code>. Also confirm the BSP is 6.18-wrynose or equivalent and that <code>libailia.so</code> was replaced with <code>copy_sdk.py --install-npu</code>.</td></tr>
       <tr><td>License download fails with <code>Network is unreachable</code></td><td>This happens when the board has no IPv6 default route. Download the license over IPv4 as described in <a href="#license">Getting the License</a>, and make sure the system clock is correct.</td></tr>
-      <tr><td>NPU memory allocation fails</td><td>ailia allocates one physically contiguous 512 MiB CMA region. Check the total and free CMA with <code>grep Cma /proc/meminfo</code> and enlarge it with the <code>cma=</code> kernel boot argument if needed.</td></tr>
+      <tr><td>NPU memory allocation fails</td><td>ailia allocates one physically contiguous CMA region (512 MiB by default). Check the total and free CMA with <code>grep Cma /proc/meminfo</code>. If needed, enlarge it with the <code>cma=</code> kernel boot argument or reduce the region size with an <a href="#cma-size">environment variable</a>.</td></tr>
       <tr><td>Only the first inference is slow</td><td>Weights are converted (packed) for the NPU on the first inference. This is normal; subsequent inferences are faster.</td></tr>
       <tr><td>No speedup when the NPU is selected</td><td>Nodes that do not meet the NPU conditions (no zero point, K % 16 == 0, etc.) run on the CPU. Use the check script in <a href="neutron-npu_model.html">Creating Models for the NPU</a> to see which nodes run on the NPU.</td></tr>
     </table>

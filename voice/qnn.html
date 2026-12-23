@@ -137,6 +137,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>QNN プラグイン（Android と Linux ARM64 は <code>libailia_voice_qnn.so</code>、Windows は <code>ailia_voice_qnn.dll</code>）を <code>libailia_voice.so</code>（<code>ailia_voice.dll</code>）と同じ場所に配置します。Unity と Flutter のパッケージには同梱されています。<code>.qnn</code> を開いた時点でプラグインが読み込まれます。プラグインがなくても、ONNX のモデルは通常どおり使用できます。</p>
     <p>Android では <code>.qnn</code> は assets 内のパスを直接指定できません。初回起動時にアプリのプライベートストレージへコピーするかダウンロードし、その実ファイルパスを API に渡してください。</p>
 
+    <h3>Linux ARM64：QNN ランタイムの配置</h3>
+    <p><code>libailia_voice.so</code>、<code>libailia_voice_qnn.so</code> と同じフォルダに、QAIRT 2.47.0.260601 の下記のファイルを配置します。環境変数の設定は不要です。</p>
+    <ul>
+      <li><code>lib/aarch64-oe-linux-gcc11.2</code> の <code>libQnnHtp.so</code>、<code>libQnnSystem.so</code>、<code>libQnnHtpV&lt;arch&gt;Stub.so</code></li>
+      <li><code>lib/hexagon-v&lt;arch&gt;/unsigned</code> の <code>libQnnHtpV&lt;arch&gt;Skel.so</code></li>
+    </ul>
+    <p><code>&lt;arch&gt;</code> は、QCS9100 では 73 です。<code>libcdsprpc.so</code> と CDSP のファームウェアは、BSP が提供するものを使用します。</p>
+
     <h2>コードサンプル：SoC 名の取得とモデルのオープン</h2>
     <p><code>ailiaVoiceGetModelName</code> で、配布ファイル名に使われる SoC 名（例: <code>sm7635</code>）を取得できます。モデルを開く前に呼び出せます。</p>
     <p>QNN Model を使用する場合も、モデルを開く API は ONNX と同じです。モデルごとに 1 つの <code>.qnn</code> を指定し、NPU で実行する部品の引数には NULL を指定します。</p>

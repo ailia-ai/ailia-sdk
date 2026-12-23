@@ -91,7 +91,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <li>Linux arm64（QCS9100 など）</li>
     </ul>
     <div class="note">
-      <strong>注意:</strong> QNN の HMX による FP16 演算には Hexagon v69 以降が必要です。そのため、Snapdragon 8 Gen 1 以降のデバイスが必要です。
+      <strong>注意:</strong> ailia SDK の QNN バックエンドは FP16 で演算するため、FP16 に対応した Hexagon v69 以降の NPU が必要です。Snapdragon 7s Gen 3 は Hexagon v73 ですが、NPU が FP16 に対応していないため使用できません。
     </div>
 
     <h2>使用方法</h2>
@@ -106,12 +106,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>C++ のライブラリの使用にはライセンスファイルが必要です。リポジトリの <code>download_license.py</code> で評価ライセンスを取得してください。</p>
 
     <h3>Android での使用方法</h3>
-    <p>libcdsprpc.so の実行権限を AndroidManifest.xml に記載する必要があります。</p>
+    <p>libcdsprpc.so を使用することを、AndroidManifest.xml の <code>&lt;application&gt;</code> 内で宣言する必要があります。</p>
     <pre><code class="language-xml">&lt;uses-native-library android:name="libcdsprpc.so" android:required="false"/&gt;</code></pre>
     <p>build.gradle に下記を追加する必要があります。</p>
     <pre><code class="language-groovy">implementation 'com.qualcomm.qti:qnn-runtime:2.47.0'</code></pre>
     <p>build.gradle に記載すると、自動的に apk に QNN が同梱されます。</p>
-    <p>サンプルは <a href="https://github.com/ailia-ai/ailia-models-kotlin/pull/33" target="_blank">ailia-models-kotlin</a> にあります。</p>
+    <p>サンプルは <a href="https://github.com/ailia-ai/ailia-models-kotlin/tree/qnn" target="_blank">ailia-models-kotlin</a> にあります。</p>
 
     <h3>Windows での使用方法</h3>
     <p>pip で ailia SDK をインストールしたあと、QNN に対応した DLL で上書きし、QNN のファイルをコピーします。</p>
@@ -168,7 +168,7 @@ ln -s /usr/lib/rfsa/adsp/libQnnHtpV73Skel.so .</code></pre>
     <p>推論後に <code>ailiaSummary()</code> の <code>SegmentList</code> が <code>executed</code> になっていれば、NPU で実行されています。</p>
 
     <h2>アーキテクチャ</h2>
-    <p>ailia SDK は ONNX を入力し、グラフをパースし、レイヤーをインスタンス化、各レイヤーで QNN を使用した推論を行います。QNN（Qualcomm AI Engine Direct）は libcdsprpc.so（FastRPC）を経由して Hexagon NPU に処理をオフロードし、NPU 内の HVX（ベクトル演算ユニット）と HMX（行列演算ユニット）で演算が実行されます。QNN 非対応のオペレータは ailia_cpu で実行され、NPU と CPU が並列に動作します。演算は FP16 で行います。</p>
+    <p>ailia SDK は ONNX を入力し、グラフをパースし、QNN で実行できる連続した演算をセグメントにまとめて実行します。QNN（Qualcomm AI Engine Direct）は libcdsprpc.so（FastRPC）を経由して Hexagon NPU に処理をオフロードし、NPU 内の HVX（ベクトル演算ユニット）と HMX（行列演算ユニット）で演算が実行されます。QNN 非対応のオペレータは ailia_cpu で実行されます。演算は FP16 で行います。</p>
     <div class="arch-diagram">
       <div class="arch-box"><div class="arch-name">ONNX</div><div class="arch-desc">モデルファイル</div></div>
       <div class="arch-arrow">↓</div>
@@ -176,7 +176,7 @@ ln -s /usr/lib/rfsa/adsp/libQnnHtpV73Skel.so .</code></pre>
       <div class="arch-arrow">↙ ↘</div>
       <div class="arch-split">
         <div class="arch-col">
-          <div class="arch-box"><div class="arch-name">ailia_qnn</div><div class="arch-desc">レイヤー管理</div></div>
+          <div class="arch-box"><div class="arch-name">ailia QNN バックエンド</div><div class="arch-desc">セグメント管理</div></div>
           <div class="arch-arrow">↓</div>
           <div class="arch-box"><div class="arch-name">QNN</div><div class="arch-desc">推論ランタイム（Qualcomm AI Engine Direct / HTP バックエンド）</div></div>
           <div class="arch-arrow">↓</div>

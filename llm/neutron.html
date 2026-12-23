@@ -137,7 +137,7 @@ python3 scripts/copy_sdk.py --install-npu --package-dir ./python/ailia</code></p
     <ul>
       <li>BSP が提供する Neutron ドライバ（<code>libNeutronDriver.so</code>）と、<code>/dev/neutron0</code> へのアクセス権</li>
       <li><code>libgomp.so.1</code></li>
-      <li>NPU 用の物理的に連続した 512 MiB の領域（<a href="../sdk/neutron.html#memory">メモリ</a>を参照）</li>
+      <li>NPU 用の物理的に連続した領域（既定では 512 MiB。サイズは<a href="../sdk/neutron.html#cma-size">環境変数</a>で変更できます）</li>
     </ul>
     <p>バックエンドに CPU を選択した場合は llama.cpp で実行し、NPU 用の領域は確保しません。</p>
 
@@ -220,7 +220,7 @@ sh launch.sh --model llm --gemma-size E4B     # E4B で開始</code></pre>
     <ul>
       <li>i.MX 95 の Linux ARM64（NXP i.MX Distro 6.18-wrynose）のみ対応しています。</li>
       <li>コンテキスト長は最大 8,192 トークンです。</li>
-      <li>画像は 384×240（40 トークン）で処理します。CPU（llama.cpp）とは画像の解像度が異なるため、生成結果が異なる場合があります。</li>
+      <li>画像は縦横比を保ち、最大 256 トークンで処理します。画像が大きいほど処理に時間がかかります。CPU（llama.cpp）とは画像の解像度が異なる場合があり、生成結果が変わることがあります。</li>
       <li>Neutron と CPU では計算の精度が異なるため、同じ GGUF でも生成結果が異なる場合があります。</li>
       <li><code>libailia_llm_neutron.so</code> と <code>libailia_llm.so</code> は同じビルドのものを使用してください。</li>
     </ul>

@@ -107,7 +107,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>The C++ (Linux arm64) library requires a license file. Get an evaluation license with <code>download_license.py</code> in the repository.</p>
 
     <h3>Using on Android</h3>
-    <p>At runtime, ailia looks up and loads the device's <code>libneuronusdk_adapter.mtk.so</code> and the versioned <code>libneuronusdk_adapter.8.mtk.so</code>, <code>libneuronusdk_adapter.9.mtk.so</code> and <code>libneuronusdk_adapter.10.mtk.so</code>.</p>
+    <p>At runtime, ailia searches the device for <code>libneuronusdk_adapter.8.mtk.so</code>, <code>libneuronusdk_adapter.mtk.so</code>, <code>libneuronusdk_adapter.so</code> and <code>libneuronusdk_adapter.9.mtk.so</code> in this order and gives priority to a Neuron Adapter 8 runtime.</p>
     <p>Apps targeting Android 12 or later need to declare the library name exposed by the target device inside <code>&lt;application&gt;</code> in AndroidManifest.xml:</p>
     <pre><code class="language-xml">&lt;uses-native-library
     android:name="libneuronusdk_adapter.8.mtk.so"
@@ -116,12 +116,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     android:name="libneuronusdk_adapter.mtk.so"
     android:required="false" /&gt;</code></pre>
     <p>Unlike QNN, the Neuron Adapter runtime does not need to be bundled in the APK.</p>
-    <p>A sample is available in <a href="https://github.com/ailia-ai/ailia-models-kotlin/pull/33" target="_blank">ailia-models-kotlin</a>.</p>
+    <p>A sample is available in <a href="https://github.com/ailia-ai/ailia-models-kotlin/tree/qnn" target="_blank">ailia-models-kotlin</a>.</p>
 
     <h3>Using on Linux</h3>
     <p>On Linux arm64 devices such as Genio 520, use <code>libailia.so</code> in <code>library/linux/arm64-v8a</code> of the following repository. A <a href="#download">license file</a> is required.</p>
     <p><a href="https://github.com/ailia-ai/ailia-sdk-cpp/tree/qnn" target="_blank">https://github.com/ailia-ai/ailia-sdk-cpp/tree/qnn</a></p>
-    <p>At runtime, ailia loads the OS-provided <code>libneuron_adapter.so</code>. If it is not found, ailia also looks for <code>libneuron_adapter.so.9</code> and <code>libneuron_adapter.so.8</code>. On Genio 520, use the Neuron Adapter 8 runtime included in the Genio BSP. For details on the runtime, see the following page:</p>
+    <p>At runtime, ailia searches for the OS-provided <code>libneuron_adapter.so.8</code>, <code>libneuronusdk_adapter.mtk.so.8</code>, <code>libneuron_adapter.so</code>, <code>libneuronusdk_adapter.mtk.so</code> and <code>libneuron_adapter.so.9</code> in this order and gives priority to a Neuron Adapter 8 runtime. On Genio 520, use the Neuron Adapter 8 runtime included in the Genio BSP. For details on the runtime, see the following page:</p>
     <p><a href="https://genio.mediatek.com/doc/iot-aihub/ai_hub/related_resource.html" target="_blank">https://genio.mediatek.com/doc/iot-aihub/ai_hub/related_resource.html</a></p>
 
     <h3>Selecting the Environment</h3>
@@ -198,7 +198,7 @@ net = ailia.Net("model.onnx.prototxt", "model.onnx", env_id=env_id)</code></pre>
     <p>The first inference takes longer because the Neuron Adapter compiles the model.</p>
     <p>A demo app for Android can be downloaded from the following link. It is the same APK as for QNN.</p>
     <p><a href="https://github.com/ailia-ai/ailia-models-kotlin/releases/tag/v261221" target="_blank">https://github.com/ailia-ai/ailia-models-kotlin/releases/tag/v261221</a></p>
-    <p>ailia LLM and ailia Speech run on the NPU with precompiled <code>.neuron</code> packages. See the <a href="../llm/neuron_adapter.html">ailia LLM NPU (Neuron Adapter) Guide</a> and the <a href="../speech/neuron_adapter.html">ailia Speech NPU (Neuron Adapter) Guide</a>.</p>
+    <p>ailia LLM, ailia Speech and ailia Voice run on the NPU with precompiled <code>.neuron</code> packages. See the <a href="../llm/neuron_adapter.html">ailia LLM NPU (Neuron Adapter) Guide</a>, the <a href="../speech/neuron_adapter.html">ailia Speech NPU (Neuron Adapter) Guide</a> and the <a href="../voice/neuron_adapter.html">ailia Voice NPU (Neuron Adapter) Guide</a>.</p>
 
     <h2>Limitations</h2>
     <ul>

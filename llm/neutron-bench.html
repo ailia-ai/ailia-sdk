@@ -89,12 +89,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <table class="version-table">
       <tr><th>モデル</th><th>演算精度</th><th>TPS（MTP なし）</th><th>TPS（MTP あり）</th><th>PPS（2048）</th></tr>
       <tr><td rowspan="2"><a href="#imx95-e2b">E2B</a></td><td>CPU（Q4_K_M）</td><td class="num">2.88</td><td class="num">2.01</td><td class="num">5.49</td></tr>
-      <tr><td>NPU（Int8）</td><td class="num">3.32</td><td class="num">2.43</td><td class="num">88.94</td></tr>
+      <tr><td>NPU（INT8）</td><td class="num">3.32</td><td class="num">2.43</td><td class="num">88.94</td></tr>
       <tr><td rowspan="2"><a href="#imx95-e4b">E4B</a></td><td>CPU（Q4_K_M）</td><td class="num">1.58</td><td class="num">1.12</td><td class="num">2.84</td></tr>
-      <tr><td>NPU（Int8）</td><td class="num">2.01</td><td class="num">1.51</td><td class="num">33.45</td></tr>
+      <tr><td>NPU（INT8）</td><td class="num">2.01</td><td class="num">1.51</td><td class="num">33.45</td></tr>
     </table>
     </div>
-    <p>NPU は CPU と比べて、Decode が 1.16〜1.27 倍、2,048 トークン入力の Prefill が 11.9〜16.3 倍です。i.MX 95 では、テキスト生成は MTP なしの方が高速です。</p>
+    <p>NPU は CPU と比べて、Decode が 1.15〜1.27 倍、2,048 トークン入力の Prefill が 11.8〜16.2 倍です。i.MX 95 では、テキスト生成は MTP なしの方が高速です。</p>
 
     <h2 id="imx95">i.MX 95（Linux）</h2>
 
@@ -107,7 +107,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <li><strong>測定方法</strong>：ailia LLM のベンチマークツール <code>ailia_llm_bench</code> で、greedy、スレッド数 4、KV コンテキスト 8192 で実行しました。各条件を 1 回ずつ、毎回新しいプロセスで測定し、試行の前に 60 秒待機しています。</li>
       <li><strong>Decode</strong>：81 トークン入力・1,000 トークン生成です。Decode スループットは最初の出力を除きます。</li>
       <li><strong>Prefill</strong>：64〜2,048 トークン入力・1 トークン生成です。ウォームアップ後に計測しています。PPS は入力トークン数を、最初のトークンを生成するまでの時間で割った値です。</li>
-      <li><strong>画像・音声入力</strong>：画像は vision-04（100 トークン出力）、音声は英語音声 17.54 秒の書き起こし（自然終了、33 トークン出力）です。画像は CPU が mtmd の既定の解像度、NPU が 384×240 で処理しています。TTFT はプロンプト設定と最初のトークンの生成を含み、モデルとプロジェクタのオープンは含みません。音声入力は、音声用の重みの初回の準備を含みます。</li>
+      <li><strong>画像・音声入力</strong>：画像は vision-04（100 トークン出力）、音声は英語音声 17.54 秒の書き起こし（自然終了、33 トークン出力）です。画像は CPU が mtmd の既定の解像度、NPU が 384×240 で処理しています（現在のライブラリは、画像の縦横比を保ち、最大 256 トークンで処理します）。TTFT はプロンプト設定と最初のトークンの生成を含み、モデルとプロジェクタのオープンは含みません。音声入力は、音声用の重みの初回の準備を含みます。</li>
       <li><strong>生成結果</strong>：音声の書き起こしは、CPU / NPU と MTP なし / ありの 4 条件で一致しました。</li>
       <li><strong>CPU 使用率</strong>：プロセス CPU 使用率で、6 コアすべてを使い切った状態を 100% とします。</li>
     </ul>

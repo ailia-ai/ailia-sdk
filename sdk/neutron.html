@@ -150,7 +150,7 @@ python3 scripts/copy_sdk.py --install-npu</code></pre>
 2 VulkanDNN-Mali-G310 (FP16)
 3 Neutron-i.MX95-NPU</code></pre>
     <p><code>Neutron-i.MX95-NPU</code> が表示されれば導入は完了です。表示されない場合は<a href="#troubleshooting">トラブルシューティング</a>を確認してください。</p>
-    <p>ailia は NPU の初回利用時に、物理的に連続した 512 MiB の領域を CMA から確保します (<a href="#memory">メモリ</a>を参照)。動作確認環境の BSP イメージ (<code>imx-image-full</code>) では追加の設定なしで確保できます。確保に失敗する場合は <code>grep Cma /proc/meminfo</code> で CMA サイズを確認し、カーネル起動引数 <code>cma=</code> で拡大してください。</p>
+    <p>ailia は NPU の初回利用時に、物理的に連続した領域 (既定では 512 MiB) を CMA から確保します (<a href="#memory">メモリ</a>を参照)。動作確認環境の BSP イメージ (<code>imx-image-full</code>) では追加の設定なしで確保できます。確保に失敗する場合は <code>grep Cma /proc/meminfo</code> で CMA サイズを確認し、カーネル起動引数 <code>cma=</code> で拡大してください。</p>
     <p>NPU で実行するには、行列積や畳み込みを標準 ONNX の整数演算 (MatMulNBits、MatMulInteger、ConvInteger) に変換したモデルを使用します (<a href="neutron-npu_model.html">NPU 対応モデルの作り方</a>を参照)。NPU に対応しないノードは自動的に CPU で実行されます。初回推論時に重みを NPU 向けに変換するため、初回のみ時間がかかります。</p>
 
     <h2 id="npu-model">NPU 対応モデルの作り方</h2>
@@ -245,12 +245,27 @@ sh launch.sh --model llm              # Gemma 4 (ailia LLM)</code></pre>
     </div>
 
     <h3 id="memory">メモリ</h3>
-    <p>i.MX 95 の Neutron NPU は Arm CPU と同じ DRAM を共有します。ailia は <code>allocateBuffer</code> で物理的に連続した 512 MiB の CMA 領域を 1 つ確保し、プロセスのアドレス空間にマップされたポインタとして受け取ります。CPU はこの領域へ直接読み書きし、NPU は同じ物理メモリを参照するため、PCIe 接続の GPU のようなデバイスメモリへの転送はありません。</p>
+    <p>i.MX 95 の Neutron NPU は Arm CPU と同じ DRAM を共有します。ailia は <code>allocateBuffer</code> で物理的に連続した CMA 領域 (既定では 512 MiB) を 1 つ確保し、プロセスのアドレス空間にマップされたポインタとして受け取ります。CPU はこの領域へ直接読み書きし、NPU は同じ物理メモリを参照するため、PCIe 接続の GPU のようなデバイスメモリへの転送はありません。既定の 512 MiB の場合、次のように使用します。</p>
     <ul>
       <li>先頭 320 MiB: pack 済みの重みなど、セッションの間保持するデータ</li>
       <li>末尾 192 MiB: 量子化した入力、INT32 の出力、行列積の設定 (ヘッダ) など、推論ごとに使う作業領域</li>
     </ul>
     <p>行列積の設定ヘッダには、重み・入力・出力の位置を同じ領域内のオフセットとして記録します。ailia は CPU で書いたデータを <code>clean_cache</code> でメモリへ書き戻してから <code>matmul</code> を呼び、終了後に出力領域のキャッシュを整えてから CPU で読み出します。同じ領域を複数のモデルで共有するため、NPU の実行は排他制御で 1 つずつ行います。</p>
+
+    <h4 id="cma-size">領域のサイズの変更</h4>
+    <p>領域のサイズは、最初に NPU を使用する前に環境変数で指定できます。単位は MiB です。</p>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>ライブラリ</th><th>環境変数</th><th>既定値</th></tr>
+      <tr><td>ailia SDK</td><td><code>AILIA_NEUTRON_CMA_MIB</code></td><td>512 MiB</td></tr>
+      <tr><td>ailia LLM</td><td><code>AILIA_LLM_NEUTRON_CMA_MIB</code></td><td>512 MiB</td></tr>
+      <tr><td>ailia Speech</td><td><code>AILIA_SPEECH_NEUTRON_CMA_MIB</code></td><td>512 MiB</td></tr>
+    </table>
+    </div>
+    <p>複数のライブラリを 1 つのプロセスで使用する場合は、使用するすべてのライブラリのサイズを指定してください。Gemma 4 E2B に 320 MiB、Whisper Tiny に 192 MiB を割り当てる例です。</p>
+    <pre><code class="language-bash">export AILIA_LLM_NEUTRON_CMA_MIB=320
+export AILIA_SPEECH_NEUTRON_CMA_MIB=192</code></pre>
+    <p>129〜512 の値を指定してください。領域を小さくすると、NPU で実行できるレイヤーが減ったり、重みのコピーで遅くなったりする場合があります。</p>
 
     <h2>ailia SDK を使用するメリット</h2>
     <h3>推論ごとに結果が変わらない NPU 実行</h3>
@@ -275,7 +290,7 @@ sh launch.sh --model llm              # Gemma 4 (ailia LLM)</code></pre>
       <tr><th>症状</th><th>確認・対処</th></tr>
       <tr><td><code>Neutron-i.MX95-NPU</code> が列挙されない</td><td><code>ls /dev/neutron0</code> でカーネルドライバを、<code>ls /usr/lib/libNeutronDriver.so</code> で Neutron ドライバを確認します。BSP が 6.18-wrynose 相当であること、<code>copy_sdk.py --install-npu</code> で <code>libailia.so</code> を差し替えたことも確認してください。</td></tr>
       <tr><td>ライセンス取得が <code>Network is unreachable</code> で失敗する</td><td>IPv6 のデフォルトルートがない環境で発生します。<a href="#license">ライセンスの取得</a>の手順で IPv4 を明示して取得してください。システム時刻が正しいことも確認してください。</td></tr>
-      <tr><td>NPU のメモリ確保に失敗する</td><td>ailia は物理的に連続した 512 MiB の CMA 領域を確保します。<code>grep Cma /proc/meminfo</code> で CMA の合計と空きを確認し、不足する場合はカーネル起動引数 <code>cma=</code> で拡大してください。</td></tr>
+      <tr><td>NPU のメモリ確保に失敗する</td><td>ailia は物理的に連続した CMA 領域 (既定では 512 MiB) を確保します。<code>grep Cma /proc/meminfo</code> で CMA の合計と空きを確認し、不足する場合はカーネル起動引数 <code>cma=</code> で拡大するか、<a href="#cma-size">環境変数</a>で領域のサイズを小さくしてください。</td></tr>
       <tr><td>初回の推論だけ遅い</td><td>初回推論時に重みを NPU 向けに変換 (pack) するためで、正常な動作です。2 回目以降は短くなります。</td></tr>
       <tr><td>NPU を指定しても速くならない</td><td>NPU の対応条件 (zero point なし、K % 16 == 0 など) を満たさないノードは CPU で実行されます。<a href="neutron-npu_model.html">NPU 対応モデルの作り方</a>の確認スクリプトで、各ノードが NPU で実行されるか確認してください。</td></tr>
     </table>

@@ -137,7 +137,7 @@ python3 scripts/copy_sdk.py --install-npu --package-dir ./python/ailia</code></p
     <ul>
       <li>The Neutron driver provided by the BSP (<code>libNeutronDriver.so</code>) and access to <code>/dev/neutron0</code></li>
       <li><code>libgomp.so.1</code></li>
-      <li>A physically contiguous 512 MiB region for the NPU (see <a href="../sdk/neutron.html#memory">Memory</a>)</li>
+      <li>A physically contiguous region for the NPU (512 MiB by default; the size can be changed with an <a href="../sdk/neutron.html#cma-size">environment variable</a>)</li>
     </ul>
     <p>When the CPU backend is selected, llama.cpp runs the model and no NPU region is allocated.</p>
 
@@ -220,7 +220,7 @@ sh launch.sh --model llm --gemma-size E4B     # Start with E4B</code></pre>
     <ul>
       <li>Only Linux ARM64 on i.MX 95 (NXP i.MX Distro 6.18-wrynose) is supported.</li>
       <li>The maximum context length is 8,192 tokens.</li>
-      <li>Images are processed at 384×240 (40 tokens). Because the image resolution differs from the CPU (llama.cpp), the output may differ.</li>
+      <li>Images keep their aspect ratio and are processed with up to 256 tokens. Larger images take longer to process. The image resolution can differ from the CPU (llama.cpp), so the output may differ.</li>
       <li>Because Neutron and the CPU compute with different precision, the output may differ even with the same GGUF.</li>
       <li>Use <code>libailia_llm_neutron.so</code> and <code>libailia_llm.so</code> from the same build.</li>
     </ul>

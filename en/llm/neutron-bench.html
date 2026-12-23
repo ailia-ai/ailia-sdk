@@ -89,12 +89,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <table class="version-table">
       <tr><th>Model</th><th>Precision</th><th>TPS (without MTP)</th><th>TPS (with MTP)</th><th>PPS (2048)</th></tr>
       <tr><td rowspan="2"><a href="#imx95-e2b">E2B</a></td><td>CPU (Q4_K_M)</td><td class="num">2.88</td><td class="num">2.01</td><td class="num">5.49</td></tr>
-      <tr><td>NPU (Int8)</td><td class="num">3.32</td><td class="num">2.43</td><td class="num">88.94</td></tr>
+      <tr><td>NPU (INT8)</td><td class="num">3.32</td><td class="num">2.43</td><td class="num">88.94</td></tr>
       <tr><td rowspan="2"><a href="#imx95-e4b">E4B</a></td><td>CPU (Q4_K_M)</td><td class="num">1.58</td><td class="num">1.12</td><td class="num">2.84</td></tr>
-      <tr><td>NPU (Int8)</td><td class="num">2.01</td><td class="num">1.51</td><td class="num">33.45</td></tr>
+      <tr><td>NPU (INT8)</td><td class="num">2.01</td><td class="num">1.51</td><td class="num">33.45</td></tr>
     </table>
     </div>
-    <p>Compared with the CPU, the NPU is 1.16–1.27x faster for decode and 11.9–16.3x faster for prefill with a 2,048-token input. On i.MX 95, text generation is faster without MTP.</p>
+    <p>Compared with the CPU, the NPU is 1.15–1.27x faster for decode and 11.8–16.2x faster for prefill with a 2,048-token input. On i.MX 95, text generation is faster without MTP.</p>
 
     <h2 id="imx95">i.MX 95 (Linux)</h2>
 
@@ -107,7 +107,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <li><strong>Method</strong>: ailia LLM's benchmark tool <code>ailia_llm_bench</code>, greedy decoding, 4 threads, 8192 KV context. Each condition was measured once in a new process, after waiting 60 seconds.</li>
       <li><strong>Decode</strong>: 81-token input and 1,000-token generation. Decode throughput excludes the first output token.</li>
       <li><strong>Prefill</strong>: 64 to 2,048 input tokens with one generated token, measured after a warm-up. PPS is the number of input tokens divided by the time to generate the first token.</li>
-      <li><strong>Image and audio input</strong>: the image is vision-04 (100 output tokens) and the audio is a transcription of 17.54 seconds of English speech (natural stop, 33 output tokens). The CPU processes the image at the default mtmd resolution and the NPU at 384×240. TTFT includes prompt setup and generation of the first token, and excludes opening the model and projector. Audio input includes the first-time preparation of the audio weights.</li>
+      <li><strong>Image and audio input</strong>: the image is vision-04 (100 output tokens) and the audio is a transcription of 17.54 seconds of English speech (natural stop, 33 output tokens). The CPU processes the image at the default mtmd resolution and the NPU at 384×240 (the current library keeps the aspect ratio and uses up to 256 tokens). TTFT includes prompt setup and generation of the first token, and excludes opening the model and projector. Audio input includes the first-time preparation of the audio weights.</li>
       <li><strong>Output</strong>: the audio transcription matched in all four conditions (CPU / NPU, with / without MTP).</li>
       <li><strong>CPU utilization</strong>: process CPU utilization, where using all six cores is 100%.</li>
     </ul>
