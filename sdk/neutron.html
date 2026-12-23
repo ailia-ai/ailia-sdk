@@ -176,7 +176,7 @@ python3 vit.py -e 0 -b -bc 11</code></pre>
     </div>
 
     <h3>デモ (ailia-sdk-nxp-demo)</h3>
-    <p><a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo" target="_blank">ailia-sdk-nxp-demo</a> は、SAM 2.1 Tiny、Grounding DINO、Depth Anything V2、YOLOX-S 320 の COCO 校正済み NPU 用モデルと、ViT-B/16 (INT4) を使用する HDMI 画面のデモです。ailia と NXP ONNX Runtime の CPU / NPU、計 4 方式の速度を同じ画面で比較できます。ailia Speech の Whisper による文字起こしと、ailia LLM の Gemma 4 とのチャットも実行できます。HDMI ディスプレイとマウスを接続し、Weston と同じユーザーで実行します。</p>
+    <p><a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo" target="_blank">ailia-sdk-nxp-demo</a> は、SAM 2.1 Tiny、Grounding DINO、Depth Anything V2、YOLOX-S 320 の COCO 校正済み NPU 用モデルと、ViT-B/16 (INT4) を使用する HDMI 画面のデモです。ailia と NXP BSP 同梱の ONNX Runtime の CPU / NPU、計 4 方式の速度を同じ画面で比較できます。ailia Speech の Whisper による文字起こしと、ailia LLM の Gemma 4 とのチャットも実行できます。HDMI ディスプレイとマウスを接続し、Weston と同じユーザーで実行します。</p>
     <pre><code class="language-bash">cd ailia-sdk-nxp-demo
 python3 scripts/download_models.py   # SAM 2.1 の補助モデルと ViT を取得 (初回のみ)
 sh launch.sh                          # YOLOX-S 320 (ailia NPU)
@@ -268,7 +268,7 @@ export AILIA_SPEECH_NEUTRON_CMA_MIB=192</code></pre>
 
     <h2>ailia SDK を使用するメリット</h2>
     <h3>推論ごとに結果が変わらない NPU 実行</h3>
-    <p>NXP ONNX Runtime の Neutron 実行では、ViT および SAM 2.1 で同一入力に対する出力が推論ごとに変動することを確認しています。ailia は大きな行列を NPU が安定して処理できるサイズに分割することで出力変動 0 を実現しています。閾値判定や回帰テストなど、再現性が求められる製品用途に適しています。</p>
+    <p>NXP BSP 同梱の ONNX Runtime の Neutron 実行では、ViT および SAM 2.1 で同一入力に対する出力が推論ごとに変動することを確認しています。ailia は大きな行列を NPU が安定して処理できるサイズに分割することで出力変動 0 を実現しています。閾値判定や回帰テストなど、再現性が求められる製品用途に適しています。</p>
 
     <h3>Transformer と CNN の両方で高速</h3>
     <p>MatMulNBits と MatMulInteger の NPU 実行により、ViT では ORT NPU の 385.9 ms に対して ailia NPU は 328.8 ms (約 1.17 倍高速)、Grounding DINO では 6,979.8 ms に対して 3,840.2 ms (約 1.82 倍高速) でした。COCO 校正済み SAM 2.1 では Image Encoder が ailia CPU の 1,807.7 ms に対して ailia NPU で 886.4 ms、動画追跡の 1 フレーム平均が 2,962 ms に対して 1,742 ms です。</p>

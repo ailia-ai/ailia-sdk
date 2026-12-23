@@ -95,14 +95,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>いずれの方式でも、モデル全体を量子化する必要はありません。条件を満たさないノードは自動的に CPU (FP32) で実行されます。</p>
 
     <h2>NPU で実行できるレイヤー</h2>
-    <p>ailia SDK と NXP ONNX Runtime (Neutron Execution Provider) が NPU で実行するレイヤーは次のとおりです。いずれも条件を満たさないノードは CPU で実行されます。</p>
+    <p>ailia SDK と NXP BSP 同梱の ONNX Runtime (Neutron Execution Provider) が NPU で実行するレイヤーは次のとおりです。いずれも条件を満たさないノードは CPU で実行されます。</p>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>ランタイム</th><th>レイヤー</th><th>条件</th></tr>
       <tr><td rowspan="3">ailia SDK</td><td>MatMulNBits</td><td>INT4、zero point なし、定数重み・scale、K % 16 == 0</td></tr>
       <tr><td>MatMulInteger</td><td>UINT8 入力、INT8 / UINT8 重み。定数重みと動的重み、scalar zero point、Cast・scale・bias・UINT8 再量子化の融合に対応</td></tr>
       <tr><td>ConvInteger</td><td>1D / 2D、group 1、UINT8 入力、定数 INT8 / UINT8 重み。stride、dilation、auto padding、scalar / channel-wise weight zero point に対応。scale が定数の場合は、後続の scale・bias・活性化 (Swish などの LUT) と UINT8 再量子化を融合</td></tr>
-      <tr><td rowspan="2">NXP ONNX Runtime</td><td>MatMulNBits</td><td>4 bit、zero point なし、定数重み、K % 16 == 0、N % 128 == 0</td></tr>
+      <tr><td rowspan="2">NXP BSP 同梱の ONNX Runtime</td><td>MatMulNBits</td><td>4 bit、zero point なし、定数重み、K % 16 == 0、N % 128 == 0</td></tr>
       <tr><td>MatMulInteger、MatMulIntegerToFloat、QLinearMatMul、QGemm</td><td>定数重み、N % 16 == 0</td></tr>
     </table>
     </div>

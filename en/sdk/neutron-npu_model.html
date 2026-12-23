@@ -95,14 +95,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>With any method, there is no need to quantize the whole model. Nodes that do not meet the conditions automatically run on the CPU in FP32.</p>
 
     <h2>Layers That Run on the NPU</h2>
-    <p>The layers that ailia SDK and NXP ONNX Runtime (Neutron Execution Provider) run on the NPU are listed below. In both, nodes that do not meet the conditions run on the CPU.</p>
+    <p>The layers that ailia SDK and ONNX Runtime bundled with the NXP BSP (Neutron Execution Provider) run on the NPU are listed below. In both, nodes that do not meet the conditions run on the CPU.</p>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Runtime</th><th>Layer</th><th>Conditions</th></tr>
       <tr><td rowspan="3">ailia SDK</td><td>MatMulNBits</td><td>INT4, no zero point, constant weights and scales, K % 16 == 0</td></tr>
       <tr><td>MatMulInteger</td><td>UINT8 input and INT8 / UINT8 weights. Supports constant and dynamic weights, scalar zero points, and fusion of Cast, scales, bias and UINT8 requantization</td></tr>
       <tr><td>ConvInteger</td><td>1D / 2D, group 1, UINT8 input and constant INT8 / UINT8 weights. Supports stride, dilation, automatic padding and scalar / channel-wise weight zero points. When the scale is constant, the following scale, bias, activation (LUT, such as Swish) and UINT8 requantization are fused</td></tr>
-      <tr><td rowspan="2">NXP ONNX Runtime</td><td>MatMulNBits</td><td>4 bit, no zero point, constant weights, K % 16 == 0, N % 128 == 0</td></tr>
+      <tr><td rowspan="2">ONNX Runtime bundled with the NXP BSP</td><td>MatMulNBits</td><td>4 bit, no zero point, constant weights, K % 16 == 0, N % 128 == 0</td></tr>
       <tr><td>MatMulInteger, MatMulIntegerToFloat, QLinearMatMul, QGemm</td><td>Constant weights, N % 16 == 0</td></tr>
     </table>
     </div>
