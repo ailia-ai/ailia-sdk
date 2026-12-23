@@ -81,7 +81,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <nav class="platform-switch" aria-label="ailia Voice NPU guides by platform"><a href="qnn.html">QNN</a><a href="neuron_adapter.html">Neuron Adapter</a><a href="neutron.html" aria-current="page">Neutron</a></nav>
 
     <h2>Overview</h2>
-    <p>ailia Voice supports speech synthesis on the eIQ Neutron NPU of NXP i.MX 95. The supported models are <strong>GPT-SoVITS V2 Pro</strong> and <strong>Qwen3-TTS Base 0.6B</strong>. By using the NPU together with the CPU (NEON), it synthesizes speech faster than the ailia SDK CPU path.</p>
+    <p>ailia Voice supports speech synthesis on the eIQ Neutron NPU of NXP i.MX 95. The supported models are <strong>GPT-SoVITS V2 Pro</strong> and <strong>Qwen3-TTS Base 0.6B</strong>. By using the NPU together with the CPU (NEON), it synthesizes speech 9.7 times faster (GPT-SoVITS V2 Pro) and 7.7 times faster (Qwen3-TTS) than the ailia SDK CPU path.</p>
     <p>Unlike <a href="qnn.html">QNN</a> and <a href="neuron_adapter.html">Neuron Adapter</a>, there is no need to convert the model into an SoC-specific format. The same ONNX files used on the CPU are used as they are, and the Neutron environment ID is specified when the ailia Voice instance is created. The weights are quantized to INT8 when the model is opened, so no calibration files are needed.</p>
     <div class="arch-diagram">
       <div class="arch-box"><div class="arch-name">GPT-SoVITS V2 Pro / Qwen3-TTS ONNX</div><div class="arch-desc">Same models as the ailia SDK CPU path</div></div>
@@ -90,7 +90,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <div class="arch-arrow">↓</div>
       <div class="arch-box"><div class="arch-name">Neutron NPU + CPU (NEON)</div><div class="arch-desc">Runs some of the matrix operations on the NPU and the rest on the CPU</div></div>
     </div>
-    <p>A NEON backend is also available, which runs the same quantized model on the CPU (NEON) only, without the NPU.</p>
+    <p>A NEON backend is also available, which runs the same quantized model on the CPU (NEON) only, without the NPU. For Qwen3-TTS, Neutron and NEON are about the same speed.</p>
     <div class="note">
       <strong>Note:</strong> The library for i.MX 95 is provided separately in <a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo" target="_blank">ailia-sdk-nxp-demo</a>. See <a href="#library">Obtaining the Library</a>.
     </div>
@@ -218,7 +218,7 @@ qwen3.set_reference_audio(ref_text, audio_waveform, sampling_rate)
 wave, wave_rate = qwen3.synthesize_voice(text, language="ja")</code></pre>
 
     <h2>Benchmark</h2>
-    <p>Results measured on i.MX 95 will be published in the <a href="neutron-bench.html">ailia Voice Neutron Benchmark</a>.</p>
+    <p>For the results measured on i.MX 95 with the ailia SDK CPU, NEON and Neutron, see the <a href="neutron-bench.html">ailia Voice Neutron Benchmark</a>.</p>
 
     <h2>Limitations</h2>
     <ul>
