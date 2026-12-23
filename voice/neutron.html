@@ -135,9 +135,18 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>GPT-SoVITS V2 Pro の VITS には、<a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/vits_ge.onnx">vits_ge.onnx</a>（262.7 MB）も使用できます。GPT-SoVITS V2 Pro で中国語を合成する場合は、<a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/chinese-roberta.onnx">chinese-roberta.onnx</a>（1.20 GB）と <a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/vocab.txt">vocab.txt</a> も必要です。</p>
 
     <h2 id="library">ライブラリの入手</h2>
-    <p>i.MX 95 向けの ailia Voice のライブラリ（<code>libailia_voice.so</code>）は、一般公開版とは別に、下記のリポジトリで個別に提供しています。</p>
+    <p>i.MX 95 向けの ailia Voice のライブラリは、一般公開版とは別に、下記のリポジトリで個別に提供しています。</p>
     <p><a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo" target="_blank">https://github.com/ailia-ai/ailia-sdk-nxp-demo</a></p>
-    <p>Python バインディングは pip の <code>ailia-voice</code> をそのまま使用し、パッケージ内の <code>libailia_voice.so</code> を i.MX 95 向けのものに置き換えます。</p>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>ファイル</th><th>内容</th></tr>
+      <tr><td><code>sdk/linux/arm64-v8a/libailia_voice.so</code></td><td>ailia Voice 本体（Neutron / NEON バックエンドを含む）</td></tr>
+      <tr><td><code>sdk/linux/arm64-v8a/libailia.so</code></td><td>ailia SDK 本体（i.MX 95 向け）</td></tr>
+    </table>
+    </div>
+    <p>Python バインディングは pip の <code>ailia-voice</code> をそのまま使用します。リポジトリのルートで下記を実行すると、pip でインストールしたパッケージのライブラリが i.MX 95 向けのものに置き換わります。インストール用のスクリプトは ailia LLM と ailia Speech のライブラリも同時に置き換えるため、<code>ailia-llm</code> と <code>ailia-speech</code> もインストールしてください。</p>
+    <pre><code class="language-bash">python3 -m pip install --target ./python --no-deps ailia==1.7.0.0 ailia-llm==1.5.3 ailia-speech==1.6.1 ailia-voice==1.7.0.0 ailia-tokenizer==1.7.0
+python3 scripts/copy_sdk.py --install-npu --package-dir ./python/ailia</code></pre>
 
     <h2>プロジェクト設定</h2>
     <p>NPU で実行するには、下記が必要です。</p>
@@ -193,7 +202,7 @@ ailiaVoiceOpenQwen3TTSModelFileA(qwen3, "qwen3_tts_encoder_0.6B.onnx", "qwen3_tt
                                  "qwen3_tts_decoder_window_0.6B_fp16.onnx", "vocab.json", "merges.txt");</code></pre>
 
     <h3>Python</h3>
-    <p><code>initialize_model</code> は、モデルをダウンロードしてから開きます。</p>
+    <p><a href="#library">ライブラリの入手</a>の手順で <code>./python</code> にインストールした場合は、<code>PYTHONPATH=./python</code> を指定して実行します。<code>initialize_model</code> は、モデルをダウンロードしてから開きます。</p>
     <pre><code class="language-python">import ailia_voice
 
 # GPT-SoVITS V2 Pro

@@ -135,9 +135,18 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p><a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/vits_ge.onnx">vits_ge.onnx</a> (262.7 MB) can also be used as the VITS of GPT-SoVITS V2 Pro. To synthesize Chinese with GPT-SoVITS V2 Pro, <a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/chinese-roberta.onnx">chinese-roberta.onnx</a> (1.20 GB) and <a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/vocab.txt">vocab.txt</a> are also required.</p>
 
     <h2 id="library">Obtaining the Library</h2>
-    <p>The ailia Voice library for i.MX 95 (<code>libailia_voice.so</code>) is provided separately from the public release in the following repository.</p>
+    <p>The ailia Voice library for i.MX 95 is provided separately from the public release in the following repository.</p>
     <p><a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo" target="_blank">https://github.com/ailia-ai/ailia-sdk-nxp-demo</a></p>
-    <p>Use the Python binding of <code>ailia-voice</code> from pip as it is, and replace <code>libailia_voice.so</code> in the package with the i.MX 95 version.</p>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>File</th><th>Description</th></tr>
+      <tr><td><code>sdk/linux/arm64-v8a/libailia_voice.so</code></td><td>ailia Voice (includes the Neutron and NEON backends)</td></tr>
+      <tr><td><code>sdk/linux/arm64-v8a/libailia.so</code></td><td>ailia SDK (for i.MX 95)</td></tr>
+    </table>
+    </div>
+    <p>The Python binding is the <code>ailia-voice</code> package from pip. Run the commands below in the repository root to replace the libraries of the pip packages with the i.MX 95 versions. The install script also replaces the ailia LLM and ailia Speech libraries, so install <code>ailia-llm</code> and <code>ailia-speech</code> as well.</p>
+    <pre><code class="language-bash">python3 -m pip install --target ./python --no-deps ailia==1.7.0.0 ailia-llm==1.5.3 ailia-speech==1.6.1 ailia-voice==1.7.0.0 ailia-tokenizer==1.7.0
+python3 scripts/copy_sdk.py --install-npu --package-dir ./python/ailia</code></pre>
 
     <h2>Project Settings</h2>
     <p>Running on the NPU requires the following.</p>
@@ -193,7 +202,7 @@ ailiaVoiceOpenQwen3TTSModelFileA(qwen3, "qwen3_tts_encoder_0.6B.onnx", "qwen3_tt
                                  "qwen3_tts_decoder_window_0.6B_fp16.onnx", "vocab.json", "merges.txt");</code></pre>
 
     <h3>Python</h3>
-    <p><code>initialize_model</code> downloads the model and opens it.</p>
+    <p>If you installed the packages into <code>./python</code> as described in <a href="#library">Obtaining the Library</a>, run with <code>PYTHONPATH=./python</code>. <code>initialize_model</code> downloads the model and opens it.</p>
     <pre><code class="language-python">import ailia_voice
 
 # GPT-SoVITS V2 Pro
