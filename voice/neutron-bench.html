@@ -79,13 +79,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>Neutron バックエンドの使い方は <a href="neutron.html">ailia Voice Neutron ガイド</a> を参照してください。</p>
     <h2 id="conditions">測定条件</h2>
     <ul>
-      <li><strong>端末</strong>：NXP FRDM i.MX 95（Arm Cortex-A55 6 コア、eIQ Neutron NPU、Linux 6.18）です。CPU（ONNX）は 2026-12-23、CPU（NEON）と NPU（Neutron）は 2026-12-24 に測定しました。</li>
-      <li><strong>経路</strong>：同じ ONNX を、ailia SDK の CPU（CPU（ONNX））、NEON バックエンド（CPU（NEON））、Neutron バックエンド（NPU（Neutron））で実行しています。Neutron バックエンドは、NPU と CPU の NEON を併用します。</li>
-      <li><strong>設定</strong>：CPU スレッド数は AUTO、NPU 用の領域は 480 MiB（<code>AILIA_VOICE_NEUTRON_CMA_MIB=480</code>）です。GPT-SoVITS V2 Pro は <code>vits.onnx</code> を使用し、中国語用のモデルは読み込んでいません。</li>
-      <li><strong>入力</strong>：リファレンス音声 1 つと、日本語の 3 文（短文・中文・長文）です。</li>
-      <li><strong>測定方法</strong>：ailia Voice 1.7.0 の非ストリーミング API で、ウォームアップ後に各文を 5 回合成しています。モデルのロードとリファレンス音声の設定は含みません。</li>
-      <li><strong>RTF</strong>：合成時間を、生成した音声の長さで割った値です。小さいほど速く、1 未満なら音声の長さより短い時間で合成できます。加重 RTF は、合成時間の合計を音声の長さの合計で割った値です。</li>
-      <li><strong>distill</strong>：重みが異なる蒸留モデルで、参考値です。NEON と Neutron のバックエンドには対応していません。</li>
+      <li>測定には、NXP FRDM i.MX 95（Arm Cortex-A55 6 コア、eIQ Neutron NPU、Linux 6.18）を使用しました。測定日は、CPU（ONNX）が 2026-12-23、CPU（NEON）と NPU（Neutron）が 2026-12-24 です。</li>
+      <li>同じ ONNX のモデルを、3 つの経路で実行しました。「CPU（ONNX）」は ailia SDK の CPU、「CPU（NEON）」は ailia Voice の NEON バックエンド、「NPU（Neutron）」は Neutron バックエンドで実行した結果です。Neutron バックエンドは、NPU と CPU の NEON を併用します。</li>
+      <li>CPU のスレッド数は AUTO、NPU 用に確保する領域は 480 MiB（<code>AILIA_VOICE_NEUTRON_CMA_MIB=480</code>）に設定しました。GPT-SoVITS V2 Pro では <code>vits.onnx</code> を使用し、中国語用のモデルは読み込んでいません。</li>
+      <li>入力には、リファレンス音声 1 つと、日本語の文を 3 つ（短文・中文・長文）使用しました。</li>
+      <li>合成には、ailia Voice 1.7.0 の非ストリーミング API を使用しました。ウォームアップを行った後、文ごとに 5 回合成して測定しています。モデルをロードする時間と、リファレンス音声を設定する時間は含みません。</li>
+      <li>RTF は、合成にかかった時間を、生成した音声の長さで割った値です。値が小さいほど高速で、1 未満の場合は音声の長さより短い時間で合成できます。加重 RTF は、合成時間の合計を、音声の長さの合計で割った値です。</li>
+      <li>distill small と distill tiny は、通常版とは重みが異なる蒸留モデルです。参考値として掲載しています。NEON バックエンドと Neutron バックエンドは、これらのモデルに対応していません。</li>
     </ul>
     <h2 id="imx95">i.MX 95（Linux）</h2>
     <h3>合成速度</h3>
@@ -102,7 +102,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU（Neutron）</td><td class="num">4.070</td><td class="num">8.68 倍</td></tr>
     </table>
     </div>
-    <p>GPT-SoVITS V2 Pro では、NPU は NEON の 1.19 倍の速度で、15 回中 14 回で RTF が 1 を下回りました。Qwen3-TTS では、NPU は NEON の 1.13 倍の速度です。</p>
+    <p>NPU の速度は、CPU（NEON）と比べて、GPT-SoVITS V2 Pro では 1.19 倍、Qwen3-TTS では 1.13 倍です。GPT-SoVITS V2 Pro を NPU で実行すると、15 回のうち 14 回で RTF が 1 を下回りました。</p>
     <figure class="bench-figure">
       <img src="benchmark/rtf_imx95.png" alt="i.MX 95 の GPT-SoVITS V2 Pro と Qwen3-TTS の合成 RTF（CPU（ONNX）/ CPU（NEON）/ NPU（Neutron））" loading="lazy">
       <figcaption>i.MX 95 の合成 RTF（小さいほど高速）</figcaption>
@@ -117,7 +117,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>長文（音声合成は、テキストから自然な音声を生成する技術です。…の 2 文）</td><td class="num">10.84 秒</td><td class="num">0.881（0.871〜0.913）</td><td class="num">8.80 秒</td><td class="num">4.053（4.036〜4.087）</td></tr>
     </table>
     </div>
-    <p>NPU 実行時の平均モデルロード時間は GPT-SoVITS V2 Pro が 6.07 秒、Qwen3-TTS が 41.15 秒でした。最大 RSS はそれぞれ 2.32 GiB、3.09 GiB です。</p>
+    <p>NPU で実行するときのモデルのロード時間は、平均で GPT-SoVITS V2 Pro が 6.07 秒、Qwen3-TTS が 41.15 秒でした。メモリ使用量（最大 RSS）は、GPT-SoVITS V2 Pro が 2.32 GiB、Qwen3-TTS が 3.09 GiB でした。</p>
   </div>
 
   <footer>

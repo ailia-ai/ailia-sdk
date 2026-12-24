@@ -84,14 +84,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </ul>
     <h2 id="conditions">測定条件</h2>
     <ul>
-      <li><strong>端末</strong>：NXP FRDM i.MX 95（Arm Cortex-A55 6 コア、eIQ Neutron NPU、NXP i.MX Distro 6.18）で、2026-12-19 に測定しました。</li>
-      <li><strong>経路</strong>：同じ ONNX を、ailia SDK の CPU（CPU（ONNX））、NEON バックエンド（CPU（NEON））、Neutron バックエンド（NPU（Neutron））で実行しています。Neutron バックエンドは、NPU と CPU の NEON を併用します。</li>
-      <li><strong>モデル</strong>：Tiny / Base / Small は通常版、Medium と Large V3 Turbo は FP16 版の ONNX です。</li>
-      <li><strong>音声</strong>：約 39.7 秒の日本語音声です。</li>
-      <li><strong>設定</strong>：言語は自動判定、greedy デコード、VAD・話者分離なし、CPU スレッド数は AUTO です。</li>
-      <li><strong>処理時間</strong>：ウォームアップ後の 3 回の平均です。モデルを開く時間と音声ファイルの読み込みは含みません。</li>
-      <li><strong>実時間比</strong>：音声の長さを処理時間で割った値です。1 倍を超えると、音声の長さより短い時間で文字起こしできます。</li>
-      <li><strong>CPU 使用率</strong>：文字起こし中の値で、6 コアすべてを使い切った状態を 100% とします。</li>
+      <li>測定には、NXP FRDM i.MX 95（Arm Cortex-A55 6 コア、eIQ Neutron NPU、NXP i.MX Distro 6.18）を使用しました。測定日は 2026-12-19 です。</li>
+      <li>同じ ONNX のモデルを、3 つの経路で実行しました。「CPU（ONNX）」は ailia SDK の CPU、「CPU（NEON）」は ailia Speech の NEON バックエンド、「NPU（Neutron）」は Neutron バックエンドで実行した結果です。Neutron バックエンドは、NPU と CPU の NEON を併用します。</li>
+      <li>Tiny / Base / Small には通常版の ONNX、Medium と Large V3 Turbo には FP16 版の ONNX を使用しました。</li>
+      <li>入力には、約 39.7 秒の日本語音声を使用しました。</li>
+      <li>言語は自動判定に設定し、デコードには greedy を使用しました。VAD と話者分離は使用していません。CPU のスレッド数は AUTO です。</li>
+      <li>処理時間は、ウォームアップを行った後に 3 回測定した平均です。モデルを開く時間と、音声ファイルを読み込む時間は含みません。</li>
+      <li>実時間比は、音声の長さを処理時間で割った値です。1 倍を超える場合は、音声の長さより短い時間で文字起こしが完了します。</li>
+      <li>CPU 使用率は、文字起こし中に測定した値です。6 コアすべてを使い切った状態を 100% として計算しています。</li>
     </ul>
     <h2 id="imx95">i.MX 95（Linux）</h2>
     <h3>文字起こし速度</h3>
@@ -115,7 +115,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU（Neutron）</td><td class="num">23.727 秒</td><td class="num">1.68 倍</td><td class="num">8.35 倍高速</td></tr>
     </table>
     </div>
-    <p>NEON と比べると、NPU は Tiny で同程度、Large V3 Turbo で 2.55 倍高速です。</p>
+    <p>NPU の速度は、CPU（NEON）と比べて、Tiny では同程度、Large V3 Turbo では 2.55 倍です。</p>
     <figure class="bench-figure">
       <img src="benchmark/transcription_speed_imx95.png" alt="i.MX 95 の Whisper 5 モデルの文字起こし速度（CPU（ONNX）/ CPU（NEON）/ NPU（Neutron））" loading="lazy">
       <figcaption>i.MX 95 の文字起こし速度（実時間比）</figcaption>
@@ -133,10 +133,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="benchmark/cpu_utilization_imx95.png" alt="i.MX 95 の Whisper 5 モデルの文字起こし中の CPU 使用率（CPU（ONNX）/ CPU（NEON）/ NPU（Neutron））" loading="lazy">
-      <figcaption>i.MX 95 の文字起こし中のプロセス CPU 使用率（6 コア全体比）</figcaption>
+      <figcaption>i.MX 95 の文字起こし中の CPU 使用率</figcaption>
     </figure>
     <h3>入力からテキスト取得までの時間（参考）</h3>
-    <p>音声の入力、認識、テキストの取得を含めた平均時間（秒）です。</p>
+    <p>音声を入力してから、認識を行い、テキストを取得するまでの時間の平均です。単位は秒です。</p>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>モデル</th><th>CPU（ONNX）</th><th>CPU（NEON）</th><th>NPU（Neutron）</th></tr>
@@ -148,9 +148,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </table>
     </div>
     <h3>認識結果</h3>
-    <p>NEON と Neutron の認識結果は、全モデルで一致しています。ailia SDK の CPU とは、Medium と Large V3 Turbo で一致し、Tiny / Base / Small では一部が異なります。</p>
+    <p>CPU（NEON）と NPU（Neutron）の認識結果は、すべてのモデルで一致しました。CPU（ONNX）の認識結果とは、Medium と Large V3 Turbo では一致しましたが、Tiny / Base / Small では一部が異なりました。</p>
     <h2 id="model-open">モデルの読み込み時間</h2>
-    <p>モデルを開く時間（秒）で、3 回の平均です。再読み込みは OS のファイルキャッシュがある状態、初回は SD カードから読み出した状態で測定しました。</p>
+    <p>モデルを開くのにかかる時間を 3 回測定した平均です。単位は秒です。再読み込みの時間は、OS のファイルキャッシュがある状態で測定しました。初回の時間は、SD カードからモデルを読み込む状態で測定しました。</p>
     <h3>再読み込み</h3>
     <div class="table-wrap">
     <table class="version-table">

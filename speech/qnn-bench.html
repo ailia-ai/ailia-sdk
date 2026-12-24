@@ -37,7 +37,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .bench-figure { margin: 24px 0; }
     .bench-figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--white); }
     /* Single-panel chart (1260px) drawn at the same scale as the two-panel charts (2196px) */
-    .bench-figure.single img { width: max(57.4%, 520px); margin-left: auto; margin-right: auto; }
+    .bench-figure.single { width: max(57.4%, 520px); max-width: 100%; }
+    .bench-figure.single img { width: 100%; }
     .bench-figure figcaption { margin-top: 8px; font-size: 0.9em; color: #666; text-align: center; }
   </style>
 </head>
@@ -82,7 +83,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>QNN バックエンドの使い方は <a href="qnn.html">ailia Speech QNN ガイド</a> を参照してください。</p>
     <ul>
       <li><a href="#conditions">測定条件</a></li>
-      <li><a href="#devices">端末ごとの結果</a></li>
+      <li><a href="#devices">端末ごとの測定結果</a></li>
     </ul>
     <h2 id="conditions">測定条件</h2>
     <div class="table-wrap">
@@ -96,14 +97,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </table>
     </div>
     <ul>
-      <li><strong>実行環境</strong>：NPU は各 SoC 向けの INT16 の QNN Model、CPU は元の ONNX モデルを ailia SDK の CPU で実行しています。QCS9100 は ailia Speech 1.6.1 を使用しています。</li>
-      <li><strong>音声</strong>：約 39.7 秒の日本語音声です。</li>
-      <li><strong>設定</strong>：言語は自動判定、greedy デコード、VAD・話者分離なし、CPU スレッド数は AUTO です。</li>
-      <li><strong>処理時間</strong>：ウォームアップ後の 3 回の平均です。モデルを開く時間と音声ファイルの読み込みは含みません。</li>
-      <li><strong>実時間比</strong>：音声の長さを処理時間で割った値です。1 倍を超えると、音声の長さより短い時間で文字起こしできます。</li>
-      <li><strong>CPU 使用率</strong>：文字起こし中の値で、8 コアすべてを使い切った状態を 100% とします。</li>
+      <li>NPU では、各 SoC 向けの INT16 の QNN Model を実行しました。CPU では、元の ONNX のモデルを ailia SDK の CPU で実行しました。QCS9100 では、ailia Speech 1.6.1 を使用しました。</li>
+      <li>入力には、約 39.7 秒の日本語音声を使用しました。</li>
+      <li>言語は自動判定に設定し、デコードには greedy を使用しました。VAD と話者分離は使用していません。CPU のスレッド数は AUTO です。</li>
+      <li>処理時間は、ウォームアップを行った後に 3 回測定した平均です。モデルを開く時間と、音声ファイルを読み込む時間は含みません。</li>
+      <li>実時間比は、音声の長さを処理時間で割った値です。1 倍を超える場合は、音声の長さより短い時間で文字起こしが完了します。</li>
+      <li>CPU 使用率は、文字起こし中に測定した値です。8 コアすべてを使い切った状態を 100% として計算しています。</li>
     </ul>
-    <h2 id="devices">端末ごとの結果</h2>
+    <h2 id="devices">端末ごとの測定結果</h2>
     <div class="device-tabs">
       <a href="#sm8475">Snapdragon 8+ Gen 1 <small>SM8475 / Android</small></a>
       <a href="#sm7635">Snapdragon 7s Gen 3 <small>SM7635 / Android</small></a>
@@ -137,7 +138,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="benchmark/cpu_utilization_sm8475.png" alt="SM8475 の Whisper Medium / Large V3 Turbo の文字起こし中の CPU 使用率（CPU / NPU）" loading="lazy">
-      <figcaption>CPU 使用率</figcaption>
+      <figcaption>文字起こし中の CPU 使用率</figcaption>
     </figure>
     </section>
     <section class="device-panel">
@@ -154,7 +155,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU（QNN）</td><td class="num">24.081 秒</td><td class="num">1.65 倍</td></tr>
     </table>
     </div>
-    <p>Large V3 は、CPU では端末が応答しなくなったため測定できませんでした。メモリ不足の可能性があります。</p>
+    <p>Large V3 を CPU で実行すると、端末が応答しなくなったため、測定できませんでした。原因として、メモリの不足が考えられます。</p>
     <figure class="bench-figure">
       <img src="benchmark/transcription_speed_sm7635.png" alt="SM7635 の Whisper Medium / Large V3 Turbo の文字起こし速度（CPU / NPU）" loading="lazy">
       <figcaption>文字起こし速度（実時間比）</figcaption>
@@ -174,11 +175,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="benchmark/cpu_utilization_sm7635.png" alt="SM7635 の Whisper Medium / Large V3 Turbo の文字起こし中の CPU 使用率（CPU / NPU）" loading="lazy">
-      <figcaption>CPU 使用率</figcaption>
+      <figcaption>文字起こし中の CPU 使用率</figcaption>
     </figure>
     <figure class="bench-figure single">
       <img src="benchmark/cpu_utilization_sm7635_large_v3.png" alt="SM7635 の Whisper Large V3 の文字起こし中の CPU 使用率（NPU。CPU は測定不可）" loading="lazy">
-      <figcaption>Large V3 のCPU 使用率</figcaption>
+      <figcaption>Large V3 の文字起こし中の CPU 使用率</figcaption>
     </figure>
     </section>
     <section class="device-panel">
@@ -207,7 +208,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="benchmark/cpu_utilization_sc8380xp.png" alt="SC8380XP の Whisper Medium / Large V3 Turbo の文字起こし中の CPU 使用率（CPU / NPU）" loading="lazy">
-      <figcaption>CPU 使用率</figcaption>
+      <figcaption>文字起こし中の CPU 使用率</figcaption>
     </figure>
     </section>
     <section class="device-panel">
@@ -236,7 +237,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="benchmark/cpu_utilization_qcs6490.png" alt="QCS6490 の Whisper Medium / Large V3 Turbo の文字起こし中の CPU 使用率（CPU / NPU）" loading="lazy">
-      <figcaption>CPU 使用率</figcaption>
+      <figcaption>文字起こし中の CPU 使用率</figcaption>
     </figure>
     </section>
     <section class="device-panel">
@@ -265,7 +266,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="benchmark/cpu_utilization_qcs9100.png" alt="QCS9100 の Whisper Medium / Large V3 Turbo の文字起こし中の CPU 使用率（CPU / NPU）" loading="lazy">
-      <figcaption>CPU 使用率</figcaption>
+      <figcaption>文字起こし中の CPU 使用率</figcaption>
     </figure>
     </section>
   </div>

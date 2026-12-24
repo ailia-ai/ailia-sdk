@@ -36,10 +36,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .table-wrap { overflow-x: auto; }
     .bench-figure { margin: 24px 0; }
     .bench-figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--white); }
-    .bench-figure.single img { width: 520px; margin-left: auto; margin-right: auto; }
+    .bench-figure.single { width: 520px; max-width: 100%; }
+    .bench-figure.single img { width: 100%; }
     @media (min-width: 900px) {
       .bench-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 24px 0; }
-      .bench-pair .bench-figure { margin: 0; }
+      .bench-pair .bench-figure { width: auto; margin: 0; }
       .bench-pair .bench-figure img { width: 100%; aspect-ratio: 5 / 3; object-fit: contain; margin: 0; }
     }
     .bench-figure figcaption { margin-top: 8px; font-size: 0.9em; color: #666; text-align: center; }
@@ -86,13 +87,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <nav class="version-switch" aria-label="ailia LLM QNN benchmark versions"><a href="mtp-bench-v1.6.0.html" aria-current="page">v1.6.0</a><a href="mtp-bench.html">v1.5.1</a><a href="qnn-bench.html">v1.5.0</a></nav>
     <p>For how MTP works and how to use it, see the <a href="mtp.html">ailia LLM QNN (MTP) Guide</a>.</p>
     <ul>
-      <li><a href="#summary">Summary</a></li>
+      <li><a href="#summary">Results</a></li>
       <li><a href="#conditions">Test Conditions</a></li>
       <li><a href="#devices">Results by Device</a></li>
-      <li><a href="#models">Model Download</a></li>
     </ul>
-    <h2 id="summary">Summary</h2>
-    <p>Results on the NPU with MTP. Decode generates 1,000 tokens, TTFT is for text input (without → with MTP), and prefill uses 2,048 input tokens. The last two columns compare with the NPU on v1.5.1.</p>
+    <h2 id="summary">Results</h2>
+    <p>This table shows the results on the NPU with MTP. Decode is measured by generating 1,000 tokens, and prefill by entering 2,048 tokens. TTFT is for text input and is shown first without MTP and then with MTP. The last two columns show the speed relative to the NPU on v1.5.1.</p>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Device</th><th>Model</th><th>Decode (tokens/s)</th><th>MTP speedup</th><th>TTFT</th><th>Prefill (tokens/s)</th><th>Decode vs. v1.5.1</th><th>Prefill vs. v1.5.1</th></tr>
@@ -117,13 +117,15 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </table>
     </div>
     <ul>
-      <li><strong>NPU</strong>: MTP models for ailia LLM 1.6.0 (4-bit weights, context length 8192), run with QAIRT 2.47.</li>
-      <li><strong>CPU</strong>: Android only. The values are the same as for v1.5.1, measured on 2026-10-12 with llama.cpp (4 threads, GGUF). For CPU / GPU results on Windows and CPU results on Linux, see the <a href="mtp-bench.html">v1.5.1 benchmark</a>.</li>
-      <li><strong>Method</strong>: Greedy decoding with an MTP draft length of 3. Values are the median of two trials, each in a new process. Prefill is measured after a warm-up.</li>
-      <li><strong>Text input</strong>: Decode and TTFT use 81 input tokens and 1,000 generated tokens. Prefill uses 64 to 2,048 input tokens (in tokens/s).</li>
-      <li><strong>Image / audio input</strong>: One 768×768 image (318 input tokens, 100 output tokens) and a transcription of a 17.54-second English recording (471 input tokens, 32 output tokens).</li>
-      <li><strong>TTFT</strong>: Time from prompt setup to the first token, excluding opening the model. For image and audio input on SM8475, it includes the time to switch between the encoder and the LLM. On QCS9100 with MTP, part of the preparation moves to model opening, so opening takes about 1.99 s instead of 1.05 s and TTFT is shorter accordingly.</li>
-      <li><strong>CPU usage</strong>: 100% means all 8 cores are fully used. Text, image and audio values are measured during decode, and the prefill value is the mean of the six input lengths from 64 to 2,048 tokens.</li>
+      <li>On the NPU, we ran the MTP models for ailia LLM 1.6.0 with QAIRT 2.47. The models use 4-bit weights and a context length of 8192. They can be downloaded from the <a href="mtp.html#models">ailia LLM QNN (MTP) Guide</a>.</li>
+      <li>CPU values are shown only for the Android devices. They were measured by running GGUF models with llama.cpp (4 threads) and are the same values as in the v1.5.1 benchmark, measured on 2026-10-12. The CPU / GPU values on Windows and the CPU values on Linux are available in the <a href="mtp-bench.html">v1.5.1 benchmark</a>.</li>
+      <li>We used greedy decoding and set the MTP draft length to 3. Each measurement ran in a new process, and the values are the median of two measurements. Prefill was measured after a warm-up.</li>
+      <li>Decode and TTFT are measured by entering 81 tokens and generating 1,000 tokens. Prefill is measured by entering 64 to 2,048 tokens, and the unit is tokens/s.</li>
+      <li>For image input, we entered one 768×768 image, with 318 input tokens and 100 output tokens. For audio input, we transcribed a 17.54-second English recording, with 471 input tokens and 32 output tokens.</li>
+      <li>TTFT is the time from the start of prompt setup until the first token is generated. It does not include the time to open the model.</li>
+      <li>On SM8475, the TTFT for image and audio input includes the time to switch between the encoder and the LLM.</li>
+      <li>When MTP is used on QCS9100, part of the preparation is done when the model is opened. TTFT becomes shorter, but the time to open the model increases from about 1.05 s to about 1.99 s.</li>
+      <li>CPU usage is calculated with all 8 cores fully used as 100%. The text, image and audio values are measured during decode. The prefill value is the average of six measurements with 64 to 2,048 input tokens.</li>
     </ul>
     <h2 id="devices">Results by Device</h2>
     <div class="device-tabs">
@@ -146,11 +148,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="bench-pair">
     <figure class="bench-figure single">
       <img src="../../llm/benchmark/mtp_v160_text_tps_sm8475.png" alt="SM8475 (E2B / FP16) decode throughput (1,000 generated tokens)" loading="lazy">
-      <figcaption>Decode throughput</figcaption>
+      <figcaption>Decode throughput for text input</figcaption>
     </figure>
     <figure class="bench-figure single">
       <img src="../../llm/benchmark/mtp_v160_text_tps_by_output_sm8475.png" alt="SM8475 (E2B / FP16) per-token decode throughput (1,000 generated tokens)" loading="lazy">
-      <figcaption>Per-token decode throughput</figcaption>
+      <figcaption>Per-token decode throughput for text input</figcaption>
     </figure>
     </div>
     <figure class="bench-figure single">
@@ -177,7 +179,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <figcaption>Prefill throughput by input length</figcaption>
     </figure>
     </div>
-    <h5>Image and audio input</h5>
+    <h5>TTFT and decode throughput for image and audio input</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Input</th><th>Path</th><th>TTFT</th><th>Decode</th></tr>
@@ -193,13 +195,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/mtp_v160_media_ttft_sm8475.png" alt="SM8475 (E2B / FP16) TTFT breakdown for VLM (left) / audio input (right) (prompt setup and first Generate)" loading="lazy">
-      <figcaption>TTFT breakdown for image (left) / audio (right)</figcaption>
+      <figcaption>TTFT breakdown for image input (left) and audio input (right)</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/mtp_v160_media_tps_sm8475.png" alt="SM8475 (E2B / FP16) decode throughput for VLM (left) / audio input (right)" loading="lazy">
-      <figcaption>Decode throughput for image (left) / audio (right)</figcaption>
+      <figcaption>Decode throughput for image input (left) and audio input (right)</figcaption>
     </figure>
-    <h5>Generating 100 tokens after a 1,000-token input</h5>
+    <h5>Decode throughput and TTFT after a 1,000-token input</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Path</th><th>Without MTP</th><th>With MTP</th><th>MTP speedup</th><th>TTFT (without MTP)</th><th>TTFT (with MTP)</th></tr>
@@ -228,11 +230,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/mtp_v160_media_decode_cpu_sm8475.png" alt="SM8475 (E2B / FP16) process CPU usage during decode for image (left) / audio input (right)" loading="lazy">
-      <figcaption>CPU usage during decode for image (left) / audio (right)</figcaption>
+      <figcaption>CPU usage during decode for image input (left) and audio input (right)</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/mtp_v160_media_cpu_sm8475.png" alt="SM8475 (E2B / FP16) process CPU usage during TTFT for image (left) / audio input (right)" loading="lazy">
-      <figcaption>CPU usage during TTFT for image (left) / audio (right)</figcaption>
+      <figcaption>CPU usage during TTFT for image input (left) and audio input (right)</figcaption>
     </figure>
     </section>
     <section class="device-panel">
@@ -250,11 +252,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="bench-pair">
     <figure class="bench-figure single">
       <img src="../../llm/benchmark/mtp_v160_text_tps_sm7635.png" alt="SM7635 (E2B / INT16) decode throughput (1,000 generated tokens)" loading="lazy">
-      <figcaption>Decode throughput</figcaption>
+      <figcaption>Decode throughput for text input</figcaption>
     </figure>
     <figure class="bench-figure single">
       <img src="../../llm/benchmark/mtp_v160_text_tps_by_output_sm7635.png" alt="SM7635 (E2B / INT16) per-token decode throughput (1,000 generated tokens)" loading="lazy">
-      <figcaption>Per-token decode throughput</figcaption>
+      <figcaption>Per-token decode throughput for text input</figcaption>
     </figure>
     </div>
     <figure class="bench-figure single">
@@ -281,7 +283,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <figcaption>Prefill throughput by input length</figcaption>
     </figure>
     </div>
-    <h5>Image and audio input</h5>
+    <h5>TTFT and decode throughput for image and audio input</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Input</th><th>Path</th><th>TTFT</th><th>Decode</th></tr>
@@ -297,13 +299,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/mtp_v160_media_ttft_sm7635.png" alt="SM7635 (E2B / INT16) TTFT breakdown for VLM (left) / audio input (right) (prompt setup and first Generate)" loading="lazy">
-      <figcaption>TTFT breakdown for image (left) / audio (right)</figcaption>
+      <figcaption>TTFT breakdown for image input (left) and audio input (right)</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/mtp_v160_media_tps_sm7635.png" alt="SM7635 (E2B / INT16) decode throughput for VLM (left) / audio input (right)" loading="lazy">
-      <figcaption>Decode throughput for image (left) / audio (right)</figcaption>
+      <figcaption>Decode throughput for image input (left) and audio input (right)</figcaption>
     </figure>
-    <h5>Generating 100 tokens after a 1,000-token input</h5>
+    <h5>Decode throughput and TTFT after a 1,000-token input</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Path</th><th>Without MTP</th><th>With MTP</th><th>MTP speedup</th><th>TTFT (without MTP)</th><th>TTFT (with MTP)</th></tr>
@@ -332,11 +334,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/mtp_v160_media_decode_cpu_sm7635.png" alt="SM7635 (E2B / INT16) process CPU usage during decode for image (left) / audio input (right)" loading="lazy">
-      <figcaption>CPU usage during decode for image (left) / audio (right)</figcaption>
+      <figcaption>CPU usage during decode for image input (left) and audio input (right)</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/mtp_v160_media_cpu_sm7635.png" alt="SM7635 (E2B / INT16) process CPU usage during TTFT for image (left) / audio input (right)" loading="lazy">
-      <figcaption>CPU usage during TTFT for image (left) / audio (right)</figcaption>
+      <figcaption>CPU usage during TTFT for image input (left) and audio input (right)</figcaption>
     </figure>
     <h4 id="sm7635-e4b">E4B / INT16</h4>
     <h5>Decode throughput</h5>
@@ -350,11 +352,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="bench-pair">
     <figure class="bench-figure single">
       <img src="../../llm/benchmark/mtp_v160_text_tps_e4b_sm7635.png" alt="SM7635 (E4B / INT16) decode throughput (1,000 generated tokens)" loading="lazy">
-      <figcaption>Decode throughput</figcaption>
+      <figcaption>Decode throughput for text input</figcaption>
     </figure>
     <figure class="bench-figure single">
       <img src="../../llm/benchmark/mtp_v160_text_tps_by_output_e4b_sm7635.png" alt="SM7635 (E4B / INT16) per-token decode throughput (1,000 generated tokens)" loading="lazy">
-      <figcaption>Per-token decode throughput</figcaption>
+      <figcaption>Per-token decode throughput for text input</figcaption>
     </figure>
     </div>
     <figure class="bench-figure single">
@@ -381,7 +383,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <figcaption>Prefill throughput by input length</figcaption>
     </figure>
     </div>
-    <h5>Image and audio input</h5>
+    <h5>TTFT and decode throughput for image and audio input</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Input</th><th>Path</th><th>TTFT</th><th>Decode</th></tr>
@@ -397,13 +399,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/mtp_v160_media_ttft_e4b_sm7635.png" alt="SM7635 (E4B / INT16) TTFT breakdown for VLM (left) / audio input (right) (prompt setup and first Generate)" loading="lazy">
-      <figcaption>TTFT breakdown for image (left) / audio (right)</figcaption>
+      <figcaption>TTFT breakdown for image input (left) and audio input (right)</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/mtp_v160_media_tps_e4b_sm7635.png" alt="SM7635 (E4B / INT16) decode throughput for VLM (left) / audio input (right)" loading="lazy">
-      <figcaption>Decode throughput for image (left) / audio (right)</figcaption>
+      <figcaption>Decode throughput for image input (left) and audio input (right)</figcaption>
     </figure>
-    <h5>Generating 100 tokens after a 1,000-token input</h5>
+    <h5>Decode throughput and TTFT after a 1,000-token input</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Path</th><th>Without MTP</th><th>With MTP</th><th>MTP speedup</th><th>TTFT (without MTP)</th><th>TTFT (with MTP)</th></tr>
@@ -432,11 +434,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/mtp_v160_media_decode_cpu_e4b_sm7635.png" alt="SM7635 (E4B / INT16) process CPU usage during decode for image (left) / audio input (right)" loading="lazy">
-      <figcaption>CPU usage during decode for image (left) / audio (right)</figcaption>
+      <figcaption>CPU usage during decode for image input (left) and audio input (right)</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/mtp_v160_media_cpu_e4b_sm7635.png" alt="SM7635 (E4B / INT16) process CPU usage during TTFT for image (left) / audio input (right)" loading="lazy">
-      <figcaption>CPU usage during TTFT for image (left) / audio (right)</figcaption>
+      <figcaption>CPU usage during TTFT for image input (left) and audio input (right)</figcaption>
     </figure>
     </section>
     <section class="device-panel">
@@ -453,11 +455,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="bench-pair">
     <figure class="bench-figure single">
       <img src="../../llm/benchmark/mtp_v160_text_tps_sc8380xp_int16.png" alt="Decode throughput of SC8380XP (E2B / INT16) (1,000 generated tokens)" loading="lazy">
-      <figcaption>Decode throughput</figcaption>
+      <figcaption>Decode throughput for text input</figcaption>
     </figure>
     <figure class="bench-figure single">
       <img src="../../llm/benchmark/mtp_v160_text_tps_by_output_sc8380xp_int16.png" alt="Per-token decode throughput of SC8380XP (E2B / INT16) (1,000 generated tokens)" loading="lazy">
-      <figcaption>Per-token decode throughput</figcaption>
+      <figcaption>Per-token decode throughput for text input</figcaption>
     </figure>
     </div>
     <figure class="bench-figure single">
@@ -482,7 +484,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <figcaption>Prefill throughput by input length</figcaption>
     </figure>
     </div>
-    <h5>Image and audio input</h5>
+    <h5>TTFT and decode throughput for image and audio input</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Input</th><th>Path</th><th>TTFT</th><th>Decode</th></tr>
@@ -494,13 +496,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/mtp_v160_media_ttft_sc8380xp_int16.png" alt="TTFT breakdown for VLM (left) / audio input (right) of SC8380XP (E2B / INT16) (prompt setup and first Generate)" loading="lazy">
-      <figcaption>TTFT breakdown for image (left) / audio (right)</figcaption>
+      <figcaption>TTFT breakdown for image input (left) and audio input (right)</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/mtp_v160_media_tps_sc8380xp_int16.png" alt="Decode throughput for VLM (left) / audio input (right) of SC8380XP (E2B / INT16)" loading="lazy">
-      <figcaption>Decode throughput for image (left) / audio (right)</figcaption>
+      <figcaption>Decode throughput for image input (left) and audio input (right)</figcaption>
     </figure>
-    <h5>Generating 100 tokens after a 1,000-token input</h5>
+    <h5>Decode throughput and TTFT after a 1,000-token input</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Path</th><th>Without MTP</th><th>With MTP</th><th>MTP speedup</th><th>TTFT (without MTP)</th><th>TTFT (with MTP)</th></tr>
@@ -529,11 +531,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/mtp_v160_media_decode_cpu_sc8380xp_int16.png" alt="Process CPU usage during decode for image (left) / audio input (right) of SC8380XP (E2B / INT16)" loading="lazy">
-      <figcaption>CPU usage during decode for image (left) / audio (right)</figcaption>
+      <figcaption>CPU usage during decode for image input (left) and audio input (right)</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/mtp_v160_media_cpu_sc8380xp_int16.png" alt="Process CPU usage during TTFT for image (left) / audio input (right) of SC8380XP (E2B / INT16)" loading="lazy">
-      <figcaption>CPU usage during TTFT for image (left) / audio (right)</figcaption>
+      <figcaption>CPU usage during TTFT for image input (left) and audio input (right)</figcaption>
     </figure>
     <h4 id="sc8380xp-e2b-fp16">E2B / FP16</h4>
     <h5>Decode throughput</h5>
@@ -546,11 +548,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="bench-pair">
     <figure class="bench-figure single">
       <img src="../../llm/benchmark/mtp_v160_text_tps_sc8380xp_fp16.png" alt="Decode throughput of SC8380XP (E2B / FP16) (1,000 generated tokens)" loading="lazy">
-      <figcaption>Decode throughput</figcaption>
+      <figcaption>Decode throughput for text input</figcaption>
     </figure>
     <figure class="bench-figure single">
       <img src="../../llm/benchmark/mtp_v160_text_tps_by_output_sc8380xp_fp16.png" alt="Per-token decode throughput of SC8380XP (E2B / FP16) (1,000 generated tokens)" loading="lazy">
-      <figcaption>Per-token decode throughput</figcaption>
+      <figcaption>Per-token decode throughput for text input</figcaption>
     </figure>
     </div>
     <figure class="bench-figure single">
@@ -575,7 +577,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <figcaption>Prefill throughput by input length</figcaption>
     </figure>
     </div>
-    <h5>Image and audio input</h5>
+    <h5>TTFT and decode throughput for image and audio input</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Input</th><th>Path</th><th>TTFT</th><th>Decode</th></tr>
@@ -587,13 +589,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/mtp_v160_media_ttft_sc8380xp_fp16.png" alt="TTFT breakdown for VLM (left) / audio input (right) of SC8380XP (E2B / FP16) (prompt setup and first Generate)" loading="lazy">
-      <figcaption>TTFT breakdown for image (left) / audio (right)</figcaption>
+      <figcaption>TTFT breakdown for image input (left) and audio input (right)</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/mtp_v160_media_tps_sc8380xp_fp16.png" alt="Decode throughput for VLM (left) / audio input (right) of SC8380XP (E2B / FP16)" loading="lazy">
-      <figcaption>Decode throughput for image (left) / audio (right)</figcaption>
+      <figcaption>Decode throughput for image input (left) and audio input (right)</figcaption>
     </figure>
-    <h5>Generating 100 tokens after a 1,000-token input</h5>
+    <h5>Decode throughput and TTFT after a 1,000-token input</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Path</th><th>Without MTP</th><th>With MTP</th><th>MTP speedup</th><th>TTFT (without MTP)</th><th>TTFT (with MTP)</th></tr>
@@ -622,11 +624,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/mtp_v160_media_decode_cpu_sc8380xp_fp16.png" alt="Process CPU usage during decode for image (left) / audio input (right) of SC8380XP (E2B / FP16)" loading="lazy">
-      <figcaption>CPU usage during decode for image (left) / audio (right)</figcaption>
+      <figcaption>CPU usage during decode for image input (left) and audio input (right)</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/mtp_v160_media_cpu_sc8380xp_fp16.png" alt="Process CPU usage during TTFT for image (left) / audio input (right) of SC8380XP (E2B / FP16)" loading="lazy">
-      <figcaption>CPU usage during TTFT for image (left) / audio (right)</figcaption>
+      <figcaption>CPU usage during TTFT for image input (left) and audio input (right)</figcaption>
     </figure>
     <h4 id="sc8380xp-e4b-int16">E4B / INT16</h4>
     <h5>Decode throughput</h5>
@@ -639,11 +641,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="bench-pair">
     <figure class="bench-figure single">
       <img src="../../llm/benchmark/mtp_v160_text_tps_e4b_sc8380xp_int16.png" alt="Decode throughput of SC8380XP (E4B / INT16) (1,000 generated tokens)" loading="lazy">
-      <figcaption>Decode throughput</figcaption>
+      <figcaption>Decode throughput for text input</figcaption>
     </figure>
     <figure class="bench-figure single">
       <img src="../../llm/benchmark/mtp_v160_text_tps_by_output_e4b_sc8380xp_int16.png" alt="Per-token decode throughput of SC8380XP (E4B / INT16) (1,000 generated tokens)" loading="lazy">
-      <figcaption>Per-token decode throughput</figcaption>
+      <figcaption>Per-token decode throughput for text input</figcaption>
     </figure>
     </div>
     <figure class="bench-figure single">
@@ -668,7 +670,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <figcaption>Prefill throughput by input length</figcaption>
     </figure>
     </div>
-    <h5>Image and audio input</h5>
+    <h5>TTFT and decode throughput for image and audio input</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Input</th><th>Path</th><th>TTFT</th><th>Decode</th></tr>
@@ -680,13 +682,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/mtp_v160_media_ttft_e4b_sc8380xp_int16.png" alt="TTFT breakdown for VLM (left) / audio input (right) of SC8380XP (E4B / INT16) (prompt setup and first Generate)" loading="lazy">
-      <figcaption>TTFT breakdown for image (left) / audio (right)</figcaption>
+      <figcaption>TTFT breakdown for image input (left) and audio input (right)</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/mtp_v160_media_tps_e4b_sc8380xp_int16.png" alt="Decode throughput for VLM (left) / audio input (right) of SC8380XP (E4B / INT16)" loading="lazy">
-      <figcaption>Decode throughput for image (left) / audio (right)</figcaption>
+      <figcaption>Decode throughput for image input (left) and audio input (right)</figcaption>
     </figure>
-    <h5>Generating 100 tokens after a 1,000-token input</h5>
+    <h5>Decode throughput and TTFT after a 1,000-token input</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Path</th><th>Without MTP</th><th>With MTP</th><th>MTP speedup</th><th>TTFT (without MTP)</th><th>TTFT (with MTP)</th></tr>
@@ -715,11 +717,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/mtp_v160_media_decode_cpu_e4b_sc8380xp_int16.png" alt="Process CPU usage during decode for image (left) / audio input (right) of SC8380XP (E4B / INT16)" loading="lazy">
-      <figcaption>CPU usage during decode for image (left) / audio (right)</figcaption>
+      <figcaption>CPU usage during decode for image input (left) and audio input (right)</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/mtp_v160_media_cpu_e4b_sc8380xp_int16.png" alt="Process CPU usage during TTFT for image (left) / audio input (right) of SC8380XP (E4B / INT16)" loading="lazy">
-      <figcaption>CPU usage during TTFT for image (left) / audio (right)</figcaption>
+      <figcaption>CPU usage during TTFT for image input (left) and audio input (right)</figcaption>
     </figure>
     <h4 id="sc8380xp-e4b-fp16">E4B / FP16</h4>
     <h5>Decode throughput</h5>
@@ -732,11 +734,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="bench-pair">
     <figure class="bench-figure single">
       <img src="../../llm/benchmark/mtp_v160_text_tps_e4b_sc8380xp_fp16.png" alt="Decode throughput of SC8380XP (E4B / FP16) (1,000 generated tokens)" loading="lazy">
-      <figcaption>Decode throughput</figcaption>
+      <figcaption>Decode throughput for text input</figcaption>
     </figure>
     <figure class="bench-figure single">
       <img src="../../llm/benchmark/mtp_v160_text_tps_by_output_e4b_sc8380xp_fp16.png" alt="Per-token decode throughput of SC8380XP (E4B / FP16) (1,000 generated tokens)" loading="lazy">
-      <figcaption>Per-token decode throughput</figcaption>
+      <figcaption>Per-token decode throughput for text input</figcaption>
     </figure>
     </div>
     <figure class="bench-figure single">
@@ -761,7 +763,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <figcaption>Prefill throughput by input length</figcaption>
     </figure>
     </div>
-    <h5>Image and audio input</h5>
+    <h5>TTFT and decode throughput for image and audio input</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Input</th><th>Path</th><th>TTFT</th><th>Decode</th></tr>
@@ -773,13 +775,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/mtp_v160_media_ttft_e4b_sc8380xp_fp16.png" alt="TTFT breakdown for VLM (left) / audio input (right) of SC8380XP (E4B / FP16) (prompt setup and first Generate)" loading="lazy">
-      <figcaption>TTFT breakdown for image (left) / audio (right)</figcaption>
+      <figcaption>TTFT breakdown for image input (left) and audio input (right)</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/mtp_v160_media_tps_e4b_sc8380xp_fp16.png" alt="Decode throughput for VLM (left) / audio input (right) of SC8380XP (E4B / FP16)" loading="lazy">
-      <figcaption>Decode throughput for image (left) / audio (right)</figcaption>
+      <figcaption>Decode throughput for image input (left) and audio input (right)</figcaption>
     </figure>
-    <h5>Generating 100 tokens after a 1,000-token input</h5>
+    <h5>Decode throughput and TTFT after a 1,000-token input</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Path</th><th>Without MTP</th><th>With MTP</th><th>MTP speedup</th><th>TTFT (without MTP)</th><th>TTFT (with MTP)</th></tr>
@@ -808,11 +810,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/mtp_v160_media_decode_cpu_e4b_sc8380xp_fp16.png" alt="Process CPU usage during decode for image (left) / audio input (right) of SC8380XP (E4B / FP16)" loading="lazy">
-      <figcaption>CPU usage during decode for image (left) / audio (right)</figcaption>
+      <figcaption>CPU usage during decode for image input (left) and audio input (right)</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/mtp_v160_media_cpu_e4b_sc8380xp_fp16.png" alt="Process CPU usage during TTFT for image (left) / audio input (right) of SC8380XP (E4B / FP16)" loading="lazy">
-      <figcaption>CPU usage during TTFT for image (left) / audio (right)</figcaption>
+      <figcaption>CPU usage during TTFT for image input (left) and audio input (right)</figcaption>
     </figure>
     </section>
     <section class="device-panel">
@@ -828,11 +830,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="bench-pair">
     <figure class="bench-figure single">
       <img src="../../llm/benchmark/mtp_v160_text_tps_qcs9100.png" alt="QCS9100 (E2B / INT16) decode throughput (1,000 generated tokens)" loading="lazy">
-      <figcaption>Decode throughput</figcaption>
+      <figcaption>Decode throughput for text input</figcaption>
     </figure>
     <figure class="bench-figure single">
       <img src="../../llm/benchmark/mtp_v160_text_tps_by_output_qcs9100.png" alt="QCS9100 (E2B / INT16) per-token decode throughput (1,000 generated tokens)" loading="lazy">
-      <figcaption>Per-token decode throughput</figcaption>
+      <figcaption>Per-token decode throughput for text input</figcaption>
     </figure>
     </div>
     <figure class="bench-figure single">
@@ -857,7 +859,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <figcaption>Prefill throughput by input length</figcaption>
     </figure>
     </div>
-    <h5>Image and audio input</h5>
+    <h5>TTFT and decode throughput for image and audio input</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Input</th><th>Path</th><th>TTFT</th><th>Decode</th></tr>
@@ -869,13 +871,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/mtp_v160_media_ttft_qcs9100.png" alt="QCS9100 (E2B / INT16) TTFT breakdown for VLM (left) / audio input (right) (prompt setup and first Generate)" loading="lazy">
-      <figcaption>TTFT breakdown for image (left) / audio (right)</figcaption>
+      <figcaption>TTFT breakdown for image input (left) and audio input (right)</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/mtp_v160_media_tps_qcs9100.png" alt="QCS9100 (E2B / INT16) decode throughput for VLM (left) / audio input (right)" loading="lazy">
-      <figcaption>Decode throughput for image (left) / audio (right)</figcaption>
+      <figcaption>Decode throughput for image input (left) and audio input (right)</figcaption>
     </figure>
-    <h5>Generating 100 tokens after a 1,000-token input</h5>
+    <h5>Decode throughput and TTFT after a 1,000-token input</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Path</th><th>Without MTP</th><th>With MTP</th><th>MTP speedup</th><th>TTFT (without MTP)</th><th>TTFT (with MTP)</th></tr>
@@ -904,47 +906,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/mtp_v160_media_decode_cpu_qcs9100.png" alt="QCS9100 (E2B / INT16) process CPU usage during decode for image (left) / audio input (right)" loading="lazy">
-      <figcaption>CPU usage during decode for image (left) / audio (right)</figcaption>
+      <figcaption>CPU usage during decode for image input (left) and audio input (right)</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/mtp_v160_media_cpu_qcs9100.png" alt="QCS9100 (E2B / INT16) process CPU usage during TTFT for image (left) / audio input (right)" loading="lazy">
-      <figcaption>CPU usage during TTFT for image (left) / audio (right)</figcaption>
+      <figcaption>CPU usage during TTFT for image input (left) and audio input (right)</figcaption>
     </figure>
     </section>
-    <h2 id="models">Model Download</h2>
-    <p>Use the main model and the assistant with the same SoC, model and precision. All files are for ailia LLM 1.6.0 (QAIRT 2.47), and FP16 / INT16 is the activation precision. The list includes models for SoCs not measured on this page.</p>
-    <div class="table-wrap">
-    <table class="version-table">
-      <tr><th>SoC</th><th>Example device</th><th>Model</th><th>File</th><th>Contents</th><th>Size</th></tr>
-      <tr><td rowspan="3">sm8475<br>(Hexagon v69 / FP16)</td><td rowspan="3">Snapdragon 8+ Gen 1</td><td rowspan="3">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sm8475-fp16-mtp.qnn">gemma4-e2b-sm8475-fp16-mtp.qnn</a></td><td>Main model (AR-256 / AR-4 / AR-1)</td><td class="num">3.60 GB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sm8475-fp16-mtp-assistant.qnn">gemma4-e2b-sm8475-fp16-mtp-assistant.qnn</a></td><td>Assistant (draft model)</td><td class="num">44.6 MB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sm8475-fp16-mmproj.qnn">gemma4-e2b-sm8475-fp16-mmproj.qnn</a></td><td>Image / audio encoder (mmproj)</td><td class="num">1.10 GB</td></tr>
-      <tr><td rowspan="6">sm7635<br>(Hexagon v73 / INT16)</td><td rowspan="6">Snapdragon 7s Gen 3</td><td rowspan="3">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sm7635-int16-mtp.qnn">gemma4-e2b-sm7635-int16-mtp.qnn</a></td><td>Main model (AR-256 / AR-4 / AR-1)</td><td class="num">3.59 GB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sm7635-int16-mtp-assistant.qnn">gemma4-e2b-sm7635-int16-mtp-assistant.qnn</a></td><td>Assistant (draft model)</td><td class="num">46.8 MB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sm7635-int16-mmproj.qnn">gemma4-e2b-sm7635-int16-mmproj.qnn</a></td><td>Image / audio encoder (mmproj)</td><td class="num">0.63 GB</td></tr>
-      <tr><td rowspan="3">E4B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e4b-sm7635-int16-mtp.qnn">gemma4-e4b-sm7635-int16-mtp.qnn</a></td><td>Main model (AR-256 / AR-4 / AR-1)</td><td class="num">5.53 GB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e4b-sm7635-int16-mtp-assistant.qnn">gemma4-e4b-sm7635-int16-mtp-assistant.qnn</a></td><td>Assistant (draft model)</td><td class="num">47.5 MB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e4b-sm7635-int16-mmproj.qnn">gemma4-e4b-sm7635-int16-mmproj.qnn</a></td><td>Image / audio encoder (mmproj)</td><td class="num">0.63 GB</td></tr>
-      <tr><td rowspan="6">sc8380xp<br>(Hexagon v73 / FP16)</td><td rowspan="6">Surface (Snapdragon X Plus)</td><td rowspan="3">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sc8380xp-fp16-mtp.qnn">gemma4-e2b-sc8380xp-fp16-mtp.qnn</a></td><td>Main model (AR-256 / AR-4 / AR-1)</td><td class="num">3.62 GB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sc8380xp-fp16-mtp-assistant.qnn">gemma4-e2b-sc8380xp-fp16-mtp-assistant.qnn</a></td><td>Assistant (draft model)</td><td class="num">46.6 MB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sc8380xp-fp16-mmproj.qnn">gemma4-e2b-sc8380xp-fp16-mmproj.qnn</a></td><td>Image / audio encoder (mmproj)</td><td class="num">1.09 GB</td></tr>
-      <tr><td rowspan="3">E4B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e4b-sc8380xp-fp16-mtp.qnn">gemma4-e4b-sc8380xp-fp16-mtp.qnn</a></td><td>Main model (AR-256 / AR-4 / AR-1)</td><td class="num">5.60 GB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e4b-sc8380xp-fp16-mtp-assistant.qnn">gemma4-e4b-sc8380xp-fp16-mtp-assistant.qnn</a></td><td>Assistant (draft model)</td><td class="num">47.0 MB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e4b-sc8380xp-fp16-mmproj.qnn">gemma4-e4b-sc8380xp-fp16-mmproj.qnn</a></td><td>Image / audio encoder (mmproj)</td><td class="num">1.10 GB</td></tr>
-      <tr><td rowspan="6">sc8380xp<br>(Hexagon v73 / INT16)</td><td rowspan="6">Surface (Snapdragon X Plus)</td><td rowspan="3">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sc8380xp-int16-mtp.qnn">gemma4-e2b-sc8380xp-int16-mtp.qnn</a></td><td>Main model (AR-256 / AR-4 / AR-1)</td><td class="num">3.58 GB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sc8380xp-int16-mtp-assistant.qnn">gemma4-e2b-sc8380xp-int16-mtp-assistant.qnn</a></td><td>Assistant (draft model)</td><td class="num">46.7 MB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sc8380xp-int16-mmproj.qnn">gemma4-e2b-sc8380xp-int16-mmproj.qnn</a></td><td>Image / audio encoder (mmproj)</td><td class="num">0.58 GB</td></tr>
-      <tr><td rowspan="3">E4B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e4b-sc8380xp-int16-mtp.qnn">gemma4-e4b-sc8380xp-int16-mtp.qnn</a></td><td>Main model (AR-256 / AR-4 / AR-1)</td><td class="num">5.49 GB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e4b-sc8380xp-int16-mtp-assistant.qnn">gemma4-e4b-sc8380xp-int16-mtp-assistant.qnn</a></td><td>Assistant (draft model)</td><td class="num">47.1 MB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e4b-sc8380xp-int16-mmproj.qnn">gemma4-e4b-sc8380xp-int16-mmproj.qnn</a></td><td>Image / audio encoder (mmproj)</td><td class="num">0.59 GB</td></tr>
-      <tr><td rowspan="3">qcs6490<br>(Hexagon v68 / INT16)</td><td rowspan="3">QCS6490</td><td rowspan="3">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-qcs6490-int16-mtp.qnn">gemma4-e2b-qcs6490-int16-mtp.qnn</a></td><td>Main model (AR-256 / AR-4 / AR-1)</td><td class="num">3.56 GB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-qcs6490-int16-mtp-assistant.qnn">gemma4-e2b-qcs6490-int16-mtp-assistant.qnn</a></td><td>Assistant (draft model)</td><td class="num">44.7 MB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-qcs6490-int16-mmproj.qnn">gemma4-e2b-qcs6490-int16-mmproj.qnn</a></td><td>Image / audio encoder (mmproj)</td><td class="num">0.63 GB</td></tr>
-      <tr><td rowspan="3">qcs9100<br>(Hexagon v73 / INT16)</td><td rowspan="3">QCS9075</td><td rowspan="3">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-qcs9100-int16-mtp.qnn">gemma4-e2b-qcs9100-int16-mtp.qnn</a></td><td>Main model (AR-256 / AR-4 / AR-1)</td><td class="num">3.58 GB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-qcs9100-int16-mtp-assistant.qnn">gemma4-e2b-qcs9100-int16-mtp-assistant.qnn</a></td><td>Assistant (draft model)</td><td class="num">46.7 MB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-qcs9100-int16-mmproj.qnn">gemma4-e2b-qcs9100-int16-mmproj.qnn</a></td><td>Image / audio encoder (mmproj)</td><td class="num">0.58 GB</td></tr>
-    </table>
-    </div>
   </div>
 
   <footer>

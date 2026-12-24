@@ -83,12 +83,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </ul>
     <h2 id="conditions">測定条件</h2>
     <ul>
-      <li><strong>端末</strong>：MacBook Air（Apple M2、メモリ 24 GB、macOS 27.2.1）で、2026-12-20 に測定しました。</li>
-      <li><strong>実行環境</strong>：CPU は ONNX（スレッド数 AUTO）、Core ML は Core ML 向けのモデルを CPU と Neural Engine で実行しています。Core ML の場合も、リファレンス音声の処理は CPU で実行します。</li>
-      <li><strong>入力</strong>：リファレンス音声 1 つと、日本語の 3 文（短文・中文・長文）です。</li>
-      <li><strong>測定方法</strong>：ailia Voice 1.7.0 の非ストリーミング API で、ウォームアップ後に各文を 5 回合成しています。モデルのロードとリファレンス音声の設定は含みません。</li>
-      <li><strong>RTF</strong>：合成時間を、生成した音声の長さで割った値です。小さいほど速く、1 未満なら音声の長さより短い時間で合成できます。加重 RTF は、合成時間の合計を音声の長さの合計で割った値です。</li>
-      <li><strong>distill</strong>：重みが異なる蒸留モデルで、参考値です。</li>
+      <li>測定には、MacBook Air（Apple M2、メモリ 24 GB、macOS 27.2.1）を使用しました。測定日は 2026-12-20 です。</li>
+      <li>CPU では、ONNX のモデルをスレッド数 AUTO で実行しました。Core ML では、Core ML 向けのモデルを CPU と Neural Engine で実行しました。Core ML を使用する場合も、リファレンス音声の処理は CPU で実行します。</li>
+      <li>入力には、リファレンス音声 1 つと、日本語の文を 3 つ（短文・中文・長文）使用しました。</li>
+      <li>合成には、ailia Voice 1.7.0 の非ストリーミング API を使用しました。ウォームアップを行った後、文ごとに 5 回合成して測定しています。モデルをロードする時間と、リファレンス音声を設定する時間は含みません。</li>
+      <li>RTF は、合成にかかった時間を、生成した音声の長さで割った値です。値が小さいほど高速で、1 未満の場合は音声の長さより短い時間で合成できます。加重 RTF は、合成時間の合計を、音声の長さの合計で割った値です。</li>
+      <li>distill small と distill tiny は、通常版とは重みが異なる蒸留モデルです。参考値として掲載しています。</li>
     </ul>
     <h2 id="m2">macOS（Apple M2）</h2>
     <h3>合成速度</h3>
@@ -113,7 +113,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>長文（音声合成は、テキストから自然な音声を生成する技術です。…の 2 文）</td><td class="num">10.78 秒</td><td class="num">0.816（0.801〜0.835）</td><td class="num">9.68 秒</td><td class="num">0.924（0.922〜0.925）</td></tr>
     </table>
     </div>
-    <p>Core ML の Qwen3-TTS のモデルのロード時間は、最初のプロセスで 68.01 秒、続く 2 プロセスで 1.09 秒と 1.11 秒でした。Qwen3-TTS の最大 RSS は Core ML で 1.75 GiB、CPU で 5.34 GiB です。</p>
+    <p>Qwen3-TTS を Core ML で実行するときのモデルのロード時間は、最初に起動したプロセスでは 68.01 秒、続けて起動した 2 つのプロセスでは 1.09 秒と 1.11 秒でした。Qwen3-TTS のメモリ使用量（最大 RSS）は、Core ML では 1.75 GiB、CPU では 5.34 GiB でした。</p>
     <figure class="bench-figure">
       <img src="benchmark/rtf_m2.png" alt="Apple M2 の GPT-SoVITS V2 Pro と Qwen3-TTS の合成 RTF（CPU / Core ML）" loading="lazy">
       <figcaption>Apple M2 の合成 RTF（小さいほど高速）</figcaption>

@@ -37,7 +37,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .bench-figure { margin: 24px 0; }
     .bench-figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--white); }
     /* Single-panel chart (1260px) drawn at the same scale as the two-panel charts (2196px) */
-    .bench-figure.single img { width: max(57.4%, 520px); margin-left: auto; margin-right: auto; }
+    .bench-figure.single { width: max(57.4%, 520px); max-width: 100%; }
+    .bench-figure.single img { width: 100%; }
     .bench-figure figcaption { margin-top: 8px; font-size: 0.9em; color: #666; text-align: center; }
   </style>
 </head>
@@ -96,12 +97,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </table>
     </div>
     <ul>
-      <li><strong>Runtime</strong>: The NPU runs the INT16 QNN Models for each SoC. The CPU runs the original ONNX models with the ailia SDK CPU path. QCS9100 uses ailia Speech 1.6.1.</li>
-      <li><strong>Audio</strong>: About 39.7 seconds of Japanese speech.</li>
-      <li><strong>Settings</strong>: Automatic language detection, greedy decoding, no VAD or speaker diarization, and AUTO CPU threads.</li>
-      <li><strong>Processing time</strong>: Mean of three runs after a warm-up, excluding model opening and audio file loading.</li>
-      <li><strong>Realtime factor</strong>: Audio length divided by processing time. Above 1x, the audio is transcribed in less time than its length.</li>
-      <li><strong>CPU usage</strong>: Measured during transcription. 100% means all 8 cores are fully used.</li>
+      <li>On the NPU, we ran the INT16 QNN Models for each SoC. On the CPU, we ran the original ONNX models with the ailia SDK CPU path. We used ailia Speech 1.6.1 on QCS9100.</li>
+      <li>The input is about 39.7 seconds of Japanese speech.</li>
+      <li>The language was detected automatically, and we used greedy decoding. VAD and speaker diarization were not used. The number of CPU threads was set to AUTO.</li>
+      <li>The processing time is the average of three measurements after a warm-up. It does not include the time to open the model or load the audio file.</li>
+      <li>The realtime factor is the audio length divided by the processing time. When it is above 1x, transcription finishes in less time than the audio length.</li>
+      <li>CPU usage is measured during transcription and calculated with all 8 cores fully used as 100%.</li>
     </ul>
     <h2 id="devices">Results by Device</h2>
     <div class="device-tabs">
@@ -137,7 +138,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="../../speech/benchmark/cpu_utilization_sm8475.png" alt="Whisper Medium / Large V3 Turbo CPU usage during transcription on SM8475 (CPU / NPU)" loading="lazy">
-      <figcaption>CPU usage</figcaption>
+      <figcaption>CPU usage during transcription</figcaption>
     </figure>
     </section>
     <section class="device-panel">
@@ -174,11 +175,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="../../speech/benchmark/cpu_utilization_sm7635.png" alt="Whisper Medium / Large V3 Turbo CPU usage during transcription on SM7635 (CPU / NPU)" loading="lazy">
-      <figcaption>CPU usage</figcaption>
+      <figcaption>CPU usage during transcription</figcaption>
     </figure>
     <figure class="bench-figure single">
       <img src="../../speech/benchmark/cpu_utilization_sm7635_large_v3.png" alt="Whisper Large V3 CPU usage during transcription on SM7635 (NPU; CPU not measured)" loading="lazy">
-      <figcaption>Large V3: CPU usage</figcaption>
+      <figcaption>CPU usage during Large V3 transcription</figcaption>
     </figure>
     </section>
     <section class="device-panel">
@@ -207,7 +208,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="../../speech/benchmark/cpu_utilization_sc8380xp.png" alt="Whisper Medium / Large V3 Turbo CPU usage during transcription on SC8380XP (CPU / NPU)" loading="lazy">
-      <figcaption>CPU usage</figcaption>
+      <figcaption>CPU usage during transcription</figcaption>
     </figure>
     </section>
     <section class="device-panel">
@@ -236,7 +237,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="../../speech/benchmark/cpu_utilization_qcs6490.png" alt="Whisper Medium / Large V3 Turbo CPU usage during transcription on QCS6490 (CPU / NPU)" loading="lazy">
-      <figcaption>CPU usage</figcaption>
+      <figcaption>CPU usage during transcription</figcaption>
     </figure>
     </section>
     <section class="device-panel">
@@ -265,7 +266,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="../../speech/benchmark/cpu_utilization_qcs9100.png" alt="Whisper Medium / Large V3 Turbo CPU usage during transcription on QCS9100 (CPU / NPU)" loading="lazy">
-      <figcaption>CPU usage</figcaption>
+      <figcaption>CPU usage during transcription</figcaption>
     </figure>
     </section>
   </div>

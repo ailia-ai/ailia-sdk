@@ -36,10 +36,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .table-wrap { overflow-x: auto; }
     .bench-figure { margin: 24px 0; }
     .bench-figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--white); }
-    .bench-figure.single img { width: 520px; margin-left: auto; margin-right: auto; }
+    .bench-figure.single { width: 520px; max-width: 100%; }
+    .bench-figure.single img { width: 100%; }
     @media (min-width: 900px) {
       .bench-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 24px 0; }
-      .bench-pair .bench-figure { margin: 0; }
+      .bench-pair .bench-figure { width: auto; margin: 0; }
       .bench-pair .bench-figure img { width: 100%; aspect-ratio: 5 / 3; object-fit: contain; margin: 0; }
     }
     .bench-figure figcaption { margin-top: 8px; font-size: 0.9em; color: #666; text-align: center; }
@@ -85,12 +86,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <nav class="platform-switch" aria-label="ailia LLM のプラットフォーム別ベンチマーク"><a href="benchmark.html">サマリー</a><a href="mtp-bench-v1.6.0.html">QNN</a><a href="neuron_adapter-bench.html" aria-current="page">Neuron Adapter</a><a href="neutron-bench.html">Neutron</a></nav>
     <p>Neuron Adapter の仕組みと使い方は <a href="neuron_adapter.html">ailia LLM Neuron Adapter ガイド</a> を参照してください。</p>
     <ul>
-      <li><a href="#summary">結果のまとめ</a></li>
+      <li><a href="#summary">測定結果</a></li>
       <li><a href="#conditions">測定条件</a></li>
-      <li><a href="#devices">端末ごとの結果</a></li>
+      <li><a href="#devices">端末ごとの測定結果</a></li>
     </ul>
-    <h2 id="summary">結果のまとめ</h2>
-    <p>MTP ありの結果です。TPS は 1,000 トークン生成時の Decode、PPS（2048）は 2,048 トークン入力の Prefill のスループットです。</p>
+    <h2 id="summary">測定結果</h2>
+    <p>MTP を使用したときの測定結果です。TPS は 1,000 トークンを生成したときの Decode のスループット、PPS（2048）は 2,048 トークンを入力したときの Prefill のスループットです。</p>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>端末名</th><th>モデル</th><th>演算精度</th><th>TPS（tokens/s）</th><th>PPS（2048）（tokens/s）</th></tr>
@@ -113,15 +114,15 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </table>
     </div>
     <ul>
-      <li><strong>NPU</strong>：ailia LLM 1.6.0 の INT16 モデル（コンテキスト長 8192）を実行しています。モデルは Neuron Adapter SDK 8.0.10 でコンパイルしています。</li>
-      <li><strong>CPU</strong>：llama.cpp を 4 スレッドで実行しています。GGUF は本体と Assistant が Q4_0、画像・音声のプロジェクタが BF16 です。</li>
-      <li><strong>測定方法</strong>：greedy、MTP のドラフト長 3 で、毎回新しいプロセスで測定した 2 回の中央値です。Prefill はウォームアップ後に測定しています。</li>
-      <li><strong>テキスト入力</strong>：Decode と TTFT は 81 トークン入力・1,000 トークン生成、Prefill は 64〜2,048 トークン入力（単位は tokens/s）です。</li>
-      <li><strong>画像・音声入力</strong>：画像は 768×768 の 1 枚、音声は 17.54 秒の英語音声の書き起こしです。</li>
-      <li><strong>TTFT</strong>：プロンプト設定から最初のトークンまでの時間で、モデルを開く時間は含みません。</li>
-      <li><strong>CPU 使用率</strong>：8 コアすべてを使い切った状態を 100% とします。テキスト・画像・音声は Decode 中、Prefill は 64〜2,048 トークン入力の 6 点の平均です。</li>
+      <li>NPU では、ailia LLM 1.6.0 の INT16 モデル（コンテキスト長 8192）を実行しました。モデルは、Neuron Adapter SDK 8.0.10 でコンパイルしています。</li>
+      <li>CPU では、llama.cpp を 4 スレッドで実行しました。本体と Assistant には Q4_0 の GGUF、画像と音声のプロジェクタには BF16 の GGUF を使用しました。</li>
+      <li>トークンの選択には greedy を使用し、MTP のドラフト長は 3 に設定しました。測定ごとに新しいプロセスを起動し、2 回の測定の中央値を掲載しています。Prefill は、ウォームアップを行った後に測定しました。</li>
+      <li>Decode と TTFT は、81 トークンを入力して 1,000 トークンを生成したときの値です。Prefill は、64〜2,048 トークンを入力したときの値で、単位は tokens/s です。</li>
+      <li>画像入力では、768×768 の画像を 1 枚入力しました。音声入力では、17.54 秒の英語音声を書き起こしました。</li>
+      <li>TTFT は、プロンプトの設定を開始してから最初のトークンが生成されるまでの時間です。モデルを開く時間は含みません。</li>
+      <li>CPU 使用率は、8 コアすべてを使い切った状態を 100% として計算しています。テキスト・画像・音声の値は Decode 中の使用率です。Prefill の値は、64〜2,048 トークンを入力した 6 通りの測定の平均です。</li>
     </ul>
-    <h2 id="devices">端末ごとの結果</h2>
+    <h2 id="devices">端末ごとの測定結果</h2>
     <div class="device-tabs">
       <a href="#mt6991">MT6991 <small>Android</small></a>
       <a href="#mt8371">Genio 520 <small>MT8371 / Linux</small></a>
@@ -147,11 +148,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="bench-pair">
     <figure class="bench-figure single">
       <img src="benchmark/neuron_text_tps_mt6991.png" alt="MT6991（E2B）の Decode スループット（1,000 トークン生成、CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>Decode スループット</figcaption>
+      <figcaption>テキスト入力の Decode スループット</figcaption>
     </figure>
     <figure class="bench-figure single">
       <img src="benchmark/neuron_text_tps_by_output_mt6991.png" alt="MT6991（E2B）の Decode のトークンごとのスループット（1,000 トークン生成、CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>トークンごとの Decode スループット</figcaption>
+      <figcaption>テキスト入力のトークンごとの Decode スループット</figcaption>
     </figure>
     </div>
     <figure class="bench-figure single">
@@ -160,11 +161,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </figure>
     <figure class="bench-figure">
       <img src="benchmark/neuron_media_ttft_mt6991.png" alt="MT6991（E2B）の VLM（左）/ 音声入力（右）の TTFT 内訳（プロンプト設定と最初の Generate）" loading="lazy">
-      <figcaption>画像（左）/ 音声（右）の TTFT 内訳</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の TTFT の内訳</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="benchmark/neuron_media_tps_mt6991.png" alt="MT6991（E2B）の VLM（左）/ 音声入力（右）の Decode スループット" loading="lazy">
-      <figcaption>画像（左）/ 音声（右）の Decode スループット</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の Decode スループット</figcaption>
     </figure>
     <h5>Prefill スループット</h5>
     <div class="table-wrap">
@@ -181,7 +182,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="bench-pair">
     <figure class="bench-figure single">
       <img src="benchmark/neuron_pps_mt6991.png" alt="MT6991（E2B）の Prefill スループット（2,048 トークン入力）" loading="lazy">
-      <figcaption>Prefill スループット（2,048 トークン入力）</figcaption>
+      <figcaption>2,048 トークンを入力したときの Prefill スループット</figcaption>
     </figure>
     <figure class="bench-figure single">
       <img src="benchmark/neuron_pps_by_input_mt6991.png" alt="MT6991（E2B）の入力トークン数別の Prefill スループット" loading="lazy">
@@ -201,7 +202,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="bench-pair">
     <figure class="bench-figure single">
       <img src="benchmark/neuron_cpu_mt6991.png" alt="MT6991（E2B）のテキスト生成の Decode 中のプロセス CPU 使用率" loading="lazy">
-      <figcaption>テキストの Decode 中の CPU 使用率</figcaption>
+      <figcaption>テキスト入力の Decode 中の CPU 使用率</figcaption>
     </figure>
     <figure class="bench-figure single">
       <img src="benchmark/neuron_pps_cpu_mt6991.png" alt="MT6991（E2B）の Prefill 中の平均プロセス CPU 使用率（64〜2,048 トークン入力の平均）" loading="lazy">
@@ -210,11 +211,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="benchmark/neuron_media_decode_cpu_mt6991.png" alt="MT6991（E2B）の画像（左）/ 音声入力（右）の Decode 中のプロセス CPU 使用率" loading="lazy">
-      <figcaption>画像（左）/ 音声（右）の Decode 中の CPU 使用率</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の Decode 中の CPU 使用率</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="benchmark/neuron_media_cpu_mt6991.png" alt="MT6991（E2B）の画像（左）/ 音声入力（右）の TTFT 中のプロセス CPU 使用率" loading="lazy">
-      <figcaption>画像（左）/ 音声（右）の TTFT 中の CPU 使用率</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の TTFT 測定中の CPU 使用率</figcaption>
     </figure>
     <h4 id="mt6991-e4b">E4B / INT16</h4>
     <h5>Decode スループットと TTFT</h5>
@@ -234,11 +235,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="bench-pair">
     <figure class="bench-figure single">
       <img src="benchmark/neuron_text_tps_e4b_mt6991.png" alt="MT6991（E4B）の Decode スループット（1,000 トークン生成、CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>Decode スループット</figcaption>
+      <figcaption>テキスト入力の Decode スループット</figcaption>
     </figure>
     <figure class="bench-figure single">
       <img src="benchmark/neuron_text_tps_by_output_e4b_mt6991.png" alt="MT6991（E4B）の Decode のトークンごとのスループット（1,000 トークン生成、CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>トークンごとの Decode スループット</figcaption>
+      <figcaption>テキスト入力のトークンごとの Decode スループット</figcaption>
     </figure>
     </div>
     <figure class="bench-figure single">
@@ -247,11 +248,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </figure>
     <figure class="bench-figure">
       <img src="benchmark/neuron_media_ttft_e4b_mt6991.png" alt="MT6991（E4B）の VLM（左）/ 音声入力（右）の TTFT 内訳（プロンプト設定と最初の Generate）" loading="lazy">
-      <figcaption>画像（左）/ 音声（右）の TTFT 内訳</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の TTFT の内訳</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="benchmark/neuron_media_tps_e4b_mt6991.png" alt="MT6991（E4B）の VLM（左）/ 音声入力（右）の Decode スループット" loading="lazy">
-      <figcaption>画像（左）/ 音声（右）の Decode スループット</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の Decode スループット</figcaption>
     </figure>
     <h5>Prefill スループット</h5>
     <div class="table-wrap">
@@ -268,7 +269,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="bench-pair">
     <figure class="bench-figure single">
       <img src="benchmark/neuron_pps_e4b_mt6991.png" alt="MT6991（E4B）の Prefill スループット（2,048 トークン入力）" loading="lazy">
-      <figcaption>Prefill スループット（2,048 トークン入力）</figcaption>
+      <figcaption>2,048 トークンを入力したときの Prefill スループット</figcaption>
     </figure>
     <figure class="bench-figure single">
       <img src="benchmark/neuron_pps_by_input_e4b_mt6991.png" alt="MT6991（E4B）の入力トークン数別の Prefill スループット" loading="lazy">
@@ -288,7 +289,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="bench-pair">
     <figure class="bench-figure single">
       <img src="benchmark/neuron_cpu_e4b_mt6991.png" alt="MT6991（E4B）のテキスト生成の Decode 中のプロセス CPU 使用率" loading="lazy">
-      <figcaption>テキストの Decode 中の CPU 使用率</figcaption>
+      <figcaption>テキスト入力の Decode 中の CPU 使用率</figcaption>
     </figure>
     <figure class="bench-figure single">
       <img src="benchmark/neuron_pps_cpu_e4b_mt6991.png" alt="MT6991（E4B）の Prefill 中の平均プロセス CPU 使用率（64〜2,048 トークン入力の平均）" loading="lazy">
@@ -297,11 +298,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="benchmark/neuron_media_decode_cpu_e4b_mt6991.png" alt="MT6991（E4B）の画像（左）/ 音声入力（右）の Decode 中のプロセス CPU 使用率" loading="lazy">
-      <figcaption>画像（左）/ 音声（右）の Decode 中の CPU 使用率</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の Decode 中の CPU 使用率</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="benchmark/neuron_media_cpu_e4b_mt6991.png" alt="MT6991（E4B）の画像（左）/ 音声入力（右）の TTFT 中のプロセス CPU 使用率" loading="lazy">
-      <figcaption>画像（左）/ 音声（右）の TTFT 中の CPU 使用率</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の TTFT 測定中の CPU 使用率</figcaption>
     </figure>
     </section>
     <section class="device-panel">
@@ -325,11 +326,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="bench-pair">
     <figure class="bench-figure single">
       <img src="benchmark/neuron_text_tps_mt8371.png" alt="Genio 520（E2B）の Decode スループット（1,000 トークン生成、CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>Decode スループット</figcaption>
+      <figcaption>テキスト入力の Decode スループット</figcaption>
     </figure>
     <figure class="bench-figure single">
       <img src="benchmark/neuron_text_tps_by_output_mt8371.png" alt="Genio 520（E2B）の Decode のトークンごとのスループット（1,000 トークン生成、CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>トークンごとの Decode スループット</figcaption>
+      <figcaption>テキスト入力のトークンごとの Decode スループット</figcaption>
     </figure>
     </div>
     <figure class="bench-figure single">
@@ -338,11 +339,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </figure>
     <figure class="bench-figure">
       <img src="benchmark/neuron_media_ttft_mt8371.png" alt="Genio 520（E2B）の VLM（左）/ 音声入力（右）の TTFT 内訳（プロンプト設定と最初の Generate）" loading="lazy">
-      <figcaption>画像（左）/ 音声（右）の TTFT 内訳</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の TTFT の内訳</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="benchmark/neuron_media_tps_mt8371.png" alt="Genio 520（E2B）の VLM（左）/ 音声入力（右）の Decode スループット" loading="lazy">
-      <figcaption>画像（左）/ 音声（右）の Decode スループット</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の Decode スループット</figcaption>
     </figure>
     <h5>Prefill スループット</h5>
     <div class="table-wrap">
@@ -359,7 +360,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="bench-pair">
     <figure class="bench-figure single">
       <img src="benchmark/neuron_pps_mt8371.png" alt="Genio 520（E2B）の Prefill スループット（2,048 トークン入力）" loading="lazy">
-      <figcaption>Prefill スループット（2,048 トークン入力）</figcaption>
+      <figcaption>2,048 トークンを入力したときの Prefill スループット</figcaption>
     </figure>
     <figure class="bench-figure single">
       <img src="benchmark/neuron_pps_by_input_mt8371.png" alt="Genio 520（E2B）の入力トークン数別の Prefill スループット" loading="lazy">
@@ -379,7 +380,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="bench-pair">
     <figure class="bench-figure single">
       <img src="benchmark/neuron_cpu_mt8371.png" alt="Genio 520（E2B）のテキスト生成の Decode 中のプロセス CPU 使用率" loading="lazy">
-      <figcaption>テキストの Decode 中の CPU 使用率</figcaption>
+      <figcaption>テキスト入力の Decode 中の CPU 使用率</figcaption>
     </figure>
     <figure class="bench-figure single">
       <img src="benchmark/neuron_pps_cpu_mt8371.png" alt="Genio 520（E2B）の Prefill 中の平均プロセス CPU 使用率（64〜2,048 トークン入力の平均）" loading="lazy">
@@ -388,11 +389,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="benchmark/neuron_media_decode_cpu_mt8371.png" alt="Genio 520（E2B）の画像（左）/ 音声入力（右）の Decode 中のプロセス CPU 使用率" loading="lazy">
-      <figcaption>画像（左）/ 音声（右）の Decode 中の CPU 使用率</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の Decode 中の CPU 使用率</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="benchmark/neuron_media_cpu_mt8371.png" alt="Genio 520（E2B）の画像（左）/ 音声入力（右）の TTFT 中のプロセス CPU 使用率" loading="lazy">
-      <figcaption>画像（左）/ 音声（右）の TTFT 中の CPU 使用率</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の TTFT 測定中の CPU 使用率</figcaption>
     </figure>
     <h4 id="mt8371-e4b">E4B / INT16</h4>
     <h5>Decode スループットと TTFT</h5>
@@ -412,11 +413,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="bench-pair">
     <figure class="bench-figure single">
       <img src="benchmark/neuron_text_tps_e4b_mt8371.png" alt="Genio 520（E4B）の Decode スループット（1,000 トークン生成、CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>Decode スループット</figcaption>
+      <figcaption>テキスト入力の Decode スループット</figcaption>
     </figure>
     <figure class="bench-figure single">
       <img src="benchmark/neuron_text_tps_by_output_e4b_mt8371.png" alt="Genio 520（E4B）の Decode のトークンごとのスループット（1,000 トークン生成、CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>トークンごとの Decode スループット</figcaption>
+      <figcaption>テキスト入力のトークンごとの Decode スループット</figcaption>
     </figure>
     </div>
     <figure class="bench-figure single">
@@ -425,11 +426,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </figure>
     <figure class="bench-figure">
       <img src="benchmark/neuron_media_ttft_e4b_mt8371.png" alt="Genio 520（E4B）の VLM（左）/ 音声入力（右）の TTFT 内訳（プロンプト設定と最初の Generate）" loading="lazy">
-      <figcaption>画像（左）/ 音声（右）の TTFT 内訳</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の TTFT の内訳</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="benchmark/neuron_media_tps_e4b_mt8371.png" alt="Genio 520（E4B）の VLM（左）/ 音声入力（右）の Decode スループット" loading="lazy">
-      <figcaption>画像（左）/ 音声（右）の Decode スループット</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の Decode スループット</figcaption>
     </figure>
     <h5>Prefill スループット</h5>
     <div class="table-wrap">
@@ -446,7 +447,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="bench-pair">
     <figure class="bench-figure single">
       <img src="benchmark/neuron_pps_e4b_mt8371.png" alt="Genio 520（E4B）の Prefill スループット（2,048 トークン入力）" loading="lazy">
-      <figcaption>Prefill スループット（2,048 トークン入力）</figcaption>
+      <figcaption>2,048 トークンを入力したときの Prefill スループット</figcaption>
     </figure>
     <figure class="bench-figure single">
       <img src="benchmark/neuron_pps_by_input_e4b_mt8371.png" alt="Genio 520（E4B）の入力トークン数別の Prefill スループット" loading="lazy">
@@ -466,7 +467,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="bench-pair">
     <figure class="bench-figure single">
       <img src="benchmark/neuron_cpu_e4b_mt8371.png" alt="Genio 520（E4B）のテキスト生成の Decode 中のプロセス CPU 使用率" loading="lazy">
-      <figcaption>テキストの Decode 中の CPU 使用率</figcaption>
+      <figcaption>テキスト入力の Decode 中の CPU 使用率</figcaption>
     </figure>
     <figure class="bench-figure single">
       <img src="benchmark/neuron_pps_cpu_e4b_mt8371.png" alt="Genio 520（E4B）の Prefill 中の平均プロセス CPU 使用率（64〜2,048 トークン入力の平均）" loading="lazy">
@@ -475,11 +476,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="benchmark/neuron_media_decode_cpu_e4b_mt8371.png" alt="Genio 520（E4B）の画像（左）/ 音声入力（右）の Decode 中のプロセス CPU 使用率" loading="lazy">
-      <figcaption>画像（左）/ 音声（右）の Decode 中の CPU 使用率</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の Decode 中の CPU 使用率</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="benchmark/neuron_media_cpu_e4b_mt8371.png" alt="Genio 520（E4B）の画像（左）/ 音声入力（右）の TTFT 中のプロセス CPU 使用率" loading="lazy">
-      <figcaption>画像（左）/ 音声（右）の TTFT 中の CPU 使用率</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の TTFT 測定中の CPU 使用率</figcaption>
     </figure>
     </section>
   </div>

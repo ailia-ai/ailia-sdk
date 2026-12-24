@@ -80,7 +80,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>QNN バックエンドの使い方は <a href="qnn.html">ailia Voice QNN ガイド</a> を参照してください。</p>
     <ul>
       <li><a href="#conditions">測定条件</a></li>
-      <li><a href="#devices">端末ごとの結果</a></li>
+      <li><a href="#devices">端末ごとの測定結果</a></li>
     </ul>
     <h2 id="conditions">測定条件</h2>
     <div class="table-wrap">
@@ -93,13 +93,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </table>
     </div>
     <ul>
-      <li><strong>実行環境</strong>：CPU は ONNX（スレッド数 AUTO）、NPU は INT16 モデル（QAIRT 2.47）を実行しています。NPU の場合も、リファレンス音声の処理などの一部は CPU で実行します。</li>
-      <li><strong>入力</strong>：リファレンス音声 1 つと、日本語の 3 文（短文・中文・長文）です。</li>
-      <li><strong>測定方法</strong>：ailia Voice 1.7.0 の非ストリーミング API で、ウォームアップ後に各文を 5 回合成しています。モデルのロードとリファレンス音声の設定は含みません。</li>
-      <li><strong>RTF</strong>：合成時間を、生成した音声の長さで割った値です。小さいほど速く、1 未満なら音声の長さより短い時間で合成できます。加重 RTF は、合成時間の合計を音声の長さの合計で割った値です。</li>
-      <li><strong>distill</strong>：重みが異なる蒸留モデルで、参考値です。</li>
+      <li>CPU では、ONNX のモデルをスレッド数 AUTO で実行しました。NPU では、INT16 のモデル（QAIRT 2.47 で作成）を実行しました。NPU を使用する場合も、リファレンス音声の処理など、一部の処理は CPU で実行します。</li>
+      <li>入力には、リファレンス音声 1 つと、日本語の文を 3 つ（短文・中文・長文）使用しました。</li>
+      <li>合成には、ailia Voice 1.7.0 の非ストリーミング API を使用しました。ウォームアップを行った後、文ごとに 5 回合成して測定しています。モデルをロードする時間と、リファレンス音声を設定する時間は含みません。</li>
+      <li>RTF は、合成にかかった時間を、生成した音声の長さで割った値です。値が小さいほど高速で、1 未満の場合は音声の長さより短い時間で合成できます。加重 RTF は、合成時間の合計を、音声の長さの合計で割った値です。</li>
+      <li>distill small と distill tiny は、通常版とは重みが異なる蒸留モデルです。参考値として掲載しています。</li>
     </ul>
-    <h2 id="devices">端末ごとの結果</h2>
+    <h2 id="devices">端末ごとの測定結果</h2>
     <div class="device-tabs">
       <a href="#sm8475">Snapdragon 8+ Gen 1 <small>SM8475 / Android</small></a>
       <a href="#sm7635">Snapdragon 7s Gen 3 <small>SM7635 / Android</small></a>
@@ -130,7 +130,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>長文（音声合成は、テキストから自然な音声を生成する技術です。…の 2 文）</td><td class="num">10.24 秒</td><td class="num">0.298</td><td class="num">9.60 秒</td><td class="num">0.885</td></tr>
     </table>
     </div>
-    <p>NPU 実行時の平均モデルロード時間は GPT-SoVITS V2 Pro が 2.15 秒、Qwen3-TTS が 8.02 秒でした。Qwen3-TTS の最大 RSS は 1.85 GiB です。</p>
+    <p>NPU で実行するときのモデルのロード時間は、平均で GPT-SoVITS V2 Pro が 2.15 秒、Qwen3-TTS が 8.02 秒でした。Qwen3-TTS のメモリ使用量（最大 RSS）は 1.85 GiB でした。</p>
     <figure class="bench-figure">
       <img src="benchmark/rtf_sm8475.png" alt="SM8475 の GPT-SoVITS V2 Pro と Qwen3-TTS の合成 RTF（CPU / NPU）" loading="lazy">
       <figcaption>SM8475 の合成 RTF（小さいほど高速）</figcaption>
@@ -160,7 +160,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>長文（音声合成は、テキストから自然な音声を生成する技術です。…の 2 文）</td><td class="num">10.28 秒</td><td class="num">0.518</td><td class="num">9.84 秒</td><td class="num">2.396</td></tr>
     </table>
     </div>
-    <p>NPU 実行時の平均モデルロード時間は GPT-SoVITS V2 Pro が 2.91 秒、Qwen3-TTS が 9.28 秒でした。Qwen3-TTS の最大 RSS は 2.14 GiB です。</p>
+    <p>NPU で実行するときのモデルのロード時間は、平均で GPT-SoVITS V2 Pro が 2.91 秒、Qwen3-TTS が 9.28 秒でした。Qwen3-TTS のメモリ使用量（最大 RSS）は 2.14 GiB でした。</p>
     <figure class="bench-figure">
       <img src="benchmark/rtf_sm7635.png" alt="SM7635 の GPT-SoVITS V2 Pro と Qwen3-TTS の合成 RTF（CPU / NPU）" loading="lazy">
       <figcaption>SM7635 の合成 RTF（小さいほど高速）</figcaption>
@@ -190,7 +190,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>長文（音声合成は、テキストから自然な音声を生成する技術です。…の 2 文）</td><td class="num">10.28 秒</td><td class="num">0.296</td><td class="num">9.84 秒</td><td class="num">0.692</td></tr>
     </table>
     </div>
-    <p>NPU 実行時の平均モデルロード時間は GPT-SoVITS V2 Pro が 2.80 秒、Qwen3-TTS が 3.73 秒でした。Qwen3-TTS のピークワーキングセットは 3.67 GiB です。</p>
+    <p>NPU で実行するときのモデルのロード時間は、平均で GPT-SoVITS V2 Pro が 2.80 秒、Qwen3-TTS が 3.73 秒でした。Qwen3-TTS のメモリ使用量（ピークワーキングセット）は 3.67 GiB でした。</p>
     <figure class="bench-figure">
       <img src="benchmark/rtf_sc8380xp.png" alt="SC8380XP の GPT-SoVITS V2 Pro と Qwen3-TTS の合成 RTF（CPU / NPU）" loading="lazy">
       <figcaption>SC8380XP の合成 RTF（小さいほど高速）</figcaption>
@@ -220,7 +220,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>長文（音声合成は、テキストから自然な音声を生成する技術です。…の 2 文）</td><td class="num">10.28 秒</td><td class="num">0.305</td><td class="num">9.84 秒</td><td class="num">0.871</td></tr>
     </table>
     </div>
-    <p>NPU 実行時の平均モデルロード時間は GPT-SoVITS V2 Pro が 1.72 秒、Qwen3-TTS が 6.63 秒でした。Qwen3-TTS の最大 RSS は 2.10 GiB です。</p>
+    <p>NPU で実行するときのモデルのロード時間は、平均で GPT-SoVITS V2 Pro が 1.72 秒、Qwen3-TTS が 6.63 秒でした。Qwen3-TTS のメモリ使用量（最大 RSS）は 2.10 GiB でした。</p>
     <figure class="bench-figure">
       <img src="benchmark/rtf_qcs9100.png" alt="QCS9100 の GPT-SoVITS V2 Pro と Qwen3-TTS の合成 RTF（CPU / NPU）" loading="lazy">
       <figcaption>QCS9100 の合成 RTF（小さいほど高速）</figcaption>

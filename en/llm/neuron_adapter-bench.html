@@ -36,10 +36,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .table-wrap { overflow-x: auto; }
     .bench-figure { margin: 24px 0; }
     .bench-figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--white); }
-    .bench-figure.single img { width: 520px; margin-left: auto; margin-right: auto; }
+    .bench-figure.single { width: 520px; max-width: 100%; }
+    .bench-figure.single img { width: 100%; }
     @media (min-width: 900px) {
       .bench-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 24px 0; }
-      .bench-pair .bench-figure { margin: 0; }
+      .bench-pair .bench-figure { width: auto; margin: 0; }
       .bench-pair .bench-figure img { width: 100%; aspect-ratio: 5 / 3; object-fit: contain; margin: 0; }
     }
     .bench-figure figcaption { margin-top: 8px; font-size: 0.9em; color: #666; text-align: center; }
@@ -85,12 +86,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <nav class="platform-switch" aria-label="ailia LLM benchmarks by platform"><a href="benchmark.html">Summary</a><a href="mtp-bench-v1.6.0.html">QNN</a><a href="neuron_adapter-bench.html" aria-current="page">Neuron Adapter</a><a href="neutron-bench.html">Neutron</a></nav>
     <p>For how the Neuron Adapter works and how to use it, see the <a href="neuron_adapter.html">ailia LLM Neuron Adapter Guide</a>.</p>
     <ul>
-      <li><a href="#summary">Summary</a></li>
+      <li><a href="#summary">Results</a></li>
       <li><a href="#conditions">Test Conditions</a></li>
       <li><a href="#devices">Results by Device</a></li>
     </ul>
-    <h2 id="summary">Summary</h2>
-    <p>Results with MTP. TPS is the decode throughput when generating 1,000 tokens, and PPS (2048) is the prefill throughput for 2,048 input tokens.</p>
+    <h2 id="summary">Results</h2>
+    <p>This table shows the results with MTP. TPS is the decode throughput when generating 1,000 tokens, and PPS (2048) is the prefill throughput for 2,048 input tokens.</p>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Device</th><th>Model</th><th>Precision</th><th>TPS (tokens/s)</th><th>PPS (2048) (tokens/s)</th></tr>
@@ -113,13 +114,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </table>
     </div>
     <ul>
-      <li><strong>NPU</strong>: Runs the INT16 models for ailia LLM 1.6.0 (context length 8192), compiled with Neuron Adapter SDK 8.0.10.</li>
-      <li><strong>CPU</strong>: Runs llama.cpp with 4 threads. The main model and the assistant are Q4_0 GGUFs, and the image and audio projectors are BF16.</li>
-      <li><strong>Method</strong>: Greedy decoding with an MTP draft length of 3. Values are the median of two trials, each in a new process. Prefill is measured after a warm-up.</li>
-      <li><strong>Text input</strong>: Decode and TTFT use 81 input tokens and 1,000 generated tokens. Prefill uses 64 to 2,048 input tokens (in tokens/s).</li>
-      <li><strong>Image / audio input</strong>: One 768×768 image and a transcription of a 17.54-second English recording.</li>
-      <li><strong>TTFT</strong>: Time from prompt setup to the first token, excluding opening the model.</li>
-      <li><strong>CPU usage</strong>: 100% means all 8 cores are fully used. Text, image and audio values are measured during decode, and the prefill value is the mean of the six input lengths from 64 to 2,048 tokens.</li>
+      <li>On the NPU, we ran the INT16 models for ailia LLM 1.6.0 (context length 8192). The models were compiled with Neuron Adapter SDK 8.0.10.</li>
+      <li>On the CPU, we ran llama.cpp with 4 threads. We used Q4_0 GGUF files for the main model and the assistant, and BF16 GGUF files for the image and audio projectors.</li>
+      <li>We used greedy decoding and set the MTP draft length to 3. Each measurement ran in a new process, and the values are the median of two measurements. Prefill was measured after a warm-up.</li>
+      <li>Decode and TTFT are measured by entering 81 tokens and generating 1,000 tokens. Prefill is measured by entering 64 to 2,048 tokens, and the unit is tokens/s.</li>
+      <li>For image input, we entered one 768×768 image. For audio input, we transcribed a 17.54-second English recording.</li>
+      <li>TTFT is the time from the start of prompt setup until the first token is generated. It does not include the time to open the model.</li>
+      <li>CPU usage is calculated with all 8 cores fully used as 100%. The text, image and audio values are measured during decode. The prefill value is the average of six measurements with 64 to 2,048 input tokens.</li>
     </ul>
     <h2 id="devices">Results by Device</h2>
     <div class="device-tabs">
@@ -147,11 +148,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="bench-pair">
     <figure class="bench-figure single">
       <img src="../../llm/benchmark/neuron_text_tps_mt6991.png" alt="MT6991 (E2B) decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)" loading="lazy">
-      <figcaption>Decode throughput</figcaption>
+      <figcaption>Decode throughput for text input</figcaption>
     </figure>
     <figure class="bench-figure single">
       <img src="../../llm/benchmark/neuron_text_tps_by_output_mt6991.png" alt="MT6991 (E2B) per-token decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)" loading="lazy">
-      <figcaption>Per-token decode throughput</figcaption>
+      <figcaption>Per-token decode throughput for text input</figcaption>
     </figure>
     </div>
     <figure class="bench-figure single">
@@ -160,11 +161,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </figure>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/neuron_media_ttft_mt6991.png" alt="MT6991 (E2B) TTFT breakdown for VLM (left) / audio input (right) (prompt setup and first Generate)" loading="lazy">
-      <figcaption>TTFT breakdown for image (left) / audio (right)</figcaption>
+      <figcaption>TTFT breakdown for image input (left) and audio input (right)</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/neuron_media_tps_mt6991.png" alt="MT6991 (E2B) decode throughput for VLM (left) / audio input (right)" loading="lazy">
-      <figcaption>Decode throughput for image (left) / audio (right)</figcaption>
+      <figcaption>Decode throughput for image input (left) and audio input (right)</figcaption>
     </figure>
     <h5>Prefill throughput</h5>
     <div class="table-wrap">
@@ -210,11 +211,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/neuron_media_decode_cpu_mt6991.png" alt="MT6991 (E2B) process CPU usage during decode for image (left) / audio input (right)" loading="lazy">
-      <figcaption>CPU usage during decode for image (left) / audio (right)</figcaption>
+      <figcaption>CPU usage during decode for image input (left) and audio input (right)</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/neuron_media_cpu_mt6991.png" alt="MT6991 (E2B) process CPU usage during TTFT for image (left) / audio input (right)" loading="lazy">
-      <figcaption>CPU usage during TTFT for image (left) / audio (right)</figcaption>
+      <figcaption>CPU usage during TTFT for image input (left) and audio input (right)</figcaption>
     </figure>
     <h4 id="mt6991-e4b">E4B / INT16</h4>
     <h5>Decode throughput and TTFT</h5>
@@ -234,11 +235,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="bench-pair">
     <figure class="bench-figure single">
       <img src="../../llm/benchmark/neuron_text_tps_e4b_mt6991.png" alt="MT6991 (E4B) decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)" loading="lazy">
-      <figcaption>Decode throughput</figcaption>
+      <figcaption>Decode throughput for text input</figcaption>
     </figure>
     <figure class="bench-figure single">
       <img src="../../llm/benchmark/neuron_text_tps_by_output_e4b_mt6991.png" alt="MT6991 (E4B) per-token decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)" loading="lazy">
-      <figcaption>Per-token decode throughput</figcaption>
+      <figcaption>Per-token decode throughput for text input</figcaption>
     </figure>
     </div>
     <figure class="bench-figure single">
@@ -247,11 +248,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </figure>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/neuron_media_ttft_e4b_mt6991.png" alt="MT6991 (E4B) TTFT breakdown for VLM (left) / audio input (right) (prompt setup and first Generate)" loading="lazy">
-      <figcaption>TTFT breakdown for image (left) / audio (right)</figcaption>
+      <figcaption>TTFT breakdown for image input (left) and audio input (right)</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/neuron_media_tps_e4b_mt6991.png" alt="MT6991 (E4B) decode throughput for VLM (left) / audio input (right)" loading="lazy">
-      <figcaption>Decode throughput for image (left) / audio (right)</figcaption>
+      <figcaption>Decode throughput for image input (left) and audio input (right)</figcaption>
     </figure>
     <h5>Prefill throughput</h5>
     <div class="table-wrap">
@@ -297,11 +298,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/neuron_media_decode_cpu_e4b_mt6991.png" alt="MT6991 (E4B) process CPU usage during decode for image (left) / audio input (right)" loading="lazy">
-      <figcaption>CPU usage during decode for image (left) / audio (right)</figcaption>
+      <figcaption>CPU usage during decode for image input (left) and audio input (right)</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/neuron_media_cpu_e4b_mt6991.png" alt="MT6991 (E4B) process CPU usage during TTFT for image (left) / audio input (right)" loading="lazy">
-      <figcaption>CPU usage during TTFT for image (left) / audio (right)</figcaption>
+      <figcaption>CPU usage during TTFT for image input (left) and audio input (right)</figcaption>
     </figure>
     </section>
     <section class="device-panel">
@@ -325,11 +326,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="bench-pair">
     <figure class="bench-figure single">
       <img src="../../llm/benchmark/neuron_text_tps_mt8371.png" alt="Genio 520 (E2B) decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)" loading="lazy">
-      <figcaption>Decode throughput</figcaption>
+      <figcaption>Decode throughput for text input</figcaption>
     </figure>
     <figure class="bench-figure single">
       <img src="../../llm/benchmark/neuron_text_tps_by_output_mt8371.png" alt="Genio 520 (E2B) per-token decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)" loading="lazy">
-      <figcaption>Per-token decode throughput</figcaption>
+      <figcaption>Per-token decode throughput for text input</figcaption>
     </figure>
     </div>
     <figure class="bench-figure single">
@@ -338,11 +339,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </figure>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/neuron_media_ttft_mt8371.png" alt="Genio 520 (E2B) TTFT breakdown for VLM (left) / audio input (right) (prompt setup and first Generate)" loading="lazy">
-      <figcaption>TTFT breakdown for image (left) / audio (right)</figcaption>
+      <figcaption>TTFT breakdown for image input (left) and audio input (right)</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/neuron_media_tps_mt8371.png" alt="Genio 520 (E2B) decode throughput for VLM (left) / audio input (right)" loading="lazy">
-      <figcaption>Decode throughput for image (left) / audio (right)</figcaption>
+      <figcaption>Decode throughput for image input (left) and audio input (right)</figcaption>
     </figure>
     <h5>Prefill throughput</h5>
     <div class="table-wrap">
@@ -388,11 +389,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/neuron_media_decode_cpu_mt8371.png" alt="Genio 520 (E2B) process CPU usage during decode for image (left) / audio input (right)" loading="lazy">
-      <figcaption>CPU usage during decode for image (left) / audio (right)</figcaption>
+      <figcaption>CPU usage during decode for image input (left) and audio input (right)</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/neuron_media_cpu_mt8371.png" alt="Genio 520 (E2B) process CPU usage during TTFT for image (left) / audio input (right)" loading="lazy">
-      <figcaption>CPU usage during TTFT for image (left) / audio (right)</figcaption>
+      <figcaption>CPU usage during TTFT for image input (left) and audio input (right)</figcaption>
     </figure>
     <h4 id="mt8371-e4b">E4B / INT16</h4>
     <h5>Decode throughput and TTFT</h5>
@@ -412,11 +413,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="bench-pair">
     <figure class="bench-figure single">
       <img src="../../llm/benchmark/neuron_text_tps_e4b_mt8371.png" alt="Genio 520 (E4B) decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)" loading="lazy">
-      <figcaption>Decode throughput</figcaption>
+      <figcaption>Decode throughput for text input</figcaption>
     </figure>
     <figure class="bench-figure single">
       <img src="../../llm/benchmark/neuron_text_tps_by_output_e4b_mt8371.png" alt="Genio 520 (E4B) per-token decode throughput (1,000 generated tokens, CPU / NPU, without / with MTP)" loading="lazy">
-      <figcaption>Per-token decode throughput</figcaption>
+      <figcaption>Per-token decode throughput for text input</figcaption>
     </figure>
     </div>
     <figure class="bench-figure single">
@@ -425,11 +426,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </figure>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/neuron_media_ttft_e4b_mt8371.png" alt="Genio 520 (E4B) TTFT breakdown for VLM (left) / audio input (right) (prompt setup and first Generate)" loading="lazy">
-      <figcaption>TTFT breakdown for image (left) / audio (right)</figcaption>
+      <figcaption>TTFT breakdown for image input (left) and audio input (right)</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/neuron_media_tps_e4b_mt8371.png" alt="Genio 520 (E4B) decode throughput for VLM (left) / audio input (right)" loading="lazy">
-      <figcaption>Decode throughput for image (left) / audio (right)</figcaption>
+      <figcaption>Decode throughput for image input (left) and audio input (right)</figcaption>
     </figure>
     <h5>Prefill throughput</h5>
     <div class="table-wrap">
@@ -475,11 +476,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/neuron_media_decode_cpu_e4b_mt8371.png" alt="Genio 520 (E4B) process CPU usage during decode for image (left) / audio input (right)" loading="lazy">
-      <figcaption>CPU usage during decode for image (left) / audio (right)</figcaption>
+      <figcaption>CPU usage during decode for image input (left) and audio input (right)</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/neuron_media_cpu_e4b_mt8371.png" alt="Genio 520 (E4B) process CPU usage during TTFT for image (left) / audio input (right)" loading="lazy">
-      <figcaption>CPU usage during TTFT for image (left) / audio (right)</figcaption>
+      <figcaption>CPU usage during TTFT for image input (left) and audio input (right)</figcaption>
     </figure>
     </section>
   </div>

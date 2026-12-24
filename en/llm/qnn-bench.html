@@ -36,7 +36,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .table-wrap { overflow-x: auto; }
     .bench-figure { margin: 24px 0; }
     .bench-figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--white); }
-    .bench-figure.single img { width: max(60%, 520px); margin-left: auto; margin-right: auto; }
+    .bench-figure.single { width: max(60%, 520px); max-width: 100%; }
+    .bench-figure.single img { width: 100%; }
     .bench-figure figcaption { margin-top: 8px; font-size: 0.9em; color: #666; text-align: center; }
   </style>
 </head>
@@ -84,12 +85,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <strong>MTP:</strong> This page shows results as of ailia LLM 1.5.0, without MTP. For results with MTP, see the <a href="mtp-bench.html">ailia LLM QNN (MTP) Benchmark (v1.5.1)</a>.
     </div>
     <ul>
-      <li><a href="#summary">Summary</a></li>
+      <li><a href="#summary">Results</a></li>
       <li><a href="#conditions">Test Conditions</a></li>
       <li><a href="#devices">Results by Device</a></li>
     </ul>
-    <h2 id="summary">Summary</h2>
-    <p>Speed of the NPU relative to the CPU. Decode generates 1,000 tokens, and prefill uses 2,048 input tokens.</p>
+    <h2 id="summary">Results</h2>
+    <p>This table shows how many times faster the NPU is than the CPU. Decode is measured by generating 1,000 tokens, and prefill by entering 2,048 tokens.</p>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Device</th><th>Model</th><th>Decode</th><th>Prefill</th><th>TTFT (image)</th><th>TTFT (audio)</th></tr>
@@ -103,13 +104,15 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <h2 id="conditions">Test Conditions</h2>
     <ul>
-      <li><strong>NPU</strong>: Runs with QAIRT 2.47 and a context length of 8192.</li>
-      <li><strong>CPU</strong>: Runs a Q4_0 GGUF with llama.cpp (8 threads on Android, the 4 performance cores on Windows). "CPU (OpenMP)" is a comparison build with OpenMP enabled (2 threads).</li>
-      <li><strong>GPU</strong>: The Adreno X1-45 of SC8380XP with the OpenCL backend of llama.cpp.</li>
-      <li><strong>Text input</strong>: Decode uses 81 input tokens and 1,000 generated tokens. Prefill uses 64 to 2,048 input tokens (in tokens/s).</li>
-      <li><strong>Image / audio input</strong>: Android values are the median of ten 768×768 images and ten recordings. Windows values are a single measurement of one image and one recording. TTFT includes the encoder and excludes opening the model. In the CPU / GPU paths on Windows, the encoder runs on the CPU.</li>
-      <li><strong>CPU usage</strong>: Measured during a 2,048-token prefill. 100% means all 8 cores are fully used.</li>
-      <li><strong>Windows environment</strong>: SC8380XP runs Windows 11 Pro, and QCS6490 runs Windows 11 IoT Enterprise LTSC (ailia LLM 1.5.0.1).</li>
+      <li>On the NPU, we ran models with a context length of 8192 with QAIRT 2.47.</li>
+      <li>On the CPU, we ran Q4_0 GGUF models with llama.cpp. We used 8 threads on Android and the 4 performance cores on Windows. "CPU (OpenMP)" is the result of a comparison build with OpenMP enabled, run with 2 threads.</li>
+      <li>GPU values are shown only for SC8380XP. We used the OpenCL backend of llama.cpp to run on the Adreno X1-45.</li>
+      <li>Decode is measured by entering 81 tokens and generating 1,000 tokens. Prefill is measured by entering 64 to 2,048 tokens, and the unit is tokens/s.</li>
+      <li>On Android, the image and audio values are the median of ten 768×768 images and ten recordings. On Windows, they are a single measurement of one image and one recording.</li>
+      <li>TTFT includes the time to process the image or audio with the encoder. It does not include the time to open the model.</li>
+      <li>For the CPU / GPU measurements on Windows, the encoder ran on the CPU.</li>
+      <li>CPU usage is measured during a 2,048-token prefill and calculated with all 8 cores fully used as 100%.</li>
+      <li>SC8380XP ran Windows 11 Pro, and QCS6490 ran Windows 11 IoT Enterprise LTSC. We used ailia LLM 1.5.0.1 on QCS6490.</li>
     </ul>
     <h2 id="devices">Results by Device</h2>
     <div class="device-tabs">
@@ -132,7 +135,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure single">
       <img src="../../llm/benchmark/tps_sm8475.png" alt="SM8475 E2B per-token decode throughput over 1000 generated tokens (CPU / CPU OpenMP / NPU)" loading="lazy">
-      <figcaption>Per-token decode throughput</figcaption>
+      <figcaption>Per-token decode throughput for text input</figcaption>
     </figure>
     <h5>Prefill throughput</h5>
     <div class="table-wrap">
@@ -147,7 +150,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <img src="../../llm/benchmark/pps_sm8475.png" alt="SM8475 E2B prefill throughput and host CPU use during prefill (CPU / CPU OpenMP / NPU)" loading="lazy">
       <figcaption>Prefill throughput (left) and CPU usage during prefill (right)</figcaption>
     </figure>
-    <h5>Image and audio input</h5>
+    <h5>TTFT and decode throughput for image and audio input</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Input</th><th>Path</th><th>TTFT (median)</th><th>Decode (median)</th><th>Output tokens</th></tr>
@@ -161,7 +164,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/media_ttft_sm8475.png" alt="SM8475 E2B VLM and audio TTFT breakdown (CPU / CPU OpenMP / NPU)" loading="lazy">
-      <figcaption>TTFT breakdown for image (left) / audio (right)</figcaption>
+      <figcaption>TTFT breakdown for image input (left) and audio input (right)</figcaption>
     </figure>
     <h5>CPU use during prefill</h5>
     <div class="table-wrap">
@@ -188,7 +191,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure single">
       <img src="../../llm/benchmark/tps_sm7635.png" alt="SM7635 E2B per-token decode throughput over 1000 generated tokens (CPU / CPU OpenMP / NPU)" loading="lazy">
-      <figcaption>Per-token decode throughput</figcaption>
+      <figcaption>Per-token decode throughput for text input</figcaption>
     </figure>
     <h5>Prefill throughput</h5>
     <div class="table-wrap">
@@ -203,7 +206,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <img src="../../llm/benchmark/pps_sm7635.png" alt="SM7635 E2B prefill throughput and host CPU use during prefill (CPU / CPU OpenMP / NPU)" loading="lazy">
       <figcaption>Prefill throughput (left) and CPU usage during prefill (right)</figcaption>
     </figure>
-    <h5>Image and audio input</h5>
+    <h5>TTFT and decode throughput for image and audio input</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Input</th><th>Path</th><th>TTFT (median)</th><th>Decode (median)</th><th>Output tokens</th></tr>
@@ -217,7 +220,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/media_ttft_sm7635.png" alt="SM7635 E2B VLM and audio TTFT breakdown (CPU / CPU OpenMP / NPU)" loading="lazy">
-      <figcaption>TTFT breakdown for image (left) / audio (right)</figcaption>
+      <figcaption>TTFT breakdown for image input (left) and audio input (right)</figcaption>
     </figure>
     <h5>CPU use during prefill</h5>
     <div class="table-wrap">
@@ -229,7 +232,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </table>
     </div>
     <h5>Memory usage</h5>
-    <p>Memory usage when generating 8 tokens (in MiB). VmHWM is the peak, RssAnon is the allocated working memory, and RssFile is memory mapped from files such as the model. NPU values exclude memory used inside the DSP.</p>
+    <p>This table shows the memory usage when generating 8 tokens, in MiB. VmHWM is the peak, RssAnon is the allocated working memory, and RssFile is memory mapped from files such as the model. NPU values exclude memory used inside the DSP.</p>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Workload</th><th>Path</th><th><code>VmHWM</code></th><th><code>RssAnon</code></th><th><code>RssFile</code></th></tr>
@@ -254,7 +257,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure single">
       <img src="../../llm/benchmark/tps_e4b_sm7635.png" alt="SM7635 E4B per-token decode throughput over 1000 generated tokens (CPU / CPU OpenMP / NPU)" loading="lazy">
-      <figcaption>Per-token decode throughput</figcaption>
+      <figcaption>Per-token decode throughput for text input</figcaption>
     </figure>
     <h5>Prefill throughput</h5>
     <div class="table-wrap">
@@ -269,7 +272,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <img src="../../llm/benchmark/pps_e4b_sm7635.png" alt="SM7635 E4B prefill throughput and host CPU use during prefill (CPU / CPU OpenMP / NPU)" loading="lazy">
       <figcaption>Prefill throughput (left) and CPU usage during prefill (right)</figcaption>
     </figure>
-    <h5>Image and audio input</h5>
+    <h5>TTFT and decode throughput for image and audio input</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Input</th><th>Path</th><th>TTFT (median)</th><th>Decode (median)</th><th>Output tokens</th></tr>
@@ -283,7 +286,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/media_ttft_e4b_sm7635.png" alt="SM7635 E4B VLM and audio TTFT breakdown (CPU / CPU OpenMP / NPU)" loading="lazy">
-      <figcaption>TTFT breakdown for image (left) / audio (right)</figcaption>
+      <figcaption>TTFT breakdown for image input (left) and audio input (right)</figcaption>
     </figure>
     <h5>CPU use during prefill</h5>
     <div class="table-wrap">
@@ -295,7 +298,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </table>
     </div>
     <h5>Memory usage</h5>
-    <p>Reference values from a single run with 81 input tokens and 100 output tokens (in MiB). The conditions differ from the E2B table.</p>
+    <p>These are reference values, in MiB, from a single run with 81 input tokens and 100 output tokens. The conditions differ from the E2B table.</p>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Workload</th><th>Path</th><th><code>VmHWM</code></th><th>Live PSS</th></tr>
@@ -320,7 +323,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure single">
       <img src="../../llm/benchmark/tps_sc8380xp.png" alt="Snapdragon X Plus E2B per-token decode throughput over 1000 generated tokens (CPU / GPU / NPU)" loading="lazy">
-      <figcaption>Per-token decode throughput</figcaption>
+      <figcaption>Per-token decode throughput for text input</figcaption>
     </figure>
     <h5>Prefill throughput</h5>
     <div class="table-wrap">
@@ -335,7 +338,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <img src="../../llm/benchmark/pps_sc8380xp.png" alt="Snapdragon X Plus E2B prefill throughput and host CPU use during prefill (CPU / GPU / NPU)" loading="lazy">
       <figcaption>Prefill throughput (left) and CPU usage during prefill (right)</figcaption>
     </figure>
-    <h5>Image and audio input</h5>
+    <h5>TTFT and decode throughput for image and audio input</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Input</th><th>Path</th><th>TTFT</th><th>Decode</th><th>Output tokens</th></tr>
@@ -349,7 +352,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/media_ttft_sc8380xp.png" alt="Snapdragon X Plus E2B VLM and audio TTFT breakdown (CPU / GPU / NPU)" loading="lazy">
-      <figcaption>TTFT breakdown for image (left) / audio (right)</figcaption>
+      <figcaption>TTFT breakdown for image input (left) and audio input (right)</figcaption>
     </figure>
     <h5>CPU use during prefill</h5>
     <div class="table-wrap">
@@ -372,7 +375,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure single">
       <img src="../../llm/benchmark/tps_e4b_sc8380xp.png" alt="Snapdragon X Plus E4B per-token decode throughput over 1000 generated tokens (CPU / GPU / NPU)" loading="lazy">
-      <figcaption>Per-token decode throughput</figcaption>
+      <figcaption>Per-token decode throughput for text input</figcaption>
     </figure>
     <h5>Prefill throughput</h5>
     <div class="table-wrap">
@@ -387,7 +390,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <img src="../../llm/benchmark/pps_e4b_sc8380xp.png" alt="Snapdragon X Plus E4B prefill throughput and host CPU use during prefill (CPU / GPU / NPU)" loading="lazy">
       <figcaption>Prefill throughput (left) and CPU usage during prefill (right)</figcaption>
     </figure>
-    <h5>Image and audio input</h5>
+    <h5>TTFT and decode throughput for image and audio input</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Input</th><th>Path</th><th>TTFT</th><th>Decode</th><th>Output tokens</th></tr>
@@ -401,7 +404,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/media_ttft_e4b_sc8380xp.png" alt="Snapdragon X Plus E4B VLM and audio TTFT breakdown (CPU / GPU / NPU)" loading="lazy">
-      <figcaption>TTFT breakdown for image (left) / audio (right)</figcaption>
+      <figcaption>TTFT breakdown for image input (left) and audio input (right)</figcaption>
     </figure>
     <h5>CPU use during prefill</h5>
     <div class="table-wrap">
@@ -426,7 +429,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure single">
       <img src="../../llm/benchmark/tps_qcs6490.png" alt="QCS6490 E2B per-token decode throughput over 1000 generated tokens (CPU / NPU)" loading="lazy">
-      <figcaption>Per-token decode throughput</figcaption>
+      <figcaption>Per-token decode throughput for text input</figcaption>
     </figure>
     <h5>Prefill throughput</h5>
     <div class="table-wrap">
@@ -440,7 +443,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <img src="../../llm/benchmark/pps_qcs6490.png" alt="QCS6490 E2B prefill throughput and host CPU use during prefill (CPU / NPU)" loading="lazy">
       <figcaption>Prefill throughput (left) and CPU usage during prefill (right)</figcaption>
     </figure>
-    <h5>Image and audio input</h5>
+    <h5>TTFT and decode throughput for image and audio input</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Input</th><th>Path</th><th>TTFT</th><th>Decode</th><th>Output tokens</th></tr>
@@ -452,7 +455,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <figure class="bench-figure">
       <img src="../../llm/benchmark/media_ttft_qcs6490.png" alt="QCS6490 E2B VLM and audio TTFT breakdown (CPU / NPU)" loading="lazy">
-      <figcaption>TTFT breakdown for image (left) / audio (right)</figcaption>
+      <figcaption>TTFT breakdown for image input (left) and audio input (right)</figcaption>
     </figure>
     <h5>CPU use during prefill</h5>
     <div class="table-wrap">

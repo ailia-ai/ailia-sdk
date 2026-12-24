@@ -84,14 +84,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </ul>
     <h2 id="conditions">Test Conditions</h2>
     <ul>
-      <li><strong>Device</strong>: NXP FRDM i.MX 95 (6 Arm Cortex-A55 cores, eIQ Neutron NPU, NXP i.MX Distro 6.18), measured on 2026-12-19.</li>
-      <li><strong>Paths</strong>: The same ONNX files run with the ailia SDK CPU path (CPU (ONNX)), the NEON backend (CPU (NEON)) and the Neutron backend (NPU (Neutron)), which combines the NPU with the CPU NEON.</li>
-      <li><strong>Models</strong>: Regular ONNX files for Tiny / Base / Small, and FP16 versions for Medium and Large V3 Turbo.</li>
-      <li><strong>Audio</strong>: About 39.7 seconds of Japanese speech.</li>
-      <li><strong>Settings</strong>: Automatic language detection, greedy decoding, no VAD or speaker diarization, and AUTO CPU threads.</li>
-      <li><strong>Processing time</strong>: Mean of three runs after a warm-up, excluding model opening and audio file loading.</li>
-      <li><strong>Real-time factor</strong>: Audio length divided by processing time. Above 1x, the audio is transcribed in less time than its length.</li>
-      <li><strong>CPU usage</strong>: Measured during transcription. 100% means all 6 cores are fully used.</li>
+      <li>We used an NXP FRDM i.MX 95 (6 Arm Cortex-A55 cores, eIQ Neutron NPU, NXP i.MX Distro 6.18). The measurements were made on 2026-12-19.</li>
+      <li>We ran the same ONNX models on three paths. "CPU (ONNX)" is the ailia SDK CPU path, "CPU (NEON)" is the NEON backend of ailia Speech, and "NPU (Neutron)" is the Neutron backend. The Neutron backend uses the NPU together with the CPU NEON.</li>
+      <li>We used the regular ONNX files for Tiny / Base / Small, and the FP16 versions for Medium and Large V3 Turbo.</li>
+      <li>The input is about 39.7 seconds of Japanese speech.</li>
+      <li>The language was detected automatically, and we used greedy decoding. VAD and speaker diarization were not used. The number of CPU threads was set to AUTO.</li>
+      <li>The processing time is the average of three measurements after a warm-up. It does not include the time to open the model or load the audio file.</li>
+      <li>The real-time factor is the audio length divided by the processing time. When it is above 1x, transcription finishes in less time than the audio length.</li>
+      <li>CPU usage is measured during transcription and calculated with all 6 cores fully used as 100%.</li>
     </ul>
     <h2 id="imx95">i.MX 95 (Linux)</h2>
     <h3>Transcription Speed</h3>
@@ -136,7 +136,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <figcaption>Process CPU usage during transcription on i.MX 95 (share of all 6 cores)</figcaption>
     </figure>
     <h3>Time from Input to Text (Reference)</h3>
-    <p>Mean time in seconds, including audio input, recognition and text retrieval.</p>
+    <p>This table shows the average time, in seconds, from entering the audio through recognition to getting the text.</p>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Model</th><th>CPU (ONNX)</th><th>CPU (NEON)</th><th>NPU (Neutron)</th></tr>
@@ -150,7 +150,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <h3>Recognition Results</h3>
     <p>NEON and Neutron produce the same text for all models. Compared with the ailia SDK CPU path, Medium and Large V3 Turbo match, and Tiny / Base / Small differ in places.</p>
     <h2 id="model-open">Model Loading Time</h2>
-    <p>Time to open the model in seconds, as the mean of three runs. Reload uses the OS file cache, and the first load reads from the SD card.</p>
+    <p>These tables show the time to open the model, in seconds, averaged over three runs. The reload time was measured with the OS file cache available. The first load time was measured while reading the model from the SD card.</p>
     <h3>Reload</h3>
     <div class="table-wrap">
     <table class="version-table">
