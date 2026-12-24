@@ -76,24 +76,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <nav class="page-switch" aria-label="ailia Speech benchmark and NPU guides"><a href="macos-bench.html" aria-current="true">Benchmark</a><a href="qnn.html">Using the NPU</a></nav>
     <nav class="product-switch" aria-label="Benchmarks by product"><a href="../sdk/macos-bench.html">ailia SDK</a><a href="../llm/benchmark.html">ailia LLM</a><a href="../speech/macos-bench.html" aria-current="page">ailia Speech</a><a href="../voice/macos-bench.html">ailia Voice</a></nav>
     <nav class="platform-switch" aria-label="ailia Speech benchmarks by platform"><a href="benchmark.html">Summary</a><a href="qnn-bench.html">QNN</a><a href="neuron_adapter-bench.html">Neuron Adapter</a><a href="neutron-bench.html">Neutron</a><a href="macos-bench.html" aria-current="page">macOS</a></nav>
-
     <p>For other platforms, see the <a href="benchmark.html">ailia Speech Benchmark</a>.</p>
     <ul>
       <li><a href="#m2">macOS (Apple M2)</a></li>
+      <li><a href="#conditions">Test Conditions</a></li>
     </ul>
-
     <h2 id="m2">macOS (Apple M2)</h2>
-
-    <h3>Test Conditions</h3>
-    <p>Seven Whisper models measured on December 20, 2026 on a MacBook Air (Apple M2, macOS 27.2.1, 8 cores, 24 GB memory, on AC power). With ailia Speech 1.7.0, the original ONNX model is run through the ailia SDK CPU path (CPU) and through the CPU path that uses Apple Accelerate (environment name <code>CPU-AppleAccelerate</code>).</p>
-    <ul>
-      <li>The audio is about 39.7 seconds of Japanese speech (48 kHz, stereo, PCM16), the same file as the <a href="qnn-bench.html">ailia Speech QNN Benchmark</a>.</li>
-      <li>Language auto-detection, transcribe task, greedy decoding (beam size 1), no VAD or speaker diarization, and AUTO CPU threads.</li>
-      <li>Each path runs in its own process, opens the model once and is measured over 3 runs after 1 warmup. Model opening, WAV loading, input push and the warmup are excluded.</li>
-      <li>Processing time and CPU time are measured over the same <code>ailiaSpeechTranscribe</code> calls.</li>
-      <li>Both paths use the same ONNX model, and the transcripts match between the paths.</li>
-    </ul>
-
     <h3>Transcription Speed</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -114,17 +102,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>CPU (Apple Accelerate)</td><td class="num">44.203 s</td><td class="num">0.90x</td></tr>
     </table>
     </div>
-    <ul>
-      <li>The realtime factor is <code>audio duration / mean processing time</code>; above 1x means transcription is faster than the audio length.</li>
-      <li>The Apple Accelerate speedup is <code>mean CPU time / mean Apple Accelerate time</code>.</li>
-    </ul>
-    <p>Apple Accelerate is 1.05x to 1.48x faster than the CPU, and about 1.4x to 1.5x on Large V3 Turbo, Large V3 and Large. With Large V3 Turbo, 39.7 seconds of audio is transcribed in about 15.2 seconds (realtime factor 2.62x), about 1.48x faster than the 22.4 seconds on the CPU.</p>
-
     <figure class="bench-figure">
       <img src="../../speech/benchmark/transcription_speed_m2.png" alt="Transcription speed of seven Whisper models on Apple M2 (CPU / Apple Accelerate)" loading="lazy">
       <figcaption>Transcription speed on Apple M2 (realtime factor)</figcaption>
     </figure>
-
     <h3>CPU Usage</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -138,16 +119,20 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>M2</td><td>Large</td><td class="num">75.85%</td><td class="num">21.17%</td></tr>
     </table>
     </div>
-    <ul>
-      <li>CPU usage is <code>sum of process CPU time / sum of processing time / 8 cores × 100</code>, where 100% means all 8 cores are fully used.</li>
-    </ul>
-    <p>Apple Accelerate uses 21% to 39% of the CPU, less than half of the 53% to 84% on the CPU path. It is both faster and lighter on the CPU.</p>
-
     <figure class="bench-figure">
       <img src="../../speech/benchmark/cpu_utilization_m2.png" alt="CPU usage during transcription of seven Whisper models on Apple M2 (CPU / Apple Accelerate)" loading="lazy">
       <figcaption>Process CPU usage during transcription on Apple M2 (share of all 8 cores)</figcaption>
     </figure>
-
+    <h2 id="conditions">Test Conditions</h2>
+    <ul>
+      <li>We used a MacBook Air (Apple M2, 24 GB memory, macOS 27.2.1). The measurements were made on 2026-12-20.</li>
+      <li>We used ailia Speech 1.7.0. We ran the same ONNX models with the ailia SDK CPU path and with the CPU path that uses Apple Accelerate (the environment name is <code>CPU-AppleAccelerate</code>).</li>
+      <li>The input is about 39.7 seconds of Japanese speech.</li>
+      <li>The language was detected automatically, and we used greedy decoding. VAD and speaker diarization were not used. The number of CPU threads was set to AUTO.</li>
+      <li>The processing time is the average of three measurements after a warm-up. It does not include the time to open the model or load the audio file.</li>
+      <li>The realtime factor is the audio length divided by the processing time. When it is above 1x, transcription finishes in less time than the audio length.</li>
+      <li>CPU usage is measured during transcription and calculated with all 8 cores fully used as 100%.</li>
+    </ul>
   </div>
 
   <footer>

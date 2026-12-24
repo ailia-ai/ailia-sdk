@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-5Q579RMM');</script>
+<!-- End Google Tag Manager -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ailia Voice Neutron Benchmark</title>
+  <meta name="description" content="Measured results for GPT-SoVITS V2 Pro and Qwen3-TTS running on the NPU of NXP i.MX 95 with the Neutron backend of ailia Voice.">
+  <link rel="canonical" href="https://docs.ailia.ai/en/voice/neutron-bench.html">
+  <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/voice/neutron-bench.html">
+  <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/voice/neutron-bench.html">
+  <link rel="alternate" hreflang="x-default" href="https://docs.ailia.ai/en/voice/neutron-bench.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ja_JP">
+  <meta property="og:site_name" content="ailia Documentation">
+  <meta property="og:url" content="https://docs.ailia.ai/en/voice/neutron-bench.html">
+  <meta property="og:title" content="ailia Voice Neutron Benchmark">
+  <meta property="og:description" content="Measured results for GPT-SoVITS V2 Pro and Qwen3-TTS running on the NPU of NXP i.MX 95 with the Neutron backend of ailia Voice.">
+  <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ailia Voice Neutron Benchmark">
+  <meta name="twitter:description" content="Measured results for GPT-SoVITS V2 Pro and Qwen3-TTS running on the NPU of NXP i.MX 95 with the Neutron backend of ailia Voice.">
+  <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <link rel="icon" type="image/png" href="../../favicon.png">
+  <link rel="stylesheet" href="../../css/common.css">
+  <style>
+    .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
+    .table-wrap { overflow-x: auto; }
+    .bench-figure { margin: 24px 0; }
+    .bench-figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--white); }
+    .bench-figure figcaption { margin-top: 8px; font-size: 0.9em; color: #666; text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <a href="https://docs.ailia.ai/en/" class="logo-icon"><img src="../../ailia_logo.png" alt="ailia"></a>
+        <a href="./" class="logo-text">ailia Voice Docs</a>
+      </div>
+      <button class="menu-toggle" aria-label="Open menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+      <div class="header-links">
+        <a href="../">Top</a>
+        <span class="nav-label">Inference Engines</span>
+        <a href="../sdk/">SDK</a>
+        <a href="../tflite/">TFLite</a>
+        <a href="../js/">JS</a>
+        <span class="nav-label">Language and Speech</span>
+        <a href="../llm/">LLM</a>
+        <a href="../speech/">Speech</a>
+        <a href="../voice/" aria-current="true">Voice</a>
+        <span class="nav-label">Vision and Text Processing</span>
+        <a href="../tracker/">Tracker</a>
+        <a href="../tokenizer/">Tokenizer</a>
+        <a href="../mp/">MP</a>
+        <a class="nav-lang" href="../../voice/neutron-bench.html" hreflang="ja" lang="ja">JA</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>ailia Voice Neutron Benchmark</h1>
+    <p>Measured results for GPT-SoVITS V2 Pro and Qwen3-TTS running on the NPU of NXP i.MX 95 with the Neutron backend of ailia Voice.</p>
+  </section>
+
+  <div class="guide-content">
+    <nav class="page-switch" aria-label="ailia Voice benchmark and NPU guides"><a href="neutron-bench.html" aria-current="true">Benchmark</a><a href="neutron.html">Using the NPU</a></nav>
+    <nav class="product-switch" aria-label="Benchmarks by product"><a href="../sdk/neutron-bench.html">ailia SDK</a><a href="../llm/neutron-bench.html">ailia LLM</a><a href="../speech/neutron-bench.html">ailia Speech</a><a href="../voice/neutron-bench.html" aria-current="page">ailia Voice</a></nav>
+    <nav class="platform-switch" aria-label="ailia Voice benchmarks by platform"><a href="benchmark.html">Summary</a><a href="qnn-bench.html">QNN</a><a href="neuron-bench.html">Neuron Adapter</a><a href="neutron-bench.html" aria-current="page">Neutron</a><a href="macos-bench.html">macOS</a></nav>
+    <p>For how to use the Neutron backend, see the <a href="neutron.html">ailia Voice Neutron Guide</a>.</p>
+    <h2 id="imx95">i.MX 95 (Linux)</h2>
+    <h3>Synthesis Speed</h3>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Model</th><th>Path</th><th>Weighted RTF</th><th>Speedup vs. CPU (ONNX)</th></tr>
+      <tr><td rowspan="3">GPT-SoVITS V2 Pro (standard)</td><td>CPU (ONNX)</td><td class="num">9.804</td><td class="num">—</td></tr>
+      <tr><td>CPU (NEON)</td><td class="num">1.050</td><td class="num">9.33×</td></tr>
+      <tr><td>NPU (Neutron)</td><td class="num">0.883</td><td class="num">11.10×</td></tr>
+      <tr><td>GPT-SoVITS V2 Pro (distill small)</td><td>CPU (ONNX)</td><td class="num">4.893</td><td class="num">—</td></tr>
+      <tr><td>GPT-SoVITS V2 Pro (distill tiny)</td><td>CPU (ONNX)</td><td class="num">2.818</td><td class="num">—</td></tr>
+      <tr><td rowspan="3">Qwen3-TTS Base 0.6B</td><td>CPU (ONNX)</td><td class="num">35.333</td><td class="num">—</td></tr>
+      <tr><td>CPU (NEON)</td><td class="num">4.599</td><td class="num">7.68×</td></tr>
+      <tr><td>NPU (Neutron)</td><td class="num">4.070</td><td class="num">8.68×</td></tr>
+    </table>
+    </div>
+    <p>For GPT-SoVITS V2 Pro, the NPU is 1.19× faster than NEON, and 14 of the 15 runs had an RTF below 1. For Qwen3-TTS, the NPU is 1.13× faster than NEON.</p>
+    <figure class="bench-figure">
+      <img src="../../voice/benchmark/rtf_imx95.png" alt="Synthesis RTF of GPT-SoVITS V2 Pro and Qwen3-TTS on i.MX 95 (CPU (ONNX) / CPU (NEON) / NPU (Neutron))" loading="lazy">
+      <figcaption>Synthesis RTF on i.MX 95 (lower is faster)</figcaption>
+    </figure>
+    <h3>RTF per Sentence (NPU)</h3>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th rowspan="2">Sentence</th><th colspan="2">GPT-SoVITS V2 Pro</th><th colspan="2">Qwen3-TTS Base 0.6B</th></tr>
+      <tr><th>Mean audio duration</th><th>Weighted RTF (min–max)</th><th>Mean audio duration</th><th>Weighted RTF (min–max)</th></tr>
+      <tr><td>Short (こんにちは。今日はいい天気ですね。)</td><td class="num">2.36 s</td><td class="num">0.913 (0.870–1.052)</td><td class="num">2.80 s</td><td class="num">4.112 (4.078–4.146)</td></tr>
+      <tr><td>Medium (こんにちは。今日は新しいAIエンジンであるアイリアSDKを紹介します。)</td><td class="num">5.36 s</td><td class="num">0.874 (0.843–0.965)</td><td class="num">5.52 s</td><td class="num">4.077 (4.045–4.150)</td></tr>
+      <tr><td>Long (two sentences starting with 音声合成は、テキストから自然な音声を生成する技術です。)</td><td class="num">10.84 s</td><td class="num">0.881 (0.871–0.913)</td><td class="num">8.80 s</td><td class="num">4.053 (4.036–4.087)</td></tr>
+    </table>
+    </div>
+    <p>In NPU runs, model loading averaged 6.07 s for GPT-SoVITS V2 Pro and 41.15 s for Qwen3-TTS. Peak RSS was 2.32 GiB and 3.09 GiB, respectively.</p>
+    <h2 id="conditions">Test Conditions</h2>
+    <ul>
+      <li>We used an NXP FRDM i.MX 95 (6 Arm Cortex-A55 cores, eIQ Neutron NPU, Linux 6.18). CPU (ONNX) was measured on 2026-12-23, and CPU (NEON) and NPU (Neutron) were measured on 2026-12-24.</li>
+      <li>We ran the same ONNX models on three paths. "CPU (ONNX)" is the ailia SDK CPU path, "CPU (NEON)" is the NEON backend of ailia Voice, and "NPU (Neutron)" is the Neutron backend. The Neutron backend uses the NPU together with the CPU NEON.</li>
+      <li>We set the number of CPU threads to AUTO and the region reserved for the NPU to 480 MiB (<code>AILIA_VOICE_NEUTRON_CMA_MIB=480</code>). For GPT-SoVITS V2 Pro, we used <code>vits.onnx</code> and did not load the models for Chinese.</li>
+      <li>The input is one reference audio and three Japanese sentences (short, medium and long).</li>
+      <li>We used the non-streaming API of ailia Voice 1.7.0. After a warm-up, each sentence was synthesized five times. The time to load the model and set the reference audio is not included.</li>
+      <li>RTF is the synthesis time divided by the length of the generated audio. A lower value is faster, and a value below 1 means that synthesis takes less time than the audio lasts. The weighted RTF is the total synthesis time divided by the total audio length.</li>
+      <li>distill small and distill tiny are distilled models whose weights differ from the standard model. Their values are shown for reference. The NEON and Neutron backends do not support these models.</li>
+    </ul>
+  </div>
+
+  <footer>
+    <p><a href="https://ailia.ai/en/" target="_blank">ailia Inc.</a></p>
+    <p class="footer-links"><a href="https://ailia.ai/en/trademarks/" target="_blank">Trademarks</a></p>
+    <p class="footer-copy">&copy; ailia Inc. All rights reserved.</p>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.menu-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const links = btn.parentElement.querySelector('.header-links');
+        const isOpen = links.classList.toggle('open');
+        btn.setAttribute('aria-expanded', isOpen);
+      });
+    });
+  </script>
+</body>
+</html>

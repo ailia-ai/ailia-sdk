@@ -77,12 +77,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
   <div class="guide-content">
     <nav class="page-switch" aria-label="ailia Speech benchmark and NPU guides"><a href="neutron-bench.html">Benchmark</a><a href="neutron.html" aria-current="true">Using the NPU</a></nav>
-    <nav class="product-switch" aria-label="NPU guides by product"><a href="../sdk/neutron.html">ailia SDK</a><a href="../llm/neutron.html">ailia LLM</a><a href="../speech/neutron.html" aria-current="page">ailia Speech</a></nav>
+    <nav class="product-switch" aria-label="NPU guides by product"><a href="../sdk/neutron.html">ailia SDK</a><a href="../llm/neutron.html">ailia LLM</a><a href="../speech/neutron.html" aria-current="page">ailia Speech</a><a href="../voice/neutron.html">ailia Voice</a></nav>
     <nav class="platform-switch" aria-label="ailia Speech NPU guides by platform"><a href="qnn.html">QNN</a><a href="neuron_adapter.html">Neuron Adapter</a><a href="neutron.html" aria-current="page">Neutron</a></nav>
 
     <h2>Overview</h2>
     <p>ailia Speech supports Whisper inference on the eIQ Neutron NPU of NXP i.MX 95. By using the NPU together with the CPU (NEON), it transcribes 8–14 times faster than the ailia SDK CPU path.</p>
-    <p>Unlike <a href="qnn.html">QNN</a> and <a href="neuron_adapter.html">Neuron Adapter</a>, there is no need to convert the model into an SoC-specific format. The same Whisper ONNX files used on the CPU are used as they are, and the Neutron environment ID is specified when the ailia Speech instance is created. The weights are quantized to INT8 when the model is opened, so no calibration files are needed.</p>
+    <p>Unlike <a href="qnn.html">QNN</a> and <a href="neuron_adapter.html">Neuron Adapter</a>, there is no need to convert the model into an SoC-specific format. The same Whisper ONNX files used on the CPU are used as they are, and the quantization mode is set to INT8 before the model is opened. The model runs on Neutron when the environment ID is AUTO, and on NEON when the CPU is specified. The weights are quantized to INT8 when the model is opened, so no calibration files are needed.</p>
     <div class="arch-diagram">
       <div class="arch-box"><div class="arch-name">Whisper ONNX</div><div class="arch-desc">Same encoder / decoder as the ailia SDK CPU path</div></div>
       <div class="arch-arrow">↓</div>
@@ -144,18 +144,19 @@ python3 scripts/copy_sdk.py --install-npu --package-dir ./python/ailia</code></p
     </ul>
     <p>The NEON backend does not use the NPU, so it does not need the Neutron driver or the NPU region.</p>
 
-    <h2>Selecting the Backend</h2>
-    <p>The environment ID passed to <code>ailiaSpeechCreate</code> selects the backend that runs Whisper. Specify 100 for Neutron and 99 for NEON. Other environment IDs run on the regular ailia SDK.</p>
+    <h2 id="backend">Selecting the Backend</h2>
+    <p>The combination of the environment ID and the quantization mode selects the backend that runs Whisper. Specify the environment ID in <code>ailiaSpeechCreate</code>. Set the quantization mode with <code>ailiaSpeechSetQuantizationMode</code> after creating the instance and before opening the model.</p>
     <div class="table-wrap">
     <table class="version-table">
-      <tr><th>Environment ID</th><th>Backend</th></tr>
-      <tr><td>100</td><td>Neutron (NPU together with the CPU NEON)</td></tr>
-      <tr><td>99</td><td>NEON (CPU only)</td></tr>
-      <tr><td>An ailia SDK environment ID (such as 0)</td><td>ailia SDK (runs the ONNX in floating point)</td></tr>
+      <tr><th>Quantization mode</th><th>Environment ID</th><th>Backend</th></tr>
+      <tr><td rowspan="2"><code>AILIA_SPEECH_QUANTIZATION_INT8</code></td><td><code>AILIA_ENVIRONMENT_ID_AUTO</code> (-1)</td><td>Neutron (NPU together with the CPU NEON)</td></tr>
+      <tr><td>CPU (0)</td><td>NEON (CPU only)</td></tr>
+      <tr><td><code>AILIA_SPEECH_QUANTIZATION_NONE</code> (default)</td><td>An ailia SDK environment ID</td><td>ailia SDK (runs the ONNX in floating point)</td></tr>
     </table>
     </div>
-    <p>Earlier libraries use different environment ID values. Update to the latest library as described in <a href="#library">Obtaining the Library</a>.</p>
-    <p>With Neutron or NEON, VAD, speaker diarization and postprocessing still run on the automatically selected ailia SDK environment.</p>
+    <p>With INT8, only AUTO and the CPU can be specified as the environment ID. Even with AUTO, the model runs on NEON if the Neutron driver or the NPU region is unavailable. To check in the log which backend was used, set the environment variable <code>AILIA_SPEECH_QUANTIZATION_DEBUG=1</code> before opening the model.</p>
+    <p>VAD, speaker diarization and postprocessing run on the ailia SDK environment selected by the environment ID.</p>
+    <p>The environment IDs 99 (NEON) and 100 (Neutron) used by earlier libraries have been removed. Update to the latest library as described in <a href="#library">Obtaining the Library</a>, and set the quantization mode.</p>
 
     <h2>Code Sample: Selecting Neutron and Opening the Model</h2>
     <h3>C</h3>
@@ -164,20 +165,24 @@ python3 scripts/copy_sdk.py --install-npu --package-dir ./python/ailia</code></p
 #include "ailia_speech.h"
 #include "ailia_speech_util.h"
 
-const int env_id = 100; /* 100: Neutron, 99: NEON */
+const int env_id = AILIA_ENVIRONMENT_ID_AUTO; /* AUTO: Neutron, 0 (CPU): NEON */
 
 struct AILIASpeech *speech = NULL;
 ailiaSpeechCreate(&amp;speech, env_id, AILIA_MULTITHREAD_AUTO, memory_mode,
                   AILIA_SPEECH_TASK_TRANSCRIBE, AILIA_SPEECH_FLAG_NONE,
                   ailiaSpeechUtilGetCallback(), AILIA_SPEECH_API_CALLBACK_VERSION);
+ailiaSpeechSetQuantizationMode(speech, AILIA_SPEECH_QUANTIZATION_INT8);
 ailiaSpeechOpenModelFileA(speech, "encoder_turbo_fp16.opt.onnx", "decoder_turbo_fix_kv_cache_fp16.opt.onnx",
                           AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_LARGE_V3);</code></pre>
 
     <h3>Python</h3>
-    <p>If you installed the packages into <code>./python</code> as described in <a href="#library">Obtaining the Library</a>, run with <code>PYTHONPATH=./python</code>. <code>initialize_model</code> downloads the specified model and opens it. <code>is_fp16=True</code> selects the FP16 version.</p>
+    <p>If you installed the packages into <code>./python</code> as described in <a href="#library">Obtaining the Library</a>, run with <code>PYTHONPATH=./python</code>. <code>initialize_model</code> downloads the specified model and opens it. <code>is_fp16=True</code> selects the FP16 version. The pip package <code>ailia-speech</code> 1.6.1 has no method for setting the quantization mode, so call <code>ailiaSpeechSetQuantizationMode</code> directly.</p>
     <pre><code class="language-python">import ailia_speech
 
-speech = ailia_speech.Whisper(env_id=100)  # 100: Neutron, 99: NEON
+QUANTIZATION_INT8 = 1
+
+speech = ailia_speech.Whisper(env_id=-1)  # -1 (AUTO): Neutron, 0 (CPU): NEON
+speech._check(ailia_speech.dll.ailiaSpeechSetQuantizationMode(speech._instance, QUANTIZATION_INT8))
 speech.initialize_model(model_path="./models/",
                         model_type=ailia_speech.AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_LARGE_V3_TURBO,
                         is_fp16=True)

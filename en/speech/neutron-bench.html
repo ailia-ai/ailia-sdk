@@ -74,27 +74,15 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
   <div class="guide-content">
     <nav class="page-switch" aria-label="ailia Speech benchmark and NPU guides"><a href="neutron-bench.html" aria-current="true">Benchmark</a><a href="neutron.html">Using the NPU</a></nav>
-    <nav class="product-switch" aria-label="Benchmarks by product"><a href="../sdk/neutron-bench.html">ailia SDK</a><a href="../llm/neutron-bench.html">ailia LLM</a><a href="../speech/neutron-bench.html" aria-current="page">ailia Speech</a><a href="../voice/benchmark.html">ailia Voice</a></nav>
+    <nav class="product-switch" aria-label="Benchmarks by product"><a href="../sdk/neutron-bench.html">ailia SDK</a><a href="../llm/neutron-bench.html">ailia LLM</a><a href="../speech/neutron-bench.html" aria-current="page">ailia Speech</a><a href="../voice/neutron-bench.html">ailia Voice</a></nav>
     <nav class="platform-switch" aria-label="ailia Speech benchmarks by platform"><a href="benchmark.html">Summary</a><a href="qnn-bench.html">QNN</a><a href="neuron_adapter-bench.html">Neuron Adapter</a><a href="neutron-bench.html" aria-current="page">Neutron</a><a href="macos-bench.html">macOS</a></nav>
-
     <p>For how to use the Neutron backend, see the <a href="neutron.html">ailia Speech Neutron Guide</a>.</p>
     <ul>
       <li><a href="#imx95">i.MX 95 (Linux)</a></li>
       <li><a href="#model-open">Model Loading Time</a></li>
+      <li><a href="#conditions">Test Conditions</a></li>
     </ul>
-
     <h2 id="imx95">i.MX 95 (Linux)</h2>
-
-    <h3>Test Conditions</h3>
-    <p>Five Whisper models were measured on December 19, 2026 on an NXP FRDM i.MX 95 (6-core Arm Cortex-A55, eIQ Neutron NPU, NXP i.MX Distro 6.18, ondemand CPU governor). The same ONNX files were run on three paths: the ailia SDK CPU path (CPU (ONNX)), the NEON backend of ailia Speech (CPU (NEON)), and the Neutron backend (NPU (Neutron), which uses the NPU together with the CPU NEON).</p>
-    <ul>
-      <li>The audio is about 39.7 seconds of Japanese speech (48 kHz, stereo, PCM16), the same file as in the <a href="qnn-bench.html">ailia Speech QNN Benchmark</a> and the <a href="neuron_adapter-bench.html">ailia Speech Neuron Adapter Benchmark</a>.</li>
-      <li>Automatic language detection, transcribe task, greedy decoding, no VAD or speaker diarization, and AUTO CPU threads.</li>
-      <li>Each path ran in its own process, one after another. The model was opened once, and three runs after one warm-up were aggregated. Model opening, WAV loading, input push and the warm-up are excluded.</li>
-      <li>Processing time and CPU time were measured over the same <code>ailiaSpeechTranscribe</code> calls.</li>
-      <li>Tiny / Base / Small use the regular ONNX files, and Medium and Large V3 Turbo use the FP16 versions. Large and Large V3 were not measured because of storage limits.</li>
-    </ul>
-
     <h3>Transcription Speed</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -116,16 +104,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU (Neutron)</td><td class="num">23.727 s</td><td class="num">1.68 x</td><td class="num">8.35x faster</td></tr>
     </table>
     </div>
-    <ul>
-      <li>The real-time factor is <code>audio length / mean processing time</code>. Above 1x, the audio is transcribed in less time than its length.</li>
-    </ul>
-    <p>The NPU is 8.2–13.9 times faster than the ailia SDK CPU path. Compared with NEON, it is about the same for Tiny, and the gain grows with the model size, reaching 2.55 times for Large V3 Turbo. With Large V3 Turbo on the NPU, 39.7 seconds of audio is transcribed in about 23.7 seconds (real-time factor 1.68x).</p>
-
+    <p>Compared with NEON, the NPU is about the same for Tiny and 2.55x faster for Large V3 Turbo.</p>
     <figure class="bench-figure">
       <img src="../../speech/benchmark/transcription_speed_imx95.png" alt="Transcription speed of five Whisper models on i.MX 95 (CPU (ONNX) / CPU (NEON) / NPU (Neutron))" loading="lazy">
       <figcaption>Transcription speed on i.MX 95 (real-time factor)</figcaption>
     </figure>
-
     <h3>CPU Usage</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -137,18 +120,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>Large V3 Turbo</td><td class="num">91.06%</td><td class="num">95.69%</td><td class="num">77.70%</td></tr>
     </table>
     </div>
-    <ul>
-      <li>CPU usage is <code>total process CPU time / total processing time / 6 cores × 100</code>, where 100% means all six cores are fully used.</li>
-    </ul>
-    <p>The Neutron backend processes attention and other work on the CPU in parallel while the NPU runs, so the CPU usage is 74–85% even on the NPU. Because the processing time is short, the CPU time per transcription is about 1/7 to 1/15 of CPU (ONNX).</p>
-
     <figure class="bench-figure">
       <img src="../../speech/benchmark/cpu_utilization_imx95.png" alt="CPU usage during transcription of five Whisper models on i.MX 95 (CPU (ONNX) / CPU (NEON) / NPU (Neutron))" loading="lazy">
       <figcaption>Process CPU usage during transcription on i.MX 95 (share of all 6 cores)</figcaption>
     </figure>
-
     <h3>Time from Input to Text (Reference)</h3>
-    <p>Mean time in seconds including input push, recognition and text retrieval. Model opening and WAV loading are excluded.</p>
+    <p>This table shows the average time, in seconds, from entering the audio through recognition to getting the text.</p>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Model</th><th>CPU (ONNX)</th><th>CPU (NEON)</th><th>NPU (Neutron)</th></tr>
@@ -159,14 +136,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>Large V3 Turbo</td><td class="num">199.813</td><td class="num">62.106</td><td class="num">25.278</td></tr>
     </table>
     </div>
-
     <h3>Recognition Results</h3>
-    <p>For every model and path, the four runs including the warm-up produced the same text. NEON and Neutron produced the same text for all models. Compared with the ailia SDK CPU path, Medium and Large V3 Turbo match, and Tiny / Base / Small differ in places (compared without spaces and punctuation; this is not an accuracy measurement against a reference transcript).</p>
-
+    <p>NEON and Neutron produce the same text for all models. Compared with the ailia SDK CPU path, Medium and Large V3 Turbo match, and Tiny / Base / Small differ in places.</p>
     <h2 id="model-open">Model Loading Time</h2>
-    <p>Time in seconds spent in <code>ailiaSpeechOpenModelFileA</code> on the same board and ONNX files. Each value is the mean of three runs, each in a new process, excluding download and the first inference.</p>
+    <p>These tables show the time to open the model, in seconds, averaged over three runs. The reload time was measured with the OS file cache available. The first load time was measured while reading the model from the SD card.</p>
     <h3>Reload</h3>
-    <p>Measured after opening the model once beforehand, with the OS file cache available.</p>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Model</th><th>NPU (Neutron)</th><th>CPU (NEON)</th></tr>
@@ -178,7 +152,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </table>
     </div>
     <h3>First Load</h3>
-    <p>Measured after dropping the OS file cache, including reads from the SD card.</p>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Model</th><th>NPU (Neutron)</th></tr>
@@ -186,7 +159,17 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>Large V3 Turbo</td><td class="num">24.483</td></tr>
     </table>
     </div>
-
+    <h2 id="conditions">Test Conditions</h2>
+    <ul>
+      <li>We used an NXP FRDM i.MX 95 (6 Arm Cortex-A55 cores, eIQ Neutron NPU, NXP i.MX Distro 6.18). The measurements were made on 2026-12-19.</li>
+      <li>We ran the same ONNX models on three paths. "CPU (ONNX)" is the ailia SDK CPU path, "CPU (NEON)" is the NEON backend of ailia Speech, and "NPU (Neutron)" is the Neutron backend. The Neutron backend uses the NPU together with the CPU NEON.</li>
+      <li>We used the regular ONNX files for Tiny / Base / Small, and the FP16 versions for Medium and Large V3 Turbo.</li>
+      <li>The input is about 39.7 seconds of Japanese speech.</li>
+      <li>The language was detected automatically, and we used greedy decoding. VAD and speaker diarization were not used. The number of CPU threads was set to AUTO.</li>
+      <li>The processing time is the average of three measurements after a warm-up. It does not include the time to open the model or load the audio file.</li>
+      <li>The real-time factor is the audio length divided by the processing time. When it is above 1x, transcription finishes in less time than the audio length.</li>
+      <li>CPU usage is measured during transcription and calculated with all 6 cores fully used as 100%.</li>
+    </ul>
   </div>
 
   <footer>

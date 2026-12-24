@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-5Q579RMM');</script>
+<!-- End Google Tag Manager -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ailia Voice Neutron Guide</title>
+  <meta name="description" content="How to run GPT-SoVITS V2 Pro and Qwen3-TTS speech synthesis on the NPU of NXP i.MX 95 using the Neutron backend of ailia Voice.">
+  <link rel="canonical" href="https://docs.ailia.ai/en/voice/neutron.html">
+  <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/voice/neutron.html">
+  <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/voice/neutron.html">
+  <link rel="alternate" hreflang="x-default" href="https://docs.ailia.ai/en/voice/neutron.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ja_JP">
+  <meta property="og:site_name" content="ailia Documentation">
+  <meta property="og:url" content="https://docs.ailia.ai/en/voice/neutron.html">
+  <meta property="og:title" content="ailia Voice Neutron Guide">
+  <meta property="og:description" content="How to run GPT-SoVITS V2 Pro and Qwen3-TTS speech synthesis on the NPU of NXP i.MX 95 using the Neutron backend of ailia Voice.">
+  <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ailia Voice Neutron Guide">
+  <meta name="twitter:description" content="How to run GPT-SoVITS V2 Pro and Qwen3-TTS speech synthesis on the NPU of NXP i.MX 95 using the Neutron backend of ailia Voice.">
+  <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <link rel="icon" type="image/png" href="../../favicon.png">
+  <link rel="stylesheet" href="../../css/common.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+  <style>
+    .arch-diagram { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 24px 0; }
+    .arch-box { background: var(--white); border: 1px solid var(--border); border-radius: 8px; padding: 10px 20px; text-align: center; min-width: 260px; max-width: 480px; }
+    .arch-box .arch-name { font-weight: 600; color: var(--primary); }
+    .arch-box .arch-desc { font-size: 13px; color: var(--text-light); }
+    .arch-arrow { color: var(--text-light); font-size: 18px; line-height: 1; }
+    .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
+    .table-wrap { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <a href="https://docs.ailia.ai/en/" class="logo-icon"><img src="../../ailia_logo.png" alt="ailia"></a>
+        <a href="./" class="logo-text">ailia Voice Docs</a>
+      </div>
+      <button class="menu-toggle" aria-label="Open menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+      <div class="header-links">
+        <a href="../">Top</a>
+        <span class="nav-label">Inference Engines</span>
+        <a href="../sdk/">SDK</a>
+        <a href="../tflite/">TFLite</a>
+        <a href="../js/">JS</a>
+        <span class="nav-label">Language and Speech</span>
+        <a href="../llm/">LLM</a>
+        <a href="../speech/">Speech</a>
+        <a href="../voice/" aria-current="true">Voice</a>
+        <span class="nav-label">Vision and Text Processing</span>
+        <a href="../tracker/">Tracker</a>
+        <a href="../tokenizer/">Tokenizer</a>
+        <a href="../mp/">MP</a>
+        <a class="nav-lang" href="../../voice/neutron.html" hreflang="ja" lang="ja">JA</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>ailia Voice Neutron Guide</h1>
+    <p>How to run GPT-SoVITS V2 Pro and Qwen3-TTS speech synthesis on the NPU of NXP i.MX 95 using the Neutron backend of ailia Voice.</p>
+  </section>
+
+  <div class="guide-content">
+    <nav class="page-switch" aria-label="ailia Voice benchmark and NPU guides"><a href="neutron-bench.html">Benchmark</a><a href="neutron.html" aria-current="true">Using the NPU</a></nav>
+    <nav class="product-switch" aria-label="NPU guides by product"><a href="../sdk/neutron.html">ailia SDK</a><a href="../llm/neutron.html">ailia LLM</a><a href="../speech/neutron.html">ailia Speech</a><a href="../voice/neutron.html" aria-current="page">ailia Voice</a></nav>
+    <nav class="platform-switch" aria-label="ailia Voice NPU guides by platform"><a href="qnn.html">QNN</a><a href="neuron_adapter.html">Neuron Adapter</a><a href="neutron.html" aria-current="page">Neutron</a></nav>
+
+    <h2>Overview</h2>
+    <p>ailia Voice supports speech synthesis on the eIQ Neutron NPU of NXP i.MX 95. The supported models are <strong>GPT-SoVITS V2 Pro</strong> and <strong>Qwen3-TTS Base 0.6B</strong>. By using the NPU together with the CPU (NEON), it synthesizes speech 11.1 times faster (GPT-SoVITS V2 Pro) and 8.7 times faster (Qwen3-TTS) than the ailia SDK CPU path.</p>
+    <p>Unlike <a href="qnn.html">QNN</a> and <a href="neuron_adapter.html">Neuron Adapter</a>, there is no need to convert the model into an SoC-specific format. The same ONNX files used on the CPU are used as they are, and the quantization mode is set to INT8 before the model is opened. The model runs on Neutron when the environment ID is AUTO, and on NEON when the CPU is specified. The weights are quantized to INT8 when the model is opened, so no calibration files are needed.</p>
+    <div class="arch-diagram">
+      <div class="arch-box"><div class="arch-name">GPT-SoVITS V2 Pro / Qwen3-TTS ONNX</div><div class="arch-desc">Same models as the ailia SDK CPU path</div></div>
+      <div class="arch-arrow">↓</div>
+      <div class="arch-box"><div class="arch-name">ailia Voice (i.MX 95)</div><div class="arch-desc">Quantizes the weights to INT8 at model open and places them for the NPU</div></div>
+      <div class="arch-arrow">↓</div>
+      <div class="arch-box"><div class="arch-name">Neutron NPU + CPU (NEON)</div><div class="arch-desc">Runs some of the matrix operations on the NPU and the rest on the CPU</div></div>
+    </div>
+    <p>A NEON backend is also available, which runs the same quantized model on the CPU (NEON) only, without the NPU.</p>
+    <div class="note">
+      <strong>Note:</strong> The library for i.MX 95 is provided separately in <a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo" target="_blank">ailia-sdk-nxp-demo</a>. See <a href="#library">Obtaining the Library</a>.
+    </div>
+
+    <h2>Supported Platforms</h2>
+    <ul>
+      <li>Linux ARM64 (NXP i.MX 95; tested on FRDM i.MX 95)</li>
+    </ul>
+    <p>Board setup, the BSP and the NPU memory (CMA) settings are shared with the <a href="../sdk/neutron.html">ailia SDK Neutron Guide</a>.</p>
+
+    <h2>Supported Models</h2>
+    <p>The standard (non-distilled) GPT-SoVITS V2 Pro and Qwen3-TTS Base 0.6B are supported. Each part runs as follows.</p>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Model</th><th>NPU</th><th>CPU (NEON)</th><th>ailia SDK</th></tr>
+      <tr><td>GPT-SoVITS V2 Pro</td><td>T2S Decoder prompt processing, part of the VITS waveform generation</td><td>T2S Decoder token-by-token generation, the rest of the VITS waveform generation</td><td>T2S Encoder, CNHubert, SV, VITS before the waveform generation</td></tr>
+      <tr><td>Qwen3-TTS Base 0.6B</td><td>Talker prompt processing</td><td>Talker token-by-token generation, Code Predictor</td><td>Reference audio Encoder, Prompt, Codec Embedding, Window Decoder</td></tr>
+    </table>
+    </div>
+    <p>The processing in the "ailia SDK" column runs on the ailia SDK environment selected by the environment ID.</p>
+
+    <h3>Model Download</h3>
+    <p>Use the files below. With <code>initialize_model</code> in Python, the models are downloaded automatically.</p>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Model</th><th>Part</th><th>File</th><th>Size</th></tr>
+      <tr><td rowspan="6">GPT-SoVITS V2 Pro</td><td>T2S Encoder</td><td><a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/t2s_encoder.onnx">t2s_encoder.onnx</a></td><td class="num">11.5 MB</td></tr>
+      <tr><td>T2S Decoder</td><td><a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/t2s_fsdec.onnx">t2s_fsdec.onnx</a></td><td class="num">307.5 MB</td></tr>
+      <tr><td>T2S Decoder</td><td><a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/t2s_sdec.opt.onnx">t2s_sdec.opt.onnx</a></td><td class="num">307.0 MB</td></tr>
+      <tr><td>CNHubert</td><td><a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/cnhubert.onnx">cnhubert.onnx</a></td><td class="num">377.7 MB</td></tr>
+      <tr><td>VITS</td><td><a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/vits.onnx">vits.onnx</a></td><td class="num">262.7 MB</td></tr>
+      <tr><td>SV</td><td><a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/sv.onnx">sv.onnx</a></td><td class="num">182.6 MB</td></tr>
+      <tr><td rowspan="8">Qwen3-TTS Base 0.6B</td><td>Encoder</td><td><a href="https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/qwen3_tts_encoder_0.6B.onnx">qwen3_tts_encoder_0.6B.onnx</a></td><td class="num">228.4 MB</td></tr>
+      <tr><td>Prompt</td><td><a href="https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/qwen3_tts_prompt_0.6B_fp16.onnx">qwen3_tts_prompt_0.6B_fp16.onnx</a></td><td class="num">647.5 MB</td></tr>
+      <tr><td>Codec Embedding</td><td><a href="https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/qwen3_tts_codec_embedding_0.6B_fp16.onnx">qwen3_tts_codec_embedding_0.6B_fp16.onnx</a></td><td class="num">69.2 MB</td></tr>
+      <tr><td>Talker</td><td><a href="https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/qwen3_tts_talker_0.6B_static_fp16.onnx">qwen3_tts_talker_0.6B_static_fp16.onnx</a></td><td class="num">887.7 MB</td></tr>
+      <tr><td>Code Predictor</td><td><a href="https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/qwen3_tts_code_predictor_0.6B_fp16.onnx">qwen3_tts_code_predictor_0.6B_fp16.onnx</a></td><td class="num">289.9 MB</td></tr>
+      <tr><td>Window Decoder</td><td><a href="https://storage.googleapis.com/ailia-models/qwen3-tts-streaming/qwen3_tts_decoder_window_0.6B_fp16.onnx">qwen3_tts_decoder_window_0.6B_fp16.onnx</a></td><td class="num">228.4 MB</td></tr>
+      <tr><td>Tokenizer</td><td><a href="https://storage.googleapis.com/ailia-models/qwen3-tts/vocab.json">vocab.json</a></td><td class="num">3.1 MB</td></tr>
+      <tr><td>Tokenizer</td><td><a href="https://storage.googleapis.com/ailia-models/qwen3-tts/merges.txt">merges.txt</a></td><td class="num">1.7 MB</td></tr>
+    </table>
+    </div>
+    <p><a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/vits_ge.onnx">vits_ge.onnx</a> (262.7 MB) can also be used as the VITS of GPT-SoVITS V2 Pro. To synthesize Chinese with GPT-SoVITS V2 Pro, <a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/chinese-roberta.onnx">chinese-roberta.onnx</a> (1.20 GB) and <a href="https://storage.googleapis.com/ailia-models/gpt-sovits-v2-pro/vocab.txt">vocab.txt</a> are also required.</p>
+
+    <h2 id="library">Obtaining the Library</h2>
+    <p>The ailia Voice library for i.MX 95 is provided separately from the public release in the following repository.</p>
+    <p><a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo" target="_blank">https://github.com/ailia-ai/ailia-sdk-nxp-demo</a></p>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>File</th><th>Description</th></tr>
+      <tr><td><code>sdk/linux/arm64-v8a/libailia_voice.so</code></td><td>ailia Voice (includes the Neutron and NEON backends)</td></tr>
+      <tr><td><code>sdk/linux/arm64-v8a/libailia.so</code></td><td>ailia SDK (for i.MX 95)</td></tr>
+    </table>
+    </div>
+    <p>The Python binding is the <code>ailia-voice</code> package from pip. Run the commands below in the repository root to replace the libraries of the pip packages with the i.MX 95 versions. The install script also replaces the ailia LLM and ailia Speech libraries, so install <code>ailia-llm</code> and <code>ailia-speech</code> as well.</p>
+    <pre><code class="language-bash">python3 -m pip install --target ./python --no-deps ailia==1.7.0.0 ailia-llm==1.5.3 ailia-speech==1.6.1 ailia-voice==1.7.0.0 ailia-tokenizer==1.7.0
+python3 scripts/copy_sdk.py --install-npu --package-dir ./python/ailia</code></pre>
+
+    <h2>Project Settings</h2>
+    <p>Running on the NPU requires the following.</p>
+    <ul>
+      <li>The Neutron driver provided by the BSP (<code>libNeutronDriver.so</code>) and access to <code>/dev/neutron0</code></li>
+      <li><code>libgomp.so.1</code></li>
+      <li>A physically contiguous region for the NPU (512 MiB by default)</li>
+    </ul>
+    <p>The NEON backend does not use the NPU, so it does not need the Neutron driver or the NPU region. Qwen3-TTS also requires ailia Tokenizer 1.7.0 or later.</p>
+
+    <h3 id="cma-size">NPU Region Size</h3>
+    <p>Change the region size with the environment variable <code>AILIA_VOICE_NEUTRON_CMA_MIB</code>. Specify a value from 129 to 512 in MiB before opening the first model. Processing that does not fit in the region runs on the CPU (NEON). For Qwen3-TTS, 480 or more is recommended.</p>
+    <p>When using Neutron from other libraries such as ailia SDK in the same process, set the size for every library you use. This example assigns 320 MiB to ailia SDK and 192 MiB to ailia Voice.</p>
+    <pre><code class="language-bash">export AILIA_NEUTRON_CMA_MIB=320
+export AILIA_VOICE_NEUTRON_CMA_MIB=192</code></pre>
+
+    <h2 id="backend">Selecting the Backend</h2>
+    <p>The combination of the environment ID and the quantization mode selects the backend that runs speech synthesis. Specify the environment ID in <code>ailiaVoiceCreate</code>. Set the quantization mode with <code>ailiaVoiceSetQuantizationMode</code> after creating the instance and before opening the model.</p>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Quantization mode</th><th>Environment ID</th><th>Backend</th></tr>
+      <tr><td rowspan="2"><code>AILIA_VOICE_QUANTIZATION_INT8</code></td><td><code>AILIA_ENVIRONMENT_ID_AUTO</code> (-1)</td><td>Neutron (NPU together with the CPU NEON)</td></tr>
+      <tr><td>CPU (0)</td><td>NEON (CPU only)</td></tr>
+      <tr><td><code>AILIA_VOICE_QUANTIZATION_NONE</code> (default)</td><td>An ailia SDK environment ID</td><td>ailia SDK (runs the ONNX in floating point)</td></tr>
+    </table>
+    </div>
+    <p>With INT8, only AUTO and the CPU can be specified as the environment ID. Even with AUTO, the model runs on NEON if the Neutron driver or the NPU region is unavailable. To check in the log which backend was used, set the environment variable <code>AILIA_VOICE_QUANTIZATION_DEBUG=1</code> before opening the model.</p>
+    <p>The environment IDs 99 (NEON) and 100 (Neutron) used by earlier libraries have been removed. Update to the latest library as described in <a href="#library">Obtaining the Library</a>, and set the quantization mode.</p>
+
+    <h2>Code Sample: Selecting Neutron and Opening the Model</h2>
+    <p>After the model is opened, the APIs for setting the reference audio and synthesizing speech are the same as with the ailia SDK.</p>
+    <h3>C</h3>
+    <pre><code class="language-c">#include "ailia.h"
+#include "ailia_voice.h"
+#include "ailia_voice_util.h"
+
+const int env_id = AILIA_ENVIRONMENT_ID_AUTO; /* AUTO: Neutron, 0 (CPU): NEON */
+
+/* Create one instance per model */
+struct AILIAVoice *gpt = NULL, *qwen3 = NULL;
+ailiaVoiceCreate(&amp;gpt, env_id, AILIA_MULTITHREAD_AUTO, memory_mode,
+                 AILIA_VOICE_FLAG_NONE, ailiaVoiceUtilGetCallback(), AILIA_VOICE_API_CALLBACK_VERSION);
+ailiaVoiceCreate(&amp;qwen3, env_id, AILIA_MULTITHREAD_AUTO, memory_mode,
+                 AILIA_VOICE_FLAG_NONE, ailiaVoiceUtilGetCallback(), AILIA_VOICE_API_CALLBACK_VERSION);
+
+/* GPT-SoVITS V2 Pro */
+ailiaVoiceSetQuantizationMode(gpt, AILIA_VOICE_QUANTIZATION_INT8);
+ailiaVoiceOpenGPTSoVITSV2ProModelFileA(gpt, "t2s_encoder.onnx", "t2s_fsdec.onnx", "t2s_sdec.opt.onnx",
+                                       "cnhubert.onnx", "vits.onnx", "sv.onnx", NULL, NULL);
+
+/* Qwen3-TTS */
+ailiaVoiceSetQuantizationMode(qwen3, AILIA_VOICE_QUANTIZATION_INT8);
+ailiaVoiceOpenQwen3TTSModelFileA(qwen3, "qwen3_tts_encoder_0.6B.onnx", "qwen3_tts_prompt_0.6B_fp16.onnx",
+                                 "qwen3_tts_codec_embedding_0.6B_fp16.onnx",
+                                 "qwen3_tts_talker_0.6B_static_fp16.onnx", NULL,
+                                 "qwen3_tts_code_predictor_0.6B_fp16.onnx",
+                                 "qwen3_tts_decoder_window_0.6B_fp16.onnx", "vocab.json", "merges.txt");</code></pre>
+
+    <h3>Python</h3>
+    <p>If you installed the packages into <code>./python</code> as described in <a href="#library">Obtaining the Library</a>, run with <code>PYTHONPATH=./python</code>. <code>initialize_model</code> downloads the model and opens it. The pip package <code>ailia-voice</code> 1.7.0.0 has no method for setting the quantization mode, so call <code>ailiaVoiceSetQuantizationMode</code> directly.</p>
+    <pre><code class="language-python">import ailia_voice
+
+QUANTIZATION_INT8 = 1
+
+# GPT-SoVITS V2 Pro
+gpt = ailia_voice.GPTSoVITSV2Pro(env_id=-1)  # -1 (AUTO): Neutron, 0 (CPU): NEON
+gpt._check(ailia_voice.dll.ailiaVoiceSetQuantizationMode(gpt._instance, QUANTIZATION_INT8))
+gpt.initialize_model(model_path="./models/")
+gpt.set_reference_audio(ref_text, ailia_voice.AILIA_VOICE_G2P_TYPE_GPT_SOVITS_JA, audio_waveform, sampling_rate)
+wave, wave_rate = gpt.synthesize_voice(text, ailia_voice.AILIA_VOICE_G2P_TYPE_GPT_SOVITS_JA)
+
+# Qwen3-TTS
+qwen3 = ailia_voice.Qwen3TTS(env_id=-1)
+qwen3._check(ailia_voice.dll.ailiaVoiceSetQuantizationMode(qwen3._instance, QUANTIZATION_INT8))
+qwen3.initialize_model(model_path="./models/")
+qwen3.set_reference_audio(ref_text, audio_waveform, sampling_rate)
+wave, wave_rate = qwen3.synthesize_voice(text, language="ja")</code></pre>
+
+    <h2>Benchmark</h2>
+    <p>For the results measured on i.MX 95 with the ailia SDK CPU, NEON and Neutron, see the <a href="neutron-bench.html">ailia Voice Neutron Benchmark</a>.</p>
+
+    <h2>Limitations</h2>
+    <ul>
+      <li>Only Linux ARM64 on i.MX 95 is supported.</li>
+      <li>Only the ONNX files above are supported. The distilled versions of GPT-SoVITS V2 Pro and Qwen3-TTS 1.7B are not supported. QNN Models and Neuron packages cannot be used either.</li>
+      <li>For the T2S Decoder of GPT-SoVITS V2 Pro, specify both files.</li>
+      <li>Neutron and NEON run with quantized weights, so the synthesized speech may differ from the ailia SDK CPU path.</li>
+    </ul>
+
+  </div>
+
+  <footer>
+    <p><a href="https://ailia.ai/en/" target="_blank">ailia Inc.</a></p>
+    <p class="footer-links"><a href="https://ailia.ai/en/trademarks/" target="_blank">Trademarks</a></p>
+    <p class="footer-copy">&copy; ailia Inc. All rights reserved.</p>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/c.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <script>
+    document.querySelectorAll('.menu-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const links = btn.parentElement.querySelector('.header-links');
+        const isOpen = links.classList.toggle('open');
+        btn.setAttribute('aria-expanded', isOpen);
+      });
+    });
+  </script>
+</body>
+</html>

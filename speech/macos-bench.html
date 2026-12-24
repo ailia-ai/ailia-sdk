@@ -76,24 +76,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <nav class="page-switch" aria-label="アイリア Speech のベンチマークと NPU の使用方法"><a href="macos-bench.html" aria-current="true">ベンチマーク</a><a href="qnn.html">NPU の使用方法</a></nav>
     <nav class="product-switch" aria-label="製品別のベンチマーク"><a href="../sdk/macos-bench.html">アイリア SDK</a><a href="../llm/benchmark.html">アイリア LLM</a><a href="../speech/macos-bench.html" aria-current="page">アイリア Speech</a><a href="../voice/macos-bench.html">アイリア Voice</a></nav>
     <nav class="platform-switch" aria-label="アイリア Speech のプラットフォーム別ベンチマーク"><a href="benchmark.html">サマリー</a><a href="qnn-bench.html">QNN</a><a href="neuron_adapter-bench.html">Neuron Adapter</a><a href="neutron-bench.html">Neutron</a><a href="macos-bench.html" aria-current="page">macOS</a></nav>
-
     <p>ほかのプラットフォームの結果は <a href="benchmark.html">アイリア Speech ベンチマーク</a> を参照してください。</p>
     <ul>
       <li><a href="#m2">macOS（Apple M2）</a></li>
+      <li><a href="#conditions">測定条件</a></li>
     </ul>
-
     <h2 id="m2">macOS（Apple M2）</h2>
-
-    <h3>測定条件</h3>
-    <p>2026 年 12 月 20 日に、MacBook Air（Apple M2、macOS 27.2.1、8 コア、メモリ 24 GB、AC 電源）で Whisper 7 モデルを測定した結果です。アイリア Speech 1.7.0 で、元の ONNX モデルをアイリア SDK の CPU 経路で実行した値（CPU）と、Apple Accelerate を使う CPU 経路（環境名 <code>CPU-AppleAccelerate</code>）で実行した値を比較しています。</p>
-    <ul>
-      <li>音声は約 39.7 秒の日本語音声（48 kHz、ステレオ、PCM16）で、<a href="qnn-bench.html">アイリア Speech QNN ベンチマーク</a>と同じファイルです。</li>
-      <li>言語は自動判定、タスクは transcribe、greedy デコード（beam size 1）、VAD・話者分離なし、CPU スレッド数は AUTO です。</li>
-      <li>各経路を別のプロセスで実行し、モデルを一度開いて 1 回のウォームアップ後の 3 回を集計しています。モデルのオープン、WAV 読み込み、入力の push、ウォームアップは含みません。</li>
-      <li>処理時間と CPU 時間は同じ <code>ailiaSpeechTranscribe</code> 呼び出し区間で計測しています。</li>
-      <li>両方の経路で同じ ONNX モデルを使用し、文字起こし結果が経路間で一致することを確認しています。</li>
-    </ul>
-
     <h3>文字起こし速度</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -114,17 +102,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>CPU（Apple Accelerate）</td><td class="num">44.203 秒</td><td class="num">0.90 倍</td></tr>
     </table>
     </div>
-    <ul>
-      <li>実時間比は <code>音声長 / 平均処理時間</code> で、1 倍を超えると音声長より短い時間で文字起こしできます。</li>
-      <li>Apple Accelerate の効果は <code>CPU の平均処理時間 / Apple Accelerate の平均処理時間</code> です。</li>
-    </ul>
-    <p>Apple Accelerate は CPU に対して 1.05〜1.48 倍高速で、Large V3 Turbo、Large V3、Large では約 1.4〜1.5 倍です。Large V3 Turbo では、39.7 秒の音声を約 15.2 秒（実時間比 2.62 倍）で文字起こしでき、CPU の約 22.4 秒から約 1.48 倍高速です。</p>
-
     <figure class="bench-figure">
       <img src="benchmark/transcription_speed_m2.png" alt="Apple M2 の Whisper 7 モデルの文字起こし速度（CPU / Apple Accelerate）" loading="lazy">
       <figcaption>Apple M2 の文字起こし速度（実時間比）</figcaption>
     </figure>
-
     <h3>CPU 使用率</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -138,16 +119,20 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>M2</td><td>Large</td><td class="num">75.85%</td><td class="num">21.17%</td></tr>
     </table>
     </div>
-    <ul>
-      <li>CPU 使用率は <code>プロセス CPU 時間の合計 / 処理時間の合計 / 8 コア × 100</code> で、8 コアすべてを使い切った状態を 100% とします。</li>
-    </ul>
-    <p>Apple Accelerate の CPU 使用率は 21〜39% で、CPU 経路の 53〜84% の半分以下です。処理時間が短くなるうえ、CPU の使用率も下がります。</p>
-
     <figure class="bench-figure">
       <img src="benchmark/cpu_utilization_m2.png" alt="Apple M2 の Whisper 7 モデルの文字起こし中の CPU 使用率（CPU / Apple Accelerate）" loading="lazy">
-      <figcaption>Apple M2 の文字起こし中のプロセス CPU 使用率（8 コア全体比）</figcaption>
+      <figcaption>Apple M2 の文字起こし中の CPU 使用率</figcaption>
     </figure>
-
+    <h2 id="conditions">測定条件</h2>
+    <ul>
+      <li>測定には、MacBook Air（Apple M2、メモリ 24 GB、macOS 27.2.1）を使用しました。測定日は 2026-12-20 です。</li>
+      <li>アイリア Speech 1.7.0 を使用しました。同じ ONNX のモデルを、アイリア SDK の CPU と、Apple Accelerate を使用する CPU（環境名は <code>CPU-AppleAccelerate</code>）で実行しました。</li>
+      <li>入力には、約 39.7 秒の日本語音声を使用しました。</li>
+      <li>言語は自動判定に設定し、デコードには greedy を使用しました。VAD と話者分離は使用していません。CPU のスレッド数は AUTO です。</li>
+      <li>処理時間は、ウォームアップを行った後に 3 回測定した平均です。モデルを開く時間と、音声ファイルを読み込む時間は含みません。</li>
+      <li>実時間比は、音声の長さを処理時間で割った値です。1 倍を超える場合は、音声の長さより短い時間で文字起こしが完了します。</li>
+      <li>CPU 使用率は、文字起こし中に測定した値です。8 コアすべてを使い切った状態を 100% として計算しています。</li>
+    </ul>
   </div>
 
   <footer>
