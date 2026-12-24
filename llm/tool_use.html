@@ -10,8 +10,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <!-- End Google Tag Manager -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ailia LLM Tool Use ガイド</title>
-  <meta name="description" content="ailia LLM 1.5 の Tool Use API で Gemma 4 の Function Calling を使う方法を解説します。OpenAI 互換のツール定義、tool ロールによる実行結果の返却、JSON履歴、SDKに蓄積した生成結果の取得、不完全な出力の扱いをまとめます。">
+  <title>アイリア LLM Tool Use ガイド</title>
+  <meta name="description" content="アイリア LLM 1.5 の Tool Use API で Gemma 4 の Function Calling を使う方法を解説します。OpenAI 互換のツール定義、tool ロールによる実行結果の返却、JSON履歴、SDKに蓄積した生成結果の取得、不完全な出力の扱いをまとめます。">
   <link rel="canonical" href="https://docs.ailia.ai/llm/tool_use.html">
   <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/llm/tool_use.html">
   <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/llm/tool_use.html">
@@ -21,26 +21,26 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:site_name" content="ailia Documentation">
   <meta property="og:url" content="https://docs.ailia.ai/llm/tool_use.html">
-  <meta property="og:title" content="ailia LLM Tool Use ガイド">
-  <meta property="og:description" content="ailia LLM 1.5 の Tool Use API で Gemma 4 の Function Calling を使う方法を解説します。OpenAI 互換のツール定義、tool ロールによる実行結果の返却、JSON履歴、SDKに蓄積した生成結果の取得、不完全な出力の扱いをまとめます。">
+  <meta property="og:title" content="アイリア LLM Tool Use ガイド">
+  <meta property="og:description" content="アイリア LLM 1.5 の Tool Use API で Gemma 4 の Function Calling を使う方法を解説します。OpenAI 互換のツール定義、tool ロールによる実行結果の返却、JSON履歴、SDKに蓄積した生成結果の取得、不完全な出力の扱いをまとめます。">
   <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="ailia LLM Tool Use ガイド">
-  <meta name="twitter:description" content="ailia LLM 1.5 の Tool Use API で Gemma 4 の Function Calling を使う方法を解説します。OpenAI 互換のツール定義、tool ロールによる実行結果の返却、JSON履歴、SDKに蓄積した生成結果の取得、不完全な出力の扱いをまとめます。">
+  <meta name="twitter:title" content="アイリア LLM Tool Use ガイド">
+  <meta name="twitter:description" content="アイリア LLM 1.5 の Tool Use API で Gemma 4 の Function Calling を使う方法を解説します。OpenAI 互換のツール定義、tool ロールによる実行結果の返却、JSON履歴、SDKに蓄積した生成結果の取得、不完全な出力の扱いをまとめます。">
   <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
   <link rel="icon" type="image/png" href="../favicon.png">
   <link rel="stylesheet" href="../css/common.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
   <style>
     .arch-diagram { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 24px 0; }
-    .arch-box { background: var(--white); border: 1px solid var(--border); border-radius: 8px; padding: 10px 20px; text-align: center; min-width: 260px; max-width: 480px; }
+    .arch-box { background: var(--white); border: 1px solid var(--border); padding: 10px 20px; text-align: center; min-width: 260px; max-width: 480px; }
     .arch-box .arch-name { font-weight: 600; color: var(--primary); }
     .arch-box .arch-desc { font-size: 13px; color: var(--text-light); }
     .arch-arrow { color: var(--text-light); font-size: 18px; line-height: 1; }
     .arch-split { display: flex; justify-content: center; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
     .arch-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
     .arch-col .arch-box { min-width: 0; width: 220px; padding: 8px 12px; }
-    .arch-group { border: 1px dashed var(--border); border-radius: 10px; padding: 12px 12px 14px; background: var(--bg); display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; max-width: 760px; }
+    .arch-group { border: 1px dashed var(--border); padding: 12px 12px 14px; background: var(--bg); display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; max-width: 760px; }
     .arch-group-title { font-weight: 600; color: var(--primary); margin-bottom: 6px; text-align: center; }
     .arch-group-title small { display: block; font-weight: 400; font-size: 13px; color: var(--text-light); }
     .arch-box.decision { border: 2px solid var(--accent); }
@@ -57,7 +57,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="header-inner">
       <div class="logo">
         <a href="https://docs.ailia.ai/" class="logo-icon"><img src="../ailia_logo.png" alt="ailia"></a>
-        <a href="./" class="logo-text">ailia LLM Docs</a>
+        <a href="./" class="logo-text">アイリア LLM Docs</a>
       </div>
       <button class="menu-toggle" aria-label="メニューを開く" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
@@ -81,9 +81,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </header>
 
-  <section class="hero">
-    <h1>ailia LLM Tool Use ガイド</h1>
-    <p>ailia LLM 1.5 の Tool Use API で Gemma 4 の Function Calling を使う方法を説明します。JSON履歴とtool_call_idによる結果の返却、GetResponseJsonによる結果取得を説明します。</p>
+  <section class="hero p-llm">
+    <h1>アイリア LLM Tool Use ガイド</h1>
+    <p>アイリア LLM 1.5 の Tool Use API で Gemma 4 の Function Calling を使う方法を説明します。JSON履歴とtool_call_idによる結果の返却、GetResponseJsonによる結果取得を説明します。</p>
   </section>
 
   <div class="guide-content">
