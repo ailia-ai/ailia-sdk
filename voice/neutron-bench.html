@@ -83,7 +83,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>i.MX 95 の CPU・GPU・NPU・メモリの仕様は <a href="../soc/">SoC 一覧</a> を参照してください。</p>
 
     <h3>測定条件</h3>
-    <p>2026 年 12 月 23 日に、NXP FRDM i.MX 95（Arm Cortex-A55 6 コア、eIQ Neutron NPU、Linux 6.18）で測定した結果です。同じ ONNX を、ailia SDK の CPU 経路（CPU（ONNX））、ailia Voice の NEON バックエンド（CPU（NEON））、Neutron バックエンド（NPU（Neutron）、NPU と CPU の NEON を併用）の 3 つの経路で実行しています。</p>
+    <p>NXP FRDM i.MX 95（Arm Cortex-A55 6 コア、eIQ Neutron NPU、Linux 6.18）で、CPU（ONNX）は 2026 年 12 月 23 日、CPU（NEON）と NPU（Neutron）は 12 月 24 日に測定した結果です。同じ ONNX を、ailia SDK の CPU 経路（CPU（ONNX））、ailia Voice の NEON バックエンド（CPU（NEON））、Neutron バックエンド（NPU（Neutron）、NPU と CPU の NEON を併用）の 3 つの経路で実行しています。</p>
     <ul>
       <li>入力、手順、RTF の定義は、<a href="qnn-bench.html">ailia Voice QNN ベンチマーク</a>や <a href="neuron-bench.html">ailia Voice Neuron Adapter ベンチマーク</a>と同じです。非ストリーミングの C API で合成しています。</li>
       <li>文、モデル、経路ごとに別のプロセスで、モデルのロードとリファレンス音声の設定の後、1 回のウォームアップと 5 回の合成を行っています。モデルのロード、リファレンス音声の設定、ウォームアップは含みません。</li>
@@ -96,17 +96,17 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <table class="version-table">
       <tr><th>モデル</th><th>経路</th><th>加重 RTF</th><th>CPU（ONNX）比</th></tr>
       <tr><td rowspan="3">GPT-SoVITS V2 Pro（通常版）</td><td>CPU（ONNX）</td><td class="num">9.804</td><td class="num">—</td></tr>
-      <tr><td>CPU（NEON）</td><td class="num">1.107</td><td class="num">8.86 倍</td></tr>
-      <tr><td>NPU（Neutron）</td><td class="num">1.008</td><td class="num">9.72 倍</td></tr>
+      <tr><td>CPU（NEON）</td><td class="num">1.050</td><td class="num">9.33 倍</td></tr>
+      <tr><td>NPU（Neutron）</td><td class="num">0.883</td><td class="num">11.10 倍</td></tr>
       <tr><td>GPT-SoVITS V2 Pro（distill small）</td><td>CPU（ONNX）</td><td class="num">4.893</td><td class="num">—</td></tr>
       <tr><td>GPT-SoVITS V2 Pro（distill tiny）</td><td>CPU（ONNX）</td><td class="num">2.818</td><td class="num">—</td></tr>
       <tr><td rowspan="3">Qwen3-TTS Base 0.6B</td><td>CPU（ONNX）</td><td class="num">35.333</td><td class="num">—</td></tr>
-      <tr><td>CPU（NEON）</td><td class="num">4.570</td><td class="num">7.73 倍</td></tr>
-      <tr><td>NPU（Neutron）</td><td class="num">4.580</td><td class="num">7.72 倍</td></tr>
+      <tr><td>CPU（NEON）</td><td class="num">4.599</td><td class="num">7.68 倍</td></tr>
+      <tr><td>NPU（Neutron）</td><td class="num">4.070</td><td class="num">8.68 倍</td></tr>
     </table>
     </div>
     <p>RTF は小さいほど速く、1 未満なら生成音声の長さより短い時間で合成できます。distill は NEON と Neutron のバックエンドの対象外のため、参考値です。</p>
-    <p>GPT-SoVITS V2 Pro では、NPU は NEON の 1.10 倍の速度で、15 回中 7 回で RTF が 1 を下回りました。Qwen3-TTS では、NPU と NEON は同程度の速度です。</p>
+    <p>GPT-SoVITS V2 Pro では、NPU は NEON の 1.19 倍の速度で、15 回中 14 回で RTF が 1 を下回りました。Qwen3-TTS では、NPU は NEON の 1.13 倍の速度です。</p>
 
     <figure class="bench-figure">
       <img src="benchmark/rtf_imx95.png" alt="i.MX 95 の GPT-SoVITS V2 Pro と Qwen3-TTS の合成 RTF（CPU（ONNX）/ CPU（NEON）/ NPU（Neutron））" loading="lazy">
@@ -118,12 +118,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <table class="version-table">
       <tr><th rowspan="2">合成した文</th><th colspan="2">GPT-SoVITS V2 Pro</th><th colspan="2">Qwen3-TTS Base 0.6B</th></tr>
       <tr><th>平均音声長</th><th>加重 RTF（最小〜最大）</th><th>平均音声長</th><th>加重 RTF（最小〜最大）</th></tr>
-      <tr><td>短文（こんにちは。今日はいい天気ですね。）</td><td class="num">2.36 秒</td><td class="num">1.025（0.976〜1.140）</td><td class="num">2.80 秒</td><td class="num">4.691（4.680〜4.701）</td></tr>
-      <tr><td>中文（こんにちは。今日は新しいAIエンジンであるアイリアSDKを紹介します。）</td><td class="num">5.36 秒</td><td class="num">0.979（0.963〜1.019）</td><td class="num">5.52 秒</td><td class="num">4.582（4.558〜4.603）</td></tr>
-      <tr><td>長文（音声合成は、テキストから自然な音声を生成する技術です。…の 2 文）</td><td class="num">10.84 秒</td><td class="num">1.019（1.005〜1.057）</td><td class="num">8.80 秒</td><td class="num">4.543（4.524〜4.552）</td></tr>
+      <tr><td>短文（こんにちは。今日はいい天気ですね。）</td><td class="num">2.36 秒</td><td class="num">0.913（0.870〜1.052）</td><td class="num">2.80 秒</td><td class="num">4.112（4.078〜4.146）</td></tr>
+      <tr><td>中文（こんにちは。今日は新しいAIエンジンであるアイリアSDKを紹介します。）</td><td class="num">5.36 秒</td><td class="num">0.874（0.843〜0.965）</td><td class="num">5.52 秒</td><td class="num">4.077（4.045〜4.150）</td></tr>
+      <tr><td>長文（音声合成は、テキストから自然な音声を生成する技術です。…の 2 文）</td><td class="num">10.84 秒</td><td class="num">0.881（0.871〜0.913）</td><td class="num">8.80 秒</td><td class="num">4.053（4.036〜4.087）</td></tr>
     </table>
     </div>
-    <p>NPU 実行時の平均モデルロード時間は GPT-SoVITS V2 Pro が 6.22 秒、Qwen3-TTS が 31.65 秒でした。最大 RSS はそれぞれ 2.30 GiB、3.38 GiB です。</p>
+    <p>NPU 実行時の平均モデルロード時間は GPT-SoVITS V2 Pro が 6.07 秒、Qwen3-TTS が 41.15 秒でした。最大 RSS はそれぞれ 2.32 GiB、3.09 GiB です。</p>
 
   </div>
 

@@ -83,7 +83,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>For the CPU, GPU, NPU and memory specifications of i.MX 95, see <a href="../soc/">SoC Specifications</a>.</p>
 
     <h3>Measurement Conditions</h3>
-    <p>Measured on December 23, 2026 on an NXP FRDM i.MX 95 (6 Arm Cortex-A55 cores, eIQ Neutron NPU, Linux 6.18). The same ONNX files run on three paths: the ailia SDK CPU path (CPU (ONNX)), the NEON backend of ailia Voice (CPU (NEON)) and the Neutron backend (NPU (Neutron), which uses the NPU together with the CPU NEON).</p>
+    <p>Measured on an NXP FRDM i.MX 95 (6 Arm Cortex-A55 cores, eIQ Neutron NPU, Linux 6.18): CPU (ONNX) on December 23, 2026, and CPU (NEON) and NPU (Neutron) on December 24, 2026. The same ONNX files run on three paths: the ailia SDK CPU path (CPU (ONNX)), the NEON backend of ailia Voice (CPU (NEON)) and the Neutron backend (NPU (Neutron), which uses the NPU together with the CPU NEON).</p>
     <ul>
       <li>The input, procedure and RTF definition are the same as in the <a href="qnn-bench.html">ailia Voice QNN Benchmark</a> and the <a href="neuron-bench.html">ailia Voice Neuron Adapter Benchmark</a>. Synthesis uses the non-streaming C API.</li>
       <li>Each sentence, model and path runs in a separate process: after loading the model and setting the reference audio, one warm-up run and five synthesis runs are performed. Model loading, reference setup and the warm-up are excluded.</li>
@@ -96,17 +96,17 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <table class="version-table">
       <tr><th>Model</th><th>Path</th><th>Weighted RTF</th><th>Speedup vs. CPU (ONNX)</th></tr>
       <tr><td rowspan="3">GPT-SoVITS V2 Pro (standard)</td><td>CPU (ONNX)</td><td class="num">9.804</td><td class="num">—</td></tr>
-      <tr><td>CPU (NEON)</td><td class="num">1.107</td><td class="num">8.86×</td></tr>
-      <tr><td>NPU (Neutron)</td><td class="num">1.008</td><td class="num">9.72×</td></tr>
+      <tr><td>CPU (NEON)</td><td class="num">1.050</td><td class="num">9.33×</td></tr>
+      <tr><td>NPU (Neutron)</td><td class="num">0.883</td><td class="num">11.10×</td></tr>
       <tr><td>GPT-SoVITS V2 Pro (distill small)</td><td>CPU (ONNX)</td><td class="num">4.893</td><td class="num">—</td></tr>
       <tr><td>GPT-SoVITS V2 Pro (distill tiny)</td><td>CPU (ONNX)</td><td class="num">2.818</td><td class="num">—</td></tr>
       <tr><td rowspan="3">Qwen3-TTS Base 0.6B</td><td>CPU (ONNX)</td><td class="num">35.333</td><td class="num">—</td></tr>
-      <tr><td>CPU (NEON)</td><td class="num">4.570</td><td class="num">7.73×</td></tr>
-      <tr><td>NPU (Neutron)</td><td class="num">4.580</td><td class="num">7.72×</td></tr>
+      <tr><td>CPU (NEON)</td><td class="num">4.599</td><td class="num">7.68×</td></tr>
+      <tr><td>NPU (Neutron)</td><td class="num">4.070</td><td class="num">8.68×</td></tr>
     </table>
     </div>
     <p>Lower RTF is faster. An RTF below 1 means synthesis takes less time than the generated audio lasts. The distilled models are not supported by the NEON and Neutron backends and are shown for reference.</p>
-    <p>For GPT-SoVITS V2 Pro, the NPU is 1.10× faster than NEON, and 7 of the 15 runs had an RTF below 1. For Qwen3-TTS, the NPU and NEON are about the same speed.</p>
+    <p>For GPT-SoVITS V2 Pro, the NPU is 1.19× faster than NEON, and 14 of the 15 runs had an RTF below 1. For Qwen3-TTS, the NPU is 1.13× faster than NEON.</p>
 
     <figure class="bench-figure">
       <img src="../../voice/benchmark/rtf_imx95.png" alt="Synthesis RTF of GPT-SoVITS V2 Pro and Qwen3-TTS on i.MX 95 (CPU (ONNX) / CPU (NEON) / NPU (Neutron))" loading="lazy">
@@ -118,12 +118,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <table class="version-table">
       <tr><th rowspan="2">Sentence</th><th colspan="2">GPT-SoVITS V2 Pro</th><th colspan="2">Qwen3-TTS Base 0.6B</th></tr>
       <tr><th>Mean audio duration</th><th>Weighted RTF (min–max)</th><th>Mean audio duration</th><th>Weighted RTF (min–max)</th></tr>
-      <tr><td>Short (こんにちは。今日はいい天気ですね。)</td><td class="num">2.36 s</td><td class="num">1.025 (0.976–1.140)</td><td class="num">2.80 s</td><td class="num">4.691 (4.680–4.701)</td></tr>
-      <tr><td>Medium (こんにちは。今日は新しいAIエンジンであるアイリアSDKを紹介します。)</td><td class="num">5.36 s</td><td class="num">0.979 (0.963–1.019)</td><td class="num">5.52 s</td><td class="num">4.582 (4.558–4.603)</td></tr>
-      <tr><td>Long (two sentences starting with 音声合成は、テキストから自然な音声を生成する技術です。)</td><td class="num">10.84 s</td><td class="num">1.019 (1.005–1.057)</td><td class="num">8.80 s</td><td class="num">4.543 (4.524–4.552)</td></tr>
+      <tr><td>Short (こんにちは。今日はいい天気ですね。)</td><td class="num">2.36 s</td><td class="num">0.913 (0.870–1.052)</td><td class="num">2.80 s</td><td class="num">4.112 (4.078–4.146)</td></tr>
+      <tr><td>Medium (こんにちは。今日は新しいAIエンジンであるアイリアSDKを紹介します。)</td><td class="num">5.36 s</td><td class="num">0.874 (0.843–0.965)</td><td class="num">5.52 s</td><td class="num">4.077 (4.045–4.150)</td></tr>
+      <tr><td>Long (two sentences starting with 音声合成は、テキストから自然な音声を生成する技術です。)</td><td class="num">10.84 s</td><td class="num">0.881 (0.871–0.913)</td><td class="num">8.80 s</td><td class="num">4.053 (4.036–4.087)</td></tr>
     </table>
     </div>
-    <p>In NPU runs, model loading averaged 6.22 s for GPT-SoVITS V2 Pro and 31.65 s for Qwen3-TTS. Peak RSS was 2.30 GiB and 3.38 GiB, respectively.</p>
+    <p>In NPU runs, model loading averaged 6.07 s for GPT-SoVITS V2 Pro and 41.15 s for Qwen3-TTS. Peak RSS was 2.32 GiB and 3.09 GiB, respectively.</p>
 
   </div>
 
