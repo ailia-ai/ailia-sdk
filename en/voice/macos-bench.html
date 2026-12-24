@@ -76,24 +76,21 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <nav class="page-switch" aria-label="ailia Voice benchmark and NPU guides"><a href="macos-bench.html" aria-current="true">Benchmark</a><a href="qnn.html">Using the NPU</a></nav>
     <nav class="product-switch" aria-label="Benchmarks by product"><a href="../sdk/macos-bench.html">ailia SDK</a><a href="../llm/benchmark.html">ailia LLM</a><a href="../speech/macos-bench.html">ailia Speech</a><a href="../voice/macos-bench.html" aria-current="page">ailia Voice</a></nav>
     <nav class="platform-switch" aria-label="ailia Voice benchmarks by platform"><a href="benchmark.html">Summary</a><a href="qnn-bench.html">QNN</a><a href="neuron-bench.html">Neuron Adapter</a><a href="neutron-bench.html">Neutron</a><a href="macos-bench.html" aria-current="page">macOS</a></nav>
-
     <p>For other platforms, see the <a href="benchmark.html">ailia Voice Benchmark</a>.</p>
     <ul>
+      <li><a href="#conditions">Test Conditions</a></li>
       <li><a href="#m2">macOS (Apple M2)</a></li>
     </ul>
-
-    <h2 id="m2">macOS (Apple M2)</h2>
-
-    <h3>Measurement Conditions</h3>
-    <p>We measured on December 20, 2026 on a MacBook Air (Apple M2, macOS 27.2.1, 8 cores, 24 GB memory). All tests used the non-streaming ailia Voice 1.7.0 C API. CPU runs used ONNX with automatic thread selection, and the Qwen3-TTS Core ML runs used the models for Core ML. GPT-SoVITS V2 Pro was measured on the CPU with the standard model and three distilled models.</p>
+    <h2 id="conditions">Test Conditions</h2>
     <ul>
-      <li>The input is one reference audio (<code>reference_audio_girl.wav</code> with the transcript 「水をマレーシアから買わなくてはならない。」) and three Japanese sentences (short, medium and long).</li>
-      <li>Each sentence and model runs in a separate process: after loading the model and setting the reference audio, one warm-up run and five synthesis runs are performed. Model loading, reference setup and the warm-up are excluded.</li>
-      <li>RTF is the time of Japanese G2P (GPT-SoVITS only) and <code>ailiaVoiceInference</code> divided by the duration of the generated audio. Weighted RTF is the total synthesis time divided by the total audio duration.</li>
-      <li>The input and procedure are the same as in the <a href="qnn-bench.html">ailia Voice QNN Benchmark</a>. Synthesis uses the non-streaming C API.</li>
-      <li>Core ML runs use the CPU and the Neural Engine. The reference audio Encoder runs as ONNX on the CPU.</li>
+      <li><strong>Device</strong>: MacBook Air (Apple M2, 24 GB memory, macOS 27.2.1), measured on 2026-12-20.</li>
+      <li><strong>Runtime</strong>: The CPU runs ONNX (AUTO threads), and Core ML runs the models for Core ML on the CPU and the Neural Engine. Reference audio processing runs on the CPU even with Core ML.</li>
+      <li><strong>Input</strong>: One reference audio and three Japanese sentences (short, medium and long).</li>
+      <li><strong>Method</strong>: Each sentence is synthesized five times after a warm-up with the non-streaming API of ailia Voice 1.7.0. Model loading and reference setup are excluded.</li>
+      <li><strong>RTF</strong>: Synthesis time divided by the length of the generated audio. Lower is faster, and below 1 means synthesis takes less time than the audio lasts. Weighted RTF is the total synthesis time divided by the total audio length.</li>
+      <li><strong>distill</strong>: Distilled models with different weights, shown for reference.</li>
     </ul>
-
+    <h2 id="m2">macOS (Apple M2)</h2>
     <h3>Synthesis Speed</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -106,8 +103,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>Core ML</td><td class="num">0.926</td></tr>
     </table>
     </div>
-    <p>Lower RTF is faster. An RTF below 1 means synthesis takes less time than the generated audio lasts. GPT-SoVITS V2 Pro stayed below an RTF of 1 on the CPU alone in all 60 runs of the standard and three distilled models. Qwen3-TTS is about 3.61× faster with Core ML than on the CPU, with a weighted RTF of 0.926, and every one of its 15 runs finished in less time than the audio lasts. The distilled models use different weights and are shown for reference.</p>
-
     <h3>RTF per Sentence</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -119,7 +114,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </table>
     </div>
     <p>Loading the Qwen3-TTS Core ML models took 68.01 s in the first process and 1.09 s and 1.11 s in the next two. Peak RSS for Qwen3-TTS was 1.75 GiB with Core ML and 5.34 GiB on the CPU.</p>
-
     <figure class="bench-figure">
       <img src="../../voice/benchmark/rtf_m2.png" alt="Synthesis RTF of GPT-SoVITS V2 Pro and Qwen3-TTS on Apple M2 (CPU / Core ML)" loading="lazy">
       <figcaption>Synthesis RTF on Apple M2 (lower is faster)</figcaption>

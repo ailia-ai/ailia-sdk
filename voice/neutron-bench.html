@@ -76,21 +76,18 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <nav class="page-switch" aria-label="ailia Voice のベンチマークと NPU の使用方法"><a href="neutron-bench.html" aria-current="true">ベンチマーク</a><a href="neutron.html">NPU の使用方法</a></nav>
     <nav class="product-switch" aria-label="製品別のベンチマーク"><a href="../sdk/neutron-bench.html">ailia SDK</a><a href="../llm/neutron-bench.html">ailia LLM</a><a href="../speech/neutron-bench.html">ailia Speech</a><a href="../voice/neutron-bench.html" aria-current="page">ailia Voice</a></nav>
     <nav class="platform-switch" aria-label="ailia Voice のプラットフォーム別ベンチマーク"><a href="benchmark.html">サマリー</a><a href="qnn-bench.html">QNN</a><a href="neuron-bench.html">Neuron Adapter</a><a href="neutron-bench.html" aria-current="page">Neutron</a><a href="macos-bench.html">macOS</a></nav>
-
     <p>Neutron バックエンドの使い方は <a href="neutron.html">ailia Voice Neutron ガイド</a> を参照してください。</p>
-
-    <h2 id="imx95">i.MX 95（Linux）</h2>
-    <p>i.MX 95 の CPU・GPU・NPU・メモリの仕様は <a href="../soc/">SoC 一覧</a> を参照してください。</p>
-
-    <h3>測定条件</h3>
-    <p>NXP FRDM i.MX 95（Arm Cortex-A55 6 コア、eIQ Neutron NPU、Linux 6.18）で、CPU（ONNX）は 2026 年 12 月 23 日、CPU（NEON）と NPU（Neutron）は 12 月 24 日に測定した結果です。同じ ONNX を、ailia SDK の CPU 経路（CPU（ONNX））、ailia Voice の NEON バックエンド（CPU（NEON））、Neutron バックエンド（NPU（Neutron）、NPU と CPU の NEON を併用）の 3 つの経路で実行しています。</p>
+    <h2 id="conditions">測定条件</h2>
     <ul>
-      <li>入力、手順、RTF の定義は、<a href="qnn-bench.html">ailia Voice QNN ベンチマーク</a>や <a href="neuron-bench.html">ailia Voice Neuron Adapter ベンチマーク</a>と同じです。非ストリーミングの C API で合成しています。</li>
-      <li>文、モデル、経路ごとに別のプロセスで、モデルのロードとリファレンス音声の設定の後、1 回のウォームアップと 5 回の合成を行っています。モデルのロード、リファレンス音声の設定、ウォームアップは含みません。</li>
-      <li>CPU スレッド数は AUTO、NPU 用の領域は 480 MiB（<code>AILIA_VOICE_NEUTRON_CMA_MIB=480</code>）です。</li>
-      <li>GPT-SoVITS V2 Pro の VITS は <code>vits.onnx</code> です。中国語用のモデル（<code>chinese-roberta.onnx</code> と <code>vocab.txt</code>）は読み込んでいません。</li>
+      <li><strong>端末</strong>：NXP FRDM i.MX 95（Arm Cortex-A55 6 コア、eIQ Neutron NPU、Linux 6.18）です。CPU（ONNX）は 2026-12-23、CPU（NEON）と NPU（Neutron）は 2026-12-24 に測定しました。</li>
+      <li><strong>経路</strong>：同じ ONNX を、ailia SDK の CPU（CPU（ONNX））、NEON バックエンド（CPU（NEON））、Neutron バックエンド（NPU（Neutron））で実行しています。Neutron バックエンドは、NPU と CPU の NEON を併用します。</li>
+      <li><strong>設定</strong>：CPU スレッド数は AUTO、NPU 用の領域は 480 MiB（<code>AILIA_VOICE_NEUTRON_CMA_MIB=480</code>）です。GPT-SoVITS V2 Pro は <code>vits.onnx</code> を使用し、中国語用のモデルは読み込んでいません。</li>
+      <li><strong>入力</strong>：リファレンス音声 1 つと、日本語の 3 文（短文・中文・長文）です。</li>
+      <li><strong>測定方法</strong>：ailia Voice 1.7.0 の非ストリーミング API で、ウォームアップ後に各文を 5 回合成しています。モデルのロードとリファレンス音声の設定は含みません。</li>
+      <li><strong>RTF</strong>：合成時間を、生成した音声の長さで割った値です。小さいほど速く、1 未満なら音声の長さより短い時間で合成できます。加重 RTF は、合成時間の合計を音声の長さの合計で割った値です。</li>
+      <li><strong>distill</strong>：重みが異なる蒸留モデルで、参考値です。NEON と Neutron のバックエンドには対応していません。</li>
     </ul>
-
+    <h2 id="imx95">i.MX 95（Linux）</h2>
     <h3>合成速度</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -105,14 +102,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU（Neutron）</td><td class="num">4.070</td><td class="num">8.68 倍</td></tr>
     </table>
     </div>
-    <p>RTF は小さいほど速く、1 未満なら生成音声の長さより短い時間で合成できます。distill は NEON と Neutron のバックエンドの対象外のため、参考値です。</p>
     <p>GPT-SoVITS V2 Pro では、NPU は NEON の 1.19 倍の速度で、15 回中 14 回で RTF が 1 を下回りました。Qwen3-TTS では、NPU は NEON の 1.13 倍の速度です。</p>
-
     <figure class="bench-figure">
       <img src="benchmark/rtf_imx95.png" alt="i.MX 95 の GPT-SoVITS V2 Pro と Qwen3-TTS の合成 RTF（CPU（ONNX）/ CPU（NEON）/ NPU（Neutron））" loading="lazy">
       <figcaption>i.MX 95 の合成 RTF（小さいほど高速）</figcaption>
     </figure>
-
     <h3>文ごとの RTF（NPU）</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -124,7 +118,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </table>
     </div>
     <p>NPU 実行時の平均モデルロード時間は GPT-SoVITS V2 Pro が 6.07 秒、Qwen3-TTS が 41.15 秒でした。最大 RSS はそれぞれ 2.32 GiB、3.09 GiB です。</p>
-
   </div>
 
   <footer>

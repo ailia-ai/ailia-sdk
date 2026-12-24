@@ -76,24 +76,21 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <nav class="page-switch" aria-label="ailia Voice のベンチマークと NPU の使用方法"><a href="macos-bench.html" aria-current="true">ベンチマーク</a><a href="qnn.html">NPU の使用方法</a></nav>
     <nav class="product-switch" aria-label="製品別のベンチマーク"><a href="../sdk/macos-bench.html">ailia SDK</a><a href="../llm/benchmark.html">ailia LLM</a><a href="../speech/macos-bench.html">ailia Speech</a><a href="../voice/macos-bench.html" aria-current="page">ailia Voice</a></nav>
     <nav class="platform-switch" aria-label="ailia Voice のプラットフォーム別ベンチマーク"><a href="benchmark.html">サマリー</a><a href="qnn-bench.html">QNN</a><a href="neuron-bench.html">Neuron Adapter</a><a href="neutron-bench.html">Neutron</a><a href="macos-bench.html" aria-current="page">macOS</a></nav>
-
     <p>ほかのプラットフォームの結果は <a href="benchmark.html">ailia Voice ベンチマーク</a> を参照してください。</p>
     <ul>
+      <li><a href="#conditions">測定条件</a></li>
       <li><a href="#m2">macOS（Apple M2）</a></li>
     </ul>
-
-    <h2 id="m2">macOS（Apple M2）</h2>
-
-    <h3>測定条件</h3>
-    <p>MacBook Air（Apple M2、macOS 27.2.1、8 コア、メモリ 24 GB）で、2026 年 12 月 20 日に測定しました。ailia Voice 1.7.0 の非ストリーミング C API を使用し、CPU では ONNX（スレッド数 AUTO）、Qwen3-TTS の Core ML では Core ML 向けのモデルを実行しました。GPT-SoVITS V2 Pro は CPU で、通常版と蒸留版（distill）3 種を測定しています。</p>
+    <h2 id="conditions">測定条件</h2>
     <ul>
-      <li>入力はリファレンス音声 1 つ（<code>reference_audio_girl.wav</code> と「水をマレーシアから買わなくてはならない。」）と、日本語の 3 文（短文・中文・長文）です。</li>
-      <li>文とモデルごとに別のプロセスで、モデルのロードとリファレンス音声の設定の後、1 回のウォームアップと 5 回の合成を行っています。モデルのロード、リファレンス音声の設定、ウォームアップは含みません。</li>
-      <li>RTF は、日本語の G2P（GPT-SoVITS のみ）と <code>ailiaVoiceInference</code> の時間を、生成した音声の長さで割った値です。加重 RTF は、合成時間の合計を音声の長さの合計で割った値です。</li>
-      <li>入力と手順は <a href="qnn-bench.html">ailia Voice QNN ベンチマーク</a>と同じです。非ストリーミングの C API で合成しています。</li>
-      <li>Core ML 実行時は CPU と Neural Engine を使用します。リファレンス音声の Encoder には CPU（ONNX）を使用します。</li>
+      <li><strong>端末</strong>：MacBook Air（Apple M2、メモリ 24 GB、macOS 27.2.1）で、2026-12-20 に測定しました。</li>
+      <li><strong>実行環境</strong>：CPU は ONNX（スレッド数 AUTO）、Core ML は Core ML 向けのモデルを CPU と Neural Engine で実行しています。Core ML の場合も、リファレンス音声の処理は CPU で実行します。</li>
+      <li><strong>入力</strong>：リファレンス音声 1 つと、日本語の 3 文（短文・中文・長文）です。</li>
+      <li><strong>測定方法</strong>：ailia Voice 1.7.0 の非ストリーミング API で、ウォームアップ後に各文を 5 回合成しています。モデルのロードとリファレンス音声の設定は含みません。</li>
+      <li><strong>RTF</strong>：合成時間を、生成した音声の長さで割った値です。小さいほど速く、1 未満なら音声の長さより短い時間で合成できます。加重 RTF は、合成時間の合計を音声の長さの合計で割った値です。</li>
+      <li><strong>distill</strong>：重みが異なる蒸留モデルで、参考値です。</li>
     </ul>
-
+    <h2 id="m2">macOS（Apple M2）</h2>
     <h3>合成速度</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -106,8 +103,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>Core ML</td><td class="num">0.926</td></tr>
     </table>
     </div>
-    <p>RTF は小さいほど速く、1 未満なら生成音声の長さより短い時間で合成できます。GPT-SoVITS V2 Pro は CPU だけで、通常版と蒸留版 3 種のすべての合成（60 回）で RTF が 1 を下回りました。Qwen3-TTS は Core ML で CPU の約 3.61 倍高速になり、加重 RTF 0.926 で、すべての合成（15 回）で音声の長さより短い時間で合成できます。distill は異なる重みを使うため参考値です。</p>
-
     <h3>文ごとの RTF</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -119,7 +114,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </table>
     </div>
     <p>Core ML の Qwen3-TTS のモデルのロード時間は、最初のプロセスで 68.01 秒、続く 2 プロセスで 1.09 秒と 1.11 秒でした。Qwen3-TTS の最大 RSS は Core ML で 1.75 GiB、CPU で 5.34 GiB です。</p>
-
     <figure class="bench-figure">
       <img src="benchmark/rtf_m2.png" alt="Apple M2 の GPT-SoVITS V2 Pro と Qwen3-TTS の合成 RTF（CPU / Core ML）" loading="lazy">
       <figcaption>Apple M2 の合成 RTF（小さいほど高速）</figcaption>

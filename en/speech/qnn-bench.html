@@ -36,7 +36,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .bench-figure { margin: 24px 0; }
     .bench-figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--white); }
     /* Single-panel chart (1260px) drawn at the same scale as the two-panel charts (2196px) */
-    .bench-figure.single img { width: 57.4%; margin: 0 auto; }
+    .bench-figure.single img { width: max(57.4%, 520px); margin-left: auto; margin-right: auto; }
     .bench-figure figcaption { margin-top: 8px; font-size: 0.9em; color: #666; text-align: center; }
   </style>
 </head>
@@ -78,25 +78,33 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <nav class="page-switch" aria-label="ailia Speech benchmark and NPU guides"><a href="qnn-bench.html" aria-current="true">Benchmark</a><a href="qnn.html">Using the NPU</a></nav>
     <nav class="product-switch" aria-label="Benchmarks by product"><a href="../sdk/qnn-bench.html">ailia SDK</a><a href="../llm/mtp-bench-v1.6.0.html">ailia LLM</a><a href="../speech/qnn-bench.html" aria-current="page">ailia Speech</a><a href="../voice/qnn-bench.html">ailia Voice</a></nav>
     <nav class="platform-switch" aria-label="ailia Speech benchmarks by platform"><a href="benchmark.html">Summary</a><a href="qnn-bench.html" aria-current="page">QNN</a><a href="neuron_adapter-bench.html">Neuron Adapter</a><a href="neutron-bench.html">Neutron</a><a href="macos-bench.html">macOS</a></nav>
-
-    <p>For how to use the QNN backend, see the <a href="qnn.html">ailia Speech QNN Guide</a>. For a comparison across all platforms, see the <a href="benchmark.html">ailia Speech Benchmark</a>.</p>
+    <p>For how to use the QNN backend, see the <a href="qnn.html">ailia Speech QNN Guide</a>.</p>
     <ul>
+      <li><a href="#conditions">Test conditions</a></li>
       <li><a href="#android">Android (Snapdragon 8+ Gen 1 / SM8475, Snapdragon 7s Gen 3 / SM7635)</a></li>
       <li><a href="#windows">Windows (Snapdragon X Plus / SC8380XP, QCS6490)</a></li>
       <li><a href="#linux">Linux (QCS9100)</a></li>
     </ul>
-
-    <h2 id="android">Android</h2>
-
-    <h3>Test conditions</h3>
-    <p>Whisper Medium and Large V3 Turbo were measured on two devices: Snapdragon 8+ Gen 1 (SM8475 / Hexagon v69) and Snapdragon 7s Gen 3 (SM7635 / Hexagon v73). The NPU uses INT16 QNN Models built for each SoC. The CPU results run the original ONNX models through the ailia SDK CPU path on the same device. Both use the same runtime. On SM7635, Whisper Large V3 was also measured under the same conditions.</p>
+    <h2 id="conditions">Test conditions</h2>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Device</th><th>OS</th></tr>
+      <tr><td>Snapdragon 8+ Gen 1 (SM8475)</td><td>Android</td></tr>
+      <tr><td>Snapdragon 7s Gen 3 (SM7635)</td><td>Android</td></tr>
+      <tr><td>Snapdragon X Plus (SC8380XP)</td><td>Windows 11 Pro</td></tr>
+      <tr><td>QCS6490</td><td>Windows 11 IoT Enterprise LTSC</td></tr>
+      <tr><td>QCS9100 (Advantech AIR055 A1)</td><td>Ubuntu 24.04.3 LTS</td></tr>
+    </table>
+    </div>
     <ul>
-      <li>The input is about 39.7 seconds of Japanese speech (48 kHz, stereo, PCM16), the same file on every device.</li>
-      <li>Automatic language detection, transcribe task, greedy decoding (beam size 1), no VAD or diarization, CPU threads set to AUTO.</li>
-      <li>Each path opens the model once, runs one warmup, then measures 3 runs. Model opening, WAV loading, input push and the warmup are excluded.</li>
-      <li>Processing time and CPU time are measured over the same <code>ailiaSpeechTranscribe</code> calls.</li>
+      <li><strong>Runtime</strong>: The NPU runs the INT16 QNN Models for each SoC. The CPU runs the original ONNX models with the ailia SDK CPU path. QCS9100 uses ailia Speech 1.6.1.</li>
+      <li><strong>Audio</strong>: About 39.7 seconds of Japanese speech.</li>
+      <li><strong>Settings</strong>: Automatic language detection, greedy decoding, no VAD or speaker diarization, and AUTO CPU threads.</li>
+      <li><strong>Processing time</strong>: Mean of three runs after a warm-up, excluding model opening and audio file loading.</li>
+      <li><strong>Realtime factor</strong>: Audio length divided by processing time. Above 1x, the audio is transcribed in less time than its length.</li>
+      <li><strong>CPU usage</strong>: Measured during transcription. 100% means all 8 cores are fully used.</li>
     </ul>
-
+    <h2 id="android">Android</h2>
     <h3>Transcription speed</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -113,12 +121,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU (QNN)</td><td class="num">24.081 s</td><td class="num">1.65x</td></tr>
     </table>
     </div>
-    <ul>
-      <li>Realtime factor is <code>audio duration / mean processing time</code>; above 1x means the audio is transcribed faster than its length.</li>
-      <li>Large V3 on the SM7635 CPU could not be measured: the first warmup never finished and the device stopped responding. The CPU ONNX weights are about 6.4 GB against about 7.25 GiB of device RAM, so memory may have run out.</li>
-    </ul>
-    <p>Compared with the CPU, the NPU is about 10.5x faster for Medium and 27.6x faster for Large V3 Turbo on SM8475, and about 7.3x for Medium and 11.1x for Large V3 Turbo on SM7635. With Large V3 Turbo on the NPU, 39.7 seconds of audio is transcribed in about 3.2 seconds on SM8475 and about 7.7 seconds on SM7635. Large V3 on the SM7635 NPU takes about 24.1 seconds (1.65x realtime).</p>
-
+    <p>Large V3 could not be measured on the SM7635 CPU because the device stopped responding, possibly due to insufficient memory.</p>
     <figure class="bench-figure">
       <img src="../../speech/benchmark/transcription_speed_sm8475.png" alt="Whisper Medium / Large V3 Turbo transcription speed on SM8475 (CPU / NPU)" loading="lazy">
       <figcaption>Transcription speed on SM8475 (realtime factor)</figcaption>
@@ -131,7 +134,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <img src="../../speech/benchmark/transcription_speed_sm7635_large_v3.png" alt="Whisper Large V3 transcription speed on SM7635 (NPU; CPU not measured)" loading="lazy">
       <figcaption>Large V3 transcription speed on SM7635 (realtime factor)</figcaption>
     </figure>
-
     <h3>CPU usage</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -143,11 +145,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>SM7635 (Hexagon v73)</td><td>Large V3</td><td class="num">—</td><td class="num">2.04%</td></tr>
     </table>
     </div>
-    <ul>
-      <li>CPU usage is <code>total process CPU time / total processing time / 8 cores × 100</code>, where 100% means all 8 cores are fully used.</li>
-    </ul>
-    <p>CPU usage on the NPU stays around 2–9%, leaving CPU headroom for the application. Running on the CPU uses 64–83%.</p>
-
     <figure class="bench-figure">
       <img src="../../speech/benchmark/cpu_utilization_sm8475.png" alt="Whisper Medium / Large V3 Turbo CPU usage during transcription on SM8475 (CPU / NPU)" loading="lazy">
       <figcaption>Host process CPU usage during transcription on SM8475 (relative to all 8 cores)</figcaption>
@@ -160,12 +157,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <img src="../../speech/benchmark/cpu_utilization_sm7635_large_v3.png" alt="Whisper Large V3 CPU usage during transcription on SM7635 (NPU; CPU not measured)" loading="lazy">
       <figcaption>Large V3 host process CPU usage during transcription on SM7635 (relative to all 8 cores)</figcaption>
     </figure>
-
     <h2 id="windows">Windows</h2>
-
-    <h3>Test conditions</h3>
-    <p>Measured on two Windows ARM64 devices using the same audio, procedure and aggregation as on Android. Snapdragon X Plus (SC8380XP / Hexagon v73, 8 cores) runs Windows 11 Pro, and QCS6490 (Hexagon v68, 8 cores) runs Windows 11 IoT Enterprise LTSC. The NPU uses INT16 QNN Models built for each SoC. The CPU results run the original ONNX models through the ailia SDK CPU path on the same device.</p>
-
     <h3>Transcription speed</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -180,8 +172,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU (QNN)</td><td class="num">7.672 s</td><td class="num">5.18x</td></tr>
     </table>
     </div>
-    <p>Compared with the CPU, the NPU is about 10.2x faster for Medium and 19.9x for Large V3 Turbo on SC8380XP, and about 11.0x for Medium and 13.2x for Large V3 Turbo on QCS6490. With Large V3 Turbo on the NPU, 39.7 seconds of audio is transcribed in about 1.8 seconds on SC8380XP and about 7.7 seconds on QCS6490.</p>
-
     <figure class="bench-figure">
       <img src="../../speech/benchmark/transcription_speed_sc8380xp.png" alt="Whisper Medium / Large V3 Turbo transcription speed on SC8380XP (CPU / NPU)" loading="lazy">
       <figcaption>Transcription speed on SC8380XP (realtime factor)</figcaption>
@@ -190,7 +180,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <img src="../../speech/benchmark/transcription_speed_qcs6490.png" alt="Whisper Medium / Large V3 Turbo transcription speed on QCS6490 (CPU / NPU)" loading="lazy">
       <figcaption>Transcription speed on QCS6490 (realtime factor)</figcaption>
     </figure>
-
     <h3>CPU usage</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -201,8 +190,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>QCS6490 (Hexagon v68)</td><td>Large V3 Turbo</td><td class="num">74.26%</td><td class="num">1.34%</td></tr>
     </table>
     </div>
-    <p>CPU usage on the NPU is around 7–9% on SC8380XP and around 1% on QCS6490. Running on the CPU uses 59–63% on SC8380XP and 61–75% on QCS6490.</p>
-
     <figure class="bench-figure">
       <img src="../../speech/benchmark/cpu_utilization_sc8380xp.png" alt="Whisper Medium / Large V3 Turbo CPU usage during transcription on SC8380XP (CPU / NPU)" loading="lazy">
       <figcaption>Host process CPU usage during transcription on SC8380XP (relative to all 8 cores)</figcaption>
@@ -211,16 +198,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <img src="../../speech/benchmark/cpu_utilization_qcs6490.png" alt="Whisper Medium / Large V3 Turbo CPU usage during transcription on QCS6490 (CPU / NPU)" loading="lazy">
       <figcaption>Host process CPU usage during transcription on QCS6490 (relative to all 8 cores)</figcaption>
     </figure>
-
     <h2 id="linux">Linux</h2>
-
-    <h3>Test conditions</h3>
-    <p>Measured on a QCS9100 Linux board using the same audio, procedure and aggregation as on Android and Windows. The setup is an Advantech AIR055 A1 (QCS9100 / Hexagon v73, 8 cores) with Ubuntu 24.04.3 LTS, ailia Speech 1.6.1 (Linux arm64) and QAIRT 2.47.0.260601. The NPU uses the INT16 QNN Model built for QCS9100. The CPU results run the original ONNX models through the ailia SDK CPU path on the same board. Both use the same runtime.</p>
-    <ul>
-      <li>Processing time is measured with <code>CLOCK_MONOTONIC</code>, and CPU time with <code>CLOCK_PROCESS_CPUTIME_ID</code>, which includes all threads.</li>
-      <li>All six models (Tiny, Base, Small, Medium, Large V3 Turbo and Large V3) were also confirmed to transcribe on the NPU.</li>
-    </ul>
-
     <h3>Transcription speed</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -231,13 +209,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU (QNN)</td><td class="num">2.255 s</td><td class="num">17.62x</td></tr>
     </table>
     </div>
-    <p>Compared with the CPU, the NPU is about 11.5x faster for Medium and 17.5x faster for Large V3 Turbo. With Large V3 Turbo on the NPU, 39.7 seconds of audio is transcribed in about 2.3 seconds. On the same audio, the NPU is 2.70x faster for Medium and 3.40x faster for Large V3 Turbo than on QCS6490 (Windows). The OS and runtime builds differ, so treat this as a reference.</p>
-
     <figure class="bench-figure">
       <img src="../../speech/benchmark/transcription_speed_qcs9100.png" alt="Whisper Medium / Large V3 Turbo transcription speed on QCS9100 (CPU / NPU)" loading="lazy">
       <figcaption>Transcription speed on QCS9100 (realtime factor)</figcaption>
     </figure>
-
     <h3>CPU usage</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -246,13 +221,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>QCS9100 (Hexagon v73)</td><td>Large V3 Turbo</td><td class="num">82.02%</td><td class="num">9.53%</td></tr>
     </table>
     </div>
-    <p>CPU usage on the NPU is around 8–10%. Running on the CPU uses 68–82%.</p>
-
     <figure class="bench-figure">
       <img src="../../speech/benchmark/cpu_utilization_qcs9100.png" alt="Whisper Medium / Large V3 Turbo CPU usage during transcription on QCS9100 (CPU / NPU)" loading="lazy">
       <figcaption>Host process CPU usage during transcription on QCS9100 (relative to all 8 cores)</figcaption>
     </figure>
-
   </div>
 
   <footer>

@@ -76,26 +76,32 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <nav class="page-switch" aria-label="ailia Voice のベンチマークと NPU の使用方法"><a href="qnn-bench.html" aria-current="true">ベンチマーク</a><a href="qnn.html">NPU の使用方法</a></nav>
     <nav class="product-switch" aria-label="製品別のベンチマーク"><a href="../sdk/qnn-bench.html">ailia SDK</a><a href="../llm/mtp-bench-v1.6.0.html">ailia LLM</a><a href="../speech/qnn-bench.html">ailia Speech</a><a href="../voice/qnn-bench.html" aria-current="page">ailia Voice</a></nav>
     <nav class="platform-switch" aria-label="ailia Voice のプラットフォーム別ベンチマーク"><a href="benchmark.html">サマリー</a><a href="qnn-bench.html" aria-current="page">QNN</a><a href="neuron-bench.html">Neuron Adapter</a><a href="neutron-bench.html">Neutron</a><a href="macos-bench.html">macOS</a></nav>
-
     <p>QNN バックエンドの使い方は <a href="qnn.html">ailia Voice QNN ガイド</a> を参照してください。</p>
     <ul>
+      <li><a href="#conditions">測定条件</a></li>
       <li><a href="#android">Android（Snapdragon 7s Gen 3 / SM7635）</a></li>
       <li><a href="#sm8475">Android（Snapdragon 8+ Gen 1 / SM8475）</a></li>
       <li><a href="#windows">Windows（Snapdragon X Plus / SC8380XP）</a></li>
       <li><a href="#linux">Linux（QCS9100）</a></li>
     </ul>
-
-    <h2 id="android">Android（Snapdragon 7s Gen 3 / SM7635）</h2>
-
-    <h3>測定条件</h3>
-    <p>SHARP SH-M33（Snapdragon 7s Gen 3 / SM7635、Hexagon v73、Android 17、8 コア、メモリ約 7.3 GiB）で、2026 年 12 月 19 日に NPU、12 月 16 日に CPU の性能を測定しました。NPU 用のモデルは QAIRT 2.47 で変換しました。ailia Voice 1.7.0 の非ストリーミング C API を使用し、CPU では ONNX（スレッド数 AUTO）、NPU ではモデルごとに 1 ファイルの INT16 モデルを実行しました。QNN の Graph Switching は無効です。</p>
+    <h2 id="conditions">測定条件</h2>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>端末</th><th>OS</th><th>測定日（NPU / CPU）</th></tr>
+      <tr><td>Snapdragon 7s Gen 3 / SM7635（SHARP SH-M33）</td><td>Android 17</td><td>2026-12-19 / 2026-12-16</td></tr>
+      <tr><td>Snapdragon 8+ Gen 1 / SM8475（ASUS AI2202）</td><td>Android 14</td><td>2026-12-20 / 2026-12-20</td></tr>
+      <tr><td>Snapdragon X Plus / SC8380XP（Surface Pro 12 インチ）</td><td>Windows 11 Pro</td><td>2026-12-20 / 2026-12-20</td></tr>
+      <tr><td>QCS9100（Advantech AIR055）</td><td>Ubuntu 24.04</td><td>2026-12-19 / 2026-12-16</td></tr>
+    </table>
+    </div>
     <ul>
-      <li>入力はリファレンス音声 1 つ（<code>reference_audio_girl.wav</code> と「水をマレーシアから買わなくてはならない。」）と、日本語の 3 文（短文・中文・長文）です。</li>
-      <li>文とモデルごとに別のプロセスで、モデルのロードとリファレンス音声の設定の後、1 回のウォームアップと 5 回の合成を行っています。モデルのロード、リファレンス音声の設定、ウォームアップは含みません。</li>
-      <li>RTF は、日本語の G2P（GPT-SoVITS のみ）と <code>ailiaVoiceInference</code> の時間を、生成した音声の長さで割った値です。加重 RTF は、合成時間の合計を音声の長さの合計で割った値です。</li>
-      <li>NPU 実行でも、T2S Encoder、CNHubert、SV（GPT-SoVITS V2 Pro）とリファレンス音声の Encoder（Qwen3-TTS）は CPU で ONNX を実行しています。</li>
+      <li><strong>実行環境</strong>：CPU は ONNX（スレッド数 AUTO）、NPU は INT16 モデル（QAIRT 2.47）を実行しています。NPU の場合も、リファレンス音声の処理などの一部は CPU で実行します。</li>
+      <li><strong>入力</strong>：リファレンス音声 1 つと、日本語の 3 文（短文・中文・長文）です。</li>
+      <li><strong>測定方法</strong>：ailia Voice 1.7.0 の非ストリーミング API で、ウォームアップ後に各文を 5 回合成しています。モデルのロードとリファレンス音声の設定は含みません。</li>
+      <li><strong>RTF</strong>：合成時間を、生成した音声の長さで割った値です。小さいほど速く、1 未満なら音声の長さより短い時間で合成できます。加重 RTF は、合成時間の合計を音声の長さの合計で割った値です。</li>
+      <li><strong>distill</strong>：重みが異なる蒸留モデルで、参考値です。</li>
     </ul>
-
+    <h2 id="android">Android（Snapdragon 7s Gen 3 / SM7635）</h2>
     <h3>合成速度</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -108,8 +114,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU（QNN）</td><td class="num">2.376</td></tr>
     </table>
     </div>
-    <p>RTF は小さいほど速く、1 未満なら生成音声の長さより短い時間で合成できます。GPT-SoVITS の NPU の倍率は通常版の CPU 実行と比較しています。distill は異なる重みを使うため参考値です。</p>
-
     <h3>文ごとの RTF（NPU）</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -121,16 +125,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </table>
     </div>
     <p>NPU 実行時の平均モデルロード時間は GPT-SoVITS V2 Pro が 2.91 秒、Qwen3-TTS が 9.28 秒でした。Qwen3-TTS の最大 RSS は 2.14 GiB です。</p>
-
     <figure class="bench-figure">
       <img src="benchmark/rtf_sm7635.png" alt="SM7635 の GPT-SoVITS V2 Pro と Qwen3-TTS の合成 RTF（CPU / NPU）" loading="lazy">
       <figcaption>SM7635 の合成 RTF（小さいほど高速）</figcaption>
     </figure>
-
     <h2 id="sm8475">Android（Snapdragon 8+ Gen 1 / SM8475）</h2>
-
-    <h3>測定条件</h3>
-    <p>ASUS AI2202（Snapdragon 8+ Gen 1 / SM8475、Hexagon v69、Android 14、8 コア）で、2026 年 12 月 20 日に NPU と CPU の性能を測定しました。SM7635 と同じ較正データを使い、SM8475 向けに QAIRT 2.47 で変換しました。入力と手順は SM7635 と同じです。ailia Voice 1.7.0 の非ストリーミング C API を使用し、CPU では ONNX（スレッド数 AUTO）、NPU ではモデルごとに 1 ファイルの INT16 モデルを実行しました。QNN の Graph Switching は無効です。</p>
     <h3>合成速度</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -143,7 +142,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU（QNN）</td><td class="num">0.906</td></tr>
     </table>
     </div>
-
     <h3>文ごとの RTF（NPU）</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -154,19 +152,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>長文（音声合成は、テキストから自然な音声を生成する技術です。…の 2 文）</td><td class="num">10.24 秒</td><td class="num">0.298</td><td class="num">9.60 秒</td><td class="num">0.885</td></tr>
     </table>
     </div>
-    <p>NPU 実行時の平均モデルロード時間は GPT-SoVITS V2 Pro が 2.15 秒、Qwen3-TTS が 8.02 秒でした。Qwen3-TTS の最大 RSSは 1.85 GiB です。</p>
-
+    <p>NPU 実行時の平均モデルロード時間は GPT-SoVITS V2 Pro が 2.15 秒、Qwen3-TTS が 8.02 秒でした。Qwen3-TTS の最大 RSS は 1.85 GiB です。</p>
     <figure class="bench-figure">
       <img src="benchmark/rtf_sm8475.png" alt="SM8475 の GPT-SoVITS V2 Pro と Qwen3-TTS の合成 RTF（CPU / NPU）" loading="lazy">
       <figcaption>SM8475 の合成 RTF（小さいほど高速）</figcaption>
     </figure>
-
     <h2 id="windows">Windows（Snapdragon X Plus / SC8380XP）</h2>
-
-    <h3>測定条件</h3>
-    <p>Microsoft Surface Pro 12 インチ（Snapdragon X Plus / SC8380XP、Hexagon v73、Windows 11 Pro、8 コア）で、2026 年 12 月 20 日に NPU と CPU の性能を測定しました。ailia Voice 1.7.0 の Windows ARM64 版を使用しました。入力と手順は SM7635 と同じです。非ストリーミング C API を使用し、CPU では ONNX（スレッド数 AUTO）、NPU ではモデルごとに 1 ファイルの INT16 モデルを実行しました。QNN の Graph Switching は無効です。</p>
-    <p>Windows では、メモリ使用量として最大 RSS の代わりにピークワーキングセットを記録しています。</p>
-
     <h3>合成速度</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -179,7 +170,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU（QNN）</td><td class="num">0.712</td></tr>
     </table>
     </div>
-
     <h3>文ごとの RTF（NPU）</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -191,18 +181,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </table>
     </div>
     <p>NPU 実行時の平均モデルロード時間は GPT-SoVITS V2 Pro が 2.80 秒、Qwen3-TTS が 3.73 秒でした。Qwen3-TTS のピークワーキングセットは 3.67 GiB です。</p>
-
     <figure class="bench-figure">
       <img src="benchmark/rtf_sc8380xp.png" alt="SC8380XP の GPT-SoVITS V2 Pro と Qwen3-TTS の合成 RTF（CPU / NPU）" loading="lazy">
       <figcaption>SC8380XP の合成 RTF（小さいほど高速）</figcaption>
     </figure>
-
     <h2 id="linux">Linux（QCS9100）</h2>
-
-    <h3>測定条件</h3>
-    <p>Advantech AIR055（QCS9100、Hexagon v73、Ubuntu 24.04、8 コア、メモリ 34 GiB）で、2026 年 12 月 19 日に NPU、12 月 16 日に CPU の性能を測定しました。SM7635 と同じ較正データを使い、QCS9100 向けに QAIRT 2.47 で変換しました。入力と手順は Android と同じです。ailia Voice 1.7.0 の非ストリーミング C API を使用し、CPU では ONNX（スレッド数 AUTO）、NPU ではモデルごとに 1 ファイルの INT16 モデルを実行しました。QNN の Graph Switching は無効です。</p>
-    <p>QNN のターゲット名は qcs9100、端末上の SoC 表示は QCS9075 です。</p>
-
     <h3>合成速度</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -215,7 +198,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU（QNN）</td><td class="num">0.868</td></tr>
     </table>
     </div>
-
     <h3>文ごとの RTF（NPU）</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -227,12 +209,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </table>
     </div>
     <p>NPU 実行時の平均モデルロード時間は GPT-SoVITS V2 Pro が 1.72 秒、Qwen3-TTS が 6.63 秒でした。Qwen3-TTS の最大 RSS は 2.10 GiB です。</p>
-
     <figure class="bench-figure">
       <img src="benchmark/rtf_qcs9100.png" alt="QCS9100 の GPT-SoVITS V2 Pro と Qwen3-TTS の合成 RTF（CPU / NPU）" loading="lazy">
       <figcaption>QCS9100 の合成 RTF（小さいほど高速）</figcaption>
     </figure>
-
   </div>
 
   <footer>

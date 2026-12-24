@@ -76,25 +76,29 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <nav class="page-switch" aria-label="ailia Speech のベンチマークと NPU の使用方法"><a href="neuron_adapter-bench.html" aria-current="true">ベンチマーク</a><a href="neuron_adapter.html">NPU の使用方法</a></nav>
     <nav class="product-switch" aria-label="製品別のベンチマーク"><a href="../sdk/neuron_adapter-bench.html">ailia SDK</a><a href="../llm/neuron_adapter-bench.html">ailia LLM</a><a href="../speech/neuron_adapter-bench.html" aria-current="page">ailia Speech</a><a href="../voice/neuron-bench.html">ailia Voice</a></nav>
     <nav class="platform-switch" aria-label="ailia Speech のプラットフォーム別ベンチマーク"><a href="benchmark.html">サマリー</a><a href="qnn-bench.html">QNN</a><a href="neuron_adapter-bench.html" aria-current="page">Neuron Adapter</a><a href="neutron-bench.html">Neutron</a><a href="macos-bench.html">macOS</a></nav>
-
     <p>Neuron Adapter バックエンドの使い方は <a href="neuron_adapter.html">ailia Speech Neuron Adapter ガイド</a> を参照してください。</p>
     <ul>
+      <li><a href="#conditions">測定条件</a></li>
       <li><a href="#android">Android（MediaTek MT6991）</a></li>
       <li><a href="#linux">Linux（MediaTek Genio 520 / MT8371）</a></li>
     </ul>
-
-    <h2 id="android">Android</h2>
-
-    <h3>測定条件</h3>
-    <p>2026 年 12 月 12 日に、OPPO CPH2651（MediaTek MT6991、Android 16、8 コア）で Whisper 6 モデルを測定した結果です。NPU は ailia Speech 1.7.0 の MT6991 向け INT16 の Neuron パッケージ（<code>.neuron</code>）を MediaTek Express SDK 8.0.8 の Android 用 Neuron Adapter で実行した値、CPU は同じ端末上で元の ONNX モデルを ailia SDK の CPU 経路で実行した値です。</p>
+    <h2 id="conditions">測定条件</h2>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>端末</th><th>OS</th><th>Neuron Adapter</th><th>測定日（NPU / CPU）</th></tr>
+      <tr><td>MT6991（OPPO CPH2651）</td><td>Android 16</td><td>MediaTek Express SDK 8.0.8</td><td>2026-12-12 / 2026-12-12</td></tr>
+      <tr><td>Genio 520 / MT8371（VISVIA SOM-5200）</td><td>Debian 13（arm64）</td><td>BSP の 8.2.16</td><td>2026-12-19 / 2026-12-18</td></tr>
+    </table>
+    </div>
     <ul>
-      <li>音声は約 39.7 秒の日本語音声（48 kHz、ステレオ、PCM16）で、<a href="qnn-bench.html">ailia Speech QNN ベンチマーク</a>と同じファイルです。</li>
-      <li>言語は自動判定、タスクは transcribe、greedy デコード（beam size 1）、VAD・話者分離なし、CPU スレッド数は AUTO です。</li>
-      <li>各経路でモデルを一度開き、1 回のウォームアップ後の 3 回を集計しています。モデルのオープン、WAV 読み込み、入力の push、ウォームアップは含みません。</li>
-      <li>処理時間と CPU 時間は同じ <code>ailiaSpeechTranscribe</code> 呼び出し区間で計測しています。</li>
-      <li>NPU 用のモデルは Neuron Adapter SDK 8.0.10 でコンパイルしています。</li>
+      <li><strong>実行環境</strong>：ailia Speech 1.7.0 です。NPU は各 SoC 向けの INT16 モデル（Neuron Adapter SDK 8.0.10 でコンパイル）、CPU は元の ONNX モデルを ailia SDK の CPU で実行しています。</li>
+      <li><strong>音声</strong>：約 39.7 秒の日本語音声です。</li>
+      <li><strong>設定</strong>：言語は自動判定、greedy デコード、VAD・話者分離なし、CPU スレッド数は AUTO です。</li>
+      <li><strong>処理時間</strong>：ウォームアップ後の 3 回の平均です。モデルを開く時間と音声ファイルの読み込みは含みません。</li>
+      <li><strong>実時間比</strong>：音声の長さを処理時間で割った値です。1 倍を超えると、音声の長さより短い時間で文字起こしできます。</li>
+      <li><strong>CPU 使用率</strong>：文字起こし中の値で、8 コアすべてを使い切った状態を 100% とします。</li>
     </ul>
-
+    <h2 id="android">Android</h2>
     <h3>文字起こし速度</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -113,16 +117,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU（Neuron Adapter）</td><td class="num">17.902 秒</td><td class="num">2.22 倍</td></tr>
     </table>
     </div>
-    <ul>
-      <li>実時間比は <code>音声長 / 平均処理時間</code> で、1 倍を超えると音声長より短い時間で文字起こしできます。</li>
-    </ul>
-    <p>NPU は CPU に対して 2.9〜7.1 倍高速で、モデルが大きいほど効果が大きくなります。Large V3 Turbo の NPU 実行では、39.7 秒の音声を約 8.2 秒（実時間比 4.84 倍）で文字起こしできます。Large V3 も NPU では約 17.9 秒（実時間比 2.22 倍）で、CPU の約 126.9 秒から約 7.1 倍高速です。</p>
-
     <figure class="bench-figure">
       <img src="benchmark/transcription_speed_mt6991.png" alt="MT6991 の Whisper 6 モデルの文字起こし速度（CPU / NPU）" loading="lazy">
       <figcaption>MT6991 の文字起こし速度（実時間比）</figcaption>
     </figure>
-
     <h3>CPU 使用率</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -135,25 +133,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>MT6991</td><td>Large V3</td><td class="num">70.24%</td><td class="num">2.92%</td></tr>
     </table>
     </div>
-    <ul>
-      <li>CPU 使用率は <code>プロセス CPU 時間の合計 / 処理時間の合計 / 8 コア × 100</code> で、8 コアすべてを使い切った状態を 100% とします。</li>
-    </ul>
-    <p>NPU 実行時の CPU 使用率は 2〜6% 程度に収まるため、アプリケーション側の処理に CPU を残せます。CPU 実行では 43〜85% を使用します。</p>
-
     <figure class="bench-figure">
       <img src="benchmark/cpu_utilization_mt6991.png" alt="MT6991 の Whisper 6 モデルの文字起こし中の CPU 使用率（CPU / NPU）" loading="lazy">
       <figcaption>MT6991 の文字起こし中のホストプロセス CPU 使用率（8 コア全体比）</figcaption>
     </figure>
-
     <h2 id="linux">Linux</h2>
-
-    <h3>測定条件</h3>
-    <p>VISVIA SOM-5200（MediaTek Genio 520 / MT8371、Debian 13 arm64、8 コア）で Whisper 6 モデルを測定した結果です。CPU は 2026 年 12 月 18 日、NPU は 12 月 19 日に測定しました。NPU は ailia Speech 1.7.0 の Genio 520 向け INT16 の Neuron パッケージ（<code>.neuron</code>）を BSP の Neuron Adapter 8.2.16 で実行した値、CPU は同じ端末上で元の ONNX モデルを ailia SDK の CPU 経路で実行した値です。</p>
-    <ul>
-      <li>音声（約 39.7 秒の日本語音声）、デコード設定、集計方法は <a href="#android">MT6991</a> と同じです。</li>
-      <li>NPU 用のモデルは Neuron Adapter SDK 8.0.10 でコンパイルしています。</li>
-    </ul>
-
     <h3>文字起こし速度</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -172,13 +156,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU（Neuron Adapter）</td><td class="num">30.724 秒</td><td class="num">1.29 倍</td></tr>
     </table>
     </div>
-    <p>NPU は CPU に対して 7.7〜12.3 倍高速です。Large V3 Turbo の NPU 実行では、39.7 秒の音声を約 12.5 秒（実時間比 3.19 倍）で文字起こしできます。Large V3 も NPU では約 30.7 秒（実時間比 1.29 倍）で、CPU の約 377.9 秒から約 12.3 倍高速です。</p>
-
     <figure class="bench-figure">
       <img src="benchmark/transcription_speed_mt8371.png" alt="Genio 520（MT8371）の Whisper 6 モデルの文字起こし速度（CPU / NPU）" loading="lazy">
       <figcaption>Genio 520（MT8371）の文字起こし速度（実時間比）</figcaption>
     </figure>
-
     <h3>CPU 使用率</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -191,13 +172,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>Genio 520（MT8371）</td><td>Large V3</td><td class="num">70.70%</td><td class="num">4.81%</td></tr>
     </table>
     </div>
-    <p>NPU 実行時の CPU 使用率は 3.6〜7.8% 程度です。CPU 実行では 52〜81% を使用します。</p>
-
     <figure class="bench-figure">
       <img src="benchmark/cpu_utilization_mt8371.png" alt="Genio 520（MT8371）の Whisper 6 モデルの文字起こし中の CPU 使用率（CPU / NPU）" loading="lazy">
       <figcaption>Genio 520（MT8371）の文字起こし中のホストプロセス CPU 使用率（8 コア全体比）</figcaption>
     </figure>
-
   </div>
 
   <footer>

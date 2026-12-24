@@ -75,11 +75,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <nav class="page-switch" aria-label="ailia SDK benchmark and NPU guides"><a href="neutron-bench.html" aria-current="true">Benchmark</a><a href="neutron.html">Using the NPU</a></nav>
     <nav class="product-switch" aria-label="Benchmarks by product"><a href="../sdk/neutron-bench.html" aria-current="page">ailia SDK</a><a href="../llm/neutron-bench.html">ailia LLM</a><a href="../speech/neutron-bench.html">ailia Speech</a><a href="../voice/neutron-bench.html">ailia Voice</a></nav>
     <nav class="platform-switch" aria-label="ailia SDK benchmarks by platform"><a href="benchmark.html">Summary</a><a href="qnn-bench.html">QNN</a><a href="neuron_adapter-bench.html">Neuron Adapter</a><a href="neutron-bench.html" aria-current="page">Neutron</a><a href="macos-bench.html">macOS</a></nav>
-
-    <h2>Measurement Conditions</h2>
-    <p>We compared ailia SDK (NXP NPU build) with ONNX Runtime 1.24.3 (ORT) bundled with the NXP BSP on the FRDM i.MX 95. The ailia runtime is <code>c8e3d217e</code>. YOLOX-S and Detic use the models and input images from ailia MODELS, and the values are averaged over 10 runs after the first. The other models were measured on 2026-11-22. All measurements use 6 CPU threads with profiling disabled, and NPU results include CPU execution of unsupported layers. Each backend uses the same model.</p>
-    <p>ORT was measured with its NPU CMA allocation fixed to 512 MiB. The tested board has 960 MiB of CMA, and ORT's default 2 GiB allocation fails and falls back to the CPU. ailia does not use this setting.</p>
-
+    <h2 id="conditions">Test Conditions</h2>
+    <p>Comparison of ailia SDK (NXP NPU build) and ONNX Runtime 1.24.3 (ORT) bundled with the NXP BSP on the NXP FRDM i.MX 95.</p>
+    <ul>
+      <li><strong>Execution</strong>: Every backend runs the same model with 6 CPU threads. NPU values include CPU execution of operators that the NPU does not support.</li>
+      <li><strong>Values</strong>: YOLOX-S and Detic are averaged over 10 runs after the first. ViT-B/16 is the median of 10 runs, and the others are the median of 3 runs. ViT-B/16 and the models after it were measured on 2026-11-22 and exclude pre/post-processing, except for the SAM 2.1 video.</li>
+      <li><strong>INT8 models</strong>: Calibrated on COCO val2017. FP32 models run on the CPU even when the NPU is selected.</li>
+      <li><strong>ORT on the NPU</strong>: CMA is fixed to 512 MiB because the default setting exceeds the CMA of this board (960 MiB) and the allocation fails.</li>
+    </ul>
     <h2 id="yolox">YOLOX-S (Object Detection)</h2>
     <div class="table-wrap">
     <table class="version-table">
@@ -89,10 +92,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>INT8 (320×320)</td><td class="num">798.2 ms</td><td class="num">807.1 ms</td><td class="num">428.2 ms</td><td class="num">108.1 ms</td></tr>
     </table>
     </div>
-    <p>At 640×640, INT8 on ailia NPU is 2.5x faster than FP32 on ailia CPU. The Neutron NPU runs quantized models, so the FP32 model runs on the CPU even when the NPU is selected.</p>
-    <p>The INT8 models have 83 <code>ConvInteger</code> nodes and are calibrated on the 5,000 COCO val2017 images. The 320×320 model is bundled with <a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo" target="_blank">ailia-sdk-nxp-demo</a>, and the 640×640 model is quantized with the same conversion script at a different input size. The ORT Neutron EP runs ConvInteger on the CPU, so ORT NPU takes about the same time as ORT CPU.</p>
-    <p>At 320×320, AP on all 5,000 COCO val2017 images is 29.00 for INT8 (ailia NPU) versus 30.42 for FP32 (host ORT CPU), a decrease of 1.42 points. The evaluation images are the same as the calibration data, so this is not accuracy on an independent test set.</p>
-
+    <p>At 640×640, INT8 on ailia NPU is 2.5x faster than FP32 on ailia CPU. ORT runs the INT8 convolutions on the CPU, so ORT NPU takes about the same time as ORT CPU.</p>
+    <p>The 320×320 INT8 model is bundled with <a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo" target="_blank">ailia-sdk-nxp-demo</a>, and the 640×640 model is quantized with the same script.</p>
+    <p>At 320×320, AP on the 5,000 COCO val2017 images is 29.00 for INT8 on ailia NPU and 30.42 for FP32. This is a reference value because the same images were used for calibration.</p>
     <h2 id="detic">Detic Swin-B (Object Detection and Segmentation, 600×800)</h2>
     <div class="table-wrap">
     <table class="version-table">
@@ -101,11 +103,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>INT8</td><td class="num">11,627.7 ms</td><td class="num">9,855.0 ms</td><td class="num">11,936.5 ms</td><td class="num">8,259.3 ms</td></tr>
     </table>
     </div>
-    <p>INT8 on ailia NPU is 3.2x faster than FP32 on ailia CPU and 1.2x faster than INT8 on ORT NPU. The FP32 model runs on the CPU even when the NPU is selected.</p>
-    <p>The INT8 model is quantized with the <a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo/tree/5a949bc54852faf7b6af4c1d4c534b0a4f3bc4b6/calibration/detic" target="_blank">procedure in ailia-sdk-nxp-demo</a>, calibrated on the 5,000 COCO val2017 images. For the input image <code>desk.jpg</code>, INT8 returns the same 27 detections as FP32, and on ailia NPU one of them is classified as a TV instead of a monitor.</p>
-
+    <p>INT8 on ailia NPU is 3.2x faster than FP32 on ailia CPU and 1.2x faster than INT8 on ORT NPU.</p>
+    <p>The INT8 model is quantized with <a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo/tree/5a949bc54852faf7b6af4c1d4c534b0a4f3bc4b6/calibration/detic" target="_blank">procedure in ailia-sdk-nxp-demo</a>. It returns the same 27 detections as FP32, and one of them is classified differently on ailia NPU.</p>
     <h2 id="vit">ViT-B/16 (Image Classification, 224×224)</h2>
-    <p>Uses the INT4 model published in ailia-models (<code>ViT-B_16-224-int4.onnx</code>), which converts constant-weight MatMuls to MatMulNBits INT4 and runs the remaining operations in FP32. The input is <code>images/vit/input.jpg</code> bundled with the demo, batch 1. One dummy inference at model Open is excluded, and the table reports the median of the next 10 runs. Pre/post-processing and drawing are excluded.</p>
+    <p>Uses the INT4 model published in ailia-models (<code>ViT-B_16-224-int4.onnx</code>).</p>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Item</th><th class="num">ORT CPU</th><th class="num">ORT NPU</th><th class="num">ailia CPU</th><th class="num">ailia NPU</th></tr>
@@ -113,11 +114,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>FPS</td><td class="num">1.49</td><td class="num">2.59</td><td class="num">1.28</td><td class="num">3.04</td></tr>
     </table>
     </div>
-    <p>ailia NPU is approximately 1.17x faster than ORT NPU. All four backends classified the image as Labrador retriever (ImageNet class 208) in all ten runs. A separate profiling run confirmed that all 72 MatMulNBits nodes run on Neutron with ORT NPU.</p>
-    <p>The 2026-11-18 measurement also compared the maximum absolute output difference when the same input is inferred repeatedly (output variation). Only ORT NPU varied (0.2002); ORT CPU, ailia CPU and ailia NPU were 0 (the same result every time).</p>
-
+    <p>ailia NPU is about 1.17x faster than ORT NPU. All four backends return the same class.</p>
+    <p>When the same input is inferred repeatedly, only the ORT NPU output varies (maximum absolute difference 0.2002).</p>
     <h2 id="sam2">SAM 2.1 Tiny (Segmentation, 512×512)</h2>
-    <p>Uses the COCO-calibrated <code>coco-val2017-v1</code> model from <a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo" target="_blank">ailia-sdk-nxp-demo</a>. ailia's CPU execution uses NEON-optimized integer MatMul. All backends ran the same dummy input once when opening each model, then warmed up with one full pass over the 5 Bedroom frames using the same two points. The table reports the median of the next 3 runs and excludes warm-up time.</p>
+    <p>Uses the model from <a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo" target="_blank">ailia-sdk-nxp-demo</a>, measured on a 5-frame video.</p>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Operation</th><th class="num">Calls / video</th><th class="num">ORT CPU</th><th class="num">ORT NPU*</th><th class="num">ailia CPU</th><th class="num">ailia NPU</th></tr>
@@ -129,12 +129,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>Video, average per frame (ms)</td><td class="num">—</td><td class="num">4,064</td><td class="num">3,962</td><td class="num">2,962</td><td class="num">1,742</td></tr>
     </table>
     </div>
-    <p>Per-model rows are the median of each run's average time per call. The still image value is the sum of the Image Encoder and Mask Decoder and excludes pre/post-processing. The video per-frame average is the 5-frame total time divided by 5; it includes image loading and pre/post-processing but excludes model loading, drawing and saving. All four backends use the same models. The NPU backends run the Image Encoder and Memory Attention with mixed CPU/NPU execution; all other networks run on the CPU.</p>
-    <p>* <strong>ORT NPU is a timing-only result because its tracking masks were incorrect in this measurement as well.</strong> These timing measurements do not verify accuracy.</p>
-    <p>In an earlier measurement, the mean mask IoU against the FP32 reference on Bedroom was 96.07% for host ORT CPU and 95.71% for ailia NPU on the device. This is not accuracy against ground-truth masks.</p>
-
+    <p>Per-model values are the time per call. The still image value is the sum of the Image Encoder and Mask Decoder. The video per-frame average includes image loading and pre/post-processing.</p>
+    <p>* <strong>ORT NPU values are for speed reference only because its tracking masks are incorrect.</strong></p>
+    <p>The mean mask IoU against the FP32 results is 95.71% for ailia NPU and 96.07% for ORT CPU on a host PC (earlier measurement).</p>
     <h2 id="grounding-dino">Grounding DINO Swin-T (Open-Vocabulary Object Detection, 400×599)</h2>
-    <p>Uses the COCO-calibrated <code>grounding-coco-val2017-ql-v3</code> model. The input image is <code>images/grounding_dino/demo.jpg</code> bundled with the demo, and the prompt is <code>Horse. Clouds. Grasses. Sky. Hill.</code>. One dummy inference at model Open is excluded, and the table reports the median of the next 3 runs. Model loading and pre/post-processing are excluded.</p>
+    <p>Uses an image bundled with the demo and the prompt <code>Horse. Clouds. Grasses. Sky. Hill.</code></p>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Item</th><th class="num">ORT CPU</th><th class="num">ORT NPU</th><th class="num">ailia CPU</th><th class="num">ailia NPU</th></tr>
@@ -142,26 +141,22 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>Detections</td><td class="num">15</td><td class="num">14</td><td class="num">15</td><td class="num">15</td></tr>
     </table>
     </div>
-    <p>In this model, the 347 fixed-weight MatMuls and the 109 MatMuls with two dynamic inputs are all converted to calibrated <code>QuantizeLinear</code> + <code>MatMulInteger</code>. ailia NPU runs the fixed-weight MatMuls on the NPU; because the MatMuls with two dynamic inputs are small, they run with NEON integer arithmetic on the CPU. Compared with the previous dynamic-quantization model, all seven horse detections are preserved, with a mean box IoU of 0.987 (minimum 0.978). This is an output comparison on the demo image, not a detection-accuracy (mAP) evaluation. ORT NPU outputs may vary between inferences.</p>
-
+    <p>ORT NPU outputs may vary between inferences.</p>
     <h2 id="depth-anything-v2">Depth Anything V2 Metric Depth Small (Indoor Depth Estimation, 518×518)</h2>
-    <p>Uses the COCO-calibrated <code>depth-coco-val2017-conv-v4</code> model, with the first Bedroom frame (<code>00000.jpg</code>) as input. One dummy inference at model Open is excluded, and the table reports the median of the next 3 runs. Model loading, preprocessing and drawing are excluded.</p>
+    <p>The input is the first frame of the same video as for SAM 2.1.</p>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Item</th><th class="num">ORT CPU</th><th class="num">ORT NPU</th><th class="num">ailia CPU</th><th class="num">ailia NPU</th></tr>
       <tr><td>Inference time (median)</td><td class="num">2,796.2 ms</td><td class="num">2,575.9 ms</td><td class="num">3,125.7 ms</td><td class="num">2,045.1 ms</td></tr>
     </table>
     </div>
-    <p>In this model, the 48 fixed-weight MatMuls, 24 Attention MatMuls and 28 convolutions are converted to calibrated <code>QuantizeLinear</code> with <code>MatMulInteger</code> / <code>ConvInteger</code>, and ailia NPU runs them on the NPU. The three narrow, high-resolution output-head convolutions remain FP32 because they were slower on the NPU. Softmax and ConvTranspose also remain FP32. The ORT Neutron EP runs only the fixed-weight MatMuls on the NPU.</p>
-    <p>In an earlier comparison over the five Bedroom frames, the ailia CPU and ailia NPU outputs differed by 1.14 cm on average (23.84 cm maximum), the difference from ORT CPU was 4.55 cm on average (50.15 cm maximum), and the difference from the NPU model before convolution quantization was 4.90 cm on average (59.79 cm maximum). These are comparisons between outputs, not accuracy against ground-truth depth.</p>
-
+    <p>The ailia CPU and ailia NPU outputs differ by 1.14 cm on average (23.84 cm maximum), and the difference from ORT CPU is 4.55 cm on average (50.15 cm maximum) (earlier measurement over 5 frames).</p>
     <h2>References</h2>
     <ul>
       <li><a href="neutron.html">ailia SDK Neutron Guide</a></li>
       <li><a href="neutron-npu_model.html">Creating Models for the NPU</a></li>
       <li><a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo" target="_blank">NXP NPU builds and demos for ailia SDK, ailia LLM and ailia Speech (ailia-sdk-nxp-demo)</a></li>
     </ul>
-
   </div>
 
   <footer>

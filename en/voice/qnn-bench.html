@@ -76,26 +76,32 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <nav class="page-switch" aria-label="ailia Voice benchmark and NPU guides"><a href="qnn-bench.html" aria-current="true">Benchmark</a><a href="qnn.html">Using the NPU</a></nav>
     <nav class="product-switch" aria-label="Benchmarks by product"><a href="../sdk/qnn-bench.html">ailia SDK</a><a href="../llm/mtp-bench-v1.6.0.html">ailia LLM</a><a href="../speech/qnn-bench.html">ailia Speech</a><a href="../voice/qnn-bench.html" aria-current="page">ailia Voice</a></nav>
     <nav class="platform-switch" aria-label="ailia Voice benchmarks by platform"><a href="benchmark.html">Summary</a><a href="qnn-bench.html" aria-current="page">QNN</a><a href="neuron-bench.html">Neuron Adapter</a><a href="neutron-bench.html">Neutron</a><a href="macos-bench.html">macOS</a></nav>
-
     <p>For how to use the QNN backend, see the <a href="qnn.html">ailia Voice QNN Guide</a>.</p>
     <ul>
+      <li><a href="#conditions">Test Conditions</a></li>
       <li><a href="#android">Android (Snapdragon 7s Gen 3 / SM7635)</a></li>
       <li><a href="#sm8475">Android (Snapdragon 8+ Gen 1 / SM8475)</a></li>
       <li><a href="#windows">Windows (Snapdragon X Plus / SC8380XP)</a></li>
       <li><a href="#linux">Linux (QCS9100)</a></li>
     </ul>
-
-    <h2 id="android">Android (Snapdragon 7s Gen 3 / SM7635)</h2>
-
-    <h3>Measurement Conditions</h3>
-    <p>We measured NPU performance on December 19, 2026 and CPU performance on December 16, 2026 using a SHARP SH-M33 (Snapdragon 7s Gen 3 / SM7635, Hexagon v73, Android 17, 8 cores, about 7.3 GiB of memory). We compiled the NPU models with QAIRT 2.47. All tests used the non-streaming ailia Voice 1.7.0 C API. CPU runs used ONNX with automatic thread selection. NPU runs used one INT16 package per model. QNN Graph Switching was off.</p>
+    <h2 id="conditions">Test Conditions</h2>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Device</th><th>OS</th><th>Measured on (NPU / CPU)</th></tr>
+      <tr><td>Snapdragon 7s Gen 3 / SM7635 (SHARP SH-M33)</td><td>Android 17</td><td>2026-12-19 / 2026-12-16</td></tr>
+      <tr><td>Snapdragon 8+ Gen 1 / SM8475 (ASUS AI2202)</td><td>Android 14</td><td>2026-12-20 / 2026-12-20</td></tr>
+      <tr><td>Snapdragon X Plus / SC8380XP (Surface Pro 12-inch)</td><td>Windows 11 Pro</td><td>2026-12-20 / 2026-12-20</td></tr>
+      <tr><td>QCS9100 (Advantech AIR055)</td><td>Ubuntu 24.04</td><td>2026-12-19 / 2026-12-16</td></tr>
+    </table>
+    </div>
     <ul>
-      <li>The input is one reference audio (<code>reference_audio_girl.wav</code> with the transcript 「水をマレーシアから買わなくてはならない。」) and three Japanese sentences (short, medium and long).</li>
-      <li>Each sentence and model runs in a separate process: after loading the model and setting the reference audio, one warm-up run and five synthesis runs are performed. Model loading, reference setup and the warm-up are excluded.</li>
-      <li>RTF is the time of Japanese G2P (GPT-SoVITS only) and <code>ailiaVoiceInference</code> divided by the duration of the generated audio. Weighted RTF is the total synthesis time divided by the total audio duration.</li>
-      <li>In the NPU runs, the T2S Encoder, CNHubert and SV (GPT-SoVITS V2 Pro) and the reference audio Encoder (Qwen3-TTS) still run as ONNX on the CPU.</li>
+      <li><strong>Runtime</strong>: The CPU runs ONNX (AUTO threads), and the NPU runs the INT16 models (QAIRT 2.47). Some steps, such as reference audio processing, run on the CPU even with the NPU.</li>
+      <li><strong>Input</strong>: One reference audio and three Japanese sentences (short, medium and long).</li>
+      <li><strong>Method</strong>: Each sentence is synthesized five times after a warm-up with the non-streaming API of ailia Voice 1.7.0. Model loading and reference setup are excluded.</li>
+      <li><strong>RTF</strong>: Synthesis time divided by the length of the generated audio. Lower is faster, and below 1 means synthesis takes less time than the audio lasts. Weighted RTF is the total synthesis time divided by the total audio length.</li>
+      <li><strong>distill</strong>: Distilled models with different weights, shown for reference.</li>
     </ul>
-
+    <h2 id="android">Android (Snapdragon 7s Gen 3 / SM7635)</h2>
     <h3>Synthesis Speed</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -108,8 +114,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU (QNN)</td><td class="num">2.376</td></tr>
     </table>
     </div>
-    <p>Lower RTF is faster. An RTF below 1 means synthesis takes less time than the generated audio lasts. The GPT-SoVITS speedup uses the standard CPU model as its baseline. The distilled models use different weights and are shown for reference.</p>
-
     <h3>RTF per Sentence (NPU)</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -121,16 +125,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </table>
     </div>
     <p>In NPU runs, model loading averaged 2.91 s for GPT-SoVITS V2 Pro and 9.28 s for Qwen3-TTS. Peak RSS for Qwen3-TTS was 2.14 GiB.</p>
-
     <figure class="bench-figure">
       <img src="../../voice/benchmark/rtf_sm7635.png" alt="Synthesis RTF of GPT-SoVITS V2 Pro and Qwen3-TTS on SM7635 (CPU / NPU)" loading="lazy">
       <figcaption>Synthesis RTF on SM7635 (lower is faster)</figcaption>
     </figure>
-
     <h2 id="sm8475">Android (Snapdragon 8+ Gen 1 / SM8475)</h2>
-
-    <h3>Measurement Conditions</h3>
-    <p>We measured NPU and CPU performance on December 20, 2026 using an ASUS AI2202 (Snapdragon 8+ Gen 1 / SM8475, Hexagon v69, Android 14, 8 cores). We compiled the SM8475 models with QAIRT 2.47 using the same calibration data as for SM7635. The inputs and procedure match the SM7635 benchmarks. All tests used the non-streaming ailia Voice 1.7.0 C API. CPU runs used ONNX with automatic thread selection. NPU runs used one INT16 package per model. QNN Graph Switching was off.</p>
     <h3>Synthesis Speed</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -143,7 +142,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU (QNN)</td><td class="num">0.906</td></tr>
     </table>
     </div>
-
     <h3>RTF per Sentence (NPU)</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -155,18 +153,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </table>
     </div>
     <p>In NPU runs, model loading averaged 2.15 s for GPT-SoVITS V2 Pro and 8.02 s for Qwen3-TTS. Peak RSS for Qwen3-TTS was 1.85 GiB.</p>
-
     <figure class="bench-figure">
       <img src="../../voice/benchmark/rtf_sm8475.png" alt="Synthesis RTF of GPT-SoVITS V2 Pro and Qwen3-TTS on SM8475 (CPU / NPU)" loading="lazy">
       <figcaption>Synthesis RTF on SM8475 (lower is faster)</figcaption>
     </figure>
-
     <h2 id="windows">Windows (Snapdragon X Plus / SC8380XP)</h2>
-
-    <h3>Measurement Conditions</h3>
-    <p>We measured NPU and CPU performance on December 20, 2026 using a Microsoft Surface Pro 12-inch (Snapdragon X Plus / SC8380XP, Hexagon v73, Windows 11 Pro, 8 cores) with the Windows ARM64 build of ailia Voice 1.7.0. The inputs and procedure match the SM7635 benchmarks. All tests used the non-streaming C API. CPU runs used ONNX with automatic thread selection. NPU runs used one INT16 package per model. QNN Graph Switching was off.</p>
-    <p>On Windows, the peak working set is recorded as the memory usage instead of the peak RSS.</p>
-
     <h3>Synthesis Speed</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -179,7 +170,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU (QNN)</td><td class="num">0.712</td></tr>
     </table>
     </div>
-
     <h3>RTF per Sentence (NPU)</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -191,18 +181,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </table>
     </div>
     <p>In NPU runs, model loading averaged 2.80 s for GPT-SoVITS V2 Pro and 3.73 s for Qwen3-TTS. Peak working set for Qwen3-TTS was 3.67 GiB.</p>
-
     <figure class="bench-figure">
       <img src="../../voice/benchmark/rtf_sc8380xp.png" alt="Synthesis RTF of GPT-SoVITS V2 Pro and Qwen3-TTS on SC8380XP (CPU / NPU)" loading="lazy">
       <figcaption>Synthesis RTF on SC8380XP (lower is faster)</figcaption>
     </figure>
-
     <h2 id="linux">Linux (QCS9100)</h2>
-
-    <h3>Measurement Conditions</h3>
-    <p>We measured NPU performance on December 19, 2026 and CPU performance on December 16, 2026 using an Advantech AIR055 (QCS9100, Hexagon v73, Ubuntu 24.04, 8 cores, 34 GiB of memory). We compiled the QCS9100 models with QAIRT 2.47 using the same calibration data as for SM7635. The inputs and procedure match the Android benchmarks. All tests used the non-streaming ailia Voice 1.7.0 C API. CPU runs used ONNX with automatic thread selection. NPU runs used one INT16 package per model. QNN Graph Switching was off.</p>
-    <p>The board reports QCS9075. QNN identifies the target as qcs9100.</p>
-
     <h3>Synthesis Speed</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -215,7 +198,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU (QNN)</td><td class="num">0.868</td></tr>
     </table>
     </div>
-
     <h3>RTF per Sentence (NPU)</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -227,12 +209,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </table>
     </div>
     <p>In NPU runs, model loading averaged 1.72 s for GPT-SoVITS V2 Pro and 6.63 s for Qwen3-TTS. Peak RSS for Qwen3-TTS was 2.10 GiB.</p>
-
     <figure class="bench-figure">
       <img src="../../voice/benchmark/rtf_qcs9100.png" alt="Synthesis RTF of GPT-SoVITS V2 Pro and Qwen3-TTS on QCS9100 (CPU / NPU)" loading="lazy">
       <figcaption>Synthesis RTF on QCS9100 (lower is faster)</figcaption>
     </figure>
-
   </div>
 
   <footer>

@@ -74,27 +74,29 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <nav class="page-switch" aria-label="ailia SDK benchmark and NPU guides"><a href="neuron_adapter-bench.html" aria-current="true">Benchmark</a><a href="neuron_adapter.html">Using the NPU</a></nav>
     <nav class="product-switch" aria-label="Benchmarks by product"><a href="../sdk/neuron_adapter-bench.html" aria-current="page">ailia SDK</a><a href="../llm/neuron_adapter-bench.html">ailia LLM</a><a href="../speech/neuron_adapter-bench.html">ailia Speech</a><a href="../voice/neuron-bench.html">ailia Voice</a></nav>
     <nav class="platform-switch" aria-label="ailia SDK benchmarks by platform"><a href="benchmark.html">Summary</a><a href="qnn-bench.html">QNN</a><a href="neuron_adapter-bench.html" aria-current="page">Neuron Adapter</a><a href="neutron-bench.html">Neutron</a><a href="macos-bench.html">macOS</a></nav>
-
     <p>For how to use the Neuron Adapter backend, see the <a href="neuron_adapter.html">ailia SDK Neuron Adapter Guide</a>.</p>
     <ul>
+      <li><a href="#conditions">Test conditions</a></li>
       <li><a href="#android">Android (MT6991)</a></li>
       <li><a href="#linux">Linux (Genio 520 / MT8371)</a></li>
     </ul>
-
-    <h2 id="android">Android</h2>
-
-    <h3>Test conditions</h3>
+    <h2 id="conditions">Test conditions</h2>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Device</th><th>OS</th><th>ONNX Runtime</th></tr>
+      <tr><td>MT6991 (OPPO CPH2651)</td><td>Android 16</td><td>1.24.3 (NeuroPilot Execution Provider 0.4.0 for the NPU)</td></tr>
+      <tr><td>Genio 520 (MT8371)</td><td>Debian 13 (arm64, Neuron Adapter 8.2.16)</td><td>1.32.0 (NeuroPilot Execution Provider for the NPU)</td></tr>
+    </table>
+    </div>
     <ul>
-      <li>The device is an OPPO CPH2651 (MT6991, Android 16).</li>
-      <li>A development build of ailia SDK 1.7.0 with Neuron Adapter support is used.</li>
-      <li>ONNX Runtime is version 1.24.3, and its NPU results use the NeuroPilot Execution Provider 0.4.0 from MediaTek.</li>
-      <li>Both ailia SDK and ONNX Runtime run with 8 threads. ailia SDK is measured in an Android app, and ONNX Runtime in a command-line program.</li>
-      <li>For Detic on the NPU with ONNX Runtime, the input size is fixed and only the convolutions run on the NPU. This is the fastest of the configurations that ran correctly.</li>
-      <li>The models and input images are <a href="https://github.com/ailia-ai/ailia-models/tree/1ebf26df/object_detection/yolox" target="_blank">YOLOX-S</a> (640×640 input) and <a href="https://github.com/ailia-ai/ailia-models/tree/1ebf26df/object_detection/detic" target="_blank">Detic</a> (Swin-B LVIS, 600×800 input) from ailia MODELS.</li>
-      <li>Values are the inference time for one image, averaged over 10 runs after the first. Model opening, preprocessing and postprocessing are excluded.</li>
-      <li>For the per-run values and the measurement code, see <a href="https://github.com/ailia-ai/ailia-models-kotlin/tree/main/benchmark" target="_blank">ailia MODELS Kotlin</a>.</li>
+      <li><strong>Library</strong>: A development build of ailia SDK 1.7.0 with Neuron Adapter support.</li>
+      <li><strong>Threads</strong>: On MT6991, both ailia SDK and ONNX Runtime use 8 threads. On Genio 520, ONNX Runtime uses the default.</li>
+      <li><strong>Detic on ONNX Runtime</strong>: On the NPU, the input size is fixed and some operators run on the CPU to obtain correct results.</li>
+      <li><strong>Models</strong>: YOLOX-S (640×640 input) and Detic (Swin-B LVIS, 600×800 input) from ailia MODELS.</li>
+      <li><strong>Inference time</strong>: Time for one image, averaged over 10 runs after the first. Model opening, preprocessing and postprocessing are excluded.</li>
+      <li><strong>Data</strong>: For the per-run values and the measurement code on Android, see <a href="https://github.com/ailia-ai/ailia-models-kotlin/tree/main/benchmark" target="_blank">ailia MODELS Kotlin</a>.</li>
     </ul>
-
+    <h2 id="android">Android</h2>
     <h3>Inference time</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -112,19 +114,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <li>ailia SDK on the NPU is 1.2x faster than ONNX Runtime on the NPU for both YOLOX-S and Detic.</li>
       <li>No value is shown for Detic on the GPU (Vulkan, FP16) because its output is not correct.</li>
     </ul>
-
     <h2 id="linux">Linux</h2>
-
-    <h3>Test conditions</h3>
-    <ul>
-      <li>The board is a Genio 520 (MT8371) with Debian 13 (arm64) and Neuron Adapter 8.2.16.</li>
-      <li>A development build of ailia SDK 1.7.0 for Genio 520 is used.</li>
-      <li>ONNX Runtime is version 1.32.0, and its NPU results use the NeuroPilot Execution Provider from MediaTek. The number of threads is the default.</li>
-      <li>For Detic on the NPU with ONNX Runtime, the input size is fixed, and Gather, Pow and Resize run on the CPU so that the detections match those of the CPU.</li>
-      <li>The models and input images are <a href="https://github.com/ailia-ai/ailia-models/tree/1ebf26df/object_detection/yolox" target="_blank">YOLOX-S</a> (640×640 input) and <a href="https://github.com/ailia-ai/ailia-models/tree/1ebf26df/object_detection/detic" target="_blank">Detic</a> (Swin-B LVIS, 600×800 input) from ailia MODELS.</li>
-      <li>Values are the inference time for one image, averaged over 10 runs after the first. Model opening, preprocessing and postprocessing are excluded.</li>
-    </ul>
-
     <h3>Inference time</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -139,7 +129,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <li>ailia SDK on the NPU is 16.4x faster than on the CPU for YOLOX-S and 4.1x faster for Detic.</li>
       <li>For Detic, ONNX Runtime on the NPU is about as fast as on the CPU, while ailia SDK on the NPU is 5.7x faster than ONNX Runtime on the NPU.</li>
     </ul>
-
   </div>
 
   <footer>
