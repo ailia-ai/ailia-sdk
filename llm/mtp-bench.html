@@ -88,8 +88,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>MTP の仕組みと使い方は <a href="mtp.html">ailia LLM QNN (MTP) ガイド</a> を参照してください。</p>
     <ul>
       <li><a href="#summary">測定結果</a></li>
-      <li><a href="#conditions">測定条件</a></li>
       <li><a href="#devices">端末ごとの測定結果</a></li>
+      <li><a href="#conditions">測定条件</a></li>
     </ul>
     <h2 id="summary">測定結果</h2>
     <p>MTP を使用した NPU の速度が、MTP を使用しない CPU の何倍になるかを示しています。Decode は 1,000 トークンを生成したときの値、Prefill は 2,048 トークンを入力したときの値です。</p>
@@ -105,28 +105,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>QCS9100</td><td>E2B</td><td class="num">1.25 倍</td><td class="num">6.73 倍</td><td class="num">31.8 倍</td><td class="num">15.9 倍</td></tr>
     </table>
     </div>
-    <h2 id="conditions">測定条件</h2>
-    <div class="table-wrap">
-    <table class="version-table">
-      <tr><th>端末</th><th>OS</th><th>NPU の演算精度</th><th>CPU 用の GGUF</th><th>測定回数</th></tr>
-      <tr><td>Snapdragon 8+ Gen 1（SM8475）</td><td>Android</td><td>FP16</td><td>Q4_K_M</td><td>2 回（中央値）</td></tr>
-      <tr><td>Snapdragon 7s Gen 3（SM7635）</td><td>Android</td><td>INT16</td><td>Q4_K_M（E2B）/ QAT Q4_0（E4B）</td><td>2 回（中央値）</td></tr>
-      <tr><td>Snapdragon X Plus（SC8380XP）</td><td>Windows 11 Pro</td><td>FP16</td><td>QAT Q4_0</td><td>1 回</td></tr>
-      <tr><td>QCS6490</td><td>Windows 11 IoT Enterprise LTSC</td><td>INT16</td><td>QAT Q4_0</td><td>1 回</td></tr>
-      <tr><td>QCS9100</td><td>Ubuntu 24.04.3 LTS（Advantech AIR055 A1）</td><td>INT16</td><td>QAT Q4_0</td><td>1 回</td></tr>
-    </table>
-    </div>
-    <ul>
-      <li>NPU では、v1.5.1 の MTP 対応モデル（コンテキスト長 8192）を QAIRT 2.47 で実行しました。QCS9100 では、ailia LLM 1.5.3 を使用しました。</li>
-      <li>CPU では、llama.cpp を 4 スレッドで実行しました。Windows では、4 つの高性能コアを使用しました。</li>
-      <li>GPU の値は、SC8380XP についてのみ掲載しています。llama.cpp の OpenCL バックエンドを使用して、Adreno X1-45 で実行しました。</li>
-      <li>トークンの選択には greedy を使用し、MTP のドラフト長は 3 に設定しました。受理率は、Assistant が予想したトークンのうち、本体が採用したトークンの割合です。</li>
-      <li>Decode は、81 トークンを入力して 1,000 トークンを生成したときの値です。Prefill は、64〜2,048 トークンを入力したときの値で、単位は tokens/s です。</li>
-      <li>画像入力では、768×768 の画像を 1 枚入力し、100 トークンを出力しました。音声入力では、1 件の英語音声を書き起こし、32〜33 トークンを出力しました。</li>
-      <li>TTFT は、画像や音声をエンコーダで処理する時間を含みます。モデルを開く時間は含みません。</li>
-      <li>Windows と Linux の CPU / GPU の測定では、エンコーダを CPU で実行しました。</li>
-      <li>CPU 使用率は、Decode 中に測定した値です。8 コアすべてを使い切った状態を 100% として計算しています。</li>
-    </ul>
     <h2 id="devices">端末ごとの測定結果</h2>
     <div class="device-tabs">
       <a href="#sm8475">Snapdragon 8+ Gen 1 <small>SM8475 / Android</small></a>
@@ -862,6 +840,28 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <figcaption>スレッド数別の Decode スループット（左）と Prefill スループット（右）。斜線の棒は 8 スレッドの値を示します。</figcaption>
     </figure>
     </section>
+    <h2 id="conditions">測定条件</h2>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>端末</th><th>OS</th><th>NPU の演算精度</th><th>CPU 用の GGUF</th><th>測定回数</th></tr>
+      <tr><td>Snapdragon 8+ Gen 1（SM8475）</td><td>Android</td><td>FP16</td><td>Q4_K_M</td><td>2 回（中央値）</td></tr>
+      <tr><td>Snapdragon 7s Gen 3（SM7635）</td><td>Android</td><td>INT16</td><td>Q4_K_M（E2B）/ QAT Q4_0（E4B）</td><td>2 回（中央値）</td></tr>
+      <tr><td>Snapdragon X Plus（SC8380XP）</td><td>Windows 11 Pro</td><td>FP16</td><td>QAT Q4_0</td><td>1 回</td></tr>
+      <tr><td>QCS6490</td><td>Windows 11 IoT Enterprise LTSC</td><td>INT16</td><td>QAT Q4_0</td><td>1 回</td></tr>
+      <tr><td>QCS9100</td><td>Ubuntu 24.04.3 LTS（Advantech AIR055 A1）</td><td>INT16</td><td>QAT Q4_0</td><td>1 回</td></tr>
+    </table>
+    </div>
+    <ul>
+      <li>NPU では、v1.5.1 の MTP 対応モデル（コンテキスト長 8192）を QAIRT 2.47 で実行しました。QCS9100 では、ailia LLM 1.5.3 を使用しました。</li>
+      <li>CPU では、llama.cpp を 4 スレッドで実行しました。Windows では、4 つの高性能コアを使用しました。</li>
+      <li>GPU の値は、SC8380XP についてのみ掲載しています。llama.cpp の OpenCL バックエンドを使用して、Adreno X1-45 で実行しました。</li>
+      <li>トークンの選択には greedy を使用し、MTP のドラフト長は 3 に設定しました。受理率は、Assistant が予想したトークンのうち、本体が採用したトークンの割合です。</li>
+      <li>Decode は、81 トークンを入力して 1,000 トークンを生成したときの値です。Prefill は、64〜2,048 トークンを入力したときの値で、単位は tokens/s です。</li>
+      <li>画像入力では、768×768 の画像を 1 枚入力し、100 トークンを出力しました。音声入力では、1 件の英語音声を書き起こし、32〜33 トークンを出力しました。</li>
+      <li>TTFT は、画像や音声をエンコーダで処理する時間を含みます。モデルを開く時間は含みません。</li>
+      <li>Windows と Linux の CPU / GPU の測定では、エンコーダを CPU で実行しました。</li>
+      <li>CPU 使用率は、Decode 中に測定した値です。8 コアすべてを使い切った状態を 100% として計算しています。</li>
+    </ul>
   </div>
 
   <footer>

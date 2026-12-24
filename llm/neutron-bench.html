@@ -86,8 +86,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>Neutron バックエンドの使い方は <a href="neutron.html">ailia LLM Neutron ガイド</a> を参照してください。</p>
     <ul>
       <li><a href="#summary">測定結果</a></li>
-      <li><a href="#conditions">測定条件</a></li>
       <li><a href="#imx95">i.MX 95</a>：<a href="#imx95-e2b">E2B</a> / <a href="#imx95-e4b">E4B</a></li>
+      <li><a href="#conditions">測定条件</a></li>
     </ul>
     <h2 id="summary">測定結果</h2>
     <p>TPS は 1,000 トークンを生成したときの Decode のスループットです。PPS（2048）は、MTP を使用せずに 2,048 トークンを入力したときの Prefill のスループットです。単位はどちらも tokens/s です。</p>
@@ -101,18 +101,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </table>
     </div>
     <p>NPU の速度は、CPU と比べて Decode で 1.15〜1.27 倍、Prefill で 11.8〜16.2 倍です。音声入力では、MTP の受理率が高いため、MTP を使用すると生成が速くなります。テキスト入力と画像入力では、MTP を使用しない方が高速です。</p>
-    <h2 id="conditions">測定条件</h2>
-    <ul>
-      <li>測定には、NXP FRDM i.MX 95（Arm Cortex-A55 6 コア、eIQ Neutron NPU、Yocto Linux）を使用しました。セットアップの手順は <a href="../sdk/neutron.html">ailia SDK Neutron ガイド</a> を参照してください。</li>
-      <li>ailia LLM 1.6.0 を使用しました。CPU の値は、llama.cpp で実行し、2026-12-16 に測定しました。NPU の値は、Neutron バックエンドで実行し、2026-12-18 に測定しました。Neutron バックエンドは、NPU と CPU の NEON を併用します。</li>
-      <li>CPU と NPU では、同じ GGUF のモデルを使用しました。本体は Q4_K_M、Assistant は Q4_0、画像と音声のプロジェクタは BF16 です。</li>
-      <li>トークンの選択には greedy を使用しました。スレッド数は 4、コンテキスト長は 8192、MTP のドラフト長は 3 に設定しました。測定ごとに新しいプロセスを起動し、条件ごとに 1 回測定した値を掲載しています。Prefill は、ウォームアップを行った後に測定しました。</li>
-      <li>Decode と TTFT は、81 トークンを入力して 1,000 トークンを生成したときの値です。Prefill は、64〜2,048 トークンを入力したときの値で、単位は tokens/s です。</li>
-      <li>画像入力では、CPU は既定の解像度（318 トークン）、NPU は 384×240 の解像度（102 トークン）で画像を処理しました。現在のライブラリでは、NPU は画像の縦横比を保ち、最大 256 トークンで処理します。</li>
-      <li>音声入力では、17.54 秒の英語音声を書き起こしました。TTFT は、音声用の重みを最初に準備する時間を含みます。</li>
-      <li>TTFT は、プロンプトの設定を開始してから最初のトークンが生成されるまでの時間です。モデルを開く時間は含みません。</li>
-      <li>CPU 使用率は、Decode 中に測定した値です。6 コアすべてを使い切った状態を 100% として計算しています。</li>
-    </ul>
     <h2 id="imx95">i.MX 95（Linux）</h2>
     <h3 id="imx95-e2b">E2B / Q4_K_M</h3>
     <h4>Decode スループットと TTFT</h4>
@@ -282,6 +270,18 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <img src="benchmark/neutron_media_cpu_e4b_imx95.png" alt="i.MX 95（E4B）の画像（左）/ 音声入力（右）の TTFT 中のプロセス CPU 使用率" loading="lazy">
       <figcaption>画像入力（左）と音声入力（右）の TTFT 測定中の CPU 使用率</figcaption>
     </figure>
+    <h2 id="conditions">測定条件</h2>
+    <ul>
+      <li>測定には、NXP FRDM i.MX 95（Arm Cortex-A55 6 コア、eIQ Neutron NPU、Yocto Linux）を使用しました。セットアップの手順は <a href="../sdk/neutron.html">ailia SDK Neutron ガイド</a> を参照してください。</li>
+      <li>ailia LLM 1.6.0 を使用しました。CPU の値は、llama.cpp で実行し、2026-12-16 に測定しました。NPU の値は、Neutron バックエンドで実行し、2026-12-18 に測定しました。Neutron バックエンドは、NPU と CPU の NEON を併用します。</li>
+      <li>CPU と NPU では、同じ GGUF のモデルを使用しました。本体は Q4_K_M、Assistant は Q4_0、画像と音声のプロジェクタは BF16 です。</li>
+      <li>トークンの選択には greedy を使用しました。スレッド数は 4、コンテキスト長は 8192、MTP のドラフト長は 3 に設定しました。測定ごとに新しいプロセスを起動し、条件ごとに 1 回測定した値を掲載しています。Prefill は、ウォームアップを行った後に測定しました。</li>
+      <li>Decode と TTFT は、81 トークンを入力して 1,000 トークンを生成したときの値です。Prefill は、64〜2,048 トークンを入力したときの値で、単位は tokens/s です。</li>
+      <li>画像入力では、CPU は既定の解像度（318 トークン）、NPU は 384×240 の解像度（102 トークン）で画像を処理しました。現在のライブラリでは、NPU は画像の縦横比を保ち、最大 256 トークンで処理します。</li>
+      <li>音声入力では、17.54 秒の英語音声を書き起こしました。TTFT は、音声用の重みを最初に準備する時間を含みます。</li>
+      <li>TTFT は、プロンプトの設定を開始してから最初のトークンが生成されるまでの時間です。モデルを開く時間は含みません。</li>
+      <li>CPU 使用率は、Decode 中に測定した値です。6 コアすべてを使い切った状態を 100% として計算しています。</li>
+    </ul>
   </div>
 
   <footer>

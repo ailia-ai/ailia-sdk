@@ -86,8 +86,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>For how to use the Neutron backend, see the <a href="neutron.html">ailia LLM Neutron Guide</a>.</p>
     <ul>
       <li><a href="#summary">Results</a></li>
-      <li><a href="#conditions">Test Conditions</a></li>
       <li><a href="#imx95">i.MX 95</a>: <a href="#imx95-e2b">E2B</a> / <a href="#imx95-e4b">E4B</a></li>
+      <li><a href="#conditions">Test Conditions</a></li>
     </ul>
     <h2 id="summary">Results</h2>
     <p>TPS is the decode throughput when generating 1,000 tokens, and PPS (2048) is the prefill throughput for 2,048 input tokens (without MTP), both in tokens/s.</p>
@@ -101,18 +101,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </table>
     </div>
     <p>Compared with the CPU, the NPU is 1.15x to 1.27x faster for decode and 11.8x to 16.2x faster for prefill. For audio input, the acceptance rate is high, so MTP speeds up generation. For text and image input, generation is faster without MTP.</p>
-    <h2 id="conditions">Test Conditions</h2>
-    <ul>
-      <li>We used an NXP FRDM i.MX 95 (6 Arm Cortex-A55 cores, eIQ Neutron NPU, Yocto Linux). For the setup steps, see the <a href="../sdk/neutron.html">ailia SDK Neutron Guide</a>.</li>
-      <li>We used ailia LLM 1.6.0. The CPU values were measured with llama.cpp on 2026-12-16. The NPU values were measured with the Neutron backend on 2026-12-18. The Neutron backend uses the NPU together with the CPU NEON.</li>
-      <li>The CPU and the NPU used the same GGUF models. The main model is Q4_K_M, the assistant is Q4_0, and the image and audio projectors are BF16.</li>
-      <li>We used greedy decoding with 4 threads, a context length of 8192 and an MTP draft length of 3. Each measurement ran in a new process, and each condition was measured once. Prefill was measured after a warm-up.</li>
-      <li>Decode and TTFT are measured by entering 81 tokens and generating 1,000 tokens. Prefill is measured by entering 64 to 2,048 tokens, and the unit is tokens/s.</li>
-      <li>For image input, the CPU processed the image at the default resolution (318 tokens), and the NPU processed it at 384×240 (102 tokens). In the current library, the NPU keeps the aspect ratio of the image and uses up to 256 tokens.</li>
-      <li>For audio input, we transcribed a 17.54-second English recording. TTFT includes the time to prepare the audio weights for the first time.</li>
-      <li>TTFT is the time from the start of prompt setup until the first token is generated. It does not include the time to open the model.</li>
-      <li>CPU usage is measured during decode and calculated with all 6 cores fully used as 100%.</li>
-    </ul>
     <h2 id="imx95">i.MX 95 (Linux)</h2>
     <h3 id="imx95-e2b">E2B / Q4_K_M</h3>
     <h4>Decode Throughput and TTFT</h4>
@@ -282,6 +270,18 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <img src="../../llm/benchmark/neutron_media_cpu_e4b_imx95.png" alt="i.MX 95 (E4B) process CPU usage during TTFT for image (left) / audio input (right)" loading="lazy">
       <figcaption>CPU usage during TTFT for image input (left) and audio input (right)</figcaption>
     </figure>
+    <h2 id="conditions">Test Conditions</h2>
+    <ul>
+      <li>We used an NXP FRDM i.MX 95 (6 Arm Cortex-A55 cores, eIQ Neutron NPU, Yocto Linux). For the setup steps, see the <a href="../sdk/neutron.html">ailia SDK Neutron Guide</a>.</li>
+      <li>We used ailia LLM 1.6.0. The CPU values were measured with llama.cpp on 2026-12-16. The NPU values were measured with the Neutron backend on 2026-12-18. The Neutron backend uses the NPU together with the CPU NEON.</li>
+      <li>The CPU and the NPU used the same GGUF models. The main model is Q4_K_M, the assistant is Q4_0, and the image and audio projectors are BF16.</li>
+      <li>We used greedy decoding with 4 threads, a context length of 8192 and an MTP draft length of 3. Each measurement ran in a new process, and each condition was measured once. Prefill was measured after a warm-up.</li>
+      <li>Decode and TTFT are measured by entering 81 tokens and generating 1,000 tokens. Prefill is measured by entering 64 to 2,048 tokens, and the unit is tokens/s.</li>
+      <li>For image input, the CPU processed the image at the default resolution (318 tokens), and the NPU processed it at 384×240 (102 tokens). In the current library, the NPU keeps the aspect ratio of the image and uses up to 256 tokens.</li>
+      <li>For audio input, we transcribed a 17.54-second English recording. TTFT includes the time to prepare the audio weights for the first time.</li>
+      <li>TTFT is the time from the start of prompt setup until the first token is generated. It does not include the time to open the model.</li>
+      <li>CPU usage is measured during decode and calculated with all 6 cores fully used as 100%.</li>
+    </ul>
   </div>
 
   <footer>

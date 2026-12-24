@@ -87,8 +87,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>For how the Neuron Adapter works and how to use it, see the <a href="neuron_adapter.html">ailia LLM Neuron Adapter Guide</a>.</p>
     <ul>
       <li><a href="#summary">Results</a></li>
-      <li><a href="#conditions">Test Conditions</a></li>
       <li><a href="#devices">Results by Device</a></li>
+      <li><a href="#conditions">Test Conditions</a></li>
     </ul>
     <h2 id="summary">Results</h2>
     <p>This table shows the results with MTP. TPS is the decode throughput when generating 1,000 tokens, and PPS (2048) is the prefill throughput for 2,048 input tokens.</p>
@@ -105,23 +105,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU (INT16)</td><td class="num">6.16</td><td class="num">129.69</td></tr>
     </table>
     </div>
-    <h2 id="conditions">Test Conditions</h2>
-    <div class="table-wrap">
-    <table class="version-table">
-      <tr><th>Device</th><th>OS</th><th>Neuron Adapter</th><th>Measured on (NPU / CPU)</th></tr>
-      <tr><td>MT6991 (OPPO CPH2651)</td><td>Android 16</td><td>Built into the device</td><td>2026-12-15 / 2026-12-10</td></tr>
-      <tr><td>Genio 520 / MT8371 (VISVIA SOM-5200)</td><td>Debian 13 (arm64)</td><td>8.2.16 from the BSP</td><td>2026-12-18 / 2026-12-18 to 19</td></tr>
-    </table>
-    </div>
-    <ul>
-      <li>On the NPU, we ran the INT16 models for ailia LLM 1.6.0 (context length 8192). The models were compiled with Neuron Adapter SDK 8.0.10.</li>
-      <li>On the CPU, we ran llama.cpp with 4 threads. We used Q4_0 GGUF files for the main model and the assistant, and BF16 GGUF files for the image and audio projectors.</li>
-      <li>We used greedy decoding and set the MTP draft length to 3. Each measurement ran in a new process, and the values are the median of two measurements. Prefill was measured after a warm-up.</li>
-      <li>Decode and TTFT are measured by entering 81 tokens and generating 1,000 tokens. Prefill is measured by entering 64 to 2,048 tokens, and the unit is tokens/s.</li>
-      <li>For image input, we entered one 768×768 image. For audio input, we transcribed a 17.54-second English recording.</li>
-      <li>TTFT is the time from the start of prompt setup until the first token is generated. It does not include the time to open the model.</li>
-      <li>CPU usage is calculated with all 8 cores fully used as 100%. The text, image and audio values are measured during decode. The prefill value is the average of six measurements with 64 to 2,048 input tokens.</li>
-    </ul>
     <h2 id="devices">Results by Device</h2>
     <div class="device-tabs">
       <a href="#mt6991">MT6991 <small>Android</small></a>
@@ -483,6 +466,23 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <figcaption>CPU usage during TTFT for image input (left) and audio input (right)</figcaption>
     </figure>
     </section>
+    <h2 id="conditions">Test Conditions</h2>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Device</th><th>OS</th><th>Neuron Adapter</th><th>Measured on (NPU / CPU)</th></tr>
+      <tr><td>MT6991 (OPPO CPH2651)</td><td>Android 16</td><td>Built into the device</td><td>2026-12-15 / 2026-12-10</td></tr>
+      <tr><td>Genio 520 / MT8371 (VISVIA SOM-5200)</td><td>Debian 13 (arm64)</td><td>8.2.16 from the BSP</td><td>2026-12-18 / 2026-12-18 to 19</td></tr>
+    </table>
+    </div>
+    <ul>
+      <li>On the NPU, we ran the INT16 models for ailia LLM 1.6.0 (context length 8192). The models were compiled with Neuron Adapter SDK 8.0.10.</li>
+      <li>On the CPU, we ran llama.cpp with 4 threads. We used Q4_0 GGUF files for the main model and the assistant, and BF16 GGUF files for the image and audio projectors.</li>
+      <li>We used greedy decoding and set the MTP draft length to 3. Each measurement ran in a new process, and the values are the median of two measurements. Prefill was measured after a warm-up.</li>
+      <li>Decode and TTFT are measured by entering 81 tokens and generating 1,000 tokens. Prefill is measured by entering 64 to 2,048 tokens, and the unit is tokens/s.</li>
+      <li>For image input, we entered one 768×768 image. For audio input, we transcribed a 17.54-second English recording.</li>
+      <li>TTFT is the time from the start of prompt setup until the first token is generated. It does not include the time to open the model.</li>
+      <li>CPU usage is calculated with all 8 cores fully used as 100%. The text, image and audio values are measured during decode. The prefill value is the average of six measurements with 64 to 2,048 input tokens.</li>
+    </ul>
   </div>
 
   <footer>

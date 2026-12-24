@@ -88,8 +88,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>MTP の仕組みと使い方は <a href="mtp.html">ailia LLM QNN (MTP) ガイド</a> を参照してください。</p>
     <ul>
       <li><a href="#summary">測定結果</a></li>
-      <li><a href="#conditions">測定条件</a></li>
       <li><a href="#devices">端末ごとの測定結果</a></li>
+      <li><a href="#conditions">測定条件</a></li>
     </ul>
     <h2 id="summary">測定結果</h2>
     <p>NPU で MTP を使用したときの測定結果です。Decode は 1,000 トークンを生成したときの値、Prefill は 2,048 トークンを入力したときの値です。TTFT は、テキストを入力したときの値です。</p>
@@ -106,27 +106,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>QCS9100</td><td>E2B / INT16</td><td class="num">21.99</td><td class="num">1.49 倍</td><td class="num">0.39 秒</td><td class="num">969.51</td></tr>
     </table>
     </div>
-    <h2 id="conditions">測定条件</h2>
-    <div class="table-wrap">
-    <table class="version-table">
-      <tr><th>端末</th><th>OS</th><th>NPU の演算精度</th><th>測定日</th></tr>
-      <tr><td>Snapdragon 8+ Gen 1（SM8475）</td><td>Android 14（ASUS AI2202）</td><td>FP16</td><td>2026-12-15</td></tr>
-      <tr><td>Snapdragon 7s Gen 3（SM7635）</td><td>Android 17（SHARP SH-M33）</td><td>INT16</td><td>2026-12-15</td></tr>
-      <tr><td>Snapdragon X Plus（SC8380XP）</td><td>Windows（ARM64）</td><td>INT16 / FP16</td><td>2026-12-20</td></tr>
-      <tr><td>QCS9100</td><td>Ubuntu 24.04.3 LTS</td><td>INT16</td><td>2026-12-15</td></tr>
-    </table>
-    </div>
-    <ul>
-      <li>NPU では、ailia LLM 1.6.0 の MTP 対応モデルを QAIRT 2.47 で実行しました。モデルの重みは 4bit、コンテキスト長は 8192 です。モデルは <a href="mtp.html#models">ailia LLM QNN (MTP) ガイド</a> からダウンロードできます。</li>
-      <li>CPU の値は、Android の端末についてのみ掲載しています。llama.cpp（4 スレッド）で GGUF のモデルを実行した値で、2026-10-12 に測定した v1.5.1 のベンチマークと同じ値です。Windows の CPU / GPU の値と、Linux の CPU の値は、<a href="mtp-bench.html">v1.5.1 のベンチマーク</a> に掲載しています。</li>
-      <li>トークンの選択には greedy を使用し、MTP のドラフト長は 3 に設定しました。測定ごとに新しいプロセスを起動し、2 回の測定の中央値を掲載しています。Prefill は、ウォームアップを行った後に測定しました。</li>
-      <li>Decode と TTFT は、81 トークンを入力して 1,000 トークンを生成したときの値です。Prefill は、64〜2,048 トークンを入力したときの値で、単位は tokens/s です。</li>
-      <li>画像入力では、768×768 の画像を 1 枚入力しました。入力は 318 トークン、出力は 100 トークンです。音声入力では、17.54 秒の英語音声を書き起こしました。入力は 471 トークン、出力は 32 トークンです。</li>
-      <li>TTFT は、プロンプトの設定を開始してから最初のトークンが生成されるまでの時間です。モデルを開く時間は含みません。</li>
-      <li>SM8475 では、画像入力と音声入力の TTFT に、エンコーダと LLM を切り替える時間が含まれます。</li>
-      <li>QCS9100 で MTP を使用する場合は、準備の一部をモデルを開くときに行います。このため、TTFT は短くなりますが、モデルを開く時間は約 1.05 秒から約 1.99 秒に延びます。</li>
-      <li>CPU 使用率は、8 コアすべてを使い切った状態を 100% として計算しています。テキスト・画像・音声の値は Decode 中の使用率です。Prefill の値は、64〜2,048 トークンを入力した 6 通りの測定の平均です。</li>
-    </ul>
     <h2 id="devices">端末ごとの測定結果</h2>
     <div class="device-tabs">
       <a href="#sm8475">Snapdragon 8+ Gen 1 <small>SM8475 / Android</small></a>
@@ -913,6 +892,27 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <figcaption>画像入力（左）と音声入力（右）の TTFT 測定中の CPU 使用率</figcaption>
     </figure>
     </section>
+    <h2 id="conditions">測定条件</h2>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>端末</th><th>OS</th><th>NPU の演算精度</th><th>測定日</th></tr>
+      <tr><td>Snapdragon 8+ Gen 1（SM8475）</td><td>Android 14（ASUS AI2202）</td><td>FP16</td><td>2026-12-15</td></tr>
+      <tr><td>Snapdragon 7s Gen 3（SM7635）</td><td>Android 17（SHARP SH-M33）</td><td>INT16</td><td>2026-12-15</td></tr>
+      <tr><td>Snapdragon X Plus（SC8380XP）</td><td>Windows（ARM64）</td><td>INT16 / FP16</td><td>2026-12-20</td></tr>
+      <tr><td>QCS9100</td><td>Ubuntu 24.04.3 LTS</td><td>INT16</td><td>2026-12-15</td></tr>
+    </table>
+    </div>
+    <ul>
+      <li>NPU では、ailia LLM 1.6.0 の MTP 対応モデルを QAIRT 2.47 で実行しました。モデルの重みは 4bit、コンテキスト長は 8192 です。モデルは <a href="mtp.html#models">ailia LLM QNN (MTP) ガイド</a> からダウンロードできます。</li>
+      <li>CPU の値は、Android の端末についてのみ掲載しています。llama.cpp（4 スレッド）で GGUF のモデルを実行した値で、2026-10-12 に測定した v1.5.1 のベンチマークと同じ値です。Windows の CPU / GPU の値と、Linux の CPU の値は、<a href="mtp-bench.html">v1.5.1 のベンチマーク</a> に掲載しています。</li>
+      <li>トークンの選択には greedy を使用し、MTP のドラフト長は 3 に設定しました。測定ごとに新しいプロセスを起動し、2 回の測定の中央値を掲載しています。Prefill は、ウォームアップを行った後に測定しました。</li>
+      <li>Decode と TTFT は、81 トークンを入力して 1,000 トークンを生成したときの値です。Prefill は、64〜2,048 トークンを入力したときの値で、単位は tokens/s です。</li>
+      <li>画像入力では、768×768 の画像を 1 枚入力しました。入力は 318 トークン、出力は 100 トークンです。音声入力では、17.54 秒の英語音声を書き起こしました。入力は 471 トークン、出力は 32 トークンです。</li>
+      <li>TTFT は、プロンプトの設定を開始してから最初のトークンが生成されるまでの時間です。モデルを開く時間は含みません。</li>
+      <li>SM8475 では、画像入力と音声入力の TTFT に、エンコーダと LLM を切り替える時間が含まれます。</li>
+      <li>QCS9100 で MTP を使用する場合は、準備の一部をモデルを開くときに行います。このため、TTFT は短くなりますが、モデルを開く時間は約 1.05 秒から約 1.99 秒に延びます。</li>
+      <li>CPU 使用率は、8 コアすべてを使い切った状態を 100% として計算しています。テキスト・画像・音声の値は Decode 中の使用率です。Prefill の値は、64〜2,048 トークンを入力した 6 通りの測定の平均です。</li>
+    </ul>
   </div>
 
   <footer>

@@ -88,8 +88,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>For how MTP works and how to use it, see the <a href="mtp.html">ailia LLM QNN (MTP) Guide</a>.</p>
     <ul>
       <li><a href="#summary">Results</a></li>
-      <li><a href="#conditions">Test Conditions</a></li>
       <li><a href="#devices">Results by Device</a></li>
+      <li><a href="#conditions">Test Conditions</a></li>
     </ul>
     <h2 id="summary">Results</h2>
     <p>This table shows the results on the NPU with MTP. Decode is measured by generating 1,000 tokens, and prefill by entering 2,048 tokens. TTFT is measured with text input.</p>
@@ -106,27 +106,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>QCS9100</td><td>E2B / INT16</td><td class="num">21.99</td><td class="num">1.49x</td><td class="num">0.39 s</td><td class="num">969.51</td></tr>
     </table>
     </div>
-    <h2 id="conditions">Test Conditions</h2>
-    <div class="table-wrap">
-    <table class="version-table">
-      <tr><th>Device</th><th>OS</th><th>NPU precision</th><th>Measured on</th></tr>
-      <tr><td>Snapdragon 8+ Gen 1 (SM8475)</td><td>Android 14 (ASUS AI2202)</td><td>FP16</td><td>2026-12-15</td></tr>
-      <tr><td>Snapdragon 7s Gen 3 (SM7635)</td><td>Android 17 (SHARP SH-M33)</td><td>INT16</td><td>2026-12-15</td></tr>
-      <tr><td>Snapdragon X Plus (SC8380XP)</td><td>Windows (ARM64)</td><td>INT16 / FP16</td><td>2026-12-20</td></tr>
-      <tr><td>QCS9100</td><td>Ubuntu 24.04.3 LTS</td><td>INT16</td><td>2026-12-15</td></tr>
-    </table>
-    </div>
-    <ul>
-      <li>On the NPU, we ran the MTP models for ailia LLM 1.6.0 with QAIRT 2.47. The models use 4-bit weights and a context length of 8192. They can be downloaded from the <a href="mtp.html#models">ailia LLM QNN (MTP) Guide</a>.</li>
-      <li>CPU values are shown only for the Android devices. They were measured by running GGUF models with llama.cpp (4 threads) and are the same values as in the v1.5.1 benchmark, measured on 2026-10-12. The CPU / GPU values on Windows and the CPU values on Linux are available in the <a href="mtp-bench.html">v1.5.1 benchmark</a>.</li>
-      <li>We used greedy decoding and set the MTP draft length to 3. Each measurement ran in a new process, and the values are the median of two measurements. Prefill was measured after a warm-up.</li>
-      <li>Decode and TTFT are measured by entering 81 tokens and generating 1,000 tokens. Prefill is measured by entering 64 to 2,048 tokens, and the unit is tokens/s.</li>
-      <li>For image input, we entered one 768×768 image, with 318 input tokens and 100 output tokens. For audio input, we transcribed a 17.54-second English recording, with 471 input tokens and 32 output tokens.</li>
-      <li>TTFT is the time from the start of prompt setup until the first token is generated. It does not include the time to open the model.</li>
-      <li>On SM8475, the TTFT for image and audio input includes the time to switch between the encoder and the LLM.</li>
-      <li>When MTP is used on QCS9100, part of the preparation is done when the model is opened. TTFT becomes shorter, but the time to open the model increases from about 1.05 s to about 1.99 s.</li>
-      <li>CPU usage is calculated with all 8 cores fully used as 100%. The text, image and audio values are measured during decode. The prefill value is the average of six measurements with 64 to 2,048 input tokens.</li>
-    </ul>
     <h2 id="devices">Results by Device</h2>
     <div class="device-tabs">
       <a href="#sm8475">Snapdragon 8+ Gen 1 <small>SM8475 / Android</small></a>
@@ -913,6 +892,27 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <figcaption>CPU usage during TTFT for image input (left) and audio input (right)</figcaption>
     </figure>
     </section>
+    <h2 id="conditions">Test Conditions</h2>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Device</th><th>OS</th><th>NPU precision</th><th>Measured on</th></tr>
+      <tr><td>Snapdragon 8+ Gen 1 (SM8475)</td><td>Android 14 (ASUS AI2202)</td><td>FP16</td><td>2026-12-15</td></tr>
+      <tr><td>Snapdragon 7s Gen 3 (SM7635)</td><td>Android 17 (SHARP SH-M33)</td><td>INT16</td><td>2026-12-15</td></tr>
+      <tr><td>Snapdragon X Plus (SC8380XP)</td><td>Windows (ARM64)</td><td>INT16 / FP16</td><td>2026-12-20</td></tr>
+      <tr><td>QCS9100</td><td>Ubuntu 24.04.3 LTS</td><td>INT16</td><td>2026-12-15</td></tr>
+    </table>
+    </div>
+    <ul>
+      <li>On the NPU, we ran the MTP models for ailia LLM 1.6.0 with QAIRT 2.47. The models use 4-bit weights and a context length of 8192. They can be downloaded from the <a href="mtp.html#models">ailia LLM QNN (MTP) Guide</a>.</li>
+      <li>CPU values are shown only for the Android devices. They were measured by running GGUF models with llama.cpp (4 threads) and are the same values as in the v1.5.1 benchmark, measured on 2026-10-12. The CPU / GPU values on Windows and the CPU values on Linux are available in the <a href="mtp-bench.html">v1.5.1 benchmark</a>.</li>
+      <li>We used greedy decoding and set the MTP draft length to 3. Each measurement ran in a new process, and the values are the median of two measurements. Prefill was measured after a warm-up.</li>
+      <li>Decode and TTFT are measured by entering 81 tokens and generating 1,000 tokens. Prefill is measured by entering 64 to 2,048 tokens, and the unit is tokens/s.</li>
+      <li>For image input, we entered one 768×768 image, with 318 input tokens and 100 output tokens. For audio input, we transcribed a 17.54-second English recording, with 471 input tokens and 32 output tokens.</li>
+      <li>TTFT is the time from the start of prompt setup until the first token is generated. It does not include the time to open the model.</li>
+      <li>On SM8475, the TTFT for image and audio input includes the time to switch between the encoder and the LLM.</li>
+      <li>When MTP is used on QCS9100, part of the preparation is done when the model is opened. TTFT becomes shorter, but the time to open the model increases from about 1.05 s to about 1.99 s.</li>
+      <li>CPU usage is calculated with all 8 cores fully used as 100%. The text, image and audio values are measured during decode. The prefill value is the average of six measurements with 64 to 2,048 input tokens.</li>
+    </ul>
   </div>
 
   <footer>

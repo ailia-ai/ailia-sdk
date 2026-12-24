@@ -77,16 +77,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <nav class="product-switch" aria-label="Benchmarks by product"><a href="../sdk/neutron-bench.html">ailia SDK</a><a href="../llm/neutron-bench.html">ailia LLM</a><a href="../speech/neutron-bench.html">ailia Speech</a><a href="../voice/neutron-bench.html" aria-current="page">ailia Voice</a></nav>
     <nav class="platform-switch" aria-label="ailia Voice benchmarks by platform"><a href="benchmark.html">Summary</a><a href="qnn-bench.html">QNN</a><a href="neuron-bench.html">Neuron Adapter</a><a href="neutron-bench.html" aria-current="page">Neutron</a><a href="macos-bench.html">macOS</a></nav>
     <p>For how to use the Neutron backend, see the <a href="neutron.html">ailia Voice Neutron Guide</a>.</p>
-    <h2 id="conditions">Test Conditions</h2>
-    <ul>
-      <li>We used an NXP FRDM i.MX 95 (6 Arm Cortex-A55 cores, eIQ Neutron NPU, Linux 6.18). CPU (ONNX) was measured on 2026-12-23, and CPU (NEON) and NPU (Neutron) were measured on 2026-12-24.</li>
-      <li>We ran the same ONNX models on three paths. "CPU (ONNX)" is the ailia SDK CPU path, "CPU (NEON)" is the NEON backend of ailia Voice, and "NPU (Neutron)" is the Neutron backend. The Neutron backend uses the NPU together with the CPU NEON.</li>
-      <li>We set the number of CPU threads to AUTO and the region reserved for the NPU to 480 MiB (<code>AILIA_VOICE_NEUTRON_CMA_MIB=480</code>). For GPT-SoVITS V2 Pro, we used <code>vits.onnx</code> and did not load the models for Chinese.</li>
-      <li>The input is one reference audio and three Japanese sentences (short, medium and long).</li>
-      <li>We used the non-streaming API of ailia Voice 1.7.0. After a warm-up, each sentence was synthesized five times. The time to load the model and set the reference audio is not included.</li>
-      <li>RTF is the synthesis time divided by the length of the generated audio. A lower value is faster, and a value below 1 means that synthesis takes less time than the audio lasts. The weighted RTF is the total synthesis time divided by the total audio length.</li>
-      <li>distill small and distill tiny are distilled models whose weights differ from the standard model. Their values are shown for reference. The NEON and Neutron backends do not support these models.</li>
-    </ul>
     <h2 id="imx95">i.MX 95 (Linux)</h2>
     <h3>Synthesis Speed</h3>
     <div class="table-wrap">
@@ -118,6 +108,16 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </table>
     </div>
     <p>In NPU runs, model loading averaged 6.07 s for GPT-SoVITS V2 Pro and 41.15 s for Qwen3-TTS. Peak RSS was 2.32 GiB and 3.09 GiB, respectively.</p>
+    <h2 id="conditions">Test Conditions</h2>
+    <ul>
+      <li>We used an NXP FRDM i.MX 95 (6 Arm Cortex-A55 cores, eIQ Neutron NPU, Linux 6.18). CPU (ONNX) was measured on 2026-12-23, and CPU (NEON) and NPU (Neutron) were measured on 2026-12-24.</li>
+      <li>We ran the same ONNX models on three paths. "CPU (ONNX)" is the ailia SDK CPU path, "CPU (NEON)" is the NEON backend of ailia Voice, and "NPU (Neutron)" is the Neutron backend. The Neutron backend uses the NPU together with the CPU NEON.</li>
+      <li>We set the number of CPU threads to AUTO and the region reserved for the NPU to 480 MiB (<code>AILIA_VOICE_NEUTRON_CMA_MIB=480</code>). For GPT-SoVITS V2 Pro, we used <code>vits.onnx</code> and did not load the models for Chinese.</li>
+      <li>The input is one reference audio and three Japanese sentences (short, medium and long).</li>
+      <li>We used the non-streaming API of ailia Voice 1.7.0. After a warm-up, each sentence was synthesized five times. The time to load the model and set the reference audio is not included.</li>
+      <li>RTF is the synthesis time divided by the length of the generated audio. A lower value is faster, and a value below 1 means that synthesis takes less time than the audio lasts. The weighted RTF is the total synthesis time divided by the total audio length.</li>
+      <li>distill small and distill tiny are distilled models whose weights differ from the standard model. Their values are shown for reference. The NEON and Neutron backends do not support these models.</li>
+    </ul>
   </div>
 
   <footer>

@@ -87,8 +87,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>Neuron Adapter の仕組みと使い方は <a href="neuron_adapter.html">ailia LLM Neuron Adapter ガイド</a> を参照してください。</p>
     <ul>
       <li><a href="#summary">測定結果</a></li>
-      <li><a href="#conditions">測定条件</a></li>
       <li><a href="#devices">端末ごとの測定結果</a></li>
+      <li><a href="#conditions">測定条件</a></li>
     </ul>
     <h2 id="summary">測定結果</h2>
     <p>MTP を使用したときの測定結果です。TPS は 1,000 トークンを生成したときの Decode のスループット、PPS（2048）は 2,048 トークンを入力したときの Prefill のスループットです。</p>
@@ -105,23 +105,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU（INT16）</td><td class="num">6.16</td><td class="num">129.69</td></tr>
     </table>
     </div>
-    <h2 id="conditions">測定条件</h2>
-    <div class="table-wrap">
-    <table class="version-table">
-      <tr><th>端末</th><th>OS</th><th>Neuron Adapter</th><th>測定日（NPU / CPU）</th></tr>
-      <tr><td>MT6991（OPPO CPH2651）</td><td>Android 16</td><td>端末内蔵</td><td>2026-12-15 / 2026-12-10</td></tr>
-      <tr><td>Genio 520 / MT8371（VISVIA SOM-5200）</td><td>Debian 13（arm64）</td><td>BSP の 8.2.16</td><td>2026-12-18 / 2026-12-18〜19</td></tr>
-    </table>
-    </div>
-    <ul>
-      <li>NPU では、ailia LLM 1.6.0 の INT16 モデル（コンテキスト長 8192）を実行しました。モデルは、Neuron Adapter SDK 8.0.10 でコンパイルしています。</li>
-      <li>CPU では、llama.cpp を 4 スレッドで実行しました。本体と Assistant には Q4_0 の GGUF、画像と音声のプロジェクタには BF16 の GGUF を使用しました。</li>
-      <li>トークンの選択には greedy を使用し、MTP のドラフト長は 3 に設定しました。測定ごとに新しいプロセスを起動し、2 回の測定の中央値を掲載しています。Prefill は、ウォームアップを行った後に測定しました。</li>
-      <li>Decode と TTFT は、81 トークンを入力して 1,000 トークンを生成したときの値です。Prefill は、64〜2,048 トークンを入力したときの値で、単位は tokens/s です。</li>
-      <li>画像入力では、768×768 の画像を 1 枚入力しました。音声入力では、17.54 秒の英語音声を書き起こしました。</li>
-      <li>TTFT は、プロンプトの設定を開始してから最初のトークンが生成されるまでの時間です。モデルを開く時間は含みません。</li>
-      <li>CPU 使用率は、8 コアすべてを使い切った状態を 100% として計算しています。テキスト・画像・音声の値は Decode 中の使用率です。Prefill の値は、64〜2,048 トークンを入力した 6 通りの測定の平均です。</li>
-    </ul>
     <h2 id="devices">端末ごとの測定結果</h2>
     <div class="device-tabs">
       <a href="#mt6991">MT6991 <small>Android</small></a>
@@ -483,6 +466,23 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <figcaption>画像入力（左）と音声入力（右）の TTFT 測定中の CPU 使用率</figcaption>
     </figure>
     </section>
+    <h2 id="conditions">測定条件</h2>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>端末</th><th>OS</th><th>Neuron Adapter</th><th>測定日（NPU / CPU）</th></tr>
+      <tr><td>MT6991（OPPO CPH2651）</td><td>Android 16</td><td>端末内蔵</td><td>2026-12-15 / 2026-12-10</td></tr>
+      <tr><td>Genio 520 / MT8371（VISVIA SOM-5200）</td><td>Debian 13（arm64）</td><td>BSP の 8.2.16</td><td>2026-12-18 / 2026-12-18〜19</td></tr>
+    </table>
+    </div>
+    <ul>
+      <li>NPU では、ailia LLM 1.6.0 の INT16 モデル（コンテキスト長 8192）を実行しました。モデルは、Neuron Adapter SDK 8.0.10 でコンパイルしています。</li>
+      <li>CPU では、llama.cpp を 4 スレッドで実行しました。本体と Assistant には Q4_0 の GGUF、画像と音声のプロジェクタには BF16 の GGUF を使用しました。</li>
+      <li>トークンの選択には greedy を使用し、MTP のドラフト長は 3 に設定しました。測定ごとに新しいプロセスを起動し、2 回の測定の中央値を掲載しています。Prefill は、ウォームアップを行った後に測定しました。</li>
+      <li>Decode と TTFT は、81 トークンを入力して 1,000 トークンを生成したときの値です。Prefill は、64〜2,048 トークンを入力したときの値で、単位は tokens/s です。</li>
+      <li>画像入力では、768×768 の画像を 1 枚入力しました。音声入力では、17.54 秒の英語音声を書き起こしました。</li>
+      <li>TTFT は、プロンプトの設定を開始してから最初のトークンが生成されるまでの時間です。モデルを開く時間は含みません。</li>
+      <li>CPU 使用率は、8 コアすべてを使い切った状態を 100% として計算しています。テキスト・画像・音声の値は Decode 中の使用率です。Prefill の値は、64〜2,048 トークンを入力した 6 通りの測定の平均です。</li>
+    </ul>
   </div>
 
   <footer>

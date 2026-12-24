@@ -88,8 +88,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>For how MTP works and how to use it, see the <a href="mtp.html">ailia LLM QNN (MTP) Guide</a>.</p>
     <ul>
       <li><a href="#summary">Results</a></li>
-      <li><a href="#conditions">Test Conditions</a></li>
       <li><a href="#devices">Results by Device</a></li>
+      <li><a href="#conditions">Test Conditions</a></li>
     </ul>
     <h2 id="summary">Results</h2>
     <p>This table shows how many times faster the NPU with MTP is than the CPU without MTP. Decode is measured by generating 1,000 tokens, and prefill by entering 2,048 tokens.</p>
@@ -105,28 +105,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>QCS9100</td><td>E2B</td><td class="num">1.25x</td><td class="num">6.73x</td><td class="num">31.8x</td><td class="num">15.9x</td></tr>
     </table>
     </div>
-    <h2 id="conditions">Test Conditions</h2>
-    <div class="table-wrap">
-    <table class="version-table">
-      <tr><th>Device</th><th>OS</th><th>NPU precision</th><th>GGUF for the CPU</th><th>Trials</th></tr>
-      <tr><td>Snapdragon 8+ Gen 1 (SM8475)</td><td>Android</td><td>FP16</td><td>Q4_K_M</td><td>2 (median)</td></tr>
-      <tr><td>Snapdragon 7s Gen 3 (SM7635)</td><td>Android</td><td>INT16</td><td>Q4_K_M (E2B) / QAT Q4_0 (E4B)</td><td>2 (median)</td></tr>
-      <tr><td>Snapdragon X Plus (SC8380XP)</td><td>Windows 11 Pro</td><td>FP16</td><td>QAT Q4_0</td><td>1</td></tr>
-      <tr><td>QCS6490</td><td>Windows 11 IoT Enterprise LTSC</td><td>INT16</td><td>QAT Q4_0</td><td>1</td></tr>
-      <tr><td>QCS9100</td><td>Ubuntu 24.04.3 LTS (Advantech AIR055 A1)</td><td>INT16</td><td>QAT Q4_0</td><td>1</td></tr>
-    </table>
-    </div>
-    <ul>
-      <li>On the NPU, we ran the MTP models for v1.5.1 (context length 8192) with QAIRT 2.47. We used ailia LLM 1.5.3 on QCS9100.</li>
-      <li>On the CPU, we ran llama.cpp with 4 threads. On Windows, we used the 4 performance cores.</li>
-      <li>GPU values are shown only for SC8380XP. We used the OpenCL backend of llama.cpp to run on the Adreno X1-45.</li>
-      <li>We used greedy decoding and set the MTP draft length to 3. The acceptance rate is the share of tokens predicted by the assistant that the main model accepted.</li>
-      <li>Decode is measured by entering 81 tokens and generating 1,000 tokens. Prefill is measured by entering 64 to 2,048 tokens, and the unit is tokens/s.</li>
-      <li>For image input, we entered one 768×768 image and generated 100 tokens. For audio input, we transcribed one English recording and generated 32 to 33 tokens.</li>
-      <li>TTFT includes the time to process the image or audio with the encoder. It does not include the time to open the model.</li>
-      <li>For the CPU / GPU measurements on Windows and Linux, the encoder ran on the CPU.</li>
-      <li>CPU usage is measured during decode and calculated with all 8 cores fully used as 100%.</li>
-    </ul>
     <h2 id="devices">Results by Device</h2>
     <div class="device-tabs">
       <a href="#sm8475">Snapdragon 8+ Gen 1 <small>SM8475 / Android</small></a>
@@ -862,6 +840,28 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <figcaption>Decode (left) / prefill (right) throughput by thread count (hatched: 8 threads)</figcaption>
     </figure>
     </section>
+    <h2 id="conditions">Test Conditions</h2>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Device</th><th>OS</th><th>NPU precision</th><th>GGUF for the CPU</th><th>Trials</th></tr>
+      <tr><td>Snapdragon 8+ Gen 1 (SM8475)</td><td>Android</td><td>FP16</td><td>Q4_K_M</td><td>2 (median)</td></tr>
+      <tr><td>Snapdragon 7s Gen 3 (SM7635)</td><td>Android</td><td>INT16</td><td>Q4_K_M (E2B) / QAT Q4_0 (E4B)</td><td>2 (median)</td></tr>
+      <tr><td>Snapdragon X Plus (SC8380XP)</td><td>Windows 11 Pro</td><td>FP16</td><td>QAT Q4_0</td><td>1</td></tr>
+      <tr><td>QCS6490</td><td>Windows 11 IoT Enterprise LTSC</td><td>INT16</td><td>QAT Q4_0</td><td>1</td></tr>
+      <tr><td>QCS9100</td><td>Ubuntu 24.04.3 LTS (Advantech AIR055 A1)</td><td>INT16</td><td>QAT Q4_0</td><td>1</td></tr>
+    </table>
+    </div>
+    <ul>
+      <li>On the NPU, we ran the MTP models for v1.5.1 (context length 8192) with QAIRT 2.47. We used ailia LLM 1.5.3 on QCS9100.</li>
+      <li>On the CPU, we ran llama.cpp with 4 threads. On Windows, we used the 4 performance cores.</li>
+      <li>GPU values are shown only for SC8380XP. We used the OpenCL backend of llama.cpp to run on the Adreno X1-45.</li>
+      <li>We used greedy decoding and set the MTP draft length to 3. The acceptance rate is the share of tokens predicted by the assistant that the main model accepted.</li>
+      <li>Decode is measured by entering 81 tokens and generating 1,000 tokens. Prefill is measured by entering 64 to 2,048 tokens, and the unit is tokens/s.</li>
+      <li>For image input, we entered one 768×768 image and generated 100 tokens. For audio input, we transcribed one English recording and generated 32 to 33 tokens.</li>
+      <li>TTFT includes the time to process the image or audio with the encoder. It does not include the time to open the model.</li>
+      <li>For the CPU / GPU measurements on Windows and Linux, the encoder ran on the CPU.</li>
+      <li>CPU usage is measured during decode and calculated with all 8 cores fully used as 100%.</li>
+    </ul>
   </div>
 
   <footer>
