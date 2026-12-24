@@ -30,6 +30,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
   <link rel="icon" type="image/png" href="../../favicon.png">
   <link rel="stylesheet" href="../../css/common.css">
+  <link rel="stylesheet" href="../../css/device-tabs.css">
   <style>
     .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
     .table-wrap { overflow-x: auto; }
@@ -86,8 +87,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <ul>
       <li><a href="#summary">Summary</a></li>
       <li><a href="#conditions">Test Conditions</a></li>
-      <li><a href="#mt6991">MT6991</a>: <a href="#mt6991-e2b">E2B</a> / <a href="#mt6991-e4b">E4B</a></li>
-      <li><a href="#mt8371">Genio 520 (MT8371)</a>: <a href="#mt8371-e2b">E2B</a> / <a href="#mt8371-e4b">E4B</a></li>
+      <li><a href="#devices">Results by Device</a></li>
     </ul>
     <h2 id="summary">Summary</h2>
     <p>Results with MTP. TPS is the decode throughput when generating 1,000 tokens, and PPS (2048) is the prefill throughput for 2,048 input tokens.</p>
@@ -121,9 +121,16 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <li><strong>TTFT</strong>: Time from prompt setup to the first token, excluding opening the model.</li>
       <li><strong>CPU usage</strong>: 100% means all 8 cores are fully used. Text, image and audio values are measured during decode, and the prefill value is the mean of the six input lengths from 64 to 2,048 tokens.</li>
     </ul>
-    <h2 id="mt6991">MT6991 (Android)</h2>
-    <h3 id="mt6991-e2b">E2B / INT16</h3>
-    <h4>Decode throughput and TTFT</h4>
+    <h2 id="devices">Results by Device</h2>
+    <div class="device-tabs">
+      <a href="#mt6991">MT6991 <small>Android</small></a>
+      <a href="#mt8371">Genio 520 <small>MT8371 / Linux</small></a>
+    </div>
+    <section class="device-panel">
+    <h3 id="mt6991">MT6991</h3>
+    <p>Models: <a href="#mt6991-e2b">E2B (INT16)</a>, <a href="#mt6991-e4b">E4B (INT16)</a></p>
+    <h4 id="mt6991-e2b">E2B / INT16</h4>
+    <h5>Decode throughput and TTFT</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Input</th><th>Input tokens</th><th>Output tokens</th><th>Path</th><th>Without MTP</th><th>With MTP</th><th>MTP speedup</th><th>TTFT (without MTP)</th><th>TTFT (with MTP)</th></tr>
@@ -159,7 +166,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <img src="../../llm/benchmark/neuron_media_tps_mt6991.png" alt="MT6991 (E2B) decode throughput for VLM (left) / audio input (right)" loading="lazy">
       <figcaption>Decode throughput for image (left) / audio (right)</figcaption>
     </figure>
-    <h4>Prefill throughput</h4>
+    <h5>Prefill throughput</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Input tokens</th><th>CPU (without MTP)</th><th>CPU (with MTP)</th><th>NPU (without MTP)</th><th>NPU (with MTP)</th></tr>
@@ -181,7 +188,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <figcaption>Prefill throughput by input length</figcaption>
     </figure>
     </div>
-    <h4>CPU usage</h4>
+    <h5>CPU usage</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Input</th><th>CPU (without MTP)</th><th>CPU (with MTP)</th><th>NPU (without MTP)</th><th>NPU (with MTP)</th></tr>
@@ -209,8 +216,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <img src="../../llm/benchmark/neuron_media_cpu_mt6991.png" alt="MT6991 (E2B) process CPU usage during TTFT for image (left) / audio input (right)" loading="lazy">
       <figcaption>CPU usage during TTFT for image (left) / audio (right)</figcaption>
     </figure>
-    <h3 id="mt6991-e4b">E4B / INT16</h3>
-    <h4>Decode throughput and TTFT</h4>
+    <h4 id="mt6991-e4b">E4B / INT16</h4>
+    <h5>Decode throughput and TTFT</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Input</th><th>Input tokens</th><th>Output tokens</th><th>Path</th><th>Without MTP</th><th>With MTP</th><th>MTP speedup</th><th>TTFT (without MTP)</th><th>TTFT (with MTP)</th></tr>
@@ -246,7 +253,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <img src="../../llm/benchmark/neuron_media_tps_e4b_mt6991.png" alt="MT6991 (E4B) decode throughput for VLM (left) / audio input (right)" loading="lazy">
       <figcaption>Decode throughput for image (left) / audio (right)</figcaption>
     </figure>
-    <h4>Prefill throughput</h4>
+    <h5>Prefill throughput</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Input tokens</th><th>CPU (without MTP)</th><th>CPU (with MTP)</th><th>NPU (without MTP)</th><th>NPU (with MTP)</th></tr>
@@ -268,7 +275,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <figcaption>Prefill throughput by input length</figcaption>
     </figure>
     </div>
-    <h4>CPU usage</h4>
+    <h5>CPU usage</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Input</th><th>CPU (without MTP)</th><th>CPU (with MTP)</th><th>NPU (without MTP)</th><th>NPU (with MTP)</th></tr>
@@ -296,9 +303,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <img src="../../llm/benchmark/neuron_media_cpu_e4b_mt6991.png" alt="MT6991 (E4B) process CPU usage during TTFT for image (left) / audio input (right)" loading="lazy">
       <figcaption>CPU usage during TTFT for image (left) / audio (right)</figcaption>
     </figure>
-    <h2 id="mt8371">Genio 520 / MT8371 (Linux)</h2>
-    <h3 id="mt8371-e2b">E2B / INT16</h3>
-    <h4>Decode throughput and TTFT</h4>
+    </section>
+    <section class="device-panel">
+    <h3 id="mt8371">Genio 520 (MT8371)</h3>
+    <p>Models: <a href="#mt8371-e2b">E2B (INT16)</a>, <a href="#mt8371-e4b">E4B (INT16)</a></p>
+    <h4 id="mt8371-e2b">E2B / INT16</h4>
+    <h5>Decode throughput and TTFT</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Input</th><th>Input tokens</th><th>Output tokens</th><th>Path</th><th>Without MTP</th><th>With MTP</th><th>MTP speedup</th><th>TTFT (without MTP)</th><th>TTFT (with MTP)</th></tr>
@@ -334,7 +344,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <img src="../../llm/benchmark/neuron_media_tps_mt8371.png" alt="Genio 520 (E2B) decode throughput for VLM (left) / audio input (right)" loading="lazy">
       <figcaption>Decode throughput for image (left) / audio (right)</figcaption>
     </figure>
-    <h4>Prefill throughput</h4>
+    <h5>Prefill throughput</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Input tokens</th><th>CPU (without MTP)</th><th>CPU (with MTP)</th><th>NPU (without MTP)</th><th>NPU (with MTP)</th></tr>
@@ -356,7 +366,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <figcaption>Prefill throughput by input length</figcaption>
     </figure>
     </div>
-    <h4>CPU usage</h4>
+    <h5>CPU usage</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Input</th><th>CPU (without MTP)</th><th>CPU (with MTP)</th><th>NPU (without MTP)</th><th>NPU (with MTP)</th></tr>
@@ -384,8 +394,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <img src="../../llm/benchmark/neuron_media_cpu_mt8371.png" alt="Genio 520 (E2B) process CPU usage during TTFT for image (left) / audio input (right)" loading="lazy">
       <figcaption>CPU usage during TTFT for image (left) / audio (right)</figcaption>
     </figure>
-    <h3 id="mt8371-e4b">E4B / INT16</h3>
-    <h4>Decode throughput and TTFT</h4>
+    <h4 id="mt8371-e4b">E4B / INT16</h4>
+    <h5>Decode throughput and TTFT</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Input</th><th>Input tokens</th><th>Output tokens</th><th>Path</th><th>Without MTP</th><th>With MTP</th><th>MTP speedup</th><th>TTFT (without MTP)</th><th>TTFT (with MTP)</th></tr>
@@ -421,7 +431,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <img src="../../llm/benchmark/neuron_media_tps_e4b_mt8371.png" alt="Genio 520 (E4B) decode throughput for VLM (left) / audio input (right)" loading="lazy">
       <figcaption>Decode throughput for image (left) / audio (right)</figcaption>
     </figure>
-    <h4>Prefill throughput</h4>
+    <h5>Prefill throughput</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Input tokens</th><th>CPU (without MTP)</th><th>CPU (with MTP)</th><th>NPU (without MTP)</th><th>NPU (with MTP)</th></tr>
@@ -443,7 +453,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <figcaption>Prefill throughput by input length</figcaption>
     </figure>
     </div>
-    <h4>CPU usage</h4>
+    <h5>CPU usage</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Input</th><th>CPU (without MTP)</th><th>CPU (with MTP)</th><th>NPU (without MTP)</th><th>NPU (with MTP)</th></tr>
@@ -471,6 +481,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <img src="../../llm/benchmark/neuron_media_cpu_e4b_mt8371.png" alt="Genio 520 (E4B) process CPU usage during TTFT for image (left) / audio input (right)" loading="lazy">
       <figcaption>CPU usage during TTFT for image (left) / audio (right)</figcaption>
     </figure>
+    </section>
   </div>
 
   <footer>
@@ -488,5 +499,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       });
     });
   </script>
+  <script src="../../js/device-tabs.js"></script>
 </body>
 </html>

@@ -30,6 +30,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
   <link rel="icon" type="image/png" href="../favicon.png">
   <link rel="stylesheet" href="../css/common.css">
+  <link rel="stylesheet" href="../css/device-tabs.css">
   <style>
     .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
     .table-wrap { overflow-x: auto; }
@@ -81,9 +82,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>QNN バックエンドの使い方は <a href="qnn.html">ailia Speech QNN ガイド</a> を参照してください。</p>
     <ul>
       <li><a href="#conditions">測定条件</a></li>
-      <li><a href="#android">Android（Snapdragon 8+ Gen 1 / SM8475、Snapdragon 7s Gen 3 / SM7635）</a></li>
-      <li><a href="#windows">Windows（Snapdragon X Plus / SC8380XP、QCS6490）</a></li>
-      <li><a href="#linux">Linux（QCS9100）</a></li>
+      <li><a href="#devices">端末ごとの結果</a></li>
     </ul>
     <h2 id="conditions">測定条件</h2>
     <div class="table-wrap">
@@ -104,127 +103,171 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <li><strong>実時間比</strong>：音声の長さを処理時間で割った値です。1 倍を超えると、音声の長さより短い時間で文字起こしできます。</li>
       <li><strong>CPU 使用率</strong>：文字起こし中の値で、8 コアすべてを使い切った状態を 100% とします。</li>
     </ul>
-    <h2 id="android">Android</h2>
-    <h3>文字起こし速度</h3>
+    <h2 id="devices">端末ごとの結果</h2>
+    <div class="device-tabs">
+      <a href="#sm8475">Snapdragon 8+ Gen 1 <small>SM8475 / Android</small></a>
+      <a href="#sm7635">Snapdragon 7s Gen 3 <small>SM7635 / Android</small></a>
+      <a href="#sc8380xp">Snapdragon X Plus <small>SC8380XP / Windows</small></a>
+      <a href="#qcs6490">QCS6490 <small>Windows</small></a>
+      <a href="#qcs9100">QCS9100 <small>Linux</small></a>
+    </div>
+    <section class="device-panel">
+    <h3 id="sm8475"><span id="android"></span>Snapdragon 8+ Gen 1（SM8475 / Hexagon v69）</h3>
+    <h4>文字起こし速度</h4>
     <div class="table-wrap">
     <table class="version-table">
-      <tr><th>端末</th><th>モデル</th><th>経路</th><th>処理時間（平均）</th><th>実時間比</th><th>NPU の効果</th></tr>
-      <tr><td rowspan="2">SM8475（Hexagon v69）</td><td rowspan="2">Medium</td><td>CPU（ONNX）</td><td class="num">111.563 秒</td><td class="num">0.36 倍</td><td rowspan="2" class="num">10.54 倍高速</td></tr>
+      <tr><th>モデル</th><th>経路</th><th>処理時間（平均）</th><th>実時間比</th><th>NPU の効果</th></tr>
+      <tr><td rowspan="2">Medium</td><td>CPU（ONNX）</td><td class="num">111.563 秒</td><td class="num">0.36 倍</td><td rowspan="2" class="num">10.54 倍高速</td></tr>
       <tr><td>NPU（QNN）</td><td class="num">10.589 秒</td><td class="num">3.75 倍</td></tr>
-      <tr><td rowspan="2">SM8475（Hexagon v69）</td><td rowspan="2">Large V3 Turbo</td><td>CPU（ONNX）</td><td class="num">88.306 秒</td><td class="num">0.45 倍</td><td rowspan="2" class="num">27.63 倍高速</td></tr>
+      <tr><td rowspan="2">Large V3 Turbo</td><td>CPU（ONNX）</td><td class="num">88.306 秒</td><td class="num">0.45 倍</td><td rowspan="2" class="num">27.63 倍高速</td></tr>
       <tr><td>NPU（QNN）</td><td class="num">3.196 秒</td><td class="num">12.43 倍</td></tr>
-      <tr><td rowspan="2">SM7635（Hexagon v73）</td><td rowspan="2">Medium</td><td>CPU（ONNX）</td><td class="num">125.164 秒</td><td class="num">0.32 倍</td><td rowspan="2" class="num">7.30 倍高速</td></tr>
-      <tr><td>NPU（QNN）</td><td class="num">17.150 秒</td><td class="num">2.32 倍</td></tr>
-      <tr><td rowspan="2">SM7635（Hexagon v73）</td><td rowspan="2">Large V3 Turbo</td><td>CPU（ONNX）</td><td class="num">85.651 秒</td><td class="num">0.46 倍</td><td rowspan="2" class="num">11.09 倍高速</td></tr>
-      <tr><td>NPU（QNN）</td><td class="num">7.723 秒</td><td class="num">5.15 倍</td></tr>
-      <tr><td rowspan="2">SM7635（Hexagon v73）</td><td rowspan="2">Large V3</td><td>CPU（ONNX）</td><td class="num">測定不可</td><td class="num">—</td><td rowspan="2" class="num">—</td></tr>
-      <tr><td>NPU（QNN）</td><td class="num">24.081 秒</td><td class="num">1.65 倍</td></tr>
     </table>
     </div>
-    <p>SM7635 の Large V3 は、CPU では端末が応答しなくなったため測定できませんでした。メモリ不足の可能性があります。</p>
     <figure class="bench-figure">
       <img src="benchmark/transcription_speed_sm8475.png" alt="SM8475 の Whisper Medium / Large V3 Turbo の文字起こし速度（CPU / NPU）" loading="lazy">
-      <figcaption>SM8475 の文字起こし速度（実時間比）</figcaption>
+      <figcaption>文字起こし速度（実時間比）</figcaption>
     </figure>
-    <figure class="bench-figure">
-      <img src="benchmark/transcription_speed_sm7635.png" alt="SM7635 の Whisper Medium / Large V3 Turbo の文字起こし速度（CPU / NPU）" loading="lazy">
-      <figcaption>SM7635 の文字起こし速度（実時間比）</figcaption>
-    </figure>
-    <figure class="bench-figure single">
-      <img src="benchmark/transcription_speed_sm7635_large_v3.png" alt="SM7635 の Whisper Large V3 の文字起こし速度（NPU。CPU は測定不可）" loading="lazy">
-      <figcaption>SM7635 の Large V3 の文字起こし速度（実時間比）</figcaption>
-    </figure>
-    <h3>CPU 使用率</h3>
+    <h4>CPU 使用率</h4>
     <div class="table-wrap">
     <table class="version-table">
-      <tr><th>端末</th><th>モデル</th><th>CPU（ONNX）</th><th>NPU（QNN）</th></tr>
-      <tr><td>SM8475（Hexagon v69）</td><td>Medium</td><td class="num">63.78%</td><td class="num">8.38%</td></tr>
-      <tr><td>SM8475（Hexagon v69）</td><td>Large V3 Turbo</td><td class="num">83.47%</td><td class="num">8.83%</td></tr>
-      <tr><td>SM7635（Hexagon v73）</td><td>Medium</td><td class="num">66.26%</td><td class="num">5.30%</td></tr>
-      <tr><td>SM7635（Hexagon v73）</td><td>Large V3 Turbo</td><td class="num">81.73%</td><td class="num">5.17%</td></tr>
-      <tr><td>SM7635（Hexagon v73）</td><td>Large V3</td><td class="num">—</td><td class="num">2.04%</td></tr>
+      <tr><th>モデル</th><th>CPU（ONNX）</th><th>NPU（QNN）</th></tr>
+      <tr><td>Medium</td><td class="num">63.78%</td><td class="num">8.38%</td></tr>
+      <tr><td>Large V3 Turbo</td><td class="num">83.47%</td><td class="num">8.83%</td></tr>
     </table>
     </div>
     <figure class="bench-figure">
       <img src="benchmark/cpu_utilization_sm8475.png" alt="SM8475 の Whisper Medium / Large V3 Turbo の文字起こし中の CPU 使用率（CPU / NPU）" loading="lazy">
-      <figcaption>SM8475 の文字起こし中のホストプロセス CPU 使用率（8 コア全体比）</figcaption>
+      <figcaption>CPU 使用率</figcaption>
     </figure>
+    </section>
+    <section class="device-panel">
+    <h3 id="sm7635">Snapdragon 7s Gen 3（SM7635 / Hexagon v73）</h3>
+    <h4>文字起こし速度</h4>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>モデル</th><th>経路</th><th>処理時間（平均）</th><th>実時間比</th><th>NPU の効果</th></tr>
+      <tr><td rowspan="2">Medium</td><td>CPU（ONNX）</td><td class="num">125.164 秒</td><td class="num">0.32 倍</td><td rowspan="2" class="num">7.30 倍高速</td></tr>
+      <tr><td>NPU（QNN）</td><td class="num">17.150 秒</td><td class="num">2.32 倍</td></tr>
+      <tr><td rowspan="2">Large V3 Turbo</td><td>CPU（ONNX）</td><td class="num">85.651 秒</td><td class="num">0.46 倍</td><td rowspan="2" class="num">11.09 倍高速</td></tr>
+      <tr><td>NPU（QNN）</td><td class="num">7.723 秒</td><td class="num">5.15 倍</td></tr>
+      <tr><td rowspan="2">Large V3</td><td>CPU（ONNX）</td><td class="num">測定不可</td><td class="num">—</td><td rowspan="2" class="num">—</td></tr>
+      <tr><td>NPU（QNN）</td><td class="num">24.081 秒</td><td class="num">1.65 倍</td></tr>
+    </table>
+    </div>
+    <p>Large V3 は、CPU では端末が応答しなくなったため測定できませんでした。メモリ不足の可能性があります。</p>
+    <figure class="bench-figure">
+      <img src="benchmark/transcription_speed_sm7635.png" alt="SM7635 の Whisper Medium / Large V3 Turbo の文字起こし速度（CPU / NPU）" loading="lazy">
+      <figcaption>文字起こし速度（実時間比）</figcaption>
+    </figure>
+    <figure class="bench-figure single">
+      <img src="benchmark/transcription_speed_sm7635_large_v3.png" alt="SM7635 の Whisper Large V3 の文字起こし速度（NPU。CPU は測定不可）" loading="lazy">
+      <figcaption>Large V3 の文字起こし速度（実時間比）</figcaption>
+    </figure>
+    <h4>CPU 使用率</h4>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>モデル</th><th>CPU（ONNX）</th><th>NPU（QNN）</th></tr>
+      <tr><td>Medium</td><td class="num">66.26%</td><td class="num">5.30%</td></tr>
+      <tr><td>Large V3 Turbo</td><td class="num">81.73%</td><td class="num">5.17%</td></tr>
+      <tr><td>Large V3</td><td class="num">—</td><td class="num">2.04%</td></tr>
+    </table>
+    </div>
     <figure class="bench-figure">
       <img src="benchmark/cpu_utilization_sm7635.png" alt="SM7635 の Whisper Medium / Large V3 Turbo の文字起こし中の CPU 使用率（CPU / NPU）" loading="lazy">
-      <figcaption>SM7635 の文字起こし中のホストプロセス CPU 使用率（8 コア全体比）</figcaption>
+      <figcaption>CPU 使用率</figcaption>
     </figure>
     <figure class="bench-figure single">
       <img src="benchmark/cpu_utilization_sm7635_large_v3.png" alt="SM7635 の Whisper Large V3 の文字起こし中の CPU 使用率（NPU。CPU は測定不可）" loading="lazy">
-      <figcaption>SM7635 の Large V3 の文字起こし中のホストプロセス CPU 使用率（8 コア全体比）</figcaption>
+      <figcaption>Large V3 のCPU 使用率</figcaption>
     </figure>
-    <h2 id="windows">Windows</h2>
-    <h3>文字起こし速度</h3>
+    </section>
+    <section class="device-panel">
+    <h3 id="sc8380xp"><span id="windows"></span>Snapdragon X Plus（SC8380XP / Hexagon v73）</h3>
+    <h4>文字起こし速度</h4>
     <div class="table-wrap">
     <table class="version-table">
-      <tr><th>端末</th><th>モデル</th><th>経路</th><th>処理時間（平均）</th><th>実時間比</th><th>NPU の効果</th></tr>
-      <tr><td rowspan="2">SC8380XP（Hexagon v73）</td><td rowspan="2">Medium</td><td>CPU（ONNX）</td><td class="num">42.634 秒</td><td class="num">0.93 倍</td><td rowspan="2" class="num">10.17 倍高速</td></tr>
+      <tr><th>モデル</th><th>経路</th><th>処理時間（平均）</th><th>実時間比</th><th>NPU の効果</th></tr>
+      <tr><td rowspan="2">Medium</td><td>CPU（ONNX）</td><td class="num">42.634 秒</td><td class="num">0.93 倍</td><td rowspan="2" class="num">10.17 倍高速</td></tr>
       <tr><td>NPU（QNN）</td><td class="num">4.193 秒</td><td class="num">9.48 倍</td></tr>
-      <tr><td rowspan="2">SC8380XP（Hexagon v73）</td><td rowspan="2">Large V3 Turbo</td><td>CPU（ONNX）</td><td class="num">36.308 秒</td><td class="num">1.09 倍</td><td rowspan="2" class="num">19.90 倍高速</td></tr>
+      <tr><td rowspan="2">Large V3 Turbo</td><td>CPU（ONNX）</td><td class="num">36.308 秒</td><td class="num">1.09 倍</td><td rowspan="2" class="num">19.90 倍高速</td></tr>
       <tr><td>NPU（QNN）</td><td class="num">1.825 秒</td><td class="num">21.78 倍</td></tr>
-      <tr><td rowspan="2">QCS6490（Hexagon v68）</td><td rowspan="2">Medium</td><td>CPU（ONNX）</td><td class="num">148.901 秒</td><td class="num">0.27 倍</td><td rowspan="2" class="num">10.96 倍高速</td></tr>
-      <tr><td>NPU（QNN）</td><td class="num">13.588 秒</td><td class="num">2.92 倍</td></tr>
-      <tr><td rowspan="2">QCS6490（Hexagon v68）</td><td rowspan="2">Large V3 Turbo</td><td>CPU（ONNX）</td><td class="num">101.509 秒</td><td class="num">0.39 倍</td><td rowspan="2" class="num">13.23 倍高速</td></tr>
-      <tr><td>NPU（QNN）</td><td class="num">7.672 秒</td><td class="num">5.18 倍</td></tr>
     </table>
     </div>
     <figure class="bench-figure">
       <img src="benchmark/transcription_speed_sc8380xp.png" alt="SC8380XP の Whisper Medium / Large V3 Turbo の文字起こし速度（CPU / NPU）" loading="lazy">
-      <figcaption>SC8380XP の文字起こし速度（実時間比）</figcaption>
+      <figcaption>文字起こし速度（実時間比）</figcaption>
     </figure>
-    <figure class="bench-figure">
-      <img src="benchmark/transcription_speed_qcs6490.png" alt="QCS6490 の Whisper Medium / Large V3 Turbo の文字起こし速度（CPU / NPU）" loading="lazy">
-      <figcaption>QCS6490 の文字起こし速度（実時間比）</figcaption>
-    </figure>
-    <h3>CPU 使用率</h3>
+    <h4>CPU 使用率</h4>
     <div class="table-wrap">
     <table class="version-table">
-      <tr><th>端末</th><th>モデル</th><th>CPU（ONNX）</th><th>NPU（QNN）</th></tr>
-      <tr><td>SC8380XP（Hexagon v73）</td><td>Medium</td><td class="num">58.95%</td><td class="num">7.36%</td></tr>
-      <tr><td>SC8380XP（Hexagon v73）</td><td>Large V3 Turbo</td><td class="num">62.65%</td><td class="num">8.49%</td></tr>
-      <tr><td>QCS6490（Hexagon v68）</td><td>Medium</td><td class="num">60.80%</td><td class="num">0.88%</td></tr>
-      <tr><td>QCS6490（Hexagon v68）</td><td>Large V3 Turbo</td><td class="num">74.26%</td><td class="num">1.34%</td></tr>
+      <tr><th>モデル</th><th>CPU（ONNX）</th><th>NPU（QNN）</th></tr>
+      <tr><td>Medium</td><td class="num">58.95%</td><td class="num">7.36%</td></tr>
+      <tr><td>Large V3 Turbo</td><td class="num">62.65%</td><td class="num">8.49%</td></tr>
     </table>
     </div>
     <figure class="bench-figure">
       <img src="benchmark/cpu_utilization_sc8380xp.png" alt="SC8380XP の Whisper Medium / Large V3 Turbo の文字起こし中の CPU 使用率（CPU / NPU）" loading="lazy">
-      <figcaption>SC8380XP の文字起こし中のホストプロセス CPU 使用率（8 コア全体比）</figcaption>
+      <figcaption>CPU 使用率</figcaption>
     </figure>
-    <figure class="bench-figure">
-      <img src="benchmark/cpu_utilization_qcs6490.png" alt="QCS6490 の Whisper Medium / Large V3 Turbo の文字起こし中の CPU 使用率（CPU / NPU）" loading="lazy">
-      <figcaption>QCS6490 の文字起こし中のホストプロセス CPU 使用率（8 コア全体比）</figcaption>
-    </figure>
-    <h2 id="linux">Linux</h2>
-    <h3>文字起こし速度</h3>
+    </section>
+    <section class="device-panel">
+    <h3 id="qcs6490">QCS6490（Hexagon v68）</h3>
+    <h4>文字起こし速度</h4>
     <div class="table-wrap">
     <table class="version-table">
-      <tr><th>端末</th><th>モデル</th><th>経路</th><th>処理時間（平均）</th><th>実時間比</th><th>NPU の効果</th></tr>
-      <tr><td rowspan="2">QCS9100（Hexagon v73）</td><td rowspan="2">Medium</td><td>CPU（ONNX）</td><td class="num">57.659 秒</td><td class="num">0.69 倍</td><td rowspan="2" class="num">11.45 倍高速</td></tr>
+      <tr><th>モデル</th><th>経路</th><th>処理時間（平均）</th><th>実時間比</th><th>NPU の効果</th></tr>
+      <tr><td rowspan="2">Medium</td><td>CPU（ONNX）</td><td class="num">148.901 秒</td><td class="num">0.27 倍</td><td rowspan="2" class="num">10.96 倍高速</td></tr>
+      <tr><td>NPU（QNN）</td><td class="num">13.588 秒</td><td class="num">2.92 倍</td></tr>
+      <tr><td rowspan="2">Large V3 Turbo</td><td>CPU（ONNX）</td><td class="num">101.509 秒</td><td class="num">0.39 倍</td><td rowspan="2" class="num">13.23 倍高速</td></tr>
+      <tr><td>NPU（QNN）</td><td class="num">7.672 秒</td><td class="num">5.18 倍</td></tr>
+    </table>
+    </div>
+    <figure class="bench-figure">
+      <img src="benchmark/transcription_speed_qcs6490.png" alt="QCS6490 の Whisper Medium / Large V3 Turbo の文字起こし速度（CPU / NPU）" loading="lazy">
+      <figcaption>文字起こし速度（実時間比）</figcaption>
+    </figure>
+    <h4>CPU 使用率</h4>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>モデル</th><th>CPU（ONNX）</th><th>NPU（QNN）</th></tr>
+      <tr><td>Medium</td><td class="num">60.80%</td><td class="num">0.88%</td></tr>
+      <tr><td>Large V3 Turbo</td><td class="num">74.26%</td><td class="num">1.34%</td></tr>
+    </table>
+    </div>
+    <figure class="bench-figure">
+      <img src="benchmark/cpu_utilization_qcs6490.png" alt="QCS6490 の Whisper Medium / Large V3 Turbo の文字起こし中の CPU 使用率（CPU / NPU）" loading="lazy">
+      <figcaption>CPU 使用率</figcaption>
+    </figure>
+    </section>
+    <section class="device-panel">
+    <h3 id="qcs9100"><span id="linux"></span>QCS9100（Hexagon v73）</h3>
+    <h4>文字起こし速度</h4>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>モデル</th><th>経路</th><th>処理時間（平均）</th><th>実時間比</th><th>NPU の効果</th></tr>
+      <tr><td rowspan="2">Medium</td><td>CPU（ONNX）</td><td class="num">57.659 秒</td><td class="num">0.69 倍</td><td rowspan="2" class="num">11.45 倍高速</td></tr>
       <tr><td>NPU（QNN）</td><td class="num">5.035 秒</td><td class="num">7.89 倍</td></tr>
-      <tr><td rowspan="2">QCS9100（Hexagon v73）</td><td rowspan="2">Large V3 Turbo</td><td>CPU（ONNX）</td><td class="num">39.360 秒</td><td class="num">1.01 倍</td><td rowspan="2" class="num">17.45 倍高速</td></tr>
+      <tr><td rowspan="2">Large V3 Turbo</td><td>CPU（ONNX）</td><td class="num">39.360 秒</td><td class="num">1.01 倍</td><td rowspan="2" class="num">17.45 倍高速</td></tr>
       <tr><td>NPU（QNN）</td><td class="num">2.255 秒</td><td class="num">17.62 倍</td></tr>
     </table>
     </div>
     <figure class="bench-figure">
       <img src="benchmark/transcription_speed_qcs9100.png" alt="QCS9100 の Whisper Medium / Large V3 Turbo の文字起こし速度（CPU / NPU）" loading="lazy">
-      <figcaption>QCS9100 の文字起こし速度（実時間比）</figcaption>
+      <figcaption>文字起こし速度（実時間比）</figcaption>
     </figure>
-    <h3>CPU 使用率</h3>
+    <h4>CPU 使用率</h4>
     <div class="table-wrap">
     <table class="version-table">
-      <tr><th>端末</th><th>モデル</th><th>CPU（ONNX）</th><th>NPU（QNN）</th></tr>
-      <tr><td>QCS9100（Hexagon v73）</td><td>Medium</td><td class="num">68.30%</td><td class="num">7.88%</td></tr>
-      <tr><td>QCS9100（Hexagon v73）</td><td>Large V3 Turbo</td><td class="num">82.02%</td><td class="num">9.53%</td></tr>
+      <tr><th>モデル</th><th>CPU（ONNX）</th><th>NPU（QNN）</th></tr>
+      <tr><td>Medium</td><td class="num">68.30%</td><td class="num">7.88%</td></tr>
+      <tr><td>Large V3 Turbo</td><td class="num">82.02%</td><td class="num">9.53%</td></tr>
     </table>
     </div>
     <figure class="bench-figure">
       <img src="benchmark/cpu_utilization_qcs9100.png" alt="QCS9100 の Whisper Medium / Large V3 Turbo の文字起こし中の CPU 使用率（CPU / NPU）" loading="lazy">
-      <figcaption>QCS9100 の文字起こし中のホストプロセス CPU 使用率（8 コア全体比）</figcaption>
+      <figcaption>CPU 使用率</figcaption>
     </figure>
+    </section>
   </div>
 
   <footer>
@@ -242,5 +285,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       });
     });
   </script>
+  <script src="../js/device-tabs.js"></script>
 </body>
 </html>

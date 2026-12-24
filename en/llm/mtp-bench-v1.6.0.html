@@ -30,6 +30,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
   <link rel="icon" type="image/png" href="../../favicon.png">
   <link rel="stylesheet" href="../../css/common.css">
+  <link rel="stylesheet" href="../../css/device-tabs.css">
   <style>
     .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
     .table-wrap { overflow-x: auto; }
@@ -87,22 +88,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <ul>
       <li><a href="#summary">Summary</a></li>
       <li><a href="#conditions">Test Conditions</a></li>
-      <li><a href="#android">Android</a>
-        <ul>
-          <li><a href="#sm8475">Snapdragon 8+ Gen 1 (SM8475)</a>: <a href="#sm8475-e2b">E2B</a></li>
-          <li><a href="#sm7635">Snapdragon 7s Gen 3 (SM7635)</a>: <a href="#sm7635-e2b">E2B</a> / <a href="#sm7635-e4b">E4B</a></li>
-        </ul>
-      </li>
-      <li><a href="#windows">Windows</a>
-        <ul>
-          <li><a href="#sc8380xp">Snapdragon X Plus (SC8380XP)</a>: <a href="#sc8380xp-e2b-int16">E2B / INT16</a> / <a href="#sc8380xp-e2b-fp16">E2B / FP16</a> / <a href="#sc8380xp-e4b-int16">E4B / INT16</a> / <a href="#sc8380xp-e4b-fp16">E4B / FP16</a></li>
-        </ul>
-      </li>
-      <li><a href="#linux">Linux</a>
-        <ul>
-          <li><a href="#qcs9100">QCS9100</a>: <a href="#qcs9100-e2b">E2B</a></li>
-        </ul>
-      </li>
+      <li><a href="#devices">Results by Device</a></li>
       <li><a href="#models">Model Download</a></li>
     </ul>
     <h2 id="summary">Summary</h2>
@@ -139,8 +125,15 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <li><strong>TTFT</strong>: Time from prompt setup to the first token, excluding opening the model. For image and audio input on SM8475, it includes the time to switch between the encoder and the LLM. On QCS9100 with MTP, part of the preparation moves to model opening, so opening takes about 1.99 s instead of 1.05 s and TTFT is shorter accordingly.</li>
       <li><strong>CPU usage</strong>: 100% means all 8 cores are fully used. Text, image and audio values are measured during decode, and the prefill value is the mean of the six input lengths from 64 to 2,048 tokens.</li>
     </ul>
-    <h2 id="android">Android</h2>
-    <h3 id="sm8475">Snapdragon 8+ Gen 1 (SM8475 / Hexagon v69)</h3>
+    <h2 id="devices">Results by Device</h2>
+    <div class="device-tabs">
+      <a href="#sm8475">Snapdragon 8+ Gen 1 <small>SM8475 / Android</small></a>
+      <a href="#sm7635">Snapdragon 7s Gen 3 <small>SM7635 / Android</small></a>
+      <a href="#sc8380xp">Snapdragon X Plus <small>SC8380XP / Windows</small></a>
+      <a href="#qcs9100">QCS9100 <small>Linux</small></a>
+    </div>
+    <section class="device-panel">
+    <h3 id="sm8475"><span id="android"></span>Snapdragon 8+ Gen 1 (SM8475 / Hexagon v69)</h3>
     <h4 id="sm8475-e2b">E2B / FP16</h4>
     <h5>Decode throughput</h5>
     <div class="table-wrap">
@@ -241,7 +234,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <img src="../../llm/benchmark/mtp_v160_media_cpu_sm8475.png" alt="SM8475 (E2B / FP16) process CPU usage during TTFT for image (left) / audio input (right)" loading="lazy">
       <figcaption>CPU usage during TTFT for image (left) / audio (right)</figcaption>
     </figure>
+    </section>
+    <section class="device-panel">
     <h3 id="sm7635">Snapdragon 7s Gen 3 (SM7635 / Hexagon v73)</h3>
+    <p>Models: <a href="#sm7635-e2b">E2B (INT16)</a>, <a href="#sm7635-e4b">E4B (INT16)</a></p>
     <h4 id="sm7635-e2b">E2B / INT16</h4>
     <h5>Decode throughput</h5>
     <div class="table-wrap">
@@ -442,8 +438,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <img src="../../llm/benchmark/mtp_v160_media_cpu_e4b_sm7635.png" alt="SM7635 (E4B / INT16) process CPU usage during TTFT for image (left) / audio input (right)" loading="lazy">
       <figcaption>CPU usage during TTFT for image (left) / audio (right)</figcaption>
     </figure>
-    <h2 id="windows">Windows</h2>
-    <h3 id="sc8380xp">Snapdragon X Plus (SC8380XP / Hexagon v73)</h3>
+    </section>
+    <section class="device-panel">
+    <h3 id="sc8380xp"><span id="windows"></span>Snapdragon X Plus (SC8380XP / Hexagon v73)</h3>
+    <p>Models: <a href="#sc8380xp-e2b-int16">E2B (INT16)</a>, <a href="#sc8380xp-e2b-fp16">E2B (FP16)</a>, <a href="#sc8380xp-e4b-int16">E4B (INT16)</a>, <a href="#sc8380xp-e4b-fp16">E4B (FP16)</a></p>
     <h4 id="sc8380xp-e2b-int16">E2B / INT16</h4>
     <h5>Decode throughput</h5>
     <div class="table-wrap">
@@ -816,8 +814,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <img src="../../llm/benchmark/mtp_v160_media_cpu_e4b_sc8380xp_fp16.png" alt="Process CPU usage during TTFT for image (left) / audio input (right) of SC8380XP (E4B / FP16)" loading="lazy">
       <figcaption>CPU usage during TTFT for image (left) / audio (right)</figcaption>
     </figure>
-    <h2 id="linux">Linux</h2>
-    <h3 id="qcs9100">QCS9100 (Hexagon v73)</h3>
+    </section>
+    <section class="device-panel">
+    <h3 id="qcs9100"><span id="linux"></span>QCS9100 (Hexagon v73)</h3>
     <h4 id="qcs9100-e2b">E2B / INT16</h4>
     <h5>Decode throughput</h5>
     <div class="table-wrap">
@@ -911,6 +910,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <img src="../../llm/benchmark/mtp_v160_media_cpu_qcs9100.png" alt="QCS9100 (E2B / INT16) process CPU usage during TTFT for image (left) / audio input (right)" loading="lazy">
       <figcaption>CPU usage during TTFT for image (left) / audio (right)</figcaption>
     </figure>
+    </section>
     <h2 id="models">Model Download</h2>
     <p>Use the main model and the assistant with the same SoC, model and precision. All files are for ailia LLM 1.6.0 (QAIRT 2.47), and FP16 / INT16 is the activation precision. The list includes models for SoCs not measured on this page.</p>
     <div class="table-wrap">
@@ -962,5 +962,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       });
     });
   </script>
+  <script src="../../js/device-tabs.js"></script>
 </body>
 </html>

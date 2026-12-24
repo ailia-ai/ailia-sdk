@@ -30,6 +30,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
   <link rel="icon" type="image/png" href="../favicon.png">
   <link rel="stylesheet" href="../css/common.css">
+  <link rel="stylesheet" href="../css/device-tabs.css">
   <style>
     .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
     .table-wrap { overflow-x: auto; }
@@ -79,17 +80,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>QNN バックエンドの使い方は <a href="qnn.html">ailia Voice QNN ガイド</a> を参照してください。</p>
     <ul>
       <li><a href="#conditions">測定条件</a></li>
-      <li><a href="#android">Android（Snapdragon 7s Gen 3 / SM7635）</a></li>
-      <li><a href="#sm8475">Android（Snapdragon 8+ Gen 1 / SM8475）</a></li>
-      <li><a href="#windows">Windows（Snapdragon X Plus / SC8380XP）</a></li>
-      <li><a href="#linux">Linux（QCS9100）</a></li>
+      <li><a href="#devices">端末ごとの結果</a></li>
     </ul>
     <h2 id="conditions">測定条件</h2>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>端末</th><th>OS</th><th>測定日（NPU / CPU）</th></tr>
-      <tr><td>Snapdragon 7s Gen 3 / SM7635（SHARP SH-M33）</td><td>Android 17</td><td>2026-12-19 / 2026-12-16</td></tr>
       <tr><td>Snapdragon 8+ Gen 1 / SM8475（ASUS AI2202）</td><td>Android 14</td><td>2026-12-20 / 2026-12-20</td></tr>
+      <tr><td>Snapdragon 7s Gen 3 / SM7635（SHARP SH-M33）</td><td>Android 17</td><td>2026-12-19 / 2026-12-16</td></tr>
       <tr><td>Snapdragon X Plus / SC8380XP（Surface Pro 12 インチ）</td><td>Windows 11 Pro</td><td>2026-12-20 / 2026-12-20</td></tr>
       <tr><td>QCS9100（Advantech AIR055）</td><td>Ubuntu 24.04</td><td>2026-12-19 / 2026-12-16</td></tr>
     </table>
@@ -101,36 +99,16 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <li><strong>RTF</strong>：合成時間を、生成した音声の長さで割った値です。小さいほど速く、1 未満なら音声の長さより短い時間で合成できます。加重 RTF は、合成時間の合計を音声の長さの合計で割った値です。</li>
       <li><strong>distill</strong>：重みが異なる蒸留モデルで、参考値です。</li>
     </ul>
-    <h2 id="android">Android（Snapdragon 7s Gen 3 / SM7635）</h2>
-    <h3>合成速度</h3>
-    <div class="table-wrap">
-    <table class="version-table">
-      <tr><th>モデル</th><th>経路</th><th>加重 RTF</th><th>NPU の効果</th></tr>
-      <tr><td rowspan="2">GPT-SoVITS V2 Pro（通常版）</td><td>CPU（ONNX）</td><td class="num">3.976</td><td rowspan="2" class="num">7.31 倍</td></tr>
-      <tr><td>NPU（QNN）</td><td class="num">0.544</td></tr>
-      <tr><td>GPT-SoVITS V2 Pro（distill small）</td><td>CPU（ONNX）</td><td class="num">2.149</td><td class="num">—</td></tr>
-      <tr><td>GPT-SoVITS V2 Pro（distill tiny）</td><td>CPU（ONNX）</td><td class="num">1.216</td><td class="num">—</td></tr>
-      <tr><td rowspan="2">Qwen3-TTS Base 0.6B</td><td>CPU（ONNX）</td><td class="num">16.797</td><td rowspan="2" class="num">7.07 倍</td></tr>
-      <tr><td>NPU（QNN）</td><td class="num">2.376</td></tr>
-    </table>
+    <h2 id="devices">端末ごとの結果</h2>
+    <div class="device-tabs">
+      <a href="#sm8475">Snapdragon 8+ Gen 1 <small>SM8475 / Android</small></a>
+      <a href="#sm7635">Snapdragon 7s Gen 3 <small>SM7635 / Android</small></a>
+      <a href="#sc8380xp">Snapdragon X Plus <small>SC8380XP / Windows</small></a>
+      <a href="#qcs9100">QCS9100 <small>Linux</small></a>
     </div>
-    <h3>文ごとの RTF（NPU）</h3>
-    <div class="table-wrap">
-    <table class="version-table">
-      <tr><th rowspan="2">合成した文</th><th colspan="2">GPT-SoVITS V2 Pro</th><th colspan="2">Qwen3-TTS Base 0.6B</th></tr>
-      <tr><th>平均音声長</th><th>加重 RTF</th><th>平均音声長</th><th>加重 RTF</th></tr>
-      <tr><td>短文（こんにちは。今日はいい天気ですね。）</td><td class="num">2.56 秒</td><td class="num">0.645</td><td class="num">3.20 秒</td><td class="num">2.344</td></tr>
-      <tr><td>中文（こんにちは。今日は新しいAIエンジンであるアイリアSDKを紹介します。）</td><td class="num">5.48 秒</td><td class="num">0.544</td><td class="num">5.60 秒</td><td class="num">2.360</td></tr>
-      <tr><td>長文（音声合成は、テキストから自然な音声を生成する技術です。…の 2 文）</td><td class="num">10.28 秒</td><td class="num">0.518</td><td class="num">9.84 秒</td><td class="num">2.396</td></tr>
-    </table>
-    </div>
-    <p>NPU 実行時の平均モデルロード時間は GPT-SoVITS V2 Pro が 2.91 秒、Qwen3-TTS が 9.28 秒でした。Qwen3-TTS の最大 RSS は 2.14 GiB です。</p>
-    <figure class="bench-figure">
-      <img src="benchmark/rtf_sm7635.png" alt="SM7635 の GPT-SoVITS V2 Pro と Qwen3-TTS の合成 RTF（CPU / NPU）" loading="lazy">
-      <figcaption>SM7635 の合成 RTF（小さいほど高速）</figcaption>
-    </figure>
-    <h2 id="sm8475">Android（Snapdragon 8+ Gen 1 / SM8475）</h2>
-    <h3>合成速度</h3>
+    <section class="device-panel">
+    <h3 id="sm8475">Snapdragon 8+ Gen 1（SM8475 / Hexagon v69）</h3>
+    <h4>合成速度</h4>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>モデル</th><th>経路</th><th>加重 RTF</th><th>NPU の効果</th></tr>
@@ -142,7 +120,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU（QNN）</td><td class="num">0.906</td></tr>
     </table>
     </div>
-    <h3>文ごとの RTF（NPU）</h3>
+    <h4>文ごとの RTF（NPU）</h4>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th rowspan="2">合成した文</th><th colspan="2">GPT-SoVITS V2 Pro</th><th colspan="2">Qwen3-TTS Base 0.6B</th></tr>
@@ -157,8 +135,40 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <img src="benchmark/rtf_sm8475.png" alt="SM8475 の GPT-SoVITS V2 Pro と Qwen3-TTS の合成 RTF（CPU / NPU）" loading="lazy">
       <figcaption>SM8475 の合成 RTF（小さいほど高速）</figcaption>
     </figure>
-    <h2 id="windows">Windows（Snapdragon X Plus / SC8380XP）</h2>
-    <h3>合成速度</h3>
+    </section>
+    <section class="device-panel">
+    <h3 id="sm7635"><span id="android"></span>Snapdragon 7s Gen 3（SM7635 / Hexagon v73）</h3>
+    <h4>合成速度</h4>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>モデル</th><th>経路</th><th>加重 RTF</th><th>NPU の効果</th></tr>
+      <tr><td rowspan="2">GPT-SoVITS V2 Pro（通常版）</td><td>CPU（ONNX）</td><td class="num">3.976</td><td rowspan="2" class="num">7.31 倍</td></tr>
+      <tr><td>NPU（QNN）</td><td class="num">0.544</td></tr>
+      <tr><td>GPT-SoVITS V2 Pro（distill small）</td><td>CPU（ONNX）</td><td class="num">2.149</td><td class="num">—</td></tr>
+      <tr><td>GPT-SoVITS V2 Pro（distill tiny）</td><td>CPU（ONNX）</td><td class="num">1.216</td><td class="num">—</td></tr>
+      <tr><td rowspan="2">Qwen3-TTS Base 0.6B</td><td>CPU（ONNX）</td><td class="num">16.797</td><td rowspan="2" class="num">7.07 倍</td></tr>
+      <tr><td>NPU（QNN）</td><td class="num">2.376</td></tr>
+    </table>
+    </div>
+    <h4>文ごとの RTF（NPU）</h4>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th rowspan="2">合成した文</th><th colspan="2">GPT-SoVITS V2 Pro</th><th colspan="2">Qwen3-TTS Base 0.6B</th></tr>
+      <tr><th>平均音声長</th><th>加重 RTF</th><th>平均音声長</th><th>加重 RTF</th></tr>
+      <tr><td>短文（こんにちは。今日はいい天気ですね。）</td><td class="num">2.56 秒</td><td class="num">0.645</td><td class="num">3.20 秒</td><td class="num">2.344</td></tr>
+      <tr><td>中文（こんにちは。今日は新しいAIエンジンであるアイリアSDKを紹介します。）</td><td class="num">5.48 秒</td><td class="num">0.544</td><td class="num">5.60 秒</td><td class="num">2.360</td></tr>
+      <tr><td>長文（音声合成は、テキストから自然な音声を生成する技術です。…の 2 文）</td><td class="num">10.28 秒</td><td class="num">0.518</td><td class="num">9.84 秒</td><td class="num">2.396</td></tr>
+    </table>
+    </div>
+    <p>NPU 実行時の平均モデルロード時間は GPT-SoVITS V2 Pro が 2.91 秒、Qwen3-TTS が 9.28 秒でした。Qwen3-TTS の最大 RSS は 2.14 GiB です。</p>
+    <figure class="bench-figure">
+      <img src="benchmark/rtf_sm7635.png" alt="SM7635 の GPT-SoVITS V2 Pro と Qwen3-TTS の合成 RTF（CPU / NPU）" loading="lazy">
+      <figcaption>SM7635 の合成 RTF（小さいほど高速）</figcaption>
+    </figure>
+    </section>
+    <section class="device-panel">
+    <h3 id="sc8380xp"><span id="windows"></span>Snapdragon X Plus（SC8380XP / Hexagon v73）</h3>
+    <h4>合成速度</h4>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>モデル</th><th>経路</th><th>加重 RTF</th><th>NPU の効果</th></tr>
@@ -170,7 +180,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU（QNN）</td><td class="num">0.712</td></tr>
     </table>
     </div>
-    <h3>文ごとの RTF（NPU）</h3>
+    <h4>文ごとの RTF（NPU）</h4>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th rowspan="2">合成した文</th><th colspan="2">GPT-SoVITS V2 Pro</th><th colspan="2">Qwen3-TTS Base 0.6B</th></tr>
@@ -185,8 +195,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <img src="benchmark/rtf_sc8380xp.png" alt="SC8380XP の GPT-SoVITS V2 Pro と Qwen3-TTS の合成 RTF（CPU / NPU）" loading="lazy">
       <figcaption>SC8380XP の合成 RTF（小さいほど高速）</figcaption>
     </figure>
-    <h2 id="linux">Linux（QCS9100）</h2>
-    <h3>合成速度</h3>
+    </section>
+    <section class="device-panel">
+    <h3 id="qcs9100"><span id="linux"></span>QCS9100（Hexagon v73）</h3>
+    <h4>合成速度</h4>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>モデル</th><th>経路</th><th>加重 RTF</th><th>NPU の効果</th></tr>
@@ -198,7 +210,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU（QNN）</td><td class="num">0.868</td></tr>
     </table>
     </div>
-    <h3>文ごとの RTF（NPU）</h3>
+    <h4>文ごとの RTF（NPU）</h4>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th rowspan="2">合成した文</th><th colspan="2">GPT-SoVITS V2 Pro</th><th colspan="2">Qwen3-TTS Base 0.6B</th></tr>
@@ -213,6 +225,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <img src="benchmark/rtf_qcs9100.png" alt="QCS9100 の GPT-SoVITS V2 Pro と Qwen3-TTS の合成 RTF（CPU / NPU）" loading="lazy">
       <figcaption>QCS9100 の合成 RTF（小さいほど高速）</figcaption>
     </figure>
+    </section>
   </div>
 
   <footer>
@@ -230,5 +243,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       });
     });
   </script>
+  <script src="../js/device-tabs.js"></script>
 </body>
 </html>

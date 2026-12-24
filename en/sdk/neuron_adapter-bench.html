@@ -30,6 +30,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
   <link rel="icon" type="image/png" href="../../ailia_logo.png">
   <link rel="stylesheet" href="../../css/common.css">
+  <link rel="stylesheet" href="../../css/device-tabs.css">
   <style>
     .guide-content .table-wrap { overflow-x: auto; margin-bottom: 16px; }
     .guide-content .table-wrap .version-table { margin-bottom: 0; min-width: 480px; }
@@ -77,8 +78,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>For how to use the Neuron Adapter backend, see the <a href="neuron_adapter.html">ailia SDK Neuron Adapter Guide</a>.</p>
     <ul>
       <li><a href="#conditions">Test conditions</a></li>
-      <li><a href="#android">Android (MT6991)</a></li>
-      <li><a href="#linux">Linux (Genio 520 / MT8371)</a></li>
+      <li><a href="#devices">Results by Device</a></li>
     </ul>
     <h2 id="conditions">Test conditions</h2>
     <div class="table-wrap">
@@ -96,12 +96,17 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <li><strong>Inference time</strong>: Time for one image, averaged over 10 runs after the first. Model opening, preprocessing and postprocessing are excluded.</li>
       <li><strong>Data</strong>: For the per-run values and the measurement code on Android, see <a href="https://github.com/ailia-ai/ailia-models-kotlin/tree/main/benchmark" target="_blank">ailia MODELS Kotlin</a>.</li>
     </ul>
-    <h2 id="android">Android</h2>
-    <h3>Inference time</h3>
+    <h2 id="devices">Results by Device</h2>
+    <div class="device-tabs">
+      <a href="#mt6991">MT6991 <small>Android</small></a>
+      <a href="#mt8371">Genio 520 <small>MT8371 / Linux</small></a>
+    </div>
+    <section class="device-panel">
+    <h3 id="mt6991"><span id="android"></span>MT6991</h3>
     <div class="table-wrap">
     <table class="version-table">
-      <tr><th>Device</th><th>Framework</th><th>Environment</th><th>YOLOX-S (ms)</th><th>Detic (ms)</th></tr>
-      <tr><td rowspan="6">MediaTek MT6991</td><td rowspan="4">ailia SDK</td><td>CPU</td><td class="num">129.4</td><td class="num">2,704.5</td></tr>
+      <tr><th>Framework</th><th>Environment</th><th>YOLOX-S (ms)</th><th>Detic (ms)</th></tr>
+      <tr><td rowspan="4">ailia SDK</td><td>CPU</td><td class="num">129.4</td><td class="num">2,704.5</td></tr>
       <tr><td>GPU (Vulkan, FP32)</td><td class="num">65.8</td><td class="num">1,985.1</td></tr>
       <tr><td>GPU (Vulkan, FP16)</td><td class="num">42.3</td><td class="num">—</td></tr>
       <tr><td>NPU (Neuron Adapter)</td><td class="num">22.8</td><td class="num">1,996.4</td></tr>
@@ -114,12 +119,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <li>ailia SDK on the NPU is 1.2x faster than ONNX Runtime on the NPU for both YOLOX-S and Detic.</li>
       <li>No value is shown for Detic on the GPU (Vulkan, FP16) because its output is not correct.</li>
     </ul>
-    <h2 id="linux">Linux</h2>
-    <h3>Inference time</h3>
+    </section>
+    <section class="device-panel">
+    <h3 id="mt8371"><span id="linux"></span>Genio 520 (MT8371)</h3>
     <div class="table-wrap">
     <table class="version-table">
-      <tr><th>Device</th><th>Framework</th><th>Environment</th><th>YOLOX-S (ms)</th><th>Detic (ms)</th></tr>
-      <tr><td rowspan="4">MediaTek Genio 520 (MT8371)</td><td rowspan="2">ailia SDK</td><td>CPU</td><td class="num">450.9</td><td class="num">7,872.7</td></tr>
+      <tr><th>Framework</th><th>Environment</th><th>YOLOX-S (ms)</th><th>Detic (ms)</th></tr>
+      <tr><td rowspan="2">ailia SDK</td><td>CPU</td><td class="num">450.9</td><td class="num">7,872.7</td></tr>
       <tr><td>NPU (Neuron Adapter)</td><td class="num">27.5</td><td class="num">1,921.8</td></tr>
       <tr><td rowspan="2">ONNX Runtime</td><td>CPU</td><td class="num">638.7</td><td class="num">10,666.3</td></tr>
       <tr><td>NPU (NeuroPilot)</td><td class="num">22.2</td><td class="num">10,972.3</td></tr>
@@ -129,6 +135,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <li>ailia SDK on the NPU is 16.4x faster than on the CPU for YOLOX-S and 4.1x faster for Detic.</li>
       <li>For Detic, ONNX Runtime on the NPU is about as fast as on the CPU, while ailia SDK on the NPU is 5.7x faster than ONNX Runtime on the NPU.</li>
     </ul>
+    </section>
   </div>
 
   <footer>
@@ -146,5 +153,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       });
     });
   </script>
+  <script src="../../js/device-tabs.js"></script>
 </body>
 </html>

@@ -30,6 +30,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
   <link rel="icon" type="image/png" href="../favicon.png">
   <link rel="stylesheet" href="../css/common.css">
+  <link rel="stylesheet" href="../css/device-tabs.css">
   <style>
     .guide-content .table-wrap { overflow-x: auto; margin-bottom: 16px; }
     .guide-content .table-wrap .version-table { margin-bottom: 0; min-width: 480px; }
@@ -77,8 +78,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>QNN バックエンドの使用方法は <a href="qnn.html">ailia SDK QNN ガイド</a> を参照してください。</p>
     <ul>
       <li><a href="#conditions">測定条件</a></li>
-      <li><a href="#android">Android（Snapdragon 8+ Gen 1 / SM8475、Snapdragon 7s Gen 3 / SM7635）</a></li>
-      <li><a href="#linux">Linux（QCS9100）</a></li>
+      <li><a href="#devices">端末ごとの結果</a></li>
     </ul>
     <h2 id="conditions">測定条件</h2>
     <div class="table-wrap">
@@ -95,30 +95,47 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <li><strong>推論時間</strong>：画像 1 枚あたりの時間で、初回を除く 10 回の平均です。モデルのオープン、前処理、後処理は含みません。</li>
       <li><strong>測定データ</strong>：Android の 1 回ごとの測定値と測定用のコードは、<a href="https://github.com/ailia-ai/ailia-models-kotlin/tree/main/benchmark" target="_blank">ailia MODELS Kotlin</a> を参照してください。</li>
     </ul>
-    <h2 id="android">Android</h2>
-    <h3>推論時間</h3>
+    <h2 id="devices">端末ごとの結果</h2>
+    <div class="device-tabs">
+      <a href="#sm8475">Snapdragon 8+ Gen 1 <small>SM8475 / Android</small></a>
+      <a href="#sm7635">Snapdragon 7s Gen 3 <small>SM7635 / Android</small></a>
+      <a href="#qcs9100">QCS9100 <small>Linux</small></a>
+    </div>
+    <section class="device-panel">
+    <h3 id="sm8475"><span id="android"></span>Snapdragon 8+ Gen 1（SM8475 / Hexagon v69）</h3>
     <div class="table-wrap">
     <table class="version-table">
-      <tr><th>端末名</th><th>実行環境</th><th>YOLOX-S（ms）</th><th>Detic（ms）</th></tr>
-      <tr><td rowspan="3">Snapdragon 8+ Gen 1（SM8475）</td><td>CPU</td><td class="num">247.2</td><td class="num">4,248.8</td></tr>
+      <tr><th>実行環境</th><th>YOLOX-S（ms）</th><th>Detic（ms）</th></tr>
+      <tr><td>CPU</td><td class="num">247.2</td><td class="num">4,248.8</td></tr>
       <tr><td>GPU（Vulkan、FP32）</td><td class="num">125.4</td><td class="num">4,089.6</td></tr>
       <tr><td>NPU（QNN）</td><td class="num">56.2</td><td class="num">3,178.6</td></tr>
-      <tr><td rowspan="3">Snapdragon 7s Gen 3（SM7635）</td><td>CPU</td><td class="num">244.6</td><td class="num">4,527.6</td></tr>
+    </table>
+    </div>
+    <ul>
+      <li>NPU は、CPU に対して YOLOX-S で 4.4 倍、Detic で 1.3 倍高速です。</li>
+    </ul>
+    </section>
+    <section class="device-panel">
+    <h3 id="sm7635">Snapdragon 7s Gen 3（SM7635 / Hexagon v73）</h3>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>実行環境</th><th>YOLOX-S（ms）</th><th>Detic（ms）</th></tr>
+      <tr><td>CPU</td><td class="num">244.6</td><td class="num">4,527.6</td></tr>
       <tr><td>GPU（Vulkan、FP32）</td><td class="num">372.1</td><td class="num">8,179.7</td></tr>
       <tr><td>GPU（Vulkan、FP16）</td><td class="num">242.7</td><td class="num">—</td></tr>
     </table>
     </div>
     <ul>
-      <li>Snapdragon 8+ Gen 1 の NPU は、CPU に対して YOLOX-S で 4.4 倍、Detic で 1.3 倍高速です。</li>
-      <li>Snapdragon 7s Gen 3 の NPU は FP16 に対応していないため、ailia SDK の QNN では測定していません。</li>
+      <li>NPU は FP16 に対応していないため、ailia SDK の QNN では測定していません。</li>
       <li>Detic は GPU（Vulkan、FP16）では推論結果が正しくないため、値を載せていません。</li>
     </ul>
-    <h2 id="linux">Linux</h2>
-    <h3>推論時間</h3>
+    </section>
+    <section class="device-panel">
+    <h3 id="qcs9100"><span id="linux"></span>QCS9100（Hexagon v73）</h3>
     <div class="table-wrap">
     <table class="version-table">
-      <tr><th>端末名</th><th>実行環境</th><th>YOLOX-S（ms）</th><th>Detic（ms）</th></tr>
-      <tr><td rowspan="2">QCS9100</td><td>CPU</td><td class="num">114.5</td><td class="num">2,580.3</td></tr>
+      <tr><th>実行環境</th><th>YOLOX-S（ms）</th><th>Detic（ms）</th></tr>
+      <tr><td>CPU</td><td class="num">114.5</td><td class="num">2,580.3</td></tr>
       <tr><td>NPU（QNN）</td><td class="num">40.2</td><td class="num">1,607.4</td></tr>
     </table>
     </div>
@@ -126,6 +143,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <li>NPU は CPU に対して YOLOX-S で 2.85 倍、Detic で 1.61 倍高速です。</li>
       <li>初回の推論では端末上でモデルをコンパイルするため、YOLOX-S で 1.21 秒、Detic で 625.3 秒かかります。</li>
     </ul>
+    </section>
   </div>
 
   <footer>
@@ -143,5 +161,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       });
     });
   </script>
+  <script src="../js/device-tabs.js"></script>
 </body>
 </html>

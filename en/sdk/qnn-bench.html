@@ -30,6 +30,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
   <link rel="icon" type="image/png" href="../../ailia_logo.png">
   <link rel="stylesheet" href="../../css/common.css">
+  <link rel="stylesheet" href="../../css/device-tabs.css">
   <style>
     .guide-content .table-wrap { overflow-x: auto; margin-bottom: 16px; }
     .guide-content .table-wrap .version-table { margin-bottom: 0; min-width: 480px; }
@@ -77,8 +78,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>For how to use the QNN backend, see the <a href="qnn.html">ailia SDK QNN Guide</a>.</p>
     <ul>
       <li><a href="#conditions">Test conditions</a></li>
-      <li><a href="#android">Android (Snapdragon 8+ Gen 1 / SM8475, Snapdragon 7s Gen 3 / SM7635)</a></li>
-      <li><a href="#linux">Linux (QCS9100)</a></li>
+      <li><a href="#devices">Results by Device</a></li>
     </ul>
     <h2 id="conditions">Test conditions</h2>
     <div class="table-wrap">
@@ -95,30 +95,47 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <li><strong>Inference time</strong>: Time for one image, averaged over 10 runs after the first. Model opening, preprocessing and postprocessing are excluded.</li>
       <li><strong>Data</strong>: For the per-run values and the measurement code on Android, see <a href="https://github.com/ailia-ai/ailia-models-kotlin/tree/main/benchmark" target="_blank">ailia MODELS Kotlin</a>.</li>
     </ul>
-    <h2 id="android">Android</h2>
-    <h3>Inference time</h3>
+    <h2 id="devices">Results by Device</h2>
+    <div class="device-tabs">
+      <a href="#sm8475">Snapdragon 8+ Gen 1 <small>SM8475 / Android</small></a>
+      <a href="#sm7635">Snapdragon 7s Gen 3 <small>SM7635 / Android</small></a>
+      <a href="#qcs9100">QCS9100 <small>Linux</small></a>
+    </div>
+    <section class="device-panel">
+    <h3 id="sm8475"><span id="android"></span>Snapdragon 8+ Gen 1 (SM8475 / Hexagon v69)</h3>
     <div class="table-wrap">
     <table class="version-table">
-      <tr><th>Device</th><th>Environment</th><th>YOLOX-S (ms)</th><th>Detic (ms)</th></tr>
-      <tr><td rowspan="3">Snapdragon 8+ Gen 1 (SM8475)</td><td>CPU</td><td class="num">247.2</td><td class="num">4,248.8</td></tr>
+      <tr><th>Environment</th><th>YOLOX-S (ms)</th><th>Detic (ms)</th></tr>
+      <tr><td>CPU</td><td class="num">247.2</td><td class="num">4,248.8</td></tr>
       <tr><td>GPU (Vulkan, FP32)</td><td class="num">125.4</td><td class="num">4,089.6</td></tr>
       <tr><td>NPU (QNN)</td><td class="num">56.2</td><td class="num">3,178.6</td></tr>
-      <tr><td rowspan="3">Snapdragon 7s Gen 3 (SM7635)</td><td>CPU</td><td class="num">244.6</td><td class="num">4,527.6</td></tr>
+    </table>
+    </div>
+    <ul>
+      <li>The NPU is 4.4x faster than the CPU for YOLOX-S and 1.3x faster for Detic.</li>
+    </ul>
+    </section>
+    <section class="device-panel">
+    <h3 id="sm7635">Snapdragon 7s Gen 3 (SM7635 / Hexagon v73)</h3>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Environment</th><th>YOLOX-S (ms)</th><th>Detic (ms)</th></tr>
+      <tr><td>CPU</td><td class="num">244.6</td><td class="num">4,527.6</td></tr>
       <tr><td>GPU (Vulkan, FP32)</td><td class="num">372.1</td><td class="num">8,179.7</td></tr>
       <tr><td>GPU (Vulkan, FP16)</td><td class="num">242.7</td><td class="num">—</td></tr>
     </table>
     </div>
     <ul>
-      <li>On Snapdragon 8+ Gen 1, the NPU is 4.4x faster than the CPU for YOLOX-S and 1.3x faster for Detic.</li>
-      <li>The NPU of Snapdragon 7s Gen 3 does not support FP16, so it is not measured with QNN in ailia SDK.</li>
+      <li>The NPU does not support FP16, so it is not measured with QNN in ailia SDK.</li>
       <li>No value is shown for Detic on the GPU (Vulkan, FP16) because its output is not correct.</li>
     </ul>
-    <h2 id="linux">Linux</h2>
-    <h3>Inference time</h3>
+    </section>
+    <section class="device-panel">
+    <h3 id="qcs9100"><span id="linux"></span>QCS9100 (Hexagon v73)</h3>
     <div class="table-wrap">
     <table class="version-table">
-      <tr><th>Device</th><th>Environment</th><th>YOLOX-S (ms)</th><th>Detic (ms)</th></tr>
-      <tr><td rowspan="2">QCS9100</td><td>CPU</td><td class="num">114.5</td><td class="num">2,580.3</td></tr>
+      <tr><th>Environment</th><th>YOLOX-S (ms)</th><th>Detic (ms)</th></tr>
+      <tr><td>CPU</td><td class="num">114.5</td><td class="num">2,580.3</td></tr>
       <tr><td>NPU (QNN)</td><td class="num">40.2</td><td class="num">1,607.4</td></tr>
     </table>
     </div>
@@ -126,6 +143,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <li>The NPU is 2.85x faster than the CPU for YOLOX-S and 1.61x faster for Detic.</li>
       <li>The first inference compiles the model on the device and takes 1.21 seconds for YOLOX-S and 625.3 seconds for Detic.</li>
     </ul>
+    </section>
   </div>
 
   <footer>
@@ -143,5 +161,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       });
     });
   </script>
+  <script src="../../js/device-tabs.js"></script>
 </body>
 </html>
