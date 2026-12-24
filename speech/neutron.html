@@ -82,7 +82,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
     <h2>概要</h2>
     <p>ailia Speech は、NXP i.MX 95 の eIQ Neutron NPU を使用した Whisper の推論に対応しています。NPU と CPU（NEON）を併用することで、ailia SDK の CPU 実行と比べて 8〜14 倍高速に文字起こしできます。</p>
-    <p><a href="qnn.html">QNN</a> や <a href="neuron_adapter.html">Neuron Adapter</a> と異なり、モデルを SoC 専用の形式に変換する必要はありません。CPU で使用する Whisper の ONNX をそのまま使用し、ailia Speech のインスタンスを作成するときに Neutron の環境 ID を指定します。重みはモデルを開くときに INT8 に量子化するため、キャリブレーション用のファイルも不要です。</p>
+    <p><a href="qnn.html">QNN</a> や <a href="neuron_adapter.html">Neuron Adapter</a> と異なり、モデルを SoC 専用の形式に変換する必要はありません。CPU で使用する Whisper の ONNX をそのまま使用し、モデルを開く前に量子化モードを INT8 に設定します。環境 ID が AUTO の場合は Neutron、CPU を指定した場合は NEON で実行します。重みはモデルを開くときに INT8 に量子化するため、キャリブレーション用のファイルも不要です。</p>
     <div class="arch-diagram">
       <div class="arch-box"><div class="arch-name">Whisper ONNX</div><div class="arch-desc">ailia SDK の CPU と共通のエンコーダ / デコーダ</div></div>
       <div class="arch-arrow">↓</div>
@@ -144,18 +144,19 @@ python3 scripts/copy_sdk.py --install-npu --package-dir ./python/ailia</code></p
     </ul>
     <p>NEON バックエンドは NPU を使用しないため、Neutron ドライバと NPU 用の領域は不要です。</p>
 
-    <h2>バックエンドの選択</h2>
-    <p><code>ailiaSpeechCreate</code> の環境 ID で、Whisper を実行するバックエンドを選択します。Neutron は 100、NEON は 99 です。それ以外の環境 ID は通常の ailia SDK で実行します。</p>
+    <h2 id="backend">バックエンドの選択</h2>
+    <p>環境 ID と量子化モードの組み合わせで、Whisper を実行するバックエンドを選択します。環境 ID は <code>ailiaSpeechCreate</code> で指定します。量子化モードは、インスタンスを作成した後、モデルを開く前に <code>ailiaSpeechSetQuantizationMode</code> で設定します。</p>
     <div class="table-wrap">
     <table class="version-table">
-      <tr><th>環境 ID</th><th>バックエンド</th></tr>
-      <tr><td>100</td><td>Neutron（NPU と CPU の NEON を併用）</td></tr>
-      <tr><td>99</td><td>NEON（CPU のみ）</td></tr>
-      <tr><td>ailia SDK の環境 ID（0 など）</td><td>ailia SDK（ONNX を浮動小数点で実行）</td></tr>
+      <tr><th>量子化モード</th><th>環境 ID</th><th>バックエンド</th></tr>
+      <tr><td rowspan="2"><code>AILIA_SPEECH_QUANTIZATION_INT8</code></td><td><code>AILIA_ENVIRONMENT_ID_AUTO</code>（-1）</td><td>Neutron（NPU と CPU の NEON を併用）</td></tr>
+      <tr><td>CPU（0）</td><td>NEON（CPU のみ）</td></tr>
+      <tr><td><code>AILIA_SPEECH_QUANTIZATION_NONE</code>（既定値）</td><td>ailia SDK の環境 ID</td><td>ailia SDK（ONNX を浮動小数点で実行）</td></tr>
     </table>
     </div>
-    <p>以前のライブラリでは、環境 ID の値が異なります。<a href="#library">ライブラリの入手</a>の手順で、最新のライブラリに更新してください。</p>
-    <p>Neutron と NEON を選択した場合も、VAD・話者分離・後処理は ailia SDK の自動選択の環境で実行します。</p>
+    <p>INT8 を設定する場合、環境 ID には AUTO と CPU のみ指定できます。AUTO を指定しても、Neutron ドライバや NPU 用の領域を使用できない場合は NEON で実行します。モデルを開く前に環境変数 <code>AILIA_SPEECH_QUANTIZATION_DEBUG=1</code> を設定すると、実際に使用したバックエンドをログで確認できます。</p>
+    <p>VAD・話者分離・後処理は、指定した環境 ID に対応する ailia SDK の環境で実行します。</p>
+    <p>以前のライブラリで使用していた環境 ID の 99（NEON）と 100（Neutron）は廃止しました。<a href="#library">ライブラリの入手</a>の手順で最新のライブラリに更新し、量子化モードを設定してください。</p>
 
     <h2>コードサンプル：Neutron の選択とモデルのオープン</h2>
     <h3>C</h3>
@@ -164,20 +165,24 @@ python3 scripts/copy_sdk.py --install-npu --package-dir ./python/ailia</code></p
 #include "ailia_speech.h"
 #include "ailia_speech_util.h"
 
-const int env_id = 100; /* 100: Neutron、99: NEON */
+const int env_id = AILIA_ENVIRONMENT_ID_AUTO; /* AUTO: Neutron、0（CPU）: NEON */
 
 struct AILIASpeech *speech = NULL;
 ailiaSpeechCreate(&amp;speech, env_id, AILIA_MULTITHREAD_AUTO, memory_mode,
                   AILIA_SPEECH_TASK_TRANSCRIBE, AILIA_SPEECH_FLAG_NONE,
                   ailiaSpeechUtilGetCallback(), AILIA_SPEECH_API_CALLBACK_VERSION);
+ailiaSpeechSetQuantizationMode(speech, AILIA_SPEECH_QUANTIZATION_INT8);
 ailiaSpeechOpenModelFileA(speech, "encoder_turbo_fp16.opt.onnx", "decoder_turbo_fix_kv_cache_fp16.opt.onnx",
                           AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_LARGE_V3);</code></pre>
 
     <h3>Python</h3>
-    <p><a href="#library">ライブラリの入手</a>の手順で <code>./python</code> にインストールした場合は、<code>PYTHONPATH=./python</code> を指定して実行します。<code>initialize_model</code> は、指定したモデルをダウンロードしてから開きます。<code>is_fp16=True</code> で FP16 版を使用します。</p>
+    <p><a href="#library">ライブラリの入手</a>の手順で <code>./python</code> にインストールした場合は、<code>PYTHONPATH=./python</code> を指定して実行します。<code>initialize_model</code> は、指定したモデルをダウンロードしてから開きます。<code>is_fp16=True</code> で FP16 版を使用します。pip の <code>ailia-speech</code> 1.6.1 には量子化モードを設定するメソッドがないため、<code>ailiaSpeechSetQuantizationMode</code> を直接呼び出します。</p>
     <pre><code class="language-python">import ailia_speech
 
-speech = ailia_speech.Whisper(env_id=100)  # 100: Neutron、99: NEON
+QUANTIZATION_INT8 = 1
+
+speech = ailia_speech.Whisper(env_id=-1)  # -1（AUTO）: Neutron、0（CPU）: NEON
+speech._check(ailia_speech.dll.ailiaSpeechSetQuantizationMode(speech._instance, QUANTIZATION_INT8))
 speech.initialize_model(model_path="./models/",
                         model_type=ailia_speech.AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_LARGE_V3_TURBO,
                         is_fp16=True)

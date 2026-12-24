@@ -82,7 +82,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
     <h2>Overview</h2>
     <p>ailia Voice supports speech synthesis on the eIQ Neutron NPU of NXP i.MX 95. The supported models are <strong>GPT-SoVITS V2 Pro</strong> and <strong>Qwen3-TTS Base 0.6B</strong>. By using the NPU together with the CPU (NEON), it synthesizes speech 11.1 times faster (GPT-SoVITS V2 Pro) and 8.7 times faster (Qwen3-TTS) than the ailia SDK CPU path.</p>
-    <p>Unlike <a href="qnn.html">QNN</a> and <a href="neuron_adapter.html">Neuron Adapter</a>, there is no need to convert the model into an SoC-specific format. The same ONNX files used on the CPU are used as they are, and the Neutron environment ID is specified when the ailia Voice instance is created. The weights are quantized to INT8 when the model is opened, so no calibration files are needed.</p>
+    <p>Unlike <a href="qnn.html">QNN</a> and <a href="neuron_adapter.html">Neuron Adapter</a>, there is no need to convert the model into an SoC-specific format. The same ONNX files used on the CPU are used as they are, and the quantization mode is set to INT8 before the model is opened. The model runs on Neutron when the environment ID is AUTO, and on NEON when the CPU is specified. The weights are quantized to INT8 when the model is opened, so no calibration files are needed.</p>
     <div class="arch-diagram">
       <div class="arch-box"><div class="arch-name">GPT-SoVITS V2 Pro / Qwen3-TTS ONNX</div><div class="arch-desc">Same models as the ailia SDK CPU path</div></div>
       <div class="arch-arrow">↓</div>
@@ -105,11 +105,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>The standard (non-distilled) GPT-SoVITS V2 Pro and Qwen3-TTS Base 0.6B are supported. Each part runs as follows.</p>
     <div class="table-wrap">
     <table class="version-table">
-      <tr><th>Model</th><th>NPU</th><th>CPU (NEON)</th><th>CPU (ailia SDK)</th></tr>
+      <tr><th>Model</th><th>NPU</th><th>CPU (NEON)</th><th>ailia SDK</th></tr>
       <tr><td>GPT-SoVITS V2 Pro</td><td>T2S Decoder prompt processing, part of the VITS waveform generation</td><td>T2S Decoder token-by-token generation, the rest of the VITS waveform generation</td><td>T2S Encoder, CNHubert, SV, VITS before the waveform generation</td></tr>
       <tr><td>Qwen3-TTS Base 0.6B</td><td>Talker prompt processing</td><td>Talker token-by-token generation, Code Predictor</td><td>Reference audio Encoder, Prompt, Codec Embedding, Window Decoder</td></tr>
     </table>
     </div>
+    <p>The processing in the "ailia SDK" column runs on the ailia SDK environment selected by the environment ID.</p>
 
     <h3>Model Download</h3>
     <p>Use the files below. With <code>initialize_model</code> in Python, the models are downloaded automatically.</p>
@@ -163,16 +164,18 @@ python3 scripts/copy_sdk.py --install-npu --package-dir ./python/ailia</code></p
     <pre><code class="language-bash">export AILIA_NEUTRON_CMA_MIB=320
 export AILIA_VOICE_NEUTRON_CMA_MIB=192</code></pre>
 
-    <h2>Selecting the Backend</h2>
-    <p>The environment ID passed to <code>ailiaVoiceCreate</code> selects the backend that runs speech synthesis. Specify 100 for Neutron and 99 for NEON. Other environment IDs run on the regular ailia SDK.</p>
+    <h2 id="backend">Selecting the Backend</h2>
+    <p>The combination of the environment ID and the quantization mode selects the backend that runs speech synthesis. Specify the environment ID in <code>ailiaVoiceCreate</code>. Set the quantization mode with <code>ailiaVoiceSetQuantizationMode</code> after creating the instance and before opening the model.</p>
     <div class="table-wrap">
     <table class="version-table">
-      <tr><th>Environment ID</th><th>Backend</th></tr>
-      <tr><td>100</td><td>Neutron (NPU together with the CPU NEON)</td></tr>
-      <tr><td>99</td><td>NEON (CPU only)</td></tr>
-      <tr><td>An ailia SDK environment ID (such as 0)</td><td>ailia SDK (runs the ONNX in floating point)</td></tr>
+      <tr><th>Quantization mode</th><th>Environment ID</th><th>Backend</th></tr>
+      <tr><td rowspan="2"><code>AILIA_VOICE_QUANTIZATION_INT8</code></td><td><code>AILIA_ENVIRONMENT_ID_AUTO</code> (-1)</td><td>Neutron (NPU together with the CPU NEON)</td></tr>
+      <tr><td>CPU (0)</td><td>NEON (CPU only)</td></tr>
+      <tr><td><code>AILIA_VOICE_QUANTIZATION_NONE</code> (default)</td><td>An ailia SDK environment ID</td><td>ailia SDK (runs the ONNX in floating point)</td></tr>
     </table>
     </div>
+    <p>With INT8, only AUTO and the CPU can be specified as the environment ID. Even with AUTO, the model runs on NEON if the Neutron driver or the NPU region is unavailable. To check in the log which backend was used, set the environment variable <code>AILIA_VOICE_QUANTIZATION_DEBUG=1</code> before opening the model.</p>
+    <p>The environment IDs 99 (NEON) and 100 (Neutron) used by earlier libraries have been removed. Update to the latest library as described in <a href="#library">Obtaining the Library</a>, and set the quantization mode.</p>
 
     <h2>Code Sample: Selecting Neutron and Opening the Model</h2>
     <p>After the model is opened, the APIs for setting the reference audio and synthesizing speech are the same as with the ailia SDK.</p>
@@ -181,7 +184,7 @@ export AILIA_VOICE_NEUTRON_CMA_MIB=192</code></pre>
 #include "ailia_voice.h"
 #include "ailia_voice_util.h"
 
-const int env_id = 100; /* 100: Neutron, 99: NEON */
+const int env_id = AILIA_ENVIRONMENT_ID_AUTO; /* AUTO: Neutron, 0 (CPU): NEON */
 
 /* Create one instance per model */
 struct AILIAVoice *gpt = NULL, *qwen3 = NULL;
@@ -191,10 +194,12 @@ ailiaVoiceCreate(&amp;qwen3, env_id, AILIA_MULTITHREAD_AUTO, memory_mode,
                  AILIA_VOICE_FLAG_NONE, ailiaVoiceUtilGetCallback(), AILIA_VOICE_API_CALLBACK_VERSION);
 
 /* GPT-SoVITS V2 Pro */
+ailiaVoiceSetQuantizationMode(gpt, AILIA_VOICE_QUANTIZATION_INT8);
 ailiaVoiceOpenGPTSoVITSV2ProModelFileA(gpt, "t2s_encoder.onnx", "t2s_fsdec.onnx", "t2s_sdec.opt.onnx",
                                        "cnhubert.onnx", "vits.onnx", "sv.onnx", NULL, NULL);
 
 /* Qwen3-TTS */
+ailiaVoiceSetQuantizationMode(qwen3, AILIA_VOICE_QUANTIZATION_INT8);
 ailiaVoiceOpenQwen3TTSModelFileA(qwen3, "qwen3_tts_encoder_0.6B.onnx", "qwen3_tts_prompt_0.6B_fp16.onnx",
                                  "qwen3_tts_codec_embedding_0.6B_fp16.onnx",
                                  "qwen3_tts_talker_0.6B_static_fp16.onnx", NULL,
@@ -202,17 +207,21 @@ ailiaVoiceOpenQwen3TTSModelFileA(qwen3, "qwen3_tts_encoder_0.6B.onnx", "qwen3_tt
                                  "qwen3_tts_decoder_window_0.6B_fp16.onnx", "vocab.json", "merges.txt");</code></pre>
 
     <h3>Python</h3>
-    <p>If you installed the packages into <code>./python</code> as described in <a href="#library">Obtaining the Library</a>, run with <code>PYTHONPATH=./python</code>. <code>initialize_model</code> downloads the model and opens it.</p>
+    <p>If you installed the packages into <code>./python</code> as described in <a href="#library">Obtaining the Library</a>, run with <code>PYTHONPATH=./python</code>. <code>initialize_model</code> downloads the model and opens it. The pip package <code>ailia-voice</code> 1.7.0.0 has no method for setting the quantization mode, so call <code>ailiaVoiceSetQuantizationMode</code> directly.</p>
     <pre><code class="language-python">import ailia_voice
 
+QUANTIZATION_INT8 = 1
+
 # GPT-SoVITS V2 Pro
-gpt = ailia_voice.GPTSoVITSV2Pro(env_id=100)  # 100: Neutron, 99: NEON
+gpt = ailia_voice.GPTSoVITSV2Pro(env_id=-1)  # -1 (AUTO): Neutron, 0 (CPU): NEON
+gpt._check(ailia_voice.dll.ailiaVoiceSetQuantizationMode(gpt._instance, QUANTIZATION_INT8))
 gpt.initialize_model(model_path="./models/")
 gpt.set_reference_audio(ref_text, ailia_voice.AILIA_VOICE_G2P_TYPE_GPT_SOVITS_JA, audio_waveform, sampling_rate)
 wave, wave_rate = gpt.synthesize_voice(text, ailia_voice.AILIA_VOICE_G2P_TYPE_GPT_SOVITS_JA)
 
 # Qwen3-TTS
-qwen3 = ailia_voice.Qwen3TTS(env_id=100)
+qwen3 = ailia_voice.Qwen3TTS(env_id=-1)
+qwen3._check(ailia_voice.dll.ailiaVoiceSetQuantizationMode(qwen3._instance, QUANTIZATION_INT8))
 qwen3.initialize_model(model_path="./models/")
 qwen3.set_reference_audio(ref_text, audio_waveform, sampling_rate)
 wave, wave_rate = qwen3.synthesize_voice(text, language="ja")</code></pre>

@@ -82,7 +82,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
     <h2>概要</h2>
     <p>ailia Voice は、NXP i.MX 95 の eIQ Neutron NPU を使用した音声合成に対応しています。対象のモデルは <strong>GPT-SoVITS V2 Pro</strong> と <strong>Qwen3-TTS Base 0.6B</strong> です。NPU と CPU（NEON）を併用することで、ailia SDK の CPU 実行と比べて、GPT-SoVITS V2 Pro は 11.1 倍、Qwen3-TTS は 8.7 倍高速に音声を合成できます。</p>
-    <p><a href="qnn.html">QNN</a> や <a href="neuron_adapter.html">Neuron Adapter</a> と異なり、モデルを SoC 専用の形式に変換する必要はありません。CPU で使用する ONNX をそのまま使用し、ailia Voice のインスタンスを作成するときに Neutron の環境 ID を指定します。重みはモデルを開くときに INT8 に量子化するため、キャリブレーション用のファイルも不要です。</p>
+    <p><a href="qnn.html">QNN</a> や <a href="neuron_adapter.html">Neuron Adapter</a> と異なり、モデルを SoC 専用の形式に変換する必要はありません。CPU で使用する ONNX をそのまま使用し、モデルを開く前に量子化モードを INT8 に設定します。環境 ID が AUTO の場合は Neutron、CPU を指定した場合は NEON で実行します。重みはモデルを開くときに INT8 に量子化するため、キャリブレーション用のファイルも不要です。</p>
     <div class="arch-diagram">
       <div class="arch-box"><div class="arch-name">GPT-SoVITS V2 Pro / Qwen3-TTS の ONNX</div><div class="arch-desc">ailia SDK の CPU と共通のモデル</div></div>
       <div class="arch-arrow">↓</div>
@@ -105,11 +105,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>GPT-SoVITS V2 Pro の通常版（distill ではないモデル）と、Qwen3-TTS Base 0.6B に対応しています。各部分は下記で実行します。</p>
     <div class="table-wrap">
     <table class="version-table">
-      <tr><th>モデル</th><th>NPU</th><th>CPU（NEON）</th><th>CPU（ailia SDK）</th></tr>
+      <tr><th>モデル</th><th>NPU</th><th>CPU（NEON）</th><th>ailia SDK</th></tr>
       <tr><td>GPT-SoVITS V2 Pro</td><td>T2S Decoder のプロンプトの処理、VITS の波形生成の一部</td><td>T2S Decoder の 1 トークンずつの生成、VITS の波形生成の残り</td><td>T2S Encoder、CNHubert、SV、VITS の波形生成より前</td></tr>
       <tr><td>Qwen3-TTS Base 0.6B</td><td>Talker のプロンプトの処理</td><td>Talker の 1 トークンずつの生成、Code Predictor</td><td>リファレンス音声の Encoder、Prompt、Codec Embedding、Window Decoder</td></tr>
     </table>
     </div>
+    <p>「ailia SDK」の列の処理は、指定した環境 ID に対応する ailia SDK の環境で実行します。</p>
 
     <h3>モデルのダウンロード</h3>
     <p>下記のファイルを使用します。Python の <code>initialize_model</code> を使用すると、モデルは自動でダウンロードされます。</p>
@@ -163,16 +164,18 @@ python3 scripts/copy_sdk.py --install-npu --package-dir ./python/ailia</code></p
     <pre><code class="language-bash">export AILIA_NEUTRON_CMA_MIB=320
 export AILIA_VOICE_NEUTRON_CMA_MIB=192</code></pre>
 
-    <h2>バックエンドの選択</h2>
-    <p><code>ailiaVoiceCreate</code> の環境 ID で、音声合成を実行するバックエンドを選択します。Neutron は 100、NEON は 99 です。それ以外の環境 ID は通常の ailia SDK で実行します。</p>
+    <h2 id="backend">バックエンドの選択</h2>
+    <p>環境 ID と量子化モードの組み合わせで、音声合成を実行するバックエンドを選択します。環境 ID は <code>ailiaVoiceCreate</code> で指定します。量子化モードは、インスタンスを作成した後、モデルを開く前に <code>ailiaVoiceSetQuantizationMode</code> で設定します。</p>
     <div class="table-wrap">
     <table class="version-table">
-      <tr><th>環境 ID</th><th>バックエンド</th></tr>
-      <tr><td>100</td><td>Neutron（NPU と CPU の NEON を併用）</td></tr>
-      <tr><td>99</td><td>NEON（CPU のみ）</td></tr>
-      <tr><td>ailia SDK の環境 ID（0 など）</td><td>ailia SDK（ONNX を浮動小数点で実行）</td></tr>
+      <tr><th>量子化モード</th><th>環境 ID</th><th>バックエンド</th></tr>
+      <tr><td rowspan="2"><code>AILIA_VOICE_QUANTIZATION_INT8</code></td><td><code>AILIA_ENVIRONMENT_ID_AUTO</code>（-1）</td><td>Neutron（NPU と CPU の NEON を併用）</td></tr>
+      <tr><td>CPU（0）</td><td>NEON（CPU のみ）</td></tr>
+      <tr><td><code>AILIA_VOICE_QUANTIZATION_NONE</code>（既定値）</td><td>ailia SDK の環境 ID</td><td>ailia SDK（ONNX を浮動小数点で実行）</td></tr>
     </table>
     </div>
+    <p>INT8 を設定する場合、環境 ID には AUTO と CPU のみ指定できます。AUTO を指定しても、Neutron ドライバや NPU 用の領域を使用できない場合は NEON で実行します。モデルを開く前に環境変数 <code>AILIA_VOICE_QUANTIZATION_DEBUG=1</code> を設定すると、実際に使用したバックエンドをログで確認できます。</p>
+    <p>以前のライブラリで使用していた環境 ID の 99（NEON）と 100（Neutron）は廃止しました。<a href="#library">ライブラリの入手</a>の手順で最新のライブラリに更新し、量子化モードを設定してください。</p>
 
     <h2>コードサンプル：Neutron の選択とモデルのオープン</h2>
     <p>モデルを開いた後の、リファレンス音声の設定と合成の API は、ailia SDK で実行する場合と同じです。</p>
@@ -181,7 +184,7 @@ export AILIA_VOICE_NEUTRON_CMA_MIB=192</code></pre>
 #include "ailia_voice.h"
 #include "ailia_voice_util.h"
 
-const int env_id = 100; /* 100: Neutron、99: NEON */
+const int env_id = AILIA_ENVIRONMENT_ID_AUTO; /* AUTO: Neutron、0（CPU）: NEON */
 
 /* モデルごとにインスタンスを作成する */
 struct AILIAVoice *gpt = NULL, *qwen3 = NULL;
@@ -191,10 +194,12 @@ ailiaVoiceCreate(&amp;qwen3, env_id, AILIA_MULTITHREAD_AUTO, memory_mode,
                  AILIA_VOICE_FLAG_NONE, ailiaVoiceUtilGetCallback(), AILIA_VOICE_API_CALLBACK_VERSION);
 
 /* GPT-SoVITS V2 Pro */
+ailiaVoiceSetQuantizationMode(gpt, AILIA_VOICE_QUANTIZATION_INT8);
 ailiaVoiceOpenGPTSoVITSV2ProModelFileA(gpt, "t2s_encoder.onnx", "t2s_fsdec.onnx", "t2s_sdec.opt.onnx",
                                        "cnhubert.onnx", "vits.onnx", "sv.onnx", NULL, NULL);
 
 /* Qwen3-TTS */
+ailiaVoiceSetQuantizationMode(qwen3, AILIA_VOICE_QUANTIZATION_INT8);
 ailiaVoiceOpenQwen3TTSModelFileA(qwen3, "qwen3_tts_encoder_0.6B.onnx", "qwen3_tts_prompt_0.6B_fp16.onnx",
                                  "qwen3_tts_codec_embedding_0.6B_fp16.onnx",
                                  "qwen3_tts_talker_0.6B_static_fp16.onnx", NULL,
@@ -202,17 +207,21 @@ ailiaVoiceOpenQwen3TTSModelFileA(qwen3, "qwen3_tts_encoder_0.6B.onnx", "qwen3_tt
                                  "qwen3_tts_decoder_window_0.6B_fp16.onnx", "vocab.json", "merges.txt");</code></pre>
 
     <h3>Python</h3>
-    <p><a href="#library">ライブラリの入手</a>の手順で <code>./python</code> にインストールした場合は、<code>PYTHONPATH=./python</code> を指定して実行します。<code>initialize_model</code> は、モデルをダウンロードしてから開きます。</p>
+    <p><a href="#library">ライブラリの入手</a>の手順で <code>./python</code> にインストールした場合は、<code>PYTHONPATH=./python</code> を指定して実行します。<code>initialize_model</code> は、モデルをダウンロードしてから開きます。pip の <code>ailia-voice</code> 1.7.0.0 には量子化モードを設定するメソッドがないため、<code>ailiaVoiceSetQuantizationMode</code> を直接呼び出します。</p>
     <pre><code class="language-python">import ailia_voice
 
+QUANTIZATION_INT8 = 1
+
 # GPT-SoVITS V2 Pro
-gpt = ailia_voice.GPTSoVITSV2Pro(env_id=100)  # 100: Neutron、99: NEON
+gpt = ailia_voice.GPTSoVITSV2Pro(env_id=-1)  # -1（AUTO）: Neutron、0（CPU）: NEON
+gpt._check(ailia_voice.dll.ailiaVoiceSetQuantizationMode(gpt._instance, QUANTIZATION_INT8))
 gpt.initialize_model(model_path="./models/")
 gpt.set_reference_audio(ref_text, ailia_voice.AILIA_VOICE_G2P_TYPE_GPT_SOVITS_JA, audio_waveform, sampling_rate)
 wave, wave_rate = gpt.synthesize_voice(text, ailia_voice.AILIA_VOICE_G2P_TYPE_GPT_SOVITS_JA)
 
 # Qwen3-TTS
-qwen3 = ailia_voice.Qwen3TTS(env_id=100)
+qwen3 = ailia_voice.Qwen3TTS(env_id=-1)
+qwen3._check(ailia_voice.dll.ailiaVoiceSetQuantizationMode(qwen3._instance, QUANTIZATION_INT8))
 qwen3.initialize_model(model_path="./models/")
 qwen3.set_reference_audio(ref_text, audio_waveform, sampling_rate)
 wave, wave_rate = qwen3.synthesize_voice(text, language="ja")</code></pre>
