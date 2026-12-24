@@ -30,6 +30,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
   <link rel="icon" type="image/png" href="../favicon.png">
   <link rel="stylesheet" href="../css/common.css">
+  <link rel="stylesheet" href="../css/device-tabs.css">
   <style>
     .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
     .table-wrap { overflow-x: auto; }
@@ -76,27 +77,19 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <nav class="page-switch" aria-label="ailia Voice のベンチマークと NPU の使用方法"><a href="neuron-bench.html" aria-current="true">ベンチマーク</a><a href="neuron_adapter.html">NPU の使用方法</a></nav>
     <nav class="product-switch" aria-label="製品別のベンチマーク"><a href="../sdk/neuron_adapter-bench.html">ailia SDK</a><a href="../llm/neuron_adapter-bench.html">ailia LLM</a><a href="../speech/neuron_adapter-bench.html">ailia Speech</a><a href="../voice/neuron-bench.html" aria-current="page">ailia Voice</a></nav>
     <nav class="platform-switch" aria-label="ailia Voice のプラットフォーム別ベンチマーク"><a href="benchmark.html">サマリー</a><a href="qnn-bench.html">QNN</a><a href="neuron-bench.html" aria-current="page">Neuron Adapter</a><a href="neutron-bench.html">Neutron</a><a href="macos-bench.html">macOS</a></nav>
-
     <p>Neuron Adapter バックエンドの使い方は <a href="neuron_adapter.html">ailia Voice Neuron Adapter ガイド</a> を参照してください。</p>
     <ul>
-      <li><a href="#android">Android（MediaTek MT6991）</a></li>
-      <li><a href="#linux">Linux（MediaTek Genio 520 / MT8371）</a></li>
+      <li><a href="#devices">端末ごとの測定結果</a></li>
+      <li><a href="#conditions">測定条件</a></li>
     </ul>
-
-    <h2 id="android">Android</h2>
-
-    <h3>測定条件</h3>
-    <p>OPPO CPH2651（MediaTek MT6991、Android 16）で、2026 年 12 月 16 日に CPU、12 月 19 日に NPU の性能を測定しました。NPU には端末内蔵の Neuron Adapter 8.2.26 を使用しました。ailia Voice 1.7.0 の非ストリーミング C API を使用し、CPU では ONNX（スレッド数 AUTO）、NPU では各モデルの INT16 版を実行しました。</p>
-    <ul>
-      <li>入力はリファレンス音声 1 つ（<code>reference_audio_girl.wav</code> と「水をマレーシアから買わなくてはならない。」）と、日本語の 3 文（短文・中文・長文）です。</li>
-      <li>文とモデルごとに別のプロセスで、モデルのロードとリファレンス音声の設定の後、1 回のウォームアップと 5 回の合成を行っています。モデルのロード、リファレンス音声の設定、ウォームアップは含みません。</li>
-      <li>RTF は、日本語の G2P（GPT-SoVITS のみ）と <code>ailiaVoiceInference</code> の時間を、生成した音声の長さで割った値です。加重 RTF は、合成時間の合計を音声の長さの合計で割った値です。</li>
-      <li>入力と手順は <a href="qnn-bench.html">ailia Voice QNN ベンチマーク</a>と同じです。非ストリーミングの C API で合成しています。</li>
-      <li>NPU 実行時も、T2S Encoder、CNHubert、SV（GPT-SoVITS V2 Pro）とリファレンス音声の Encoder（Qwen3-TTS）には CPU を使用します（2 スレッド）。</li>
-      <li>NPU 用のモデルは Neuron Adapter SDK 8.0.10 でコンパイルしています。</li>
-    </ul>
-
-    <h3>合成速度</h3>
+    <h2 id="devices">端末ごとの測定結果</h2>
+    <div class="device-tabs">
+      <a href="#mt6991">MT6991 <small>Android</small></a>
+      <a href="#mt8371">Genio 520 <small>MT8371 / Linux</small></a>
+    </div>
+    <section class="device-panel">
+    <h3 id="mt6991"><span id="android"></span>MT6991</h3>
+    <h4>合成速度</h4>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>モデル</th><th>経路</th><th>加重 RTF</th><th>NPU の効果</th></tr>
@@ -108,9 +101,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU（Neuron Adapter）</td><td class="num">0.969</td></tr>
     </table>
     </div>
-    <p>RTF は小さいほど速く、1 未満なら生成音声の長さより短い時間で合成できます。GPT-SoVITS の NPU の倍率は通常版の CPU 実行と比較しています。distill は異なる重みを使うため参考値です。</p>
-
-    <h3>文ごとの RTF（NPU）</h3>
+    <h4>文ごとの RTF（NPU）</h4>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th rowspan="2">合成した文</th><th colspan="2">GPT-SoVITS V2 Pro</th><th colspan="2">Qwen3-TTS Base 0.6B</th></tr>
@@ -120,24 +111,15 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>長文（音声合成は、テキストから自然な音声を生成する技術です。…の 2 文）</td><td class="num">9.84 秒</td><td class="num">0.291（0.289〜0.294）</td><td class="num">10.32 秒</td><td class="num">1.018（1.012〜1.022）</td></tr>
     </table>
     </div>
-    <p>NPU 実行時の平均モデルロード時間は GPT-SoVITS V2 Pro が 2.04 秒、Qwen3-TTS が 7.67 秒でした。Qwen3-TTS の最大 RSS は 1.40 GiB です。</p>
-
+    <p>NPU で実行するときのモデルのロード時間は、平均で GPT-SoVITS V2 Pro が 2.04 秒、Qwen3-TTS が 7.67 秒でした。Qwen3-TTS のメモリ使用量（最大 RSS）は 1.40 GiB でした。</p>
     <figure class="bench-figure">
       <img src="benchmark/rtf_mt6991.png" alt="MT6991 の GPT-SoVITS V2 Pro と Qwen3-TTS の合成 RTF（CPU / NPU）" loading="lazy">
       <figcaption>MT6991 の合成 RTF（小さいほど高速）</figcaption>
     </figure>
-
-    <h2 id="linux">Linux（Genio 520）</h2>
-
-    <h3>測定条件</h3>
-    <p>VISVIA SOM-5200（MediaTek Genio 520 / MT8371、Debian 13 arm64、8 コア）で、2026 年 12 月 18 日に CPU、12 月 19 日に NPU の性能を測定しました。NPU には BSP の Neuron Adapter 8.2.16 と、配布している MT8371 向けの INT16 モデルを使用しました。入力、手順、RTF の定義は <a href="#android">MT6991</a> と同じです。</p>
-    <ul>
-      <li>CPU では ONNX（スレッド数 AUTO）を実行しました。GPT-SoVITS の seed は、CPU では固定せず、NPU では 0 を指定しています。</li>
-      <li>NPU 実行時も、T2S Encoder、CNHubert、SV（GPT-SoVITS V2 Pro）とリファレンス音声の Encoder（Qwen3-TTS）には CPU を使用します（2 スレッド）。</li>
-      <li>NPU 用のモデルは Neuron Adapter SDK 8.0.10 でコンパイルしています。</li>
-    </ul>
-
-    <h3>合成速度</h3>
+    </section>
+    <section class="device-panel">
+    <h3 id="mt8371"><span id="linux"></span>Genio 520（MT8371）</h3>
+    <h4>合成速度</h4>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>モデル</th><th>経路</th><th>加重 RTF</th><th>NPU の効果</th></tr>
@@ -149,9 +131,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU（Neuron Adapter）</td><td class="num">1.605</td></tr>
     </table>
     </div>
-    <p>GPT-SoVITS の NPU の倍率は通常版の CPU 実行と比較しています。distill は異なる重みを使うため参考値です。</p>
-
-    <h3>文ごとの RTF（NPU）</h3>
+    <h4>文ごとの RTF（NPU）</h4>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th rowspan="2">合成した文</th><th colspan="2">GPT-SoVITS V2 Pro</th><th colspan="2">Qwen3-TTS Base 0.6B</th></tr>
@@ -161,13 +141,27 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>長文（音声合成は、テキストから自然な音声を生成する技術です。…の 2 文）</td><td class="num">9.84 秒</td><td class="num">0.463（0.462〜0.465）</td><td class="num">9.28 秒</td><td class="num">1.607（1.606〜1.607）</td></tr>
     </table>
     </div>
-    <p>NPU 実行時の平均モデルロード時間は GPT-SoVITS V2 Pro が 1.55 秒、Qwen3-TTS が 6.39 秒でした。最大 RSS は測定していません。</p>
-
+    <p>NPU で実行するときのモデルのロード時間は、平均で GPT-SoVITS V2 Pro が 1.55 秒、Qwen3-TTS が 6.39 秒でした。</p>
     <figure class="bench-figure">
       <img src="benchmark/rtf_mt8371.png" alt="Genio 520（MT8371）の GPT-SoVITS V2 Pro と Qwen3-TTS の合成 RTF（CPU / NPU）" loading="lazy">
       <figcaption>Genio 520（MT8371）の合成 RTF（小さいほど高速）</figcaption>
     </figure>
-
+    </section>
+    <h2 id="conditions">測定条件</h2>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>端末</th><th>OS</th><th>Neuron Adapter</th><th>測定日（NPU / CPU）</th></tr>
+      <tr><td>MT6991（OPPO CPH2651）</td><td>Android 16</td><td>端末内蔵の 8.2.26</td><td>2026-12-19 / 2026-12-16</td></tr>
+      <tr><td>Genio 520 / MT8371（VISVIA SOM-5200）</td><td>Debian 13（arm64）</td><td>BSP の 8.2.16</td><td>2026-12-19 / 2026-12-18</td></tr>
+    </table>
+    </div>
+    <ul>
+      <li>CPU では、ONNX のモデルをスレッド数 AUTO で実行しました。NPU では、INT16 のモデル（Neuron Adapter SDK 8.0.10 でコンパイル）を実行しました。NPU を使用する場合も、リファレンス音声の処理など、一部の処理は CPU で実行します。</li>
+      <li>入力には、リファレンス音声 1 つと、日本語の文を 3 つ（短文・中文・長文）使用しました。</li>
+      <li>合成には、ailia Voice 1.7.0 の非ストリーミング API を使用しました。ウォームアップを行った後、文ごとに 5 回合成して測定しています。モデルをロードする時間と、リファレンス音声を設定する時間は含みません。</li>
+      <li>RTF は、合成にかかった時間を、生成した音声の長さで割った値です。値が小さいほど高速で、1 未満の場合は音声の長さより短い時間で合成できます。加重 RTF は、合成時間の合計を、音声の長さの合計で割った値です。</li>
+      <li>distill small と distill tiny は、通常版とは重みが異なる蒸留モデルです。参考値として掲載しています。</li>
+    </ul>
   </div>
 
   <footer>
@@ -185,5 +179,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       });
     });
   </script>
+  <script src="../js/device-tabs.js"></script>
 </body>
 </html>

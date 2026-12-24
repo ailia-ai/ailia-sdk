@@ -30,11 +30,19 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
   <link rel="icon" type="image/png" href="../favicon.png">
   <link rel="stylesheet" href="../css/common.css">
+  <link rel="stylesheet" href="../css/device-tabs.css">
   <style>
     .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
     .table-wrap { overflow-x: auto; }
     .bench-figure { margin: 24px 0; }
     .bench-figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--white); }
+    .bench-figure.single { width: 520px; max-width: 100%; }
+    .bench-figure.single img { width: 100%; }
+    @media (min-width: 900px) {
+      .bench-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 24px 0; }
+      .bench-pair .bench-figure { width: auto; margin: 0; }
+      .bench-pair .bench-figure img { width: 100%; aspect-ratio: 5 / 3; object-fit: contain; margin: 0; }
+    }
     .bench-figure figcaption { margin-top: 8px; font-size: 0.9em; color: #666; text-align: center; }
   </style>
 </head>
@@ -77,44 +85,37 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <nav class="product-switch" aria-label="製品別のベンチマーク"><a href="../sdk/qnn-bench.html">ailia SDK</a><a href="../llm/mtp-bench.html" aria-current="page">ailia LLM</a><a href="../speech/qnn-bench.html">ailia Speech</a><a href="../voice/qnn-bench.html">ailia Voice</a></nav>
     <nav class="platform-switch" aria-label="ailia LLM のプラットフォーム別ベンチマーク"><a href="benchmark.html">サマリー</a><a href="mtp-bench-v1.6.0.html" aria-current="true">QNN</a><a href="neuron_adapter-bench.html">Neuron Adapter</a><a href="neutron-bench.html">Neutron</a></nav>
     <nav class="version-switch" aria-label="ailia LLM の QNN ベンチマークのバージョン"><a href="mtp-bench-v1.6.0.html">v1.6.0</a><a href="mtp-bench.html" aria-current="page">v1.5.1</a><a href="qnn-bench.html">v1.5.0</a></nav>
-
-    <p>MTP の仕組みと使い方は <a href="mtp.html">ailia LLM QNN (MTP) ガイド</a> を参照してください。全プラットフォームの比較は <a href="benchmark.html">ailia LLM ベンチマーク</a> を参照してください。</p>
+    <p>MTP の仕組みと使い方は <a href="mtp.html">ailia LLM QNN (MTP) ガイド</a> を参照してください。</p>
     <ul>
-      <li><a href="#android">Android</a>
-        <ul>
-          <li><a href="#sm8475">Snapdragon 8+ Gen 1（SM8475）</a>：<a href="#sm8475-e2b">E2B</a></li>
-          <li><a href="#sm7635">Snapdragon 7s Gen 3（SM7635）</a>：<a href="#sm7635-e2b">E2B</a> / <a href="#sm7635-e4b">E4B</a></li>
-        </ul>
-      </li>
-      <li><a href="#windows">Windows</a>
-        <ul>
-          <li><a href="#sc8380xp">Snapdragon X Plus（SC8380XP）</a>：<a href="#sc8380xp-e2b">E2B</a> / <a href="#sc8380xp-e4b">E4B</a></li>
-          <li><a href="#qcs6490">QCS6490</a>：<a href="#qcs6490-e2b">E2B</a></li>
-        </ul>
-      </li>
-      <li><a href="#linux">Linux</a>
-        <ul>
-          <li><a href="#qcs9100">QCS9100</a>：<a href="#qcs9100-e2b">E2B</a> / <a href="#qcs9100-e4b">E4B</a></li>
-        </ul>
-      </li>
+      <li><a href="#summary">測定結果</a></li>
+      <li><a href="#devices">端末ごとの測定結果</a></li>
+      <li><a href="#conditions">測定条件</a></li>
     </ul>
-
-    <h2 id="android">Android</h2>
-
-    <h3>測定条件</h3>
-    <ul>
-      <li><strong>NPU</strong>：v1.5.1 の MTP 対応モデル（W4）、QAIRT 2.47、コンテキスト長 8192、AR-256（Prefill）/ AR-4（検証）/ AR-1 構成です。</li>
-      <li><strong>CPU</strong>：llama.cpp で実行しています（スレッド数 4）。本体は GGUF（E2B は Q4_K_M、E4B は QAT Q4_0）、Assistant は Q4_0 の GGUF です。</li>
-      <li><strong>MTP</strong>：「MTP あり」は Assistant を開いた値（ドラフト長 3）です。受理率は、Assistant の候補が本体の検証で採用された割合です。</li>
-      <li><strong>測定方法</strong>：greedy で、各条件 2 回の中央値です。Decode は 81 トークン入力・1,000 トークン生成、Prefill は 64〜2,048 トークン入力・1 トークン生成です。</li>
-      <li><strong>画像・音声入力</strong>：画像は 768x768 の 1 枚（100 トークン出力）、音声は英語音声 1 件の書き起こし（32 トークン出力）です。TTFT はエンコーダを含み、モデルのオープンは含みません。</li>
-      <li><strong>CPU 使用率</strong>：Decode 中のプロセス CPU 使用率で、8 コアすべてを使い切った状態を 100% とします。CPU は 4 スレッドで動作するため 50% 前後になります。</li>
-    </ul>
-
-    <h3 id="sm8475">Snapdragon 8+ Gen 1（SM8475 / Hexagon v69）</h3>
-
+    <h2 id="summary">測定結果</h2>
+    <p>NPU で MTP を使用したときの測定結果です。Decode は 1,000 トークンを生成したときの値、Prefill は 2,048 トークンを入力したときの値です。「MTP の効果」は、MTP を使用しない場合に対する Decode の倍率です。</p>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>モデル</th><th>端末</th><th>演算精度</th><th>Decode（tokens/s）</th><th>MTP の効果</th><th>TTFT（画像）</th><th>TTFT（音声）</th><th>Prefill（tokens/s）</th></tr>
+      <tr><td rowspan="5">E2B</td><td>Snapdragon 8+ Gen 1（SM8475）</td><td>FP16</td><td class="num">9.75</td><td class="num">1.61 倍</td><td class="num">6.92 秒</td><td class="num">4.53 秒</td><td class="num">300.20</td></tr>
+      <tr><td>Snapdragon 7s Gen 3（SM7635）</td><td>INT16</td><td class="num">10.58</td><td class="num">1.58 倍</td><td class="num">7.85 秒</td><td class="num">7.56 秒</td><td class="num">129.26</td></tr>
+      <tr><td>Snapdragon X Plus（SC8380XP）</td><td>FP16</td><td class="num">10.73</td><td class="num">1.45 倍</td><td class="num">5.95 秒</td><td class="num">4.46 秒</td><td class="num">549.84</td></tr>
+      <tr><td>QCS6490</td><td>INT16</td><td class="num">7.13</td><td class="num">1.65 倍</td><td class="num">7.27 秒</td><td class="num">6.19 秒</td><td class="num">213.83</td></tr>
+      <tr><td>QCS9100</td><td>INT16</td><td class="num">21.46</td><td class="num">1.52 倍</td><td class="num">2.58 秒</td><td class="num">2.18 秒</td><td class="num">420.53</td></tr>
+      <tr><td rowspan="2">E4B</td><td>Snapdragon 7s Gen 3（SM7635）</td><td>INT16</td><td class="num">3.16</td><td class="num">0.99 倍</td><td class="num">14.89 秒</td><td class="num">13.19 秒</td><td class="num">82.26</td></tr>
+      <tr><td>Snapdragon X Plus（SC8380XP）</td><td>FP16</td><td class="num">7.17</td><td class="num">1.65 倍</td><td class="num">8.14 秒</td><td class="num">5.96 秒</td><td class="num">319.06</td></tr>
+    </table>
+    </div>
+    <h2 id="devices">端末ごとの測定結果</h2>
+    <div class="device-tabs">
+      <a href="#sm8475">Snapdragon 8+ Gen 1 <small>SM8475 / Android</small></a>
+      <a href="#sm7635">Snapdragon 7s Gen 3 <small>SM7635 / Android</small></a>
+      <a href="#sc8380xp">Snapdragon X Plus <small>SC8380XP / Windows</small></a>
+      <a href="#qcs6490">QCS6490 <small>Windows</small></a>
+      <a href="#qcs9100">QCS9100 <small>Linux</small></a>
+    </div>
+    <section class="device-panel">
+    <h3 id="sm8475"><span id="android"></span>Snapdragon 8+ Gen 1（SM8475 / Hexagon v69）</h3>
     <h4 id="sm8475-e2b">E2B / FP16</h4>
-
     <h5>Decode スループット</h5>
     <div class="table-wrap">
     <table class="version-table">
@@ -123,15 +124,16 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU</td><td class="num">6.074 tokens/s</td><td class="num">9.751 tokens/s</td><td class="num">1.61 倍</td><td class="num">31.6%</td></tr>
     </table>
     </div>
-    <figure class="bench-figure">
+    <div class="bench-pair">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_text_tps_sm8475.png" alt="SM8475 E2Bの Decode スループット（1000 トークン生成、CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>SM8475（E2B / FP16）の Decode スループット（1000 トークン生成）</figcaption>
+      <figcaption>テキスト入力の Decode スループット</figcaption>
     </figure>
-    <figure class="bench-figure">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_text_tps_by_output_sm8475.png" alt="SM8475 E2Bの Decode のトークンごとのスループット（1000 トークン生成、CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>SM8475（E2B / FP16）の Decode のトークンごとのスループット（1000 トークン生成）</figcaption>
+      <figcaption>テキスト入力のトークンごとの Decode スループット</figcaption>
     </figure>
-
+    </div>
     <h5>Prefill スループット</h5>
     <div class="table-wrap">
     <table class="version-table">
@@ -142,16 +144,17 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU（MTP あり）</td><td class="num">77.393</td><td class="num">155.049</td><td class="num">306.953</td><td class="num">307.530</td><td class="num">304.491</td><td class="num">300.197</td></tr>
     </table>
     </div>
-    <figure class="bench-figure">
+    <div class="bench-pair">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_pps_sm8475.png" alt="SM8475 E2B の Prefill スループット（2,048 トークン入力）（2,048 トークン入力）（CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>SM8475（E2B / FP16）の Prefill スループット（2,048 トークン入力）</figcaption>
+      <figcaption>2,048 トークンを入力したときの Prefill スループット</figcaption>
     </figure>
-    <figure class="bench-figure">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_pps_by_input_sm8475.png" alt="SM8475 E2B の入力トークン数別の Prefill スループット（CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>SM8475（E2B / FP16）の入力トークン数別の Prefill スループット</figcaption>
+      <figcaption>入力トークン数別の Prefill スループット</figcaption>
     </figure>
-
-    <h5>VLM（画像入力）・音声入力の応答時間</h5>
+    </div>
+    <h5>画像・音声入力の TTFT と Decode スループット</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>入力</th><th>経路</th><th>TTFT</th><th>Decode</th><th>受理率</th></tr>
@@ -165,16 +168,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>音声</td><td>NPU（MTP あり）</td><td class="num">4.53 秒</td><td class="num">18.054 tokens/s</td><td class="num">100.0%</td></tr>
     </table>
     </div>
-    <p>NPU（MTP あり）の TTFT は CPU（MTP なし）の 1/4.8（画像）、1/4.8（音声）です。NPU の Decode は MTP により、画像入力で 1.95 倍、音声入力で 3.38 倍になりました。</p>
     <figure class="bench-figure">
       <img src="benchmark/mtp_media_ttft_sm8475.png" alt="SM8475 E2B の VLM / 音声入力の TTFT 内訳（CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>SM8475（E2B / FP16）の VLM（左）/ 音声入力（右）の TTFT 内訳（エンコーダを含むプロンプト設定と、デコーダの Prefill + 最初のトークン）</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の TTFT の内訳</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="benchmark/mtp_media_tps_sm8475.png" alt="SM8475 E2B の VLM / 音声入力の Decode スループット（CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>SM8475（E2B / FP16）の VLM（左）/ 音声入力（右）の Decode スループット</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の Decode スループット</figcaption>
     </figure>
-
     <h5>CPU 使用率</h5>
     <div class="table-wrap">
     <table class="version-table">
@@ -184,23 +185,25 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>音声</td><td class="num">48.6%</td><td class="num">47.3%</td><td class="num">3.6%</td><td class="num">4.8%</td></tr>
     </table>
     </div>
-    <figure class="bench-figure">
+    <div class="bench-pair">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_cpu_sm8475.png" alt="SM8475 E2B のテキスト生成の Decode 中の CPU 使用率" loading="lazy">
-      <figcaption>SM8475（E2B / FP16）のテキスト生成の Decode 中のプロセス CPU 使用率</figcaption>
+      <figcaption>テキスト入力の Decode 中の CPU 使用率</figcaption>
     </figure>
-    <figure class="bench-figure">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_pps_cpu_sm8475.png" alt="SM8475 E2B の Prefill 中の平均 CPU 使用率（64〜2,048 トークン入力の平均）" loading="lazy">
-      <figcaption>SM8475（E2B / FP16）の Prefill 中の平均プロセス CPU 使用率（64〜2,048 トークン入力の平均）</figcaption>
+      <figcaption>Prefill 中の CPU 使用率（平均）</figcaption>
     </figure>
+    </div>
     <figure class="bench-figure">
       <img src="benchmark/mtp_media_cpu_sm8475.png" alt="SM8475 E2B の画像 / 音声入力の TTFT 中の CPU 使用率" loading="lazy">
-      <figcaption>SM8475（E2B / FP16） の画像（左）/ 音声入力（右）の TTFT 中のプロセス CPU 使用率</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の TTFT 測定中の CPU 使用率</figcaption>
     </figure>
-
+    </section>
+    <section class="device-panel">
     <h3 id="sm7635">Snapdragon 7s Gen 3（SM7635 / Hexagon v73）</h3>
-
+    <p>モデル：<a href="#sm7635-e2b">E2B（INT16）</a>、<a href="#sm7635-e4b">E4B（INT16）</a></p>
     <h4 id="sm7635-e2b">E2B / INT16</h4>
-
     <h5>Decode スループット</h5>
     <div class="table-wrap">
     <table class="version-table">
@@ -209,15 +212,16 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU</td><td class="num">6.680 tokens/s</td><td class="num">10.579 tokens/s</td><td class="num">1.58 倍</td><td class="num">34.8%</td></tr>
     </table>
     </div>
-    <figure class="bench-figure">
+    <div class="bench-pair">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_text_tps_sm7635.png" alt="SM7635 E2Bの Decode スループット（1000 トークン生成、CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>SM7635（E2B / INT16）の Decode スループット（1000 トークン生成）</figcaption>
+      <figcaption>テキスト入力の Decode スループット</figcaption>
     </figure>
-    <figure class="bench-figure">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_text_tps_by_output_sm7635.png" alt="SM7635 E2Bの Decode のトークンごとのスループット（1000 トークン生成、CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>SM7635（E2B / INT16）の Decode のトークンごとのスループット（1000 トークン生成）</figcaption>
+      <figcaption>テキスト入力のトークンごとの Decode スループット</figcaption>
     </figure>
-
+    </div>
     <h5>Prefill スループット</h5>
     <div class="table-wrap">
     <table class="version-table">
@@ -228,16 +232,17 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU（MTP あり）</td><td class="num">33.344</td><td class="num">66.363</td><td class="num">132.603</td><td class="num">132.104</td><td class="num">130.779</td><td class="num">129.264</td></tr>
     </table>
     </div>
-    <figure class="bench-figure">
+    <div class="bench-pair">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_pps_sm7635.png" alt="SM7635 E2B の Prefill スループット（2,048 トークン入力）（2,048 トークン入力）（CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>SM7635（E2B / INT16）の Prefill スループット（2,048 トークン入力）</figcaption>
+      <figcaption>2,048 トークンを入力したときの Prefill スループット</figcaption>
     </figure>
-    <figure class="bench-figure">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_pps_by_input_sm7635.png" alt="SM7635 E2B の入力トークン数別の Prefill スループット（CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>SM7635（E2B / INT16）の入力トークン数別の Prefill スループット</figcaption>
+      <figcaption>入力トークン数別の Prefill スループット</figcaption>
     </figure>
-
-    <h5>VLM（画像入力）・音声入力の応答時間</h5>
+    </div>
+    <h5>画像・音声入力の TTFT と Decode スループット</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>入力</th><th>経路</th><th>TTFT</th><th>Decode</th><th>受理率</th></tr>
@@ -251,16 +256,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>音声</td><td>NPU（MTP あり）</td><td class="num">7.56 秒</td><td class="num">17.268 tokens/s</td><td class="num">92.6%</td></tr>
     </table>
     </div>
-    <p>NPU（MTP あり）の TTFT は CPU（MTP なし）の 1/2.3（画像）、1/1.9（音声）です。NPU の Decode は MTP により、画像入力で 1.45 倍、音声入力で 2.57 倍になりました。</p>
     <figure class="bench-figure">
       <img src="benchmark/mtp_media_ttft_sm7635.png" alt="SM7635 E2B の VLM / 音声入力の TTFT 内訳（CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>SM7635（E2B / INT16）の VLM（左）/ 音声入力（右）の TTFT 内訳（エンコーダを含むプロンプト設定と、デコーダの Prefill + 最初のトークン）</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の TTFT の内訳</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="benchmark/mtp_media_tps_sm7635.png" alt="SM7635 E2B の VLM / 音声入力の Decode スループット（CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>SM7635（E2B / INT16）の VLM（左）/ 音声入力（右）の Decode スループット</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の Decode スループット</figcaption>
     </figure>
-
     <h5>CPU 使用率</h5>
     <div class="table-wrap">
     <table class="version-table">
@@ -270,21 +273,21 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>音声</td><td class="num">48.7%</td><td class="num">47.0%</td><td class="num">2.4%</td><td class="num">4.3%</td></tr>
     </table>
     </div>
-    <figure class="bench-figure">
+    <div class="bench-pair">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_cpu_sm7635.png" alt="SM7635 E2B のテキスト生成の Decode 中の CPU 使用率" loading="lazy">
-      <figcaption>SM7635（E2B / INT16）のテキスト生成の Decode 中のプロセス CPU 使用率</figcaption>
+      <figcaption>テキスト入力の Decode 中の CPU 使用率</figcaption>
     </figure>
-    <figure class="bench-figure">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_pps_cpu_sm7635.png" alt="SM7635 E2B の Prefill 中の平均 CPU 使用率（64〜2,048 トークン入力の平均）" loading="lazy">
-      <figcaption>SM7635（E2B / INT16）の Prefill 中の平均プロセス CPU 使用率（64〜2,048 トークン入力の平均）</figcaption>
+      <figcaption>Prefill 中の CPU 使用率（平均）</figcaption>
     </figure>
+    </div>
     <figure class="bench-figure">
       <img src="benchmark/mtp_media_cpu_sm7635.png" alt="SM7635 E2B の画像 / 音声入力の TTFT 中の CPU 使用率" loading="lazy">
-      <figcaption>SM7635（E2B / INT16） の画像（左）/ 音声入力（右）の TTFT 中のプロセス CPU 使用率</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の TTFT 測定中の CPU 使用率</figcaption>
     </figure>
-
     <h4 id="sm7635-e4b">E4B / INT16</h4>
-
     <h5>Decode スループット</h5>
     <div class="table-wrap">
     <table class="version-table">
@@ -293,15 +296,16 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU</td><td class="num">3.191 tokens/s</td><td class="num">3.163 tokens/s</td><td class="num">0.99 倍</td><td class="num">38.6%</td></tr>
     </table>
     </div>
-    <figure class="bench-figure">
+    <div class="bench-pair">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_text_tps_e4b_sm7635.png" alt="SM7635 E4Bの Decode スループット（1000 トークン生成、CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>SM7635（E4B / INT16）の Decode スループット（1000 トークン生成）</figcaption>
+      <figcaption>テキスト入力の Decode スループット</figcaption>
     </figure>
-    <figure class="bench-figure">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_text_tps_by_output_e4b_sm7635.png" alt="SM7635 E4Bの Decode のトークンごとのスループット（1000 トークン生成、CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>SM7635（E4B / INT16）の Decode のトークンごとのスループット（1000 トークン生成）</figcaption>
+      <figcaption>テキスト入力のトークンごとの Decode スループット</figcaption>
     </figure>
-
+    </div>
     <h5>Prefill スループット</h5>
     <div class="table-wrap">
     <table class="version-table">
@@ -312,16 +316,17 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU（MTP あり）</td><td class="num">20.623</td><td class="num">40.630</td><td class="num">80.440</td><td class="num">83.119</td><td class="num">82.887</td><td class="num">82.257</td></tr>
     </table>
     </div>
-    <figure class="bench-figure">
+    <div class="bench-pair">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_pps_e4b_sm7635.png" alt="SM7635 E4B の Prefill スループット（2,048 トークン入力）（2,048 トークン入力）（CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>SM7635（E4B / INT16）の Prefill スループット（2,048 トークン入力）</figcaption>
+      <figcaption>2,048 トークンを入力したときの Prefill スループット</figcaption>
     </figure>
-    <figure class="bench-figure">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_pps_by_input_e4b_sm7635.png" alt="SM7635 E4B の入力トークン数別の Prefill スループット（CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>SM7635（E4B / INT16）の入力トークン数別の Prefill スループット</figcaption>
+      <figcaption>入力トークン数別の Prefill スループット</figcaption>
     </figure>
-
-    <h5>VLM（画像入力）・音声入力の応答時間</h5>
+    </div>
+    <h5>画像・音声入力の TTFT と Decode スループット</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>入力</th><th>経路</th><th>TTFT</th><th>Decode</th><th>受理率</th></tr>
@@ -335,16 +340,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>音声</td><td>NPU（MTP あり）</td><td class="num">13.19 秒</td><td class="num">5.503 tokens/s</td><td class="num">100.0%</td></tr>
     </table>
     </div>
-    <p>NPU（MTP あり）の TTFT は CPU（MTP なし）の 1/6.6（画像）、1/4.0（音声）です。NPU の Decode は MTP により、画像入力で 1.03 倍、音声入力で 1.81 倍になりました。</p>
     <figure class="bench-figure">
       <img src="benchmark/mtp_media_ttft_e4b_sm7635.png" alt="SM7635 E4B の VLM / 音声入力の TTFT 内訳（CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>SM7635（E4B / INT16）の VLM（左）/ 音声入力（右）の TTFT 内訳（エンコーダを含むプロンプト設定と、デコーダの Prefill + 最初のトークン）</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の TTFT の内訳</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="benchmark/mtp_media_tps_e4b_sm7635.png" alt="SM7635 E4B の VLM / 音声入力の Decode スループット（CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>SM7635（E4B / INT16）の VLM（左）/ 音声入力（右）の Decode スループット</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の Decode スループット</figcaption>
     </figure>
-
     <h5>CPU 使用率</h5>
     <div class="table-wrap">
     <table class="version-table">
@@ -354,35 +357,25 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>音声</td><td class="num">48.1%</td><td class="num">42.5%</td><td class="num">2.0%</td><td class="num">2.1%</td></tr>
     </table>
     </div>
-    <figure class="bench-figure">
+    <div class="bench-pair">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_cpu_e4b_sm7635.png" alt="SM7635 E4B のテキスト生成の Decode 中の CPU 使用率" loading="lazy">
-      <figcaption>SM7635（E4B / INT16）のテキスト生成の Decode 中のプロセス CPU 使用率</figcaption>
+      <figcaption>テキスト入力の Decode 中の CPU 使用率</figcaption>
     </figure>
-    <figure class="bench-figure">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_pps_cpu_e4b_sm7635.png" alt="SM7635 E4B の Prefill 中の平均 CPU 使用率（64〜2,048 トークン入力の平均）" loading="lazy">
-      <figcaption>SM7635（E4B / INT16）の Prefill 中の平均プロセス CPU 使用率（64〜2,048 トークン入力の平均）</figcaption>
+      <figcaption>Prefill 中の CPU 使用率（平均）</figcaption>
     </figure>
+    </div>
     <figure class="bench-figure">
       <img src="benchmark/mtp_media_cpu_e4b_sm7635.png" alt="SM7635 E4B の画像 / 音声入力の TTFT 中の CPU 使用率" loading="lazy">
-      <figcaption>SM7635（E4B / INT16） の画像（左）/ 音声入力（右）の TTFT 中のプロセス CPU 使用率</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の TTFT 測定中の CPU 使用率</figcaption>
     </figure>
-
-    <h2 id="windows">Windows</h2>
-
-    <h3>測定条件</h3>
-    <ul>
-      <li><strong>OS</strong>：SC8380XP は Windows 11 Pro、QCS6490 は Windows 11 IoT Enterprise LTSC です。</li>
-      <li><strong>NPU</strong>：v1.5.1 の MTP 対応モデル（SC8380XP は FP16 / W4、QCS6490 は INT16）、QAIRT 2.47、コンテキスト長 8192 です。</li>
-      <li><strong>CPU / GPU</strong>：CPU は llama.cpp で実行しています（OpenMP 無効、高性能コアの 4 コア）。本体は QAT Q4_0、Assistant は Q4_0 の GGUF です。GPU は SC8380XP の Adreno X1-45 で llama.cpp の OpenCL バックエンドを使用しています（QCS6490 は未測定）。</li>
-      <li><strong>測定方法</strong>：greedy で、各構成 1 回の測定です。Decode・Prefill・受理率の条件は Android と同じです。</li>
-      <li><strong>画像・音声入力</strong>：画像は 768x768 の 1 枚（100 トークン出力）、音声は英語音声 1 件の書き起こし（33 トークン出力）です。エンコーダは CPU・GPU の構成では CPU、NPU の構成では NPU で実行しています。</li>
-      <li><strong>CPU 使用率</strong>：Decode 中のプロセス CPU 使用率で、8 コアすべてを使い切った状態を 100% とします。CPU は高性能コアの 4 コアだけを使用するため 50% 前後になります。</li>
-    </ul>
-
-    <h3 id="sc8380xp">Snapdragon X Plus（SC8380XP / Hexagon v73）</h3>
-
+    </section>
+    <section class="device-panel">
+    <h3 id="sc8380xp"><span id="windows"></span>Snapdragon X Plus（SC8380XP / Hexagon v73）</h3>
+    <p>モデル：<a href="#sc8380xp-e2b">E2B（FP16）</a>、<a href="#sc8380xp-e4b">E4B（FP16）</a></p>
     <h4 id="sc8380xp-e2b">E2B / FP16</h4>
-
     <h5>Decode スループット</h5>
     <div class="table-wrap">
     <table class="version-table">
@@ -392,16 +385,16 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU</td><td class="num">7.396 tokens/s</td><td class="num">10.725 tokens/s</td><td class="num">1.45 倍</td><td class="num">31.2%</td></tr>
     </table>
     </div>
-    <p>Decode は CPU が最も高速です。GPU は MTP ありで Decode が低下しました。</p>
-    <figure class="bench-figure">
+    <div class="bench-pair">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_text_tps_sc8380xp.png" alt="Snapdragon X Plus E2B の Decode スループット（1000 トークン生成、CPU / GPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>SC8380XP（E2B / FP16）の Decode スループット（1000 トークン生成）</figcaption>
+      <figcaption>テキスト入力の Decode スループット</figcaption>
     </figure>
-    <figure class="bench-figure">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_text_tps_by_output_sc8380xp.png" alt="Snapdragon X Plus E2B の Decode のトークンごとのスループット（1000 トークン生成、CPU / GPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>SC8380XP（E2B / FP16）の Decode のトークンごとのスループット（1000 トークン生成）</figcaption>
+      <figcaption>テキスト入力のトークンごとの Decode スループット</figcaption>
     </figure>
-
+    </div>
     <h5>Prefill スループット</h5>
     <div class="table-wrap">
     <table class="version-table">
@@ -414,17 +407,17 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU（MTP あり）</td><td class="num">146.658</td><td class="num">291.834</td><td class="num">572.231</td><td class="num">550.662</td><td class="num">545.243</td><td class="num">549.844</td></tr>
     </table>
     </div>
-    <p>128 トークン以上の入力では NPU が最も高速で、2,048 トークン入力では CPU（MTP なし）の 3.29 倍です。MTP の有無で NPU の Prefill はほぼ同じです。</p>
-    <figure class="bench-figure">
+    <div class="bench-pair">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_pps_sc8380xp.png" alt="Snapdragon X Plus E2B の Prefill スループット（2,048 トークン入力、CPU / GPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>SC8380XP（E2B / FP16）の Prefill スループット（2,048 トークン入力）</figcaption>
+      <figcaption>2,048 トークンを入力したときの Prefill スループット</figcaption>
     </figure>
-    <figure class="bench-figure">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_pps_by_input_sc8380xp.png" alt="Snapdragon X Plus E2B の入力トークン数別の Prefill スループット（CPU / GPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>SC8380XP（E2B / FP16）の入力トークン数別の Prefill スループット</figcaption>
+      <figcaption>入力トークン数別の Prefill スループット</figcaption>
     </figure>
-
-    <h5>VLM（画像入力）・音声入力の応答時間</h5>
+    </div>
+    <h5>画像・音声入力の TTFT と Decode スループット</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>入力</th><th>経路</th><th>TTFT</th><th>Decode</th><th>受理率</th></tr>
@@ -442,16 +435,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>音声</td><td>NPU（MTP あり）</td><td class="num">4.46 秒</td><td class="num">19.628 tokens/s</td><td class="num">92.6%</td></tr>
     </table>
     </div>
-    <p>NPU の TTFT は CPU（MTP なし）の 1/13.0（画像）、1/6.9（音声）です。NPU の Decode は MTP により、画像入力で 1.62 倍、音声入力で 2.67 倍になりました。</p>
     <figure class="bench-figure">
       <img src="benchmark/mtp_media_ttft_sc8380xp.png" alt="Snapdragon X Plus E2B の VLM / 音声入力の TTFT 内訳（CPU / GPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>SC8380XP（E2B / FP16）の VLM（左）/ 音声入力（右）の TTFT 内訳（エンコーダを含むプロンプト設定と、デコーダの Prefill + 最初のトークン）</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の TTFT の内訳</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="benchmark/mtp_media_tps_sc8380xp.png" alt="Snapdragon X Plus E2B の VLM / 音声入力の Decode スループット（CPU / GPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>SC8380XP（E2B / FP16）の VLM（左）/ 音声入力（右）の Decode スループット</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の Decode スループット</figcaption>
     </figure>
-
     <h5>CPU 使用率</h5>
     <div class="table-wrap">
     <table class="version-table">
@@ -461,22 +452,21 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>音声</td><td class="num">49.1%</td><td class="num">46.6%</td><td class="num">7.4%</td><td class="num">1.2%</td><td class="num">2.7%</td><td class="num">4.9%</td></tr>
     </table>
     </div>
-    <p>CPU は高性能コアの 4 コアで実行しているため、CPU の使用率は 50% 前後です。</p>
-    <figure class="bench-figure">
+    <div class="bench-pair">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_cpu_sc8380xp.png" alt="Snapdragon X Plus E2B のテキスト生成の Decode 中の CPU 使用率" loading="lazy">
-      <figcaption>SC8380XP（E2B / FP16）のテキスト生成の Decode 中のプロセス CPU 使用率</figcaption>
+      <figcaption>テキスト入力の Decode 中の CPU 使用率</figcaption>
     </figure>
-    <figure class="bench-figure">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_pps_cpu_sc8380xp.png" alt="Snapdragon X Plus E2B の Prefill 中の平均 CPU 使用率（64〜2,048 トークン入力の平均）" loading="lazy">
-      <figcaption>SC8380XP（E2B / FP16）の Prefill 中の平均プロセス CPU 使用率（64〜2,048 トークン入力の平均）</figcaption>
+      <figcaption>Prefill 中の CPU 使用率（平均）</figcaption>
     </figure>
+    </div>
     <figure class="bench-figure">
       <img src="benchmark/mtp_media_cpu_sc8380xp.png" alt="Snapdragon X Plus E2B の画像 / 音声入力の TTFT 中の CPU 使用率" loading="lazy">
-      <figcaption>SC8380XP（E2B / FP16）の画像（左）/ 音声入力（右）の TTFT 中のプロセス CPU 使用率</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の TTFT 測定中の CPU 使用率</figcaption>
     </figure>
-
     <h4 id="sc8380xp-e4b">E4B / FP16</h4>
-
     <h5>Decode スループット</h5>
     <div class="table-wrap">
     <table class="version-table">
@@ -486,16 +476,16 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU</td><td class="num">4.346 tokens/s</td><td class="num">7.172 tokens/s</td><td class="num">1.65 倍</td><td class="num">33.4%</td></tr>
     </table>
     </div>
-    <p>Decode は CPU が最も高速です。GPU は MTP ありで Decode が低下しました。</p>
-    <figure class="bench-figure">
+    <div class="bench-pair">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_text_tps_e4b_sc8380xp.png" alt="Snapdragon X Plus E4B の Decode スループット（1000 トークン生成、CPU / GPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>SC8380XP（E4B / FP16）の Decode スループット（1000 トークン生成）</figcaption>
+      <figcaption>テキスト入力の Decode スループット</figcaption>
     </figure>
-    <figure class="bench-figure">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_text_tps_by_output_e4b_sc8380xp.png" alt="Snapdragon X Plus E4B の Decode のトークンごとのスループット（1000 トークン生成、CPU / GPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>SC8380XP（E4B / FP16）の Decode のトークンごとのスループット（1000 トークン生成）</figcaption>
+      <figcaption>テキスト入力のトークンごとの Decode スループット</figcaption>
     </figure>
-
+    </div>
     <h5>Prefill スループット</h5>
     <div class="table-wrap">
     <table class="version-table">
@@ -508,17 +498,17 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU（MTP あり）</td><td class="num">81.512</td><td class="num">164.540</td><td class="num">324.876</td><td class="num">326.486</td><td class="num">321.507</td><td class="num">319.063</td></tr>
     </table>
     </div>
-    <p>128 トークン以上の入力では NPU が最も高速で、2,048 トークン入力では CPU（MTP なし）の 3.20 倍です。MTP の有無で NPU の Prefill はほぼ同じです。</p>
-    <figure class="bench-figure">
+    <div class="bench-pair">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_pps_e4b_sc8380xp.png" alt="Snapdragon X Plus E4B の Prefill スループット（2,048 トークン入力、CPU / GPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>SC8380XP（E4B / FP16）の Prefill スループット（2,048 トークン入力）</figcaption>
+      <figcaption>2,048 トークンを入力したときの Prefill スループット</figcaption>
     </figure>
-    <figure class="bench-figure">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_pps_by_input_e4b_sc8380xp.png" alt="Snapdragon X Plus E4B の入力トークン数別の Prefill スループット（CPU / GPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>SC8380XP（E4B / FP16）の入力トークン数別の Prefill スループット</figcaption>
+      <figcaption>入力トークン数別の Prefill スループット</figcaption>
     </figure>
-
-    <h5>VLM（画像入力）・音声入力の応答時間</h5>
+    </div>
+    <h5>画像・音声入力の TTFT と Decode スループット</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>入力</th><th>経路</th><th>TTFT</th><th>Decode</th><th>受理率</th></tr>
@@ -536,16 +526,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>音声</td><td>NPU（MTP あり）</td><td class="num">5.96 秒</td><td class="num">12.772 tokens/s</td><td class="num">92.6%</td></tr>
     </table>
     </div>
-    <p>NPU の TTFT は CPU（MTP なし）の 1/9.7（画像）、1/5.6（音声）です。NPU の Decode は MTP により、画像入力で 1.86 倍、音声入力で 3.05 倍になりました。</p>
     <figure class="bench-figure">
       <img src="benchmark/mtp_media_ttft_e4b_sc8380xp.png" alt="Snapdragon X Plus E4B の VLM / 音声入力の TTFT 内訳（CPU / GPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>SC8380XP（E4B / FP16）の VLM（左）/ 音声入力（右）の TTFT 内訳（エンコーダを含むプロンプト設定と、デコーダの Prefill + 最初のトークン）</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の TTFT の内訳</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="benchmark/mtp_media_tps_e4b_sc8380xp.png" alt="Snapdragon X Plus E4B の VLM / 音声入力の Decode スループット（CPU / GPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>SC8380XP（E4B / FP16）の VLM（左）/ 音声入力（右）の Decode スループット</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の Decode スループット</figcaption>
     </figure>
-
     <h5>CPU 使用率</h5>
     <div class="table-wrap">
     <table class="version-table">
@@ -555,24 +543,24 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>音声</td><td class="num">48.9%</td><td class="num">46.0%</td><td class="num">5.6%</td><td class="num">2.3%</td><td class="num">1.7%</td><td class="num">3.2%</td></tr>
     </table>
     </div>
-    <p>CPU は高性能コアの 4 コアで実行しているため、CPU の使用率は 50% 前後です。</p>
-    <figure class="bench-figure">
+    <div class="bench-pair">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_cpu_e4b_sc8380xp.png" alt="Snapdragon X Plus E4B のテキスト生成の Decode 中の CPU 使用率" loading="lazy">
-      <figcaption>SC8380XP（E4B / FP16）のテキスト生成の Decode 中のプロセス CPU 使用率</figcaption>
+      <figcaption>テキスト入力の Decode 中の CPU 使用率</figcaption>
     </figure>
-    <figure class="bench-figure">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_pps_cpu_e4b_sc8380xp.png" alt="Snapdragon X Plus E4B の Prefill 中の平均 CPU 使用率（64〜2,048 トークン入力の平均）" loading="lazy">
-      <figcaption>SC8380XP（E4B / FP16）の Prefill 中の平均プロセス CPU 使用率（64〜2,048 トークン入力の平均）</figcaption>
+      <figcaption>Prefill 中の CPU 使用率（平均）</figcaption>
     </figure>
+    </div>
     <figure class="bench-figure">
       <img src="benchmark/mtp_media_cpu_e4b_sc8380xp.png" alt="Snapdragon X Plus E4B の画像 / 音声入力の TTFT 中の CPU 使用率" loading="lazy">
-      <figcaption>SC8380XP（E4B / FP16）の画像（左）/ 音声入力（右）の TTFT 中のプロセス CPU 使用率</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の TTFT 測定中の CPU 使用率</figcaption>
     </figure>
-
+    </section>
+    <section class="device-panel">
     <h3 id="qcs6490">QCS6490（Hexagon v68）</h3>
-
     <h4 id="qcs6490-e2b">E2B / INT16</h4>
-
     <h5>Decode スループット</h5>
     <div class="table-wrap">
     <table class="version-table">
@@ -581,16 +569,16 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU</td><td class="num">4.326 tokens/s</td><td class="num">7.131 tokens/s</td><td class="num">1.65 倍</td><td class="num">36.0%</td></tr>
     </table>
     </div>
-    <p>Decode は CPU が最も高速です。MTP により CPU が 1.52 倍、NPU が 1.65 倍になりました。</p>
-    <figure class="bench-figure">
+    <div class="bench-pair">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_text_tps_qcs6490.png" alt="QCS6490 E2B の Decode スループット（1000 トークン生成、CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>QCS6490（E2B / INT16）の Decode スループット（1000 トークン生成）</figcaption>
+      <figcaption>テキスト入力の Decode スループット</figcaption>
     </figure>
-    <figure class="bench-figure">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_text_tps_by_output_qcs6490.png" alt="QCS6490 E2B の Decode のトークンごとのスループット（1000 トークン生成、CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>QCS6490（E2B / INT16）の Decode のトークンごとのスループット（1000 トークン生成）</figcaption>
+      <figcaption>テキスト入力のトークンごとの Decode スループット</figcaption>
     </figure>
-
+    </div>
     <h5>Prefill スループット</h5>
     <div class="table-wrap">
     <table class="version-table">
@@ -601,17 +589,17 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU（MTP あり）</td><td class="num">54.091</td><td class="num">109.916</td><td class="num">215.555</td><td class="num">214.996</td><td class="num">214.028</td><td class="num">213.825</td></tr>
     </table>
     </div>
-    <p>128 トークン以上の入力では NPU が最も高速で、2,048 トークン入力では CPU（MTP なし）の 3.96 倍です。MTP の有無で NPU の Prefill はほぼ同じです。</p>
-    <figure class="bench-figure">
+    <div class="bench-pair">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_pps_qcs6490.png" alt="QCS6490 E2B の Prefill スループット（2,048 トークン入力、CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>QCS6490（E2B / INT16）の Prefill スループット（2,048 トークン入力）</figcaption>
+      <figcaption>2,048 トークンを入力したときの Prefill スループット</figcaption>
     </figure>
-    <figure class="bench-figure">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_pps_by_input_qcs6490.png" alt="QCS6490 E2B の入力トークン数別の Prefill スループット（CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>QCS6490（E2B / INT16）の入力トークン数別の Prefill スループット</figcaption>
+      <figcaption>入力トークン数別の Prefill スループット</figcaption>
     </figure>
-
-    <h5>VLM（画像入力）・音声入力の応答時間</h5>
+    </div>
+    <h5>画像・音声入力の TTFT と Decode スループット</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>入力</th><th>経路</th><th>TTFT</th><th>Decode</th><th>受理率</th></tr>
@@ -625,16 +613,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>音声</td><td>NPU（MTP あり）</td><td class="num">6.19 秒</td><td class="num">12.199 tokens/s</td><td class="num">92.6%</td></tr>
     </table>
     </div>
-    <p>NPU の TTFT は CPU（MTP なし）の 1/10.2（画像）、1/5.8（音声）です。MTP により、NPU の Decode は画像入力で 1.77 倍、音声入力で 2.82 倍、CPU の Decode は画像入力で 1.82 倍、音声入力で 3.09 倍になりました。</p>
     <figure class="bench-figure">
       <img src="benchmark/mtp_media_ttft_qcs6490.png" alt="QCS6490 E2B の VLM / 音声入力の TTFT 内訳（CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>QCS6490（E2B / INT16）の VLM（左）/ 音声入力（右）の TTFT 内訳（エンコーダを含むプロンプト設定と、デコーダの Prefill + 最初のトークン）</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の TTFT の内訳</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="benchmark/mtp_media_tps_qcs6490.png" alt="QCS6490 E2B の VLM / 音声入力の Decode スループット（CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>QCS6490（E2B / INT16）の VLM（左）/ 音声入力（右）の Decode スループット</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の Decode スループット</figcaption>
     </figure>
-
     <h5>CPU 使用率</h5>
     <div class="table-wrap">
     <table class="version-table">
@@ -644,36 +630,25 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>音声</td><td class="num">47.9%</td><td class="num">47.1%</td><td class="num">1.0%</td><td class="num">1.3%</td></tr>
     </table>
     </div>
-    <p>CPU は高性能コアの 4 コアで実行しているため、CPU の使用率は 50% 前後です。</p>
-    <figure class="bench-figure">
+    <div class="bench-pair">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_cpu_qcs6490.png" alt="QCS6490 E2B のテキスト生成の Decode 中の CPU 使用率" loading="lazy">
-      <figcaption>QCS6490（E2B / INT16）のテキスト生成の Decode 中のプロセス CPU 使用率</figcaption>
+      <figcaption>テキスト入力の Decode 中の CPU 使用率</figcaption>
     </figure>
-    <figure class="bench-figure">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_pps_cpu_qcs6490.png" alt="QCS6490 E2B の Prefill 中の平均 CPU 使用率（64〜2,048 トークン入力の平均）" loading="lazy">
-      <figcaption>QCS6490（E2B / INT16）の Prefill 中の平均プロセス CPU 使用率（64〜2,048 トークン入力の平均）</figcaption>
+      <figcaption>Prefill 中の CPU 使用率（平均）</figcaption>
     </figure>
+    </div>
     <figure class="bench-figure">
       <img src="benchmark/mtp_media_cpu_qcs6490.png" alt="QCS6490 E2B の画像 / 音声入力の TTFT 中の CPU 使用率" loading="lazy">
-      <figcaption>QCS6490（E2B / INT16）の画像（左）/ 音声入力（右）の TTFT 中のプロセス CPU 使用率</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の TTFT 測定中の CPU 使用率</figcaption>
     </figure>
-
-    <h2 id="linux">Linux</h2>
-
-    <h3>測定条件</h3>
-    <ul>
-      <li><strong>OS</strong>：Ubuntu 24.04.3 LTS です（Advantech AIR055 A1、Cortex-A78C 8 コア）。</li>
-      <li><strong>NPU</strong>：v1.5.1 の MTP 対応モデル（INT16）を ailia LLM 1.5.3 の Linux ARM64 ランタイムで実行しています。QAIRT 2.47、コンテキスト長 8192 です。</li>
-      <li><strong>CPU</strong>：同じ ailia LLM 1.5.3 のランタイムで、llama.cpp を 4 スレッドで実行しています。本体は QAT Q4_0、Assistant は Q4_0、mmproj は BF16 の GGUF です（QCS6490 と同じファイル）。Decode と Prefill は、ランタイムの自動設定（8 スレッド）でも測定しています。</li>
-      <li><strong>測定方法</strong>：greedy で、各構成 1 回の測定です。Decode・Prefill・受理率の条件は Android と同じです。</li>
-      <li><strong>画像・音声入力</strong>：画像は 768x768 の 1 枚（100 トークン出力）、音声は英語音声 1 件の書き起こし（33 トークン出力）です。エンコーダは CPU の構成では CPU、NPU の構成では NPU で実行しています。</li>
-      <li><strong>CPU 使用率</strong>：Decode 中のプロセス CPU 使用率で、8 コアすべてを使い切った状態を 100% とします。CPU は 4 スレッドで実行するため 50% 前後になります。</li>
-    </ul>
-
-    <h3 id="qcs9100">QCS9100（Hexagon v73）</h3>
-
+    </section>
+    <section class="device-panel">
+    <h3 id="qcs9100"><span id="linux"></span>QCS9100（Hexagon v73）</h3>
+    <p>モデル：<a href="#qcs9100-e2b">E2B（INT16）</a>、<a href="#qcs9100-e4b">E4B（CPU のみ）</a></p>
     <h4 id="qcs9100-e2b">E2B / INT16</h4>
-
     <h5>Decode スループット</h5>
     <div class="table-wrap">
     <table class="version-table">
@@ -682,16 +657,17 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU</td><td class="num">14.113 tokens/s</td><td class="num">21.461 tokens/s</td><td class="num">1.52 倍</td><td class="num">33.7%</td></tr>
     </table>
     </div>
-    <p>MTP なしでは CPU が NPU より高速ですが、MTP ありでは NPU が最も高速です。NPU は MTP により 1.52 倍になりました。CPU（4 スレッド）では受理率が約 31% と低く、MTP の検証の計算量を取り返せないため、MTP の効果はありませんでした。</p>
-    <figure class="bench-figure">
+    <p>4 スレッドの CPU では、MTP の受理率が低いため、MTP を使用しても生成は速くなりません。</p>
+    <div class="bench-pair">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_text_tps_qcs9100.png" alt="QCS9100 E2B の Decode スループット（1000 トークン生成、CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>QCS9100（E2B / INT16）の Decode スループット（1000 トークン生成）</figcaption>
+      <figcaption>テキスト入力の Decode スループット</figcaption>
     </figure>
-    <figure class="bench-figure">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_text_tps_by_output_qcs9100.png" alt="QCS9100 E2B の Decode のトークンごとのスループット（1000 トークン生成、CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>QCS9100（E2B / INT16）の Decode のトークンごとのスループット（1000 トークン生成）</figcaption>
+      <figcaption>テキスト入力のトークンごとの Decode スループット</figcaption>
     </figure>
-
+    </div>
     <h5>Prefill スループット</h5>
     <div class="table-wrap">
     <table class="version-table">
@@ -702,17 +678,17 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU（MTP あり）</td><td class="num">105.907</td><td class="num">212.067</td><td class="num">419.228</td><td class="num">424.885</td><td class="num">422.652</td><td class="num">420.533</td></tr>
     </table>
     </div>
-    <p>すべての入力長で NPU が最も高速で、2,048 トークン入力では CPU（MTP なし）の 6.72 倍です。NPU は 256 トークン以上の入力で約 420 PPS で横ばいになります。MTP の有無で NPU の Prefill はほぼ同じです。</p>
-    <figure class="bench-figure">
+    <div class="bench-pair">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_pps_qcs9100.png" alt="QCS9100 E2B の Prefill スループット（2,048 トークン入力、CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>QCS9100（E2B / INT16）の Prefill スループット（2,048 トークン入力）</figcaption>
+      <figcaption>2,048 トークンを入力したときの Prefill スループット</figcaption>
     </figure>
-    <figure class="bench-figure">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_pps_by_input_qcs9100.png" alt="QCS9100 E2B の入力トークン数別の Prefill スループット（CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>QCS9100（E2B / INT16）の入力トークン数別の Prefill スループット</figcaption>
+      <figcaption>入力トークン数別の Prefill スループット</figcaption>
     </figure>
-
-    <h5>VLM（画像入力）・音声入力の応答時間</h5>
+    </div>
+    <h5>画像・音声入力の TTFT と Decode スループット</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>入力</th><th>経路</th><th>TTFT</th><th>Decode</th><th>受理率</th></tr>
@@ -726,16 +702,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>音声</td><td>NPU（MTP あり）</td><td class="num">2.18 秒</td><td class="num">38.157 tokens/s</td><td class="num">92.6%</td></tr>
     </table>
     </div>
-    <p>NPU の TTFT は CPU（MTP なし）の 1/22.5（画像）、1/11.5（音声）です。CPU の TTFT は、ほぼ BF16 の mmproj をCPU で実行する時間です。MTP により、NPU の Decode は画像入力で 1.45 倍、音声入力で 2.63 倍、CPU の Decode は画像入力で 1.12 倍、音声入力で 1.96 倍になりました。</p>
     <figure class="bench-figure">
       <img src="benchmark/mtp_media_ttft_qcs9100.png" alt="QCS9100 E2B の VLM / 音声入力の TTFT 内訳（CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>QCS9100（E2B / INT16）の VLM（左）/ 音声入力（右）の TTFT 内訳（エンコーダを含むプロンプト設定と、デコーダの Prefill + 最初のトークン）</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の TTFT の内訳</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="benchmark/mtp_media_tps_qcs9100.png" alt="QCS9100 E2B の VLM / 音声入力の Decode スループット（CPU / NPU、MTP なし / あり）" loading="lazy">
-      <figcaption>QCS9100（E2B / INT16）の VLM（左）/ 音声入力（右）の Decode スループット</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の Decode スループット</figcaption>
     </figure>
-
     <h5>CPU 使用率</h5>
     <div class="table-wrap">
     <table class="version-table">
@@ -745,20 +719,20 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>音声</td><td class="num">49.3%</td><td class="num">48.4%</td><td class="num">3.5%</td><td class="num">6.1%</td></tr>
     </table>
     </div>
-    <p>CPU は 4 スレッドで実行しているため、CPU の使用率は 50% 前後です。</p>
-    <figure class="bench-figure">
+    <div class="bench-pair">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_cpu_qcs9100.png" alt="QCS9100 E2B のテキスト生成の Decode 中の CPU 使用率" loading="lazy">
-      <figcaption>QCS9100（E2B / INT16）のテキスト生成の Decode 中のプロセス CPU 使用率</figcaption>
+      <figcaption>テキスト入力の Decode 中の CPU 使用率</figcaption>
     </figure>
-    <figure class="bench-figure">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_pps_cpu_qcs9100.png" alt="QCS9100 E2B の Prefill 中の平均 CPU 使用率（64〜2,048 トークン入力の平均）" loading="lazy">
-      <figcaption>QCS9100（E2B / INT16）の Prefill 中の平均プロセス CPU 使用率（64〜2,048 トークン入力の平均）</figcaption>
+      <figcaption>Prefill 中の CPU 使用率（平均）</figcaption>
     </figure>
+    </div>
     <figure class="bench-figure">
       <img src="benchmark/mtp_media_cpu_qcs9100.png" alt="QCS9100 E2B の画像 / 音声入力の TTFT 中の CPU 使用率" loading="lazy">
-      <figcaption>QCS9100（E2B / INT16）の画像（左）/ 音声入力（右）の TTFT 中のプロセス CPU 使用率</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の TTFT 測定中の CPU 使用率</figcaption>
     </figure>
-
     <h5>CPU のスレッド数</h5>
     <div class="table-wrap">
     <table class="version-table">
@@ -767,18 +741,15 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>CPU（MTP あり）</td><td class="num">16.674 tokens/s</td><td class="num">25.486 tokens/s</td><td class="num">61.213</td><td class="num">119.006</td><td class="num">96.0%</td></tr>
     </table>
     </div>
-    <p>ランタイムの自動設定（この端末では 8 スレッド）では、MTP なしの Decode が 4 スレッドの 1.29 倍、Prefill が 1.93 倍になり、MTP の効果も 1.15 倍になります。ただし CPU をほぼ使い切ります。NPU（MTP あり）は CPU 使用率 6.1% で 21.461 tokens/s です。</p>
+    <p>ailia LLM の自動設定では、8 スレッドで実行します。8 スレッドで実行すると、4 スレッドより高速になりますが、CPU をほぼ使い切ります。</p>
     <figure class="bench-figure">
       <img src="benchmark/mtp_cpu_threads_qcs9100.png" alt="QCS9100 E2B の CPU スレッド数別の Decode / Prefill スループット" loading="lazy">
-      <figcaption>QCS9100（E2B / INT16）の CPU スレッド数別の Decode（左）/ Prefill（右）スループット（斜線は 8 スレッド）</figcaption>
+      <figcaption>スレッド数別の Decode スループット（左）と Prefill スループット（右）。斜線の棒は 8 スレッドの値を示します。</figcaption>
     </figure>
-
     <h4 id="qcs9100-e4b">E4B（CPU のみ）</h4>
-
     <div class="note">
       <strong>注意:</strong> E4B の NPU（INT16）モデルは、本体のテキストコンテキスト（約 2.5 GB）をこの Ubuntu BSP の fastrpc が NPU にマップできず、ロードに失敗したため測定していません。E2B（約 1.3 GB）は動作します。
     </div>
-
     <h5>Decode スループット</h5>
     <div class="table-wrap">
     <table class="version-table">
@@ -786,16 +757,16 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>CPU</td><td class="num">9.927 tokens/s</td><td class="num">11.293 tokens/s</td><td class="num">1.14 倍</td><td class="num">43.3%</td></tr>
     </table>
     </div>
-    <p>MTP により CPU の Decode が 1.14 倍になりました。E2B より受理率が高く、MTP の効果が出ています。</p>
-    <figure class="bench-figure">
+    <div class="bench-pair">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_text_tps_e4b_qcs9100.png" alt="QCS9100 E4B の Decode スループット（1000 トークン生成、CPU、MTP なし / あり）" loading="lazy">
-      <figcaption>QCS9100（E4B（CPU のみ））の Decode スループット（1000 トークン生成）</figcaption>
+      <figcaption>テキスト入力の Decode スループット</figcaption>
     </figure>
-    <figure class="bench-figure">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_text_tps_by_output_e4b_qcs9100.png" alt="QCS9100 E4B の Decode のトークンごとのスループット（1000 トークン生成、CPU、MTP なし / あり）" loading="lazy">
-      <figcaption>QCS9100（E4B（CPU のみ））の Decode のトークンごとのスループット（1000 トークン生成）</figcaption>
+      <figcaption>テキスト入力のトークンごとの Decode スループット</figcaption>
     </figure>
-
+    </div>
     <h5>Prefill スループット</h5>
     <div class="table-wrap">
     <table class="version-table">
@@ -804,17 +775,17 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>CPU（MTP あり）</td><td class="num">35.366</td><td class="num">36.788</td><td class="num">37.111</td><td class="num">35.887</td><td class="num">34.592</td><td class="num">33.247</td></tr>
     </table>
     </div>
-    <p>CPU の Prefill は 2,048 トークン入力で約 33 PPS です。</p>
-    <figure class="bench-figure">
+    <div class="bench-pair">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_pps_e4b_qcs9100.png" alt="QCS9100 E4B の Prefill スループット（2,048 トークン入力、CPU、MTP なし / あり）" loading="lazy">
-      <figcaption>QCS9100（E4B（CPU のみ））の Prefill スループット（2,048 トークン入力）</figcaption>
+      <figcaption>2,048 トークンを入力したときの Prefill スループット</figcaption>
     </figure>
-    <figure class="bench-figure">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_pps_by_input_e4b_qcs9100.png" alt="QCS9100 E4B の入力トークン数別の Prefill スループット（CPU、MTP なし / あり）" loading="lazy">
-      <figcaption>QCS9100（E4B（CPU のみ））の入力トークン数別の Prefill スループット</figcaption>
+      <figcaption>入力トークン数別の Prefill スループット</figcaption>
     </figure>
-
-    <h5>VLM（画像入力）・音声入力の応答時間</h5>
+    </div>
+    <h5>画像・音声入力の TTFT と Decode スループット</h5>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>入力</th><th>経路</th><th>TTFT</th><th>Decode</th><th>受理率</th></tr>
@@ -824,16 +795,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>音声</td><td>CPU（MTP あり）</td><td class="num">41.36 秒</td><td class="num">19.669 tokens/s</td><td class="num">92.6%</td></tr>
     </table>
     </div>
-    <p>CPU の TTFT は、ほぼ BF16 の mmproj を CPU で実行する時間です。MTP により、CPU の Decode は画像入力で 1.08 倍、音声入力で 1.97 倍になりました。</p>
     <figure class="bench-figure">
       <img src="benchmark/mtp_media_ttft_e4b_qcs9100.png" alt="QCS9100 E4B の VLM / 音声入力の TTFT 内訳（CPU、MTP なし / あり）" loading="lazy">
-      <figcaption>QCS9100（E4B（CPU のみ））の VLM（左）/ 音声入力（右）の TTFT 内訳（エンコーダを含むプロンプト設定と、デコーダの Prefill + 最初のトークン）</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の TTFT の内訳</figcaption>
     </figure>
     <figure class="bench-figure">
       <img src="benchmark/mtp_media_tps_e4b_qcs9100.png" alt="QCS9100 E4B の VLM / 音声入力の Decode スループット（CPU、MTP なし / あり）" loading="lazy">
-      <figcaption>QCS9100（E4B（CPU のみ））の VLM（左）/ 音声入力（右）の Decode スループット</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の Decode スループット</figcaption>
     </figure>
-
     <h5>CPU 使用率</h5>
     <div class="table-wrap">
     <table class="version-table">
@@ -843,20 +812,20 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>音声</td><td class="num">49.6%</td><td class="num">49.0%</td></tr>
     </table>
     </div>
-    <p>CPU は 4 スレッドで実行しているため、CPU の使用率は 50% 前後です。</p>
-    <figure class="bench-figure">
+    <div class="bench-pair">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_cpu_e4b_qcs9100.png" alt="QCS9100 E4B のテキスト生成の Decode 中の CPU 使用率" loading="lazy">
-      <figcaption>QCS9100（E4B（CPU のみ））のテキスト生成の Decode 中のプロセス CPU 使用率</figcaption>
+      <figcaption>テキスト入力の Decode 中の CPU 使用率</figcaption>
     </figure>
-    <figure class="bench-figure">
+    <figure class="bench-figure single">
       <img src="benchmark/mtp_pps_cpu_e4b_qcs9100.png" alt="QCS9100 E4B の Prefill 中の平均 CPU 使用率（64〜2,048 トークン入力の平均）" loading="lazy">
-      <figcaption>QCS9100（E4B（CPU のみ））の Prefill 中の平均プロセス CPU 使用率（64〜2,048 トークン入力の平均）</figcaption>
+      <figcaption>Prefill 中の CPU 使用率（平均）</figcaption>
     </figure>
+    </div>
     <figure class="bench-figure">
       <img src="benchmark/mtp_media_cpu_e4b_qcs9100.png" alt="QCS9100 E4B の画像 / 音声入力の TTFT 中の CPU 使用率" loading="lazy">
-      <figcaption>QCS9100（E4B（CPU のみ））の画像（左）/ 音声入力（右）の TTFT 中のプロセス CPU 使用率</figcaption>
+      <figcaption>画像入力（左）と音声入力（右）の TTFT 測定中の CPU 使用率</figcaption>
     </figure>
-
     <h5>CPU のスレッド数</h5>
     <div class="table-wrap">
     <table class="version-table">
@@ -865,12 +834,34 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>CPU（MTP あり）</td><td class="num">11.293 tokens/s</td><td class="num">17.943 tokens/s</td><td class="num">33.247</td><td class="num">64.633</td><td class="num">97.5%</td></tr>
     </table>
     </div>
-    <p>ランタイムの自動設定（この端末では 8 スレッド）では、MTP なしの Decode が 4 スレッドの 1.26 倍、Prefill が 1.94 倍になり、MTP の効果は 1.43 倍になります。ただし CPU をほぼ使い切ります。</p>
+    <p>ailia LLM の自動設定では、8 スレッドで実行します。8 スレッドで実行すると、4 スレッドより高速になりますが、CPU をほぼ使い切ります。</p>
     <figure class="bench-figure">
       <img src="benchmark/mtp_cpu_threads_e4b_qcs9100.png" alt="QCS9100 E4B の CPU スレッド数別の Decode / Prefill スループット" loading="lazy">
-      <figcaption>QCS9100（E4B（CPU のみ））の CPU スレッド数別の Decode（左）/ Prefill（右）スループット（斜線は 8 スレッド）</figcaption>
+      <figcaption>スレッド数別の Decode スループット（左）と Prefill スループット（右）。斜線の棒は 8 スレッドの値を示します。</figcaption>
     </figure>
-
+    </section>
+    <h2 id="conditions">測定条件</h2>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>端末</th><th>OS</th><th>NPU の演算精度</th><th>CPU 用の GGUF</th><th>測定回数</th></tr>
+      <tr><td>Snapdragon 8+ Gen 1（SM8475）</td><td>Android</td><td>FP16</td><td>Q4_K_M</td><td>2 回（中央値）</td></tr>
+      <tr><td>Snapdragon 7s Gen 3（SM7635）</td><td>Android</td><td>INT16</td><td>Q4_K_M（E2B）/ QAT Q4_0（E4B）</td><td>2 回（中央値）</td></tr>
+      <tr><td>Snapdragon X Plus（SC8380XP）</td><td>Windows 11 Pro</td><td>FP16</td><td>QAT Q4_0</td><td>1 回</td></tr>
+      <tr><td>QCS6490</td><td>Windows 11 IoT Enterprise LTSC</td><td>INT16</td><td>QAT Q4_0</td><td>1 回</td></tr>
+      <tr><td>QCS9100</td><td>Ubuntu 24.04.3 LTS（Advantech AIR055 A1）</td><td>INT16</td><td>QAT Q4_0</td><td>1 回</td></tr>
+    </table>
+    </div>
+    <ul>
+      <li>NPU では、v1.5.1 の MTP 対応モデル（コンテキスト長 8192）を QAIRT 2.47 で実行しました。QCS9100 では、ailia LLM 1.5.3 を使用しました。</li>
+      <li>CPU では、llama.cpp を 4 スレッドで実行しました。Windows では、4 つの高性能コアを使用しました。</li>
+      <li>GPU の値は、SC8380XP についてのみ掲載しています。llama.cpp の OpenCL バックエンドを使用して、Adreno X1-45 で実行しました。</li>
+      <li>トークンの選択には greedy を使用し、MTP のドラフト長は 3 に設定しました。受理率は、Assistant が予想したトークンのうち、本体が採用したトークンの割合です。</li>
+      <li>Decode は、81 トークンを入力して 1,000 トークンを生成したときの値です。Prefill は、64〜2,048 トークンを入力したときの値で、単位は tokens/s です。</li>
+      <li>画像入力では、768×768 の画像を 1 枚入力し、100 トークンを出力しました。音声入力では、1 件の英語音声を書き起こし、32〜33 トークンを出力しました。</li>
+      <li>TTFT は、画像や音声をエンコーダで処理する時間を含みます。モデルを開く時間は含みません。</li>
+      <li>Windows と Linux の CPU / GPU の測定では、エンコーダを CPU で実行しました。</li>
+      <li>CPU 使用率は、Decode 中に測定した値です。8 コアすべてを使い切った状態を 100% として計算しています。</li>
+    </ul>
   </div>
 
   <footer>
@@ -888,5 +879,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       });
     });
   </script>
+  <script src="../js/device-tabs.js"></script>
 </body>
 </html>

@@ -76,21 +76,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <nav class="page-switch" aria-label="ailia Voice benchmark and NPU guides"><a href="neutron-bench.html" aria-current="true">Benchmark</a><a href="neutron.html">Using the NPU</a></nav>
     <nav class="product-switch" aria-label="Benchmarks by product"><a href="../sdk/neutron-bench.html">ailia SDK</a><a href="../llm/neutron-bench.html">ailia LLM</a><a href="../speech/neutron-bench.html">ailia Speech</a><a href="../voice/neutron-bench.html" aria-current="page">ailia Voice</a></nav>
     <nav class="platform-switch" aria-label="ailia Voice benchmarks by platform"><a href="benchmark.html">Summary</a><a href="qnn-bench.html">QNN</a><a href="neuron-bench.html">Neuron Adapter</a><a href="neutron-bench.html" aria-current="page">Neutron</a><a href="macos-bench.html">macOS</a></nav>
-
     <p>For how to use the Neutron backend, see the <a href="neutron.html">ailia Voice Neutron Guide</a>.</p>
-
     <h2 id="imx95">i.MX 95 (Linux)</h2>
-    <p>For the CPU, GPU, NPU and memory specifications of i.MX 95, see <a href="../soc/">SoC Specifications</a>.</p>
-
-    <h3>Measurement Conditions</h3>
-    <p>Measured on an NXP FRDM i.MX 95 (6 Arm Cortex-A55 cores, eIQ Neutron NPU, Linux 6.18): CPU (ONNX) on December 23, 2026, and CPU (NEON) and NPU (Neutron) on December 24, 2026. The same ONNX files run on three paths: the ailia SDK CPU path (CPU (ONNX)), the NEON backend of ailia Voice (CPU (NEON)) and the Neutron backend (NPU (Neutron), which uses the NPU together with the CPU NEON).</p>
-    <ul>
-      <li>The input, procedure and RTF definition are the same as in the <a href="qnn-bench.html">ailia Voice QNN Benchmark</a> and the <a href="neuron-bench.html">ailia Voice Neuron Adapter Benchmark</a>. Synthesis uses the non-streaming C API.</li>
-      <li>Each sentence, model and path runs in a separate process: after loading the model and setting the reference audio, one warm-up run and five synthesis runs are performed. Model loading, reference setup and the warm-up are excluded.</li>
-      <li>The number of CPU threads is AUTO, and the NPU region is 480 MiB (<code>AILIA_VOICE_NEUTRON_CMA_MIB=480</code>).</li>
-      <li>GPT-SoVITS V2 Pro uses <code>vits.onnx</code>. The models for Chinese (<code>chinese-roberta.onnx</code> and <code>vocab.txt</code>) are not loaded.</li>
-    </ul>
-
     <h3>Synthesis Speed</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -105,14 +92,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>NPU (Neutron)</td><td class="num">4.070</td><td class="num">8.68×</td></tr>
     </table>
     </div>
-    <p>Lower RTF is faster. An RTF below 1 means synthesis takes less time than the generated audio lasts. The distilled models are not supported by the NEON and Neutron backends and are shown for reference.</p>
     <p>For GPT-SoVITS V2 Pro, the NPU is 1.19× faster than NEON, and 14 of the 15 runs had an RTF below 1. For Qwen3-TTS, the NPU is 1.13× faster than NEON.</p>
-
     <figure class="bench-figure">
       <img src="../../voice/benchmark/rtf_imx95.png" alt="Synthesis RTF of GPT-SoVITS V2 Pro and Qwen3-TTS on i.MX 95 (CPU (ONNX) / CPU (NEON) / NPU (Neutron))" loading="lazy">
       <figcaption>Synthesis RTF on i.MX 95 (lower is faster)</figcaption>
     </figure>
-
     <h3>RTF per Sentence (NPU)</h3>
     <div class="table-wrap">
     <table class="version-table">
@@ -124,7 +108,16 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </table>
     </div>
     <p>In NPU runs, model loading averaged 6.07 s for GPT-SoVITS V2 Pro and 41.15 s for Qwen3-TTS. Peak RSS was 2.32 GiB and 3.09 GiB, respectively.</p>
-
+    <h2 id="conditions">Test Conditions</h2>
+    <ul>
+      <li>We used an NXP FRDM i.MX 95 (6 Arm Cortex-A55 cores, eIQ Neutron NPU, Linux 6.18). CPU (ONNX) was measured on 2026-12-23, and CPU (NEON) and NPU (Neutron) were measured on 2026-12-24.</li>
+      <li>We ran the same ONNX models on three paths. "CPU (ONNX)" is the ailia SDK CPU path, "CPU (NEON)" is the NEON backend of ailia Voice, and "NPU (Neutron)" is the Neutron backend. The Neutron backend uses the NPU together with the CPU NEON.</li>
+      <li>We set the number of CPU threads to AUTO and the region reserved for the NPU to 480 MiB (<code>AILIA_VOICE_NEUTRON_CMA_MIB=480</code>). For GPT-SoVITS V2 Pro, we used <code>vits.onnx</code> and did not load the models for Chinese.</li>
+      <li>The input is one reference audio and three Japanese sentences (short, medium and long).</li>
+      <li>We used the non-streaming API of ailia Voice 1.7.0. After a warm-up, each sentence was synthesized five times. The time to load the model and set the reference audio is not included.</li>
+      <li>RTF is the synthesis time divided by the length of the generated audio. A lower value is faster, and a value below 1 means that synthesis takes less time than the audio lasts. The weighted RTF is the total synthesis time divided by the total audio length.</li>
+      <li>distill small and distill tiny are distilled models whose weights differ from the standard model. Their values are shown for reference. The NEON and Neutron backends do not support these models.</li>
+    </ul>
   </div>
 
   <footer>

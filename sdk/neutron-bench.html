@@ -75,10 +75,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <nav class="page-switch" aria-label="ailia SDK のベンチマークと NPU の使用方法"><a href="neutron-bench.html" aria-current="true">ベンチマーク</a><a href="neutron.html">NPU の使用方法</a></nav>
     <nav class="product-switch" aria-label="製品別のベンチマーク"><a href="../sdk/neutron-bench.html" aria-current="page">ailia SDK</a><a href="../llm/neutron-bench.html">ailia LLM</a><a href="../speech/neutron-bench.html">ailia Speech</a><a href="../voice/neutron-bench.html">ailia Voice</a></nav>
     <nav class="platform-switch" aria-label="ailia SDK のプラットフォーム別ベンチマーク"><a href="benchmark.html">サマリー</a><a href="qnn-bench.html">QNN</a><a href="neuron_adapter-bench.html">Neuron Adapter</a><a href="neutron-bench.html" aria-current="page">Neutron</a><a href="macos-bench.html">macOS</a></nav>
-
-    <h2>測定条件</h2>
-    <p>FRDM i.MX 95 で、ailia SDK (NXP NPU 対応版) と NXP BSP 同梱の ONNX Runtime 1.24.3 (ORT) を比較しました。ailia のランタイムは <code>c8e3d217e</code> です。YOLOX-S と Detic は ailia MODELS のモデルと入力画像を使用し、初回を除く 10 回の平均を示します。その他のモデルは 2026-11-22 に測定しています。いずれも CPU 6 スレッド、プロファイル無効で、NPU の値は非対応レイヤーの CPU 実行を含みます。モデルは各方式で同じものを使用しています。</p>
-    <p>ORT は、NPU 用に確保する CMA を 512 MiB に固定して測定しています。動作確認環境のボードの CMA は 960 MiB で、ORT の既定の 2 GiB では確保に失敗し、CPU にフォールバックするためです。ailia はこの設定を使用しません。</p>
+    <p>NXP FRDM i.MX 95 を使用して、ailia SDK (NXP NPU 対応版) と、NXP BSP に同梱されている ONNX Runtime 1.24.3 (ORT) を比較しました。</p>
 
     <h2 id="yolox">YOLOX-S (物体検出)</h2>
     <div class="table-wrap">
@@ -89,10 +86,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>INT8 (320×320)</td><td class="num">798.2 ms</td><td class="num">807.1 ms</td><td class="num">428.2 ms</td><td class="num">108.1 ms</td></tr>
     </table>
     </div>
-    <p>ailia NPU の INT8 は、ailia CPU の FP32 に対して 640×640 で 2.5 倍高速です。Neutron の NPU は量子化したモデルで動作するため、FP32 のモデルは NPU を指定しても CPU で実行されます。</p>
-    <p>INT8 のモデルは、COCO val2017 の 5,000 枚で校正した <code>ConvInteger</code> 83 個のモデルです。320×320 は <a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo" target="_blank">ailia-sdk-nxp-demo</a> に同梱のモデル、640×640 は同じ変換スクリプトの入力サイズを変更して量子化したモデルです。ORT の Neutron EP では ConvInteger が CPU で実行されるため、ORT NPU は ORT CPU とほぼ同じ時間です。</p>
-    <p>320×320 の COCO val2017 全 5,000 枚での AP は、FP32 (ホスト ORT CPU) の 30.42 に対し、INT8 (ailia NPU) で 29.00 (-1.42 ポイント) です。評価に使用した画像は校正データと同じため、独立したテストセットでの精度ではありません。</p>
-
+    <p>入力サイズが 640×640 の場合、ailia NPU で INT8 のモデルを実行すると、ailia CPU で FP32 のモデルを実行するより 2.5 倍高速です。ORT は INT8 の畳み込みを CPU で実行するため、ORT NPU の推論時間は ORT CPU とほぼ同じです。</p>
+    <p>入力サイズが 320×320 の INT8 のモデルには、<a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo" target="_blank">ailia-sdk-nxp-demo</a> に同梱されているモデルを使用しました。640×640 のモデルは、同じスクリプトで量子化しました。</p>
+    <p>COCO val2017 の 5,000 枚の画像を使用して、320×320 のモデルの精度 (AP) を評価しました。FP32 のモデルの AP は 30.42、ailia NPU で実行した INT8 のモデルの AP は 29.00 です。校正に使用した画像で評価しているため、参考値として掲載しています。</p>
     <h2 id="detic">Detic Swin-B (物体検出・セグメンテーション、600×800)</h2>
     <div class="table-wrap">
     <table class="version-table">
@@ -101,11 +97,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>INT8</td><td class="num">11,627.7 ms</td><td class="num">9,855.0 ms</td><td class="num">11,936.5 ms</td><td class="num">8,259.3 ms</td></tr>
     </table>
     </div>
-    <p>ailia NPU の INT8 は、ailia CPU の FP32 に対して 3.2 倍、ORT NPU の INT8 に対して 1.2 倍高速です。FP32 のモデルは、NPU を指定しても CPU で実行されます。</p>
-    <p>INT8 のモデルは <a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo/tree/5a949bc54852faf7b6af4c1d4c534b0a4f3bc4b6/calibration/detic" target="_blank">ailia-sdk-nxp-demo の手順</a>で、COCO val2017 の 5,000 枚で校正して量子化したモデルです。入力画像の <code>desk.jpg</code> では、INT8 の検出数は FP32 と同じ 27 件で、ailia NPU では 1 件の分類がモニターからテレビに変わりました。</p>
-
+    <p>ailia NPU で INT8 のモデルを実行すると、ailia CPU で FP32 のモデルを実行するより 3.2 倍、ORT NPU で INT8 のモデルを実行するより 1.2 倍高速です。</p>
+    <p>INT8 のモデルは <a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo/tree/5a949bc54852faf7b6af4c1d4c534b0a4f3bc4b6/calibration/detic" target="_blank">ailia-sdk-nxp-demo の手順</a>で量子化しました。INT8 のモデルが検出した物体の数は、FP32 のモデルと同じ 27 個です。ailia NPU では、そのうち 1 個の分類結果が FP32 のモデルと異なります。</p>
     <h2 id="vit">ViT-B/16 (画像分類、224×224)</h2>
-    <p>ailia-models で公開している INT4 モデル (<code>ViT-B_16-224-int4.onnx</code>) を使用しています。定数重みの MatMul を MatMulNBits INT4 に変換し、その他の演算を FP32 で実行するモデルです。入力画像はデモ同梱の <code>images/vit/input.jpg</code>、バッチ 1 です。モデル Open 時のダミー推論 1 回を除外し、続く 10 回の中央値を示します。前処理・後処理・描画は含みません。</p>
+    <p>モデルには、ailia-models で公開している INT4 のモデル (<code>ViT-B_16-224-int4.onnx</code>) を使用しています。</p>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>項目</th><th class="num">ORT CPU</th><th class="num">ORT NPU</th><th class="num">ailia CPU</th><th class="num">ailia NPU</th></tr>
@@ -113,11 +108,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>FPS</td><td class="num">1.49</td><td class="num">2.59</td><td class="num">1.28</td><td class="num">3.04</td></tr>
     </table>
     </div>
-    <p>ailia NPU は ORT NPU の約 1.17 倍の速度です。4 方式とも、10 回すべてで Labrador retriever (ImageNet のクラス 208) に分類しました。ORT NPU では、別途プロファイルを有効にした実行で、MatMulNBits 72 個がすべて Neutron で実行されることを確認しています。</p>
-    <p>2026-11-18 の測定では、同じ入力を繰り返し推論したときの出力の最大絶対差 (出力変動) も比較しました。ORT NPU のみ 0.2002 の変動があり、ORT CPU・ailia CPU・ailia NPU は 0 (毎回同じ結果) でした。</p>
-
+    <p>ailia NPU の速度は、ORT NPU の約 1.17 倍です。画像の分類結果は、4 つの実行方法ですべて一致しました。</p>
+    <p>同じ画像を繰り返し推論したところ、ORT NPU でのみ、推論ごとに出力の値が変わりました。差の絶対値は最大で 0.2002 です。</p>
     <h2 id="sam2">SAM 2.1 Tiny (セグメンテーション、512×512)</h2>
-    <p><a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo" target="_blank">ailia-sdk-nxp-demo</a> の COCO 校正済みモデル <code>coco-val2017-v1</code> を使用し、ailia の CPU 実行には NEON 最適化した整数 MatMul を使用しています。全方式でモデル Open 時に同じダミー入力で 1 回推論し、その後 Bedroom の 5 フレームを同じ 2 点で 1 周ウォームアップしました。続く 3 回の中央値で、ウォームアップは測定に含みません。</p>
+    <p><a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo" target="_blank">ailia-sdk-nxp-demo</a> のモデルを使用し、5 フレームの動画を入力して測定しました。</p>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>処理</th><th class="num">回数／動画</th><th class="num">ORT CPU</th><th class="num">ORT NPU※</th><th class="num">ailia CPU</th><th class="num">ailia NPU</th></tr>
@@ -129,12 +123,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>動画 1 フレーム平均 (ms)</td><td class="num">—</td><td class="num">4,064</td><td class="num">3,962</td><td class="num">2,962</td><td class="num">1,742</td></tr>
     </table>
     </div>
-    <p>モデル別は 1 回あたりの平均時間の中央値です。静止画 1 枚は Image Encoder と Mask Decoder の合計で、前後処理を含みません。動画 1 フレーム平均は 5 フレーム全体の時間を 5 で割った値で、画像読み込み・前後処理を含み、モデル読み込み・描画・保存を除きます。4 方式とも同じモデルを使用します。NPU 方式では Image Encoder と Memory Attention を CPU / NPU 混在で実行し、その他は CPU 実行です。</p>
-    <p>※ <strong>ORT NPU はこの測定でも追跡マスクが正しくないため、速度参考値です。</strong>速度測定は精度の確認を兼ねていません。</p>
-    <p>以前の測定では、Bedroom での FP32 参照に対する平均マスク IoU は、ホスト ORT CPU で 96.07%、実機 ailia NPU で 95.71% でした。正解マスクに対する精度ではありません。</p>
-
+    <p>各モデルの値は、1 回の推論にかかる時間です。「静止画 1 枚」の値は、Image Encoder と Mask Decoder の時間の合計です。「動画 1 フレーム平均」の値は、画像の読み込み、前処理、後処理の時間を含みます。</p>
+    <p>※ <strong>ORT NPU では、正しい追跡マスクが得られませんでした。そのため、ORT NPU の値は速度の参考値として掲載しています。</strong></p>
+    <p>以前の測定では、FP32 のモデルの結果に対する平均マスク IoU は、ailia NPU で 95.71%、ホスト PC の ORT CPU で 96.07% でした。</p>
     <h2 id="grounding-dino">Grounding DINO Swin-T (オープン語彙物体検出、400×599)</h2>
-    <p>COCO で校正したモデル <code>grounding-coco-val2017-ql-v3</code> を使用し、入力画像はデモ同梱の <code>images/grounding_dino/demo.jpg</code>、プロンプトは <code>Horse. Clouds. Grasses. Sky. Hill.</code> です。モデル Open 時のダミー推論 1 回を除外し、続く 3 回の中央値を示します。モデル読み込みと前後処理は含みません。</p>
+    <p>入力には、デモに同梱されている画像を使用しました。プロンプトは <code>Horse. Clouds. Grasses. Sky. Hill.</code> です。</p>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>項目</th><th class="num">ORT CPU</th><th class="num">ORT NPU</th><th class="num">ailia CPU</th><th class="num">ailia NPU</th></tr>
@@ -142,18 +135,24 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <tr><td>検出数</td><td class="num">15</td><td class="num">14</td><td class="num">15</td><td class="num">15</td></tr>
     </table>
     </div>
-    <p>固定重みの MatMul 347 個と、両入力が動的な MatMul 109 個を、いずれも校正済みの <code>QuantizeLinear</code> + <code>MatMulInteger</code> に変換したモデルです。ailia NPU では固定重みの MatMul を NPU で実行し、両入力が動的な MatMul は行列が小さいため CPU の NEON 整数演算で実行します。以前の動的量子化のモデルと比べて馬の検出 7 個は維持され、検出枠の IoU は平均 0.987 (最小 0.978) でした。検出精度 (mAP) の評価ではなく、デモ画像での出力の比較です。ORT NPU は推論ごとに出力が変動することがあります。</p>
-
+    <p>ORT NPU では、推論ごとに出力の値が変わることがあります。</p>
     <h2 id="depth-anything-v2">Depth Anything V2 Metric Depth Small (屋内深度推定、518×518)</h2>
-    <p>COCO で校正したモデル <code>depth-coco-val2017-conv-v4</code> を使用し、入力は Bedroom の 1 フレーム目 (<code>00000.jpg</code>) です。モデル Open 時のダミー推論 1 回を除外し、続く 3 回の中央値を示します。モデル読み込み・前処理・描画は含みません。</p>
+    <p>入力には、SAM 2.1 の測定で使用した動画の 1 フレーム目を使用しました。</p>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>項目</th><th class="num">ORT CPU</th><th class="num">ORT NPU</th><th class="num">ailia CPU</th><th class="num">ailia NPU</th></tr>
       <tr><td>推論時間 (中央値)</td><td class="num">2,796.2 ms</td><td class="num">2,575.9 ms</td><td class="num">3,125.7 ms</td><td class="num">2,045.1 ms</td></tr>
     </table>
     </div>
-    <p>固定重みの MatMul 48 個、Attention の MatMul 24 個、畳み込み 28 個を、校正済みの <code>QuantizeLinear</code> と <code>MatMulInteger</code> / <code>ConvInteger</code> に変換したモデルです。ailia NPU はこれらを NPU で実行します。出力側の高解像度で細い畳み込み 3 個は、NPU のほうが遅かったため FP32 のまま残しています。Softmax と ConvTranspose も FP32 です。ORT の Neutron EP が NPU で実行するのは固定重みの MatMul のみです。</p>
-    <p>以前の Bedroom 5 フレームでの比較では、ailia CPU と ailia NPU の出力の差は平均 1.14 cm (最大 23.84 cm)、ORT CPU との差は平均 4.55 cm (最大 50.15 cm)、畳み込みを量子化する前の NPU 用モデルとの差は平均 4.90 cm (最大 59.79 cm) でした。いずれも出力どうしの比較で、正解深度に対する精度ではありません。</p>
+    <p>以前、5 フレームの画像を使用して、出力された深度の差を測定しました。ailia CPU と ailia NPU の差は、平均で 1.14 cm、最大で 23.84 cm でした。ORT CPU との差は、平均で 4.55 cm、最大で 50.15 cm でした。</p>
+    <h2 id="conditions">測定条件</h2>
+    <ul>
+      <li>ailia SDK と ORT では、同じモデルを使用しました。CPU のスレッド数は 6 です。NPU の値には、NPU が対応していない演算を CPU で実行する時間も含まれます。</li>
+      <li>YOLOX-S と Detic の値は、初回を除く 10 回の平均です。ViT-B/16 の値は 10 回の中央値、それ以外のモデルの値は 3 回の中央値です。</li>
+      <li>ViT-B/16 と、それより後に掲載しているモデルは、2026-11-22 に測定しました。これらの値は、SAM 2.1 の動画の値を除き、前処理と後処理の時間を含みません。</li>
+      <li>INT8 のモデルは、COCO val2017 の画像で校正しています。FP32 のモデルは、NPU を指定した場合も CPU で実行されます。</li>
+      <li>ORT の NPU では、CMA の確保サイズを 512 MiB に固定しました。既定のサイズは、このボードの CMA（960 MiB）を超えるため、確保に失敗します。</li>
+    </ul>
 
     <h2>参考資料</h2>
     <ul>
@@ -161,7 +160,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <li><a href="neutron-npu_model.html">NPU 対応モデルの作り方</a></li>
       <li><a href="https://github.com/ailia-ai/ailia-sdk-nxp-demo" target="_blank">ailia SDK・ailia LLM・ailia Speech の NXP NPU 対応版とデモ (ailia-sdk-nxp-demo)</a></li>
     </ul>
-
   </div>
 
   <footer>
