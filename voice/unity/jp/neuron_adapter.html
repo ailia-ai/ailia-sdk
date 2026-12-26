@@ -22,7 +22,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">ailia_voice
-   &#160;<span id="projectnumber">1.7.0.0</span>
+   &#160;<span id="projectnumber">1.8.0.0</span>
    </div>
   </td>
  </tr>
@@ -67,7 +67,7 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p>Android ARM64 の MediaTek 端末で、GPT-SoVITS V2 Pro と Qwen3-TTS の <code>.neuron</code> を実行できます。 対応 SoC とモデルの取得は、C API ドキュメントの <a href="../../cpp/jp/neuron_adapter.html">MediaTek Neuron Adapterでの実行</a> を参照してください。</p>
-<h2><a class="anchor" id="autotoc_md16"></a>
+<h2><a class="anchor" id="autotoc_md18"></a>
 Unity プロジェクトの設定</h2>
 <p>unitypackage の <code>Assets/ailia_voice/Runtime/Plugins/android/libs/arm64-v8a</code> には <code>libailia_voice_neuron.so</code> が含まれます。Neuron Adapter は端末に搭載されたものを使用するため、 アプリへの同梱は不要です。API レベル 31 以降を対象とする場合は、カスタムの <code>AndroidManifest.xml</code> の <code>&lt;application&gt;</code> 内に次の 2 行を追加してください。</p>
 <div class="fragment"><div class="line">&lt;<span class="keywordtype">application</span>&gt;</div>
@@ -75,10 +75,10 @@ Unity プロジェクトの設定</h2>
 <div class="line">    &lt;<span class="keywordtype">uses-native-library</span> <span class="keyword">android:name</span>=<span class="stringliteral">&quot;libneuronusdk_adapter.mtk.so&quot;</span> <span class="keyword">android:required</span>=<span class="stringliteral">&quot;false&quot;</span> /&gt;</div>
 <div class="line">&lt;/<span class="keywordtype">application</span>&gt;</div>
 </div><!-- fragment --><p>AndroidではStreamingAssetsのファイルを直接開けないため、モデルは <code>Application.temporaryCachePath</code> などの書き込み可能な場所にコピーまたはダウンロードしてから開きます。</p>
-<h2><a class="anchor" id="autotoc_md17"></a>
+<h2><a class="anchor" id="autotoc_md19"></a>
 アプリから開く</h2>
 <p><code>AiliaVoiceModel.GetModelName()</code> が返す SoC 名（例: <code>mt6991</code>）に合う <code>.neuron</code> ファイルを選びます。SoC 名を取得できない場合は <code>null</code> が返ります。</p>
-<h3><a class="anchor" id="autotoc_md18"></a>
+<h3><a class="anchor" id="autotoc_md20"></a>
 GPT-SoVITS V2 Pro</h3>
 <p><code>OpenGPTSoVITSV2ProModelFile</code> の <code>encoder</code> には <code>t2s_encoder.onnx</code> を指定します。ほかの引数は用途に応じて次のように指定してください。</p>
 <table class="markdownTable">
@@ -92,7 +92,7 @@ GPT-SoVITS V2 Pro</h3>
 <td class="markdownTableBodyNone">保存済みデータから合成   </td><td class="markdownTableBodyNone"><code>.neuron</code>   </td><td class="markdownTableBodyNone"><code>null</code>   </td><td class="markdownTableBodyNone"><code>null</code>   </td><td class="markdownTableBodyNone"><code>null</code>   </td><td class="markdownTableBodyNone"><code>null</code>   </td></tr>
 </table>
 <p>保存時は <code>SetReference</code> の後に <code>GetReferenceData</code> でデータを取得します。作成用のインスタンスを閉じてから、同じ <code>t2s_encoder.onnx</code> と <code>.neuron</code> ファイルで合成用のインスタンスを開き、<code>SetReferenceData</code> で復元します。<code>vits_ge.onnx</code> は不要です。</p>
-<h3><a class="anchor" id="autotoc_md19"></a>
+<h3><a class="anchor" id="autotoc_md21"></a>
 Qwen3-TTS</h3>
 <p><code>OpenQwen3TTSModelFile</code> の <code>encoder</code> には ONNX、<code>decoder</code> には <code>.neuron</code> ファイルを指定します。<code>prompt</code>、<code>codec_embedding</code>、<code>talker</code>、<code>talker_1</code>、<code>code_predictor</code> は <code>null</code> にします。</p>
 <div class="fragment"><div class="line">string soc = AiliaVoiceModel.GetModelName();</div>
