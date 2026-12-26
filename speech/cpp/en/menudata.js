@@ -50,4 +50,5 @@ var menudata={children:[
 {text:"a",url:"globals_func.html#index_a"}]},
 {text:"Typedefs",url:"globals_type.html",children:[
 {text:"a",url:"globals_type.html#index_a"}]},
-{text:"Macros",url:"globals_defs.html"}]}]}]}
+{text:"Macros",url:"globals_defs.html",children:[
+{text:"a",url:"globals_defs.html#index_a"}]}]}]}]}
