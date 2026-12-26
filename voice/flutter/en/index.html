@@ -51,7 +51,17 @@ As long as user complies with the conditions stated in <a href="https://ailia.ai
 <p>ailia AI Voice is a library for speech synthesis using AI. It provides APIs for C, C# for Unity, Python, Flutter and Kotlin (JNI). By using ailia AI Voice, it is possible to easily implement AI-based speech synthesis in applications.</p>
 <p>ailia AI Voice can perform speech synthesis offline, only on edge devices, without the need for cloud connectivity. It supports GPT-SoVITS and Qwen3-TTS, enabling speech synthesis in any voice timbre, and Qwen3-TTS can synthesize text that arrives a little at a time, such as LLM output.</p>
 <h2 id="usage">Usage</h2>
-<p><code>AiliaVoiceModel</code> opens a model, sets the reference audio and synthesizes with <code>inference</code>. For Qwen3-TTS streaming, call <code>streamingStart</code>, then <code>streamingPushText</code> and <code>streamingCompute</code> as text arrives, <code>streamingFlush</code> once at the end of the text, <code>streamingCompute</code> until <code>more</code> is false, and <code>streamingEnd</code>. See the API reference below and the example in <code>example/</code>.</p>
+<p>Use <code>AiliaVoiceModel</code> to open a model, set the reference audio and synthesize
+speech with <code>inference</code>. Call <code>close</code> when finished. See the sample in <code>example/</code>.</p>
+<p>For GPT-SoVITS V2 Pro (including distilled models) and Qwen3-TTS (0.6B and 1.7B)
+ONNX models, you can call <code>setQuantizationMode(AILIA_VOICE_QUANTIZATION_INT8)</code>
+before <code>openGPTSoVITSV2ProModel</code> or <code>openQwen3TTSModel</code> (1.8.0 or later).
+Close the model before changing this setting. Keep the default
+<code>AILIA_VOICE_QUANTIZATION_NONE</code> for compiled models.</p>
+<h3 id="qwen3-tts-streaming">Qwen3-TTS streaming</h3>
+<p>Call <code>streamingStart</code>, then <code>streamingPushText</code> and <code>streamingCompute</code> as text
+arrives. Call <code>streamingFlush</code> once at the end of the text. Continue calling
+<code>streamingCompute</code> until <code>more</code> is false, then call <code>streamingEnd</code>.</p>
 <h3 id="qualcomm-qnn-and-mediatek-neuron-adapter">Qualcomm QNN and MediaTek Neuron Adapter</h3>
 <p>On Android, the plugin bundles <code>libailia_voice_qnn.so</code> and declares the device's FastRPC
 library <code>libcdsprpc.so</code> as an optional native library. The declaration is merged into
@@ -81,10 +91,6 @@ voice.openQwen3TTSModel('$dir/qwen3_tts_encoder_0.6B.onnx', null, null, null,
 <h2 id="api-specification">API specification</h2>
 <p><a href="https://github.com/ailia-ai/ailia-sdk">https://github.com/ailia-ai/ailia-sdk</a></p>
 <p>The SDK release includes the Flutter API reference in <code>docs/flutter/en/index.html</code>.</p>
-<h2 id="development">Development</h2>
-<p>The bindings are maintained in the <code>flutter/</code> directory of the ailia-voice
-repository and copied to ailia-voice-flutter for releases. See
-<a href="INTERNAL.md">INTERNAL.md</a> for binding generation and packaging.</p>
 </section>
 
 
@@ -133,7 +139,7 @@ repository and copied to ailia-voice-flutter for releases. See
 <footer>
   <span class="no-break">
     ailia_voice
-      1.7.0
+      1.8.0
   </span>
   
 </footer>

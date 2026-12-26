@@ -22,7 +22,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">ailia_voice
-   &#160;<span id="projectnumber">1.7.0.0</span>
+   &#160;<span id="projectnumber">1.8.0.0</span>
    </div>
   </td>
  </tr>
@@ -66,7 +66,7 @@ $(function() {
 <div class="title">API Usage </div>  </div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><h1><a class="anchor" id="autotoc_md8"></a>
+<div class="textblock"><h1><a class="anchor" id="autotoc_md9"></a>
 Basic Usage</h1>
 <p>Here is an example of speech synthesis using C#. Create an AiliaVoiceModel, open the models with the open function of the model (OpenTacotron2ModelFile, OpenGPTSoVITSV1ModelFile, OpenGPTSoVITSV2ModelFile, OpenGPTSoVITSV3ModelFile, OpenGPTSoVITSV2ProModelFile, OpenQwen3TTSModelFile), and call Inference to obtain an AudioClip. GPT-SoVITS takes text converted into phonemes by G2P. For GPT-SoVITS and Qwen3-TTS, give the AudioClip of the reference audio with SetReference before calling Inference. For V3, SetSampleSteps also changes the number of CFM sampling steps.</p>
 <p>Qwen3-TTS does not use G2P: pass the text to synthesize and the transcript of the reference audio as they are, and select the language with SetLanguage using a language code such as "ja". OpenQwen3TTSModelFile loads the models and the BPE vocabulary files (vocab.json, merges.txt). The ailia Tokenizer package is required.</p>
@@ -131,12 +131,12 @@ Basic Usage</h1>
 <div class="line">void Uninitialize(){</div>
 <div class="line">    voice.Close();</div>
 <div class="line">}</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md9"></a>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md10"></a>
 Using the User Dictionary</h1>
 <p>The userdic.dic created with pyopenjtalk can be loaded with SetUserDictionary before OpenDictionary.</p>
 <div class="fragment"><div class="line">voice.SetUserDictionary(path + &quot;/userdic.dic&quot;, AiliaVoice.AILIA_VOICE_DICTIONARY_TYPE_OPEN_JTALK);</div>
 <div class="line">voice.OpenDictionary(path, AiliaVoice.AILIA_VOICE_DICTIONARY_TYPE_OPEN_JTALK);</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md10"></a>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md11"></a>
 Saving and Restoring the Reference</h1>
 <p>With Qwen3-TTS, GetReferenceData returns what the model computed from the reference audio set with SetReference (the reference data). Set with SetReferenceData, saved reference data synthesizes the same voice without the reference audio, and the reference audio is not computed again.</p>
 <div class="fragment"><div class="line">// Save</div>
@@ -159,12 +159,25 @@ Saving and Restoring the Reference</h1>
 </table>
 <p>For reference export and restoration on the device’s NPU, see <a class="el" href="qnn.html">Running on Qualcomm QNN</a> or <a class="el" href="neuron_adapter.html">Running on MediaTek Neuron Adapter</a>.</p>
 <p>See <a class="el" href="feature.html">Features</a> for what the reference data contains.</p>
-<h1><a class="anchor" id="autotoc_md11"></a>
+<h1><a class="anchor" id="autotoc_md12"></a>
+INT8 inference (1.8.0 or later)</h1>
+<p>INT8 inference supports GPT-SoVITS V2 Pro (including Distill Tiny, Base and Small) and Qwen3-TTS (0.6B and 1.7B) ONNX models. The default is <code>AILIA_VOICE_QUANTIZATION_NONE</code>. Keep this setting for QNN, Neuron Adapter and Core ML models.</p>
+<p>Call <code>AiliaVoiceModel.SetQuantizationMode</code> after <code>Create</code> and before <code>OpenGPTSoVITSV2ProModelFile</code> or <code>OpenQwen3TTSModelFile</code>. The setter returns false if INT8 is unavailable.</p>
+<div class="fragment"><div class="line">var voice = new AiliaVoiceModel();</div>
+<div class="line">if (!voice.Create(Ailia.AILIA_ENVIRONMENT_ID_AUTO, AiliaVoice.AILIA_VOICE_FLAG_NONE)) {</div>
+<div class="line">    return;</div>
+<div class="line">}</div>
+<div class="line">if (!voice.SetQuantizationMode(AiliaVoice.AILIA_VOICE_QUANTIZATION_INT8)) {</div>
+<div class="line">    voice.Close();</div>
+<div class="line">    return;</div>
+<div class="line">}</div>
+</div><!-- fragment --><p>With INT8 enabled, AUTO uses the CPU and can offload supported operations to the Neutron NPU on i.MX95. Select CPU (environment ID 0) for CPU-only inference.</p>
+<h1><a class="anchor" id="autotoc_md13"></a>
 Using a GPU</h1>
 <p>To use a GPU, specify the GPU's env_id in the env_id argument of AiliaVoiceModel.Create. With AILIA_ENVIRONMENT_ID_AUTO, the inference runs on the CPU. GetEnvironmentId(true) returns the GPU's env_id. AiliaVoiceSample.cs gets the env_id this way.</p>
 <div class="fragment"><div class="line">int env_id = voice.GetEnvironmentId(true); // GPU</div>
 <div class="line">bool status = voice.Create(env_id, AiliaVoice.AILIA_VOICE_FLAG_NONE);</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md12"></a>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md14"></a>
 Qwen3-TTS Streaming</h1>
 <p>Text that arrives a little at a time, such as LLM output, can be turned into speech as it arrives. StreamingPushText and StreamingFlush only add text without computing; StreamingCompute generates up to 8 audio frames (0.64 s) of audio per call. Call it again while more is true, and wait for more text when it is false. After StreamingFlush, each StreamingCompute call still generates the audio a little at a time.</p>
 <p>Call StreamingFlush once, at the end of the text (the end of an LLM response). Add the text without regard to punctuation, and long text is split automatically at the ends of sentences and the like. Flushing at every sentence end generates short sentences on their own, which may lose their place and go on with garbled audio.</p>
@@ -224,12 +237,12 @@ Core ML for Qwen3-TTS (macOS / iOS)</h1>
 <div class="line">    }</div>
 <div class="line">}</div>
 </div><!-- fragment --><p>Do not call other APIs on the same instance while the models are opening. AiliaVoiceSample.cs lets you select the Core ML models on macOS and opens them this way.</p>
-<h1><a class="anchor" id="autotoc_md13"></a>
+<h1><a class="anchor" id="autotoc_md15"></a>
 Notes by Platform</h1>
-<h2><a class="anchor" id="autotoc_md14"></a>
+<h2><a class="anchor" id="autotoc_md16"></a>
 iOS</h2>
 <p>When operating on iOS, please specify Increased Memory Limit in Capability.</p>
-<h2><a class="anchor" id="autotoc_md15"></a>
+<h2><a class="anchor" id="autotoc_md17"></a>
 Android</h2>
 <p>Since direct access to StreamingAssets files is not possible on Android, the model file is transferred to TemporaryCachePath at startup.</p>
 <p>For Qualcomm QNN and MediaTek Neuron Adapter, see <a class="el" href="qnn.html">Running on Qualcomm QNN</a> and <a class="el" href="neuron_adapter.html">Running on MediaTek Neuron Adapter</a>. </p>
