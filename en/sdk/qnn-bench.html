@@ -120,13 +120,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Environment</th><th>YOLOX-S (ms)</th><th>Detic (ms)</th></tr>
-      <tr><td>CPU</td><td class="num">114.5</td><td class="num">2,580.3</td></tr>
-      <tr><td>NPU (QNN)</td><td class="num">40.2</td><td class="num">1,607.4</td></tr>
+      <tr><td>CPU</td><td class="num">115.0</td><td class="num">2,584.5</td></tr>
+      <tr><td>NPU (QNN)</td><td class="num">14.6</td><td class="num">1,567.6</td></tr>
     </table>
     </div>
     <ul>
-      <li>The NPU is 2.85x faster than the CPU for YOLOX-S and 1.61x faster for Detic.</li>
-      <li>The first inference compiles the model on the device and takes 1.21 seconds for YOLOX-S and 625.3 seconds for Detic.</li>
+      <li>The NPU is 7.87x faster than the CPU for YOLOX-S and 1.65x faster for Detic.</li>
+      <li>The first QNN inference included on-device compilation and took an average of 0.83 seconds for YOLOX-S and 620.1 seconds for Detic. These times are excluded from the table.</li>
+      <li>The HTP ran all 123 YOLOX-S layers in one segment and 1,252 Detic layers in three segments. The Detic time includes the remaining CPU work.</li>
     </ul>
     </section>
     <h2 id="conditions">Test conditions</h2>
@@ -139,9 +140,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </table>
     </div>
     <ul>
-      <li>We used a development build of ailia SDK 1.7.0 with QNN support.</li>
+      <li>We used a development build of ailia SDK 1.7.0 with QNN support on Android. On QCS9100, we used ailia SDK 1.7.0.0 (<code>1b28596427</code>) with FP16 on the HTP.</li>
       <li>We used YOLOX-S (640×640 input) and Detic (Swin-B LVIS, 600×800 input) from ailia MODELS.</li>
-      <li>The inference time is the time for one image, averaged over 10 runs after the first. It does not include opening the model, preprocessing or postprocessing.</li>
+      <li>We timed 10 inferences per session after one warm-up. The per-image times exclude model loading, preprocessing and postprocessing.</li>
+      <li>On QCS9100, each backend ran three sessions for YOLOX-S and one for Detic. We calculated speedups from unrounded means. See the <a href="https://github.com/ailia-ai/ailia-models/tree/bbd12ebd962d059f996b47edecfaca7f1ed6e5f0/benchmark/qcs9100">QCS9100 benchmark procedure</a> for details.</li>
       <li>The per-run values and the measurement code for Android are published in <a href="https://github.com/ailia-ai/ailia-models-kotlin/tree/main/benchmark" target="_blank">ailia MODELS Kotlin</a>.</li>
     </ul>
   </div>
