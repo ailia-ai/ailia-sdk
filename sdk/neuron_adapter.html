@@ -106,19 +106,64 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </ul>
     <p>Python 版では初回実行時に評価ライセンスファイルが自動でダウンロードされます。C++ 版（Linux arm64）のみ、<code>ailia-sdk-cpp</code> リポジトリで <code>python3 download_license.py</code> を実行して取得してください。</p>
 
-    <h3>Android での使用方法</h3>
-    <p>ailia は実行時に端末の <code>libneuronusdk_adapter.8.mtk.so</code>、<code>libneuronusdk_adapter.mtk.so</code>、<code>libneuronusdk_adapter.so</code>、<code>libneuronusdk_adapter.9.mtk.so</code> を順に探索し、Neuron Adapter 8 系のランタイムを優先して読み込みます。</p>
-    <p>Android 12 以降をターゲットとするアプリでは、対象端末が公開しているライブラリ名を AndroidManifest.xml の <code>&lt;application&gt;</code> 内に記載する必要があります。</p>
-    <pre><code class="language-xml">&lt;uses-native-library
-    android:name="libneuronusdk_adapter.8.mtk.so"
-    android:required="false" /&gt;
-&lt;uses-native-library
-    android:name="libneuronusdk_adapter.mtk.so"
-    android:required="false" /&gt;</code></pre>
-    <p>QNN と異なり、Neuron Adapter のランタイムを apk に同梱する必要はありません。</p>
-    <p>Android 向けの Neuron Adapter のサンプルは、<a href="https://github.com/ailia-ai/ailia-models-kotlin/tree/qnn" target="_blank">ailia-models-kotlin</a> の <code>qnn</code> ブランチにあります。</p>
+    <p><a href="#android">Android</a> · <a href="#linux">Linux</a> · <a href="#python-npu">Python での NPU 動作確認</a></p>
 
-    <h3>Linux での使用方法</h3>
+    <h3 id="android">Android での使用方法</h3>
+    <h4>Kotlin サンプルを試す</h4>
+    <p><a href="https://github.com/ailia-ai/ailia-models-kotlin/tree/qnn" target="_blank">ailia-models-kotlin</a> の <code>qnn</code> ブランチを JNI サブモジュールと一緒に取得します。</p>
+    <pre><code class="language-bash">git clone --branch qnn --recurse-submodules https://github.com/ailia-ai/ailia-models-kotlin.git</code></pre>
+    <p>Android Studio でプロジェクトのルートを開き、対応する arm64-v8a の実機でアプリを起動します。<strong>ObjectDetection</strong> → <strong>YOLOX-S (ONNX)</strong> の順に選び、実行環境に <code>MediaTek-Neuron</code> を指定して <strong>Run</strong> を押します。初回はモデルのダウンロードにインターネット接続が必要です。</p>
+
+    <h4>自分のアプリに組み込む</h4>
+    <p>プロジェクトのルートで次のコマンドを実行し、<code>app</code> と同じ階層に <a href="https://github.com/ailia-ai/ailia-sdk-jni/tree/qnn" target="_blank">ailia-sdk-jni</a> の <code>qnn</code> ブランチを配置します。モジュールには <code>libailia.so</code> が含まれます。以下は Gradle（Groovy）の例です。</p>
+    <pre><code class="language-bash">git clone --branch qnn https://github.com/ailia-ai/ailia-sdk-jni.git</code></pre>
+    <p>ルートの <code>build.gradle</code> の <code>plugins</code> で、<code>com.android.library</code> を <code>com.android.application</code> と同じバージョンで <code>apply false</code> として宣言します。次の 2 ファイルにモジュールを追加し、Gradle を同期します。</p>
+    <pre><code class="language-groovy">// settings.gradle
+include ':ailia-sdk-jni'</code></pre>
+    <pre><code class="language-groovy">// app/build.gradle
+dependencies {
+    implementation project(':ailia-sdk-jni')
+}</code></pre>
+    <p>Neuron Adapter のみを使う場合は、端末のランタイムを使用するため、サンプルアプリの <code>qnn-runtime</code> 依存関係は不要です。ailia は次の順で端末のライブラリを探し、8 系を優先します。</p>
+    <p>アプリで評価ライセンスやモデルをダウンロードする場合は、<code>AndroidManifest.xml</code> の <code>&lt;manifest&gt;</code> 直下にインターネット権限を追加します。</p>
+    <pre><code class="language-xml">&lt;uses-permission android:name="android.permission.INTERNET" /&gt;</code></pre>
+    <p>Android 12 以降をターゲットとする場合は、端末のライブラリを参照できるように <code>app/src/main/AndroidManifest.xml</code> の <code>&lt;application&gt;</code> 内に次の宣言を追加します。</p>
+    <pre><code class="language-xml">&lt;uses-native-library android:name="libneuronusdk_adapter.8.mtk.so" android:required="false" /&gt;
+&lt;uses-native-library android:name="libneuronusdk_adapter.mtk.so" android:required="false" /&gt;
+&lt;uses-native-library android:name="libneuronusdk_adapter.so" android:required="false" /&gt;
+&lt;uses-native-library android:name="libneuronusdk_adapter.9.mtk.so" android:required="false" /&gt;</code></pre>
+    <h4>Kotlin で NPU の動作を確認する</h4>
+    <p><a href="https://storage.googleapis.com/ailia-models/yolox/yolox_s.opt.onnx">yolox_s.opt.onnx</a> と <a href="https://storage.googleapis.com/ailia-models/yolox/yolox_s.opt.onnx.prototxt">yolox_s.opt.onnx.prototxt</a> を <code>app/src/main/assets/</code> に保存します。次の関数は黒い画像を入力にして YOLOX-S を実行します。</p>
+    <pre><code class="language-kotlin">import android.content.Context
+import android.util.Log
+import axip.ailia.Ailia
+import axip.ailia.AiliaModel
+
+fun checkNpu(context: Context) {
+    System.loadLibrary("ailia")
+    Ailia.SetTemporaryCachePath(context.cacheDir.absolutePath)
+    val env = AiliaModel.getEnvironments().firstOrNull { it.name == "MediaTek-Neuron" }
+        ?: error("MediaTek-Neuron not found")
+    val model = "yolox_s.opt.onnx"
+    val proto = context.assets.open("$model.prototxt").use { it.readBytes() }
+    val weights = context.assets.open(model).use { it.readBytes() }
+    AiliaModel(env.id, Ailia.MULTITHREAD_AUTO, proto, weights).use { net -&gt;
+        val input = FloatArray(3 * 640 * 640)
+        val output = FloatArray(8400 * 85)
+        net.predict(output, output.size * 4, input, input.size * 4)
+        val table = net.summary.substringAfter("====SegmentList====", "").trim()
+        check(table.isNotEmpty()) { "No SegmentList" }
+        table.lineSequence().takeWhile { it.isNotBlank() }.forEach { Log.i("NPU", it) }
+    }
+}</code></pre>
+    <p>Activity から次のようにワーカースレッドで実行します。</p>
+    <pre><code class="language-kotlin">kotlin.concurrent.thread {
+    runCatching { checkNpu(applicationContext) }
+        .onFailure { Log.e("NPU", "Inference failed", it) }
+}</code></pre>
+    <p>Logcat で <code>tag:NPU</code> を指定します。<code>Status</code> が <code>executed</code> で始まる行は、その区間を NPU で実行できたことを示します。</p>
+
+    <h3 id="linux">Linux での使用方法</h3>
     <p>Genio 520 などの Linux arm64 では、<a href="https://github.com/ailia-ai/ailia-sdk-cpp/tree/qnn" target="_blank">ailia-sdk-cpp</a> の <code>qnn</code> ブランチにある Neuron Adapter 対応版の <code>libailia.so</code> を使用してください。格納先は <code>library/linux/arm64-v8a</code> です。</p>
     <p>Python 版では初回実行時に評価ライセンスを自動でダウンロードします。事前に<a href="#download">ライセンス取得スクリプト（<code>download_license.py</code>）</a>の実行が必要なのは C++ 版のみです。</p>
     <p>Genio 520 向けの IoT Yocto BSP の標準イメージには Neuron Adapter 8 のランタイムが含まれているため、別途インストールする必要はありません。</p>
@@ -134,9 +179,31 @@ print(distribution("ailia").locate_file("ailia/linux/arm64-v8a"))
 cp ailia-sdk-cpp/library/linux/arm64-v8a/libailia.so "$AILIA_LIB_DIR"</code></pre>
     <p><code>pip</code> で <code>ailia</code> を更新または再インストールした場合は、再度 <code>libailia.so</code> を上書きしてください。</p>
 
-    <h3>環境の選択</h3>
+    <h3 id="python-npu">Python で NPU の動作を確認する</h3>
+    <p>セットアップ後、推論に使う Python でデバイスの一覧を表示します。</p>
+    <pre><code class="language-bash">python3 -c "import ailia; print([env.name for env in ailia.get_environment_list()])"</code></pre>
+    <p><code>MediaTek-Neuron</code> が表示されることを確認してください。表示されない場合は、使用中の Python 環境で <code>libailia.so</code> を上書きしたか、端末に Neuron Adapter のランタイムがあるかを確認してください。</p>
+    <p><a href="samples/check_npu.py" download>check_npu.py</a> をダウンロードし、保存先のディレクトリで次のコマンドを実行します。YOLOX-S（約 35 MB）と prototxt を自動でダウンロードし、640 × 640 の黒い画像で推論します。初回はモデルのコンパイルに時間がかかることがあります。</p>
+    <pre><code class="language-bash">python3 check_npu.py neuron</code></pre>
+    <p><code>Output shape: (1, 8400, 85)</code> はモデルの出力形状です。<code>SegmentList</code> の <code>Status</code> が <code>executed</code> で始まる区間が 1 つ以上あると、<code>NPU OK</code> と表示されます。一部のレイヤーは CPU で実行される場合があります。<code>layer fallback</code> はその区間を CPU で実行したことを示します。</p>
+    <p>モデルのダウンロード後は、同じディレクトリで次のコードを実行すると、推論後のサマリー全体を確認できます。指定した NPU が見つからない場合は処理を終了します。</p>
+    <pre><code class="language-python">import ailia
+import numpy as np
+
+for env in ailia.get_environment_list():
+    if env.name == "MediaTek-Neuron":
+        break
+else:
+    raise SystemExit("MediaTek-Neuron not found")
+
+model = "yolox_s.opt.onnx"
+net = ailia.Net(model + ".prototxt", model, env_id=env.id)
+output = net.predict(np.zeros((1, 3, 640, 640), dtype=np.float32))
+print("Output shape:", output.shape)
+print(net.get_summary())</code></pre>
+
+    <h3>C での環境の選択</h3>
     <p>ランタイムの読み込みとデバイスの検出に成功すると、<code>ailiaGetEnvironment()</code> の一覧に backend が <code>AILIA_ENVIRONMENT_BACKEND_NEURON_ADAPTER</code>、名前が <code>MediaTek-Neuron</code> の環境が現れます。その環境 ID を <code>ailiaCreate()</code> に渡します。</p>
-    <h4>C</h4>
     <pre><code class="language-c">#include "ailia.h"
 
 /* Neuron Adapter の環境 ID を探す */
@@ -156,17 +223,6 @@ struct AILIANetwork *net = NULL;
 ailiaCreate(&amp;net, env_id, AILIA_MULTITHREAD_AUTO);
 ailiaOpenStreamFileA(net, "model.onnx.prototxt");
 ailiaOpenWeightFileA(net, "model.onnx");</code></pre>
-    <h4>Python</h4>
-    <pre><code class="language-python">import ailia
-
-# Neuron Adapter の環境 ID を探す
-env_id = ailia.ENVIRONMENT_AUTO
-for env in ailia.get_environment_list():
-    if env.name == "MediaTek-Neuron":
-        env_id = env.id
-        break
-
-net = ailia.Net("model.onnx.prototxt", "model.onnx", env_id=env_id)</code></pre>
 
     <h2>アーキテクチャ</h2>
     <p>ailia SDK は ONNX を入力し、グラフをパースし、Neuron Adapter で実行できる連続した演算を<strong>セグメント</strong>にまとめます。セグメントは Neuron Adapter でコンパイルされ、MediaTek の APU（MDLA など）で実行されます。中間テンソルはセグメント内に置かれるため、CPU と NPU 間の転送やディスパッチが減ります。Neuron Adapter 非対応のオペレータは ailia_cpu で実行されます。演算は FP16 で行います。</p>
@@ -228,6 +284,7 @@ net = ailia.Net("model.onnx.prototxt", "model.onnx", env_id=env_id)</code></pre>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/c.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script>
   <script>hljs.highlightAll();</script>
   <script>
     document.querySelectorAll('.menu-toggle').forEach(btn => {
