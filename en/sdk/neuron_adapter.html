@@ -124,6 +124,16 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>The standard IoT Yocto BSP image for Genio 520 includes the Neuron Adapter 8 runtime. No separate installation is required.</p>
     <p>At runtime, ailia searches for the OS-provided <code>libneuron_adapter.so.8</code>, <code>libneuronusdk_adapter.mtk.so.8</code>, <code>libneuron_adapter.so</code>, <code>libneuronusdk_adapter.mtk.so</code> and <code>libneuron_adapter.so.9</code> in this order and gives priority to a Neuron Adapter 8 runtime.</p>
 
+    <h4>Setting Up Python on Linux arm64</h4>
+    <p>Install <code>ailia</code> with pip in the Python environment you use for inference. Then overwrite <code>ailia/linux/arm64-v8a/libailia.so</code> in the installed package with the Neuron Adapter build from the <code>qnn</code> branch of <a href="https://github.com/ailia-ai/ailia-sdk-cpp/tree/qnn" target="_blank">ailia-sdk-cpp</a>. Run these commands from the directory containing <code>ailia-sdk-cpp</code>.</p>
+    <pre><code class="language-bash">python3 -m pip install ailia
+AILIA_LIB_DIR=$(python3 -c '
+from importlib.metadata import distribution
+print(distribution("ailia").locate_file("ailia/linux/arm64-v8a"))
+')
+cp ailia-sdk-cpp/library/linux/arm64-v8a/libailia.so "$AILIA_LIB_DIR"</code></pre>
+    <p>If you upgrade or reinstall <code>ailia</code> with pip, copy <code>libailia.so</code> again.</p>
+
     <h3>Selecting the Environment</h3>
     <p>When the runtime is loaded and the device is detected, an environment whose backend is <code>AILIA_ENVIRONMENT_BACKEND_NEURON_ADAPTER</code> and whose name is <code>MediaTek-Neuron</code> appears in the <code>ailiaGetEnvironment()</code> list. Pass its environment ID to <code>ailiaCreate()</code>.</p>
     <h4>C</h4>
