@@ -91,13 +91,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>実行環境</th><th>YOLOX-S（ms）</th><th>Detic（ms）</th></tr>
-      <tr><td>CPU</td><td class="num">247.2</td><td class="num">4,248.8</td></tr>
-      <tr><td>GPU（Vulkan、FP32）</td><td class="num">125.4</td><td class="num">4,089.6</td></tr>
-      <tr><td>NPU（QNN）</td><td class="num">56.2</td><td class="num">3,178.6</td></tr>
+      <tr><td>CPU</td><td class="num">197.7</td><td class="num">4,192.9</td></tr>
+      <tr><td>GPU（Vulkan、FP32）</td><td class="num">109.4</td><td class="num">3,464.4</td></tr>
+      <tr><td>NPU（QNN）</td><td class="num">36.2</td><td class="num">3,050.0</td></tr>
     </table>
     </div>
     <ul>
-      <li>NPU は、CPU に対して YOLOX-S で 4.4 倍、Detic で 1.3 倍高速です。</li>
+      <li>NPU は CPU に対して YOLOX-S で 5.5 倍、Detic で 1.4 倍高速です。</li>
+      <li>Detic を QNN で実行した際、10 回の推論とは別に、モデルの読み込みやウォームアップなどに約 343 秒かかりました。この時間は平均に含めていません。</li>
     </ul>
     </section>
     <section class="device-panel">
@@ -140,7 +141,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </table>
     </div>
     <ul>
-      <li>Android ではアイリア SDK 1.7.0 の QNN 対応開発版を使用しました。QCS9100 ではアイリア SDK 1.7.0.0（<code>1b28596427</code>）を使用し、HTP では FP16 で演算しました。</li>
+      <li>SM8475 では <a href="https://github.com/ailia-ai/ailia-sdk-jni/commit/9e8de4e354e38e6537f43ff7946fcb47e31432b4">ailia-sdk-jni 9e8de4e</a> の arm64-v8a 向け Release 版（アイリア SDK 1.7.0、<code>1b28596427</code>）を使用しました。SM7635 では ailia-sdk-jni <code>11ca7bb</code> のアイリア SDK 1.7.0 を使用しました。QCS9100 ではアイリア SDK 1.7.0.0（<code>1b28596427</code>）を使用し、HTP では FP16 で演算しました。</li>
       <li>モデルには、アイリア MODELS の YOLOX-S（入力サイズ 640×640）と Detic（Swin-B LVIS、入力サイズ 600×800）を使用しました。</li>
       <li>各セッションで初回を除く 10 回の推論時間を測定しました。画像 1 枚あたりの平均時間に、モデルを開く時間、前処理、後処理は含みません。</li>
       <li>QCS9100 では CPU と NPU それぞれで YOLOX-S を 3 セッション、Detic を 1 セッション測定し、丸める前の平均値から速度比を求めました。詳細は <a href="https://github.com/ailia-ai/ailia-models/tree/bbd12ebd962d059f996b47edecfaca7f1ed6e5f0/benchmark/qcs9100">QCS9100 の測定手順</a>を参照してください。</li>
