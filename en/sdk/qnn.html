@@ -140,26 +140,37 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
 
     <h3>Using on Linux</h3>
-    <p>These steps are for Ubuntu 24.04 on QCS9100. ailia loads the QNN libraries from the folder that contains <code>libailia.so</code>. No environment variables need to be set. QNN 2.47.0 is recommended.</p>
+    <p>These steps are for Ubuntu 24.04 on QCS9100. ailia loads the QNN libraries from the folder that contains <code>libailia.so</code>, so you do not need to set any environment variables at runtime.</p>
+    <p>Follow the setup steps for either Python or C++, then configure QNN 2.47.0 (recommended) or 2.40 in the same shell.</p>
+    <h4>Setting Up Python on Linux arm64</h4>
+    <p>Install <code>ailia</code> with pip in the Python environment you use for inference. Then overwrite <code>ailia/linux/arm64-v8a/libailia.so</code> in the installed package with the QNN build from the <code>qnn</code> branch of <a href="https://github.com/ailia-ai/ailia-sdk-cpp/tree/qnn" target="_blank">ailia-sdk-cpp</a>. Run these commands from the directory containing <code>ailia-sdk-cpp</code>.</p>
+    <pre><code class="language-bash">python3 -m pip install ailia
+AILIA_LIB_DIR=$(python3 -c '
+from importlib.metadata import distribution
+print(distribution("ailia").locate_file("ailia/linux/arm64-v8a"))
+')
+cp ailia-sdk-cpp/library/linux/arm64-v8a/libailia.so "$AILIA_LIB_DIR"</code></pre>
+    <p>If you upgrade or reinstall <code>ailia</code> with pip, copy <code>libailia.so</code> again.</p>
+    <h4>Setting Up C++ on Linux arm64</h4>
+    <p>For C++, skip the Python setup and set <code>AILIA_LIB_DIR</code> to the directory containing the QNN build of <code>libailia.so</code>.</p>
+    <pre><code class="language-bash">AILIA_LIB_DIR=ailia-sdk-cpp/library/linux/arm64-v8a</code></pre>
     <h4>Using QNN 2.47.0 (Recommended)</h4>
     <p>Download and extract <a href="https://apigwx-aws.qualcomm.com/qsc/public/v1/api/download/software/sdks/Qualcomm_AI_Runtime_Community/All/2.47.0.260601/v2.47.0.260601.zip" target="_blank">v2.47.0.260601.zip</a>, and copy the following files to the folder that contains <code>libailia.so</code>.</p>
     <pre><code class="language-bash">QAIRT=/path/to/qairt/2.47.0.260601
-cd ailia-sdk-cpp/library/linux/arm64-v8a
-cp $QAIRT/lib/aarch64-oe-linux-gcc11.2/libQnnHtp.so .
-cp $QAIRT/lib/aarch64-oe-linux-gcc11.2/libQnnHtpPrepare.so .
-cp $QAIRT/lib/aarch64-oe-linux-gcc11.2/libQnnSystem.so .
-cp $QAIRT/lib/aarch64-oe-linux-gcc11.2/libQnnHtpV73Stub.so .
-cp $QAIRT/lib/hexagon-v73/unsigned/libQnnHtpV73Skel.so .</code></pre>
+cp "$QAIRT/lib/aarch64-oe-linux-gcc11.2/libQnnHtp.so" "$AILIA_LIB_DIR"
+cp "$QAIRT/lib/aarch64-oe-linux-gcc11.2/libQnnHtpPrepare.so" "$AILIA_LIB_DIR"
+cp "$QAIRT/lib/aarch64-oe-linux-gcc11.2/libQnnSystem.so" "$AILIA_LIB_DIR"
+cp "$QAIRT/lib/aarch64-oe-linux-gcc11.2/libQnnHtpV73Stub.so" "$AILIA_LIB_DIR"
+cp "$QAIRT/lib/hexagon-v73/unsigned/libQnnHtpV73Skel.so" "$AILIA_LIB_DIR"</code></pre>
     <h4>Using QNN 2.40 Included in the BSP</h4>
     <p>The <code>libqnn1</code> package (2.40.0.251030) installed on the device can also be used. You can check the installed version with the following command:</p>
     <pre><code class="language-bash">dpkg-query -W libqnn1</code></pre>
     <p>Create symbolic links to the QNN libraries in the folder that contains <code>libailia.so</code>.</p>
-    <pre><code class="language-bash">cd ailia-sdk-cpp/library/linux/arm64-v8a
-ln -s /usr/lib/libQnnHtp.so .
-ln -s /usr/lib/libQnnHtpPrepare.so .
-ln -s /usr/lib/libQnnSystem.so .
-ln -s /usr/lib/libQnnHtpV73Stub.so .
-ln -s /usr/lib/rfsa/adsp/libQnnHtpV73Skel.so .</code></pre>
+    <pre><code class="language-bash">ln -s /usr/lib/libQnnHtp.so "$AILIA_LIB_DIR"
+ln -s /usr/lib/libQnnHtpPrepare.so "$AILIA_LIB_DIR"
+ln -s /usr/lib/libQnnSystem.so "$AILIA_LIB_DIR"
+ln -s /usr/lib/libQnnHtpV73Stub.so "$AILIA_LIB_DIR"
+ln -s /usr/lib/rfsa/adsp/libQnnHtpV73Skel.so "$AILIA_LIB_DIR"</code></pre>
     <div class="note">
       <strong>Note:</strong> All of the files above must be from the same QNN version. If versions are mixed, the model runs on the CPU instead of the NPU.
     </div>
