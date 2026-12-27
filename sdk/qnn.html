@@ -101,19 +101,66 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>QNN に対応したアイリア SDK のライブラリは、下記からダウンロードできます。</p>
     <ul>
       <li>Android（arm64-v8a）：<a href="https://github.com/ailia-ai/ailia-sdk-jni/tree/qnn" target="_blank">https://github.com/ailia-ai/ailia-sdk-jni/tree/qnn</a></li>
-      <li>C++（Windows arm64、Linux arm64）：<a href="https://github.com/ailia-ai/ailia-sdk-cpp/tree/qnn" target="_blank">https://github.com/ailia-ai/ailia-sdk-cpp/tree/qnn</a></li>
+      <li>Python, C++（Windows arm64、Linux arm64）：<a href="https://github.com/ailia-ai/ailia-sdk-cpp/tree/qnn" target="_blank">https://github.com/ailia-ai/ailia-sdk-cpp/tree/qnn</a></li>
     </ul>
     <p>C++ のライブラリの使用にはライセンスファイルが必要です。リポジトリの <code>download_license.py</code> で評価ライセンスを取得してください。</p>
 
-    <h3>Android での使用方法</h3>
-    <p>libcdsprpc.so を使用することを、AndroidManifest.xml の <code>&lt;application&gt;</code> 内で宣言する必要があります。</p>
-    <pre><code class="language-xml">&lt;uses-native-library android:name="libcdsprpc.so" android:required="false"/&gt;</code></pre>
-    <p>build.gradle に下記を追加する必要があります。</p>
-    <pre><code class="language-groovy">implementation 'com.qualcomm.qti:qnn-runtime:2.47.0'</code></pre>
-    <p>build.gradle に記載すると、自動的に apk に QNN が同梱されます。</p>
-    <p>サンプルは <a href="https://github.com/ailia-ai/ailia-models-kotlin/tree/qnn" target="_blank">ailia-models-kotlin</a> にあります。</p>
+    <p><a href="#android">Android</a> · <a href="#windows">Windows</a> · <a href="#linux">Linux</a> · <a href="#python-npu">Python での NPU 動作確認</a></p>
 
-    <h3>Windows での使用方法</h3>
+    <h3 id="android">Android での使用方法</h3>
+    <h4>Kotlin サンプルを試す</h4>
+    <p><a href="https://github.com/ailia-ai/ailia-models-kotlin/tree/qnn" target="_blank">ailia-models-kotlin</a> の <code>qnn</code> ブランチを JNI サブモジュールと一緒に取得します。</p>
+    <pre><code class="language-bash">git clone --branch qnn --recurse-submodules https://github.com/ailia-ai/ailia-models-kotlin.git</code></pre>
+    <p>Android Studio でプロジェクトのルートを開き、対応する arm64-v8a の実機でアプリを起動します。<strong>ObjectDetection</strong> → <strong>YOLOX-S (ONNX)</strong> の順に選び、実行環境の一覧から <code>QNN-HTP</code> で始まる項目を選んで <strong>Run</strong> を押します。初回はモデルのダウンロードにインターネット接続が必要です。<code>This SoC QNN FP16 not supported</code> と表示される端末では、QNN を選択できません。</p>
+
+    <h4>自分のアプリに組み込む</h4>
+    <p>プロジェクトのルートで次のコマンドを実行し、<code>app</code> と同じ階層に <a href="https://github.com/ailia-ai/ailia-sdk-jni/tree/qnn" target="_blank">ailia-sdk-jni</a> の <code>qnn</code> ブランチを配置します。モジュールには <code>libailia.so</code> が含まれます。以下は Gradle（Groovy）の例です。</p>
+    <pre><code class="language-bash">git clone --branch qnn https://github.com/ailia-ai/ailia-sdk-jni.git</code></pre>
+    <p>ルートの <code>build.gradle</code> の <code>plugins</code> で、<code>com.android.library</code> を <code>com.android.application</code> と同じバージョンで <code>apply false</code> として宣言します。次の 2 ファイルにモジュールを追加し、Gradle を同期します。</p>
+    <pre><code class="language-groovy">// settings.gradle
+include ':ailia-sdk-jni'</code></pre>
+    <pre><code class="language-groovy">// app/build.gradle
+dependencies {
+    implementation project(':ailia-sdk-jni')
+    implementation 'com.qualcomm.qti:qnn-runtime:2.47.0'
+}</code></pre>
+    <p><code>settings.gradle</code> の依存関係のリポジトリで <code>mavenCentral()</code> を有効にします。QNN ランタイムは Gradle が APK に同梱します。</p>
+    <p>アプリで評価ライセンスやモデルをダウンロードする場合は、<code>AndroidManifest.xml</code> の <code>&lt;manifest&gt;</code> 直下にインターネット権限を追加します。</p>
+    <pre><code class="language-xml">&lt;uses-permission android:name="android.permission.INTERNET" /&gt;</code></pre>
+    <p>Android 12 以降をターゲットとする場合は、端末のライブラリを参照できるように <code>app/src/main/AndroidManifest.xml</code> の <code>&lt;application&gt;</code> 内に次の宣言を追加します。</p>
+    <pre><code class="language-xml">&lt;uses-native-library android:name="libcdsprpc.so" android:required="false" /&gt;</code></pre>
+    <h4>Kotlin で NPU の動作を確認する</h4>
+    <p><a href="https://storage.googleapis.com/ailia-models/yolox/yolox_s.opt.onnx">yolox_s.opt.onnx</a> と <a href="https://storage.googleapis.com/ailia-models/yolox/yolox_s.opt.onnx.prototxt">yolox_s.opt.onnx.prototxt</a> を <code>app/src/main/assets/</code> に保存します。次の関数は黒い画像を入力にして YOLOX-S を実行します。</p>
+    <pre><code class="language-kotlin">import android.content.Context
+import android.util.Log
+import axip.ailia.Ailia
+import axip.ailia.AiliaModel
+
+fun checkNpu(context: Context) {
+    System.loadLibrary("ailia")
+    Ailia.SetTemporaryCachePath(context.cacheDir.absolutePath)
+    val env = AiliaModel.getEnvironments().firstOrNull { it.name.startsWith("QNN-HTP") }
+        ?: error("QNN-HTP not found")
+    val model = "yolox_s.opt.onnx"
+    val proto = context.assets.open("$model.prototxt").use { it.readBytes() }
+    val weights = context.assets.open(model).use { it.readBytes() }
+    AiliaModel(env.id, Ailia.MULTITHREAD_AUTO, proto, weights).use { net -&gt;
+        val input = FloatArray(3 * 640 * 640)
+        val output = FloatArray(8400 * 85)
+        net.predict(output, output.size * 4, input, input.size * 4)
+        val table = net.summary.substringAfter("====SegmentList====", "").trim()
+        check(table.isNotEmpty()) { "No SegmentList" }
+        table.lineSequence().takeWhile { it.isNotBlank() }.forEach { Log.i("NPU", it) }
+    }
+}</code></pre>
+    <p>Activity から次のようにワーカースレッドで実行します。</p>
+    <pre><code class="language-kotlin">kotlin.concurrent.thread {
+    runCatching { checkNpu(applicationContext) }
+        .onFailure { Log.e("NPU", "Inference failed", it) }
+}</code></pre>
+    <p>Logcat で <code>tag:NPU</code> を指定します。<code>Status</code> が <code>executed</code> で始まる行は、その区間を NPU で実行できたことを示します。</p>
+
+    <h3 id="windows">Windows での使用方法</h3>
     <p>pip でアイリア SDK をインストールしたあと、QNN に対応した DLL で上書きし、QNN のファイルをコピーします。</p>
     <ol>
       <li><code>pip3 install ailia</code> を実行します。</li>
@@ -139,33 +186,67 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <strong>補足:</strong> so ファイルは Windows 用のライブラリではなく、NPU（Hexagon）上で実行されるバイナリです。DLL は Windows 上で動作し、FastRPC 経由で NPU に処理を依頼します。libQnnHtpV73.so は FastRPC 経由で NPU に転送され、Hexagon プロセッサ上にロードされて実際の演算を実行します。Hexagon 向けのバイナリは ELF 形式（.so）のため、ホスト OS が Windows でも拡張子は .so になります。
     </div>
 
-    <h3>Linux での使用方法</h3>
-    <p>QCS9100 の Ubuntu 24.04 での手順です。アイリアは <code>libailia.so</code> と同じフォルダから QNN のライブラリを読み込みます。環境変数の設定は不要です。QNN は 2.47.0 の使用を推奨します。</p>
+    <h3 id="linux">Linux での使用方法</h3>
+    <p>QCS9100 の Ubuntu 24.04 での手順です。アイリアは <code>libailia.so</code> と同じフォルダから QNN のライブラリを読み込むため、実行時に環境変数を設定する必要はありません。</p>
+    <p>Python 版と C++ 版のうち、使用する方をセットアップしてください。続いて同じシェルで、QNN 2.47.0（推奨）または 2.40 の手順に進んでください。</p>
+    <h4>Python 版のセットアップ（Linux arm64）</h4>
+    <p>推論に使う Python 環境に <code>pip</code> で <code>ailia</code> をインストールし、パッケージ内の <code>ailia/linux/arm64-v8a/libailia.so</code> を QNN 対応版で上書きします。<a href="https://github.com/ailia-ai/ailia-sdk-cpp/tree/qnn" target="_blank">ailia-sdk-cpp</a> の <code>qnn</code> ブランチを取得し、<code>ailia-sdk-cpp</code> の親ディレクトリで次のコマンドを実行してください。</p>
+    <pre><code class="language-bash">python3 -m pip install ailia
+AILIA_LIB_DIR=$(python3 -c '
+from importlib.metadata import distribution
+print(distribution("ailia").locate_file("ailia/linux/arm64-v8a"))
+')
+cp ailia-sdk-cpp/library/linux/arm64-v8a/libailia.so "$AILIA_LIB_DIR"</code></pre>
+    <p><code>pip</code> で <code>ailia</code> を更新または再インストールした場合は、再度 <code>libailia.so</code> を上書きしてください。</p>
+    <h4>C++ 版のセットアップ（Linux arm64）</h4>
+    <p>C++ 版では Python 版の手順を省略し、QNN 対応版の <code>libailia.so</code> があるディレクトリを <code>AILIA_LIB_DIR</code> に指定します。</p>
+    <pre><code class="language-bash">AILIA_LIB_DIR=ailia-sdk-cpp/library/linux/arm64-v8a</code></pre>
     <h4>QNN 2.47.0 を使用する場合（推奨）</h4>
     <p><a href="https://apigwx-aws.qualcomm.com/qsc/public/v1/api/download/software/sdks/Qualcomm_AI_Runtime_Community/All/2.47.0.260601/v2.47.0.260601.zip" target="_blank">v2.47.0.260601.zip</a> をダウンロードして展開し、下記のファイルを <code>libailia.so</code> のあるフォルダにコピーしてください。</p>
     <pre><code class="language-bash">QAIRT=/path/to/qairt/2.47.0.260601
-cd ailia-sdk-cpp/library/linux/arm64-v8a
-cp $QAIRT/lib/aarch64-oe-linux-gcc11.2/libQnnHtp.so .
-cp $QAIRT/lib/aarch64-oe-linux-gcc11.2/libQnnHtpPrepare.so .
-cp $QAIRT/lib/aarch64-oe-linux-gcc11.2/libQnnSystem.so .
-cp $QAIRT/lib/aarch64-oe-linux-gcc11.2/libQnnHtpV73Stub.so .
-cp $QAIRT/lib/hexagon-v73/unsigned/libQnnHtpV73Skel.so .</code></pre>
+cp "$QAIRT/lib/aarch64-oe-linux-gcc11.2/libQnnHtp.so" "$AILIA_LIB_DIR"
+cp "$QAIRT/lib/aarch64-oe-linux-gcc11.2/libQnnHtpPrepare.so" "$AILIA_LIB_DIR"
+cp "$QAIRT/lib/aarch64-oe-linux-gcc11.2/libQnnSystem.so" "$AILIA_LIB_DIR"
+cp "$QAIRT/lib/aarch64-oe-linux-gcc11.2/libQnnHtpV73Stub.so" "$AILIA_LIB_DIR"
+cp "$QAIRT/lib/hexagon-v73/unsigned/libQnnHtpV73Skel.so" "$AILIA_LIB_DIR"</code></pre>
     <h4>BSP に含まれる QNN 2.40 を使用する場合</h4>
     <p>端末にインストールされている <code>libqnn1</code> パッケージ（2.40.0.251030）も使用できます。インストールされているバージョンは下記で確認できます。</p>
     <pre><code class="language-bash">dpkg-query -W libqnn1</code></pre>
     <p><code>libailia.so</code> のあるフォルダに、QNN のライブラリへのシンボリックリンクを作成してください。</p>
-    <pre><code class="language-bash">cd ailia-sdk-cpp/library/linux/arm64-v8a
-ln -s /usr/lib/libQnnHtp.so .
-ln -s /usr/lib/libQnnHtpPrepare.so .
-ln -s /usr/lib/libQnnSystem.so .
-ln -s /usr/lib/libQnnHtpV73Stub.so .
-ln -s /usr/lib/rfsa/adsp/libQnnHtpV73Skel.so .</code></pre>
+    <pre><code class="language-bash">ln -s /usr/lib/libQnnHtp.so "$AILIA_LIB_DIR"
+ln -s /usr/lib/libQnnHtpPrepare.so "$AILIA_LIB_DIR"
+ln -s /usr/lib/libQnnSystem.so "$AILIA_LIB_DIR"
+ln -s /usr/lib/libQnnHtpV73Stub.so "$AILIA_LIB_DIR"
+ln -s /usr/lib/rfsa/adsp/libQnnHtpV73Skel.so "$AILIA_LIB_DIR"</code></pre>
     <div class="note">
       <strong>注意:</strong> 上記のファイルは、すべて同じバージョンのものを使用してください。バージョンが混在していると、NPU ではなく CPU で実行されます。
     </div>
-    <h4>環境の選択と確認</h4>
+    <h3 id="python-npu">Python で NPU の動作を確認する</h3>
+    <p>セットアップ後、推論に使う Python でデバイスの一覧を表示します。Windows では <code>python3</code> を <code>python</code> に読み替えてください。</p>
+    <pre><code class="language-bash">python3 -c "import ailia; print([env.name for env in ailia.get_environment_list()])"</code></pre>
+    <p><code>QNN-HTP</code> で始まる環境名を確認してください。表示されない場合は、NPU が FP16 に対応しているか、アイリアと同じフォルダに置いた QNN ライブラリが端末に対応し、同じバージョンでそろっているかを確認してください。</p>
+    <p><a href="samples/check_npu.py" download>check_npu.py</a> をダウンロードし、保存先のディレクトリで次のコマンドを実行します。YOLOX-S（約 35 MB）と prototxt を自動でダウンロードし、640 × 640 の黒い画像で推論します。初回はモデルのコンパイルに時間がかかることがあります。</p>
+    <pre><code class="language-bash">python3 check_npu.py qnn</code></pre>
+    <p><code>Output shape: (1, 8400, 85)</code> はモデルの出力形状です。<code>SegmentList</code> の <code>Status</code> が <code>executed</code> で始まる区間が 1 つ以上あると、<code>NPU OK</code> と表示されます。一部のレイヤーは CPU で実行される場合があります。<code>not executed</code> の区間は NPU で実行されていません。</p>
+    <p>モデルのダウンロード後は、同じディレクトリで次のコードを実行すると、推論後のサマリー全体を確認できます。指定した NPU が見つからない場合は処理を終了します。</p>
+    <pre><code class="language-python">import ailia
+import numpy as np
+
+for env in ailia.get_environment_list():
+    if env.name.startswith("QNN-HTP") and not env.name.endswith("-EMULATION"):
+        break
+else:
+    raise SystemExit("QNN-HTP not found")
+
+model = "yolox_s.opt.onnx"
+net = ailia.Net(model + ".prototxt", model, env_id=env.id)
+output = net.predict(np.zeros((1, 3, 640, 640), dtype=np.float32))
+print("Output shape:", output.shape)
+print(net.get_summary())</code></pre>
+
+    <h3>C での環境の選択</h3>
     <p>QNN のライブラリの読み込みとデバイスの検出に成功すると、<code>ailiaGetEnvironment()</code> の一覧に backend が <code>AILIA_ENVIRONMENT_BACKEND_QNN</code> の環境が現れます。その環境 ID を <code>ailiaCreate()</code> に渡します。</p>
-    <p>推論後に <code>ailiaSummary()</code> の <code>SegmentList</code> が <code>executed</code> になっていれば、NPU で実行されています。</p>
+    <p>推論後に <code>ailiaSummary()</code> の <code>SegmentList</code> で、<code>Status</code> が <code>executed</code> で始まる区間は NPU で実行されています。</p>
 
     <h2>アーキテクチャ</h2>
     <p>アイリア SDK は ONNX を入力し、グラフをパースし、QNN で実行できる連続した演算をセグメントにまとめて実行します。QNN（Qualcomm AI Engine Direct）は libcdsprpc.so（FastRPC）を経由して Hexagon NPU に処理をオフロードし、NPU 内の HVX（ベクトル演算ユニット）と HMX（行列演算ユニット）で演算が実行されます。QNN 非対応のオペレータは ailia_cpu で実行されます。演算は FP16 で行います。</p>
@@ -212,6 +293,8 @@ ln -s /usr/lib/rfsa/adsp/libQnnHtpV73Skel.so .</code></pre>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/groovy.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
   <script>hljs.highlightAll();</script>
   <script>
     document.querySelectorAll('.menu-toggle').forEach(btn => {
