@@ -148,12 +148,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
 
     <h2>プロジェクト設定</h2>
-    <p>以下はアプリで変換済みの <code>.neuron</code> を実行するための設定です。モデルを変換する手順ではありません。</p>
+    <p>以下はアプリで変換済みの <code>.neuron</code> を実行するための設定です。</p>
 
     <h3 id="android">Android</h3>
-    <p><code>libailia_llm_neuron.so</code> を <code>libailia_llm.so</code> と同じ場所に配置し、同梱の GGML / llama.cpp の共有ライブラリと CPU variant も配置します。ailia LLM 1.6.0 の AAR には <code>libailia_llm_neuron.so</code> が含まれています。</p>
+    <p><a href="https://github.com/ailia-ai/ailia-llm-jni/tree/v1.6.0" target="_blank">ailia-llm-jni v1.6.0</a> を Gradle モジュールとして組み込む場合、<code>src/main/jniLibs/arm64-v8a</code> に <code>libailia_llm_neuron.so</code> が含まれているため、手動でコピーする必要はありません。</p>
+    <p>共有ライブラリを手動で組み込む場合は、<code>libailia_llm_neuron.so</code>、<code>libailia_llm.so</code>、同梱の GGML / llama.cpp の共有ライブラリと CPU variant を同じディレクトリに配置します。</p>
     <p>Neuron Adapter は端末に搭載されたものを使用するため、アプリに同梱する必要はありません。プラグインは Android のローダー経由で <code>libneuronusdk_adapter.8.mtk.so</code>、<code>libneuronusdk_adapter.mtk.so</code> の順に Neuron Adapter を参照します。配布モデルには Neuron Adapter 8 系が必要で、MT6991 では <code>libneuronusdk_adapter.mtk.so</code> を使用します。</p>
-    <p>API レベル 31 以降を対象とするアプリでは、<code>app/src/main/AndroidManifest.xml</code> の <code>&lt;application&gt;</code> 内に下記を追加します。ailia LLM の AAR と Flutter プラグインを使用する場合は、マニフェストのマージで自動的に追加されます。端末によって公開されている名前が異なるため、どちらも <code>android:required="false"</code> とします。</p>
+    <p>API レベル 31 以降を対象とするアプリでは、<code>app/src/main/AndroidManifest.xml</code> の <code>&lt;application&gt;</code> 内に下記を追加します。<code>ailia-llm-jni</code> を使用する場合もこの設定が必要です。ailia LLM の Flutter プラグインを使用する場合は、マニフェストのマージで自動的に追加されます。端末によって公開されている名前が異なるため、どちらも <code>android:required="false"</code> とします。</p>
     <pre><code class="language-xml">&lt;uses-native-library
     android:name="libneuronusdk_adapter.8.mtk.so"
     android:required="false" /&gt;
