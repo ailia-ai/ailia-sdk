@@ -61,6 +61,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#ailia_llm.AiliaLLM.open_multimodal_projector"><code class="docutils literal notranslate"><span class="pre">AiliaLLM.open_multimodal_projector()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#ailia_llm.AiliaLLM.prompt_token_count"><code class="docutils literal notranslate"><span class="pre">AiliaLLM.prompt_token_count()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#ailia_llm.AiliaLLM.set_backend"><code class="docutils literal notranslate"><span class="pre">AiliaLLM.set_backend()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#ailia_llm.AiliaLLM.set_memory_mode"><code class="docutils literal notranslate"><span class="pre">AiliaLLM.set_memory_mode()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#ailia_llm.AiliaLLM.set_num_threads"><code class="docutils literal notranslate"><span class="pre">AiliaLLM.set_num_threads()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#ailia_llm.AiliaLLM.set_qnn_graph_switching"><code class="docutils literal notranslate"><span class="pre">AiliaLLM.set_qnn_graph_switching()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#ailia_llm.AiliaLLM.set_thinking"><code class="docutils literal notranslate"><span class="pre">AiliaLLM.set_thinking()</span></code></a></li>
@@ -399,7 +400,7 @@ MediaTek Neuron Adapter package (<code class="docutils literal notranslate"><spa
 <a class="reference internal" href="#ailia_llm.AiliaLLM.open_multimodal_projector" title="ailia_llm.AiliaLLM.open_multimodal_projector"><code class="xref py py-meth docutils literal notranslate"><span class="pre">open_multimodal_projector()</span></code></a> with the matching projector for
 vision or audio.</p></li>
 <li><p><strong>n_ctx</strong> (<em>int</em><em>, </em><em>optional</em><em>, </em><em>default=0</em>) – Context window size (number of tokens).
-When 0, the default context size of the model is used.</p></li>
+When 0, the model default is used, or 8192 tokens on NXP Neutron.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
@@ -479,7 +480,18 @@ such as image or audio understanding.</p>
 <dd><p>Select a backend before <a class="reference internal" href="#ailia_llm.AiliaLLM.open" title="ailia_llm.AiliaLLM.open"><code class="xref py py-meth docutils literal notranslate"><span class="pre">open()</span></code></a>.</p>
 <p>With no selection, model format selects the backend automatically.
 Select CPU/GPU for GGUF, HTP (QNN) for <code class="docutils literal notranslate"><span class="pre">.qnn</span></code>, or Neuron Adapter
-for <code class="docutils literal notranslate"><span class="pre">.neuron</span></code>.</p>
+for <code class="docutils literal notranslate"><span class="pre">.neuron</span></code>. On Linux ARM64 with NXP i.MX95, select Neutron to run
+Gemma 4 E2B IT and E4B IT Q4_K_M GGUF models on the NPU.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="ailia_llm.AiliaLLM.set_memory_mode">
+<span class="sig-name descname"><span class="pre">set_memory_mode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mode</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ailia_llm.AiliaLLM.set_memory_mode" title="Link to this definition">¶</a></dt>
+<dd><p>Set the memory mode.</p>
+<p>Call this method before <a class="reference internal" href="#ailia_llm.AiliaLLM.open" title="ailia_llm.AiliaLLM.open"><code class="xref py py-meth docutils literal notranslate"><span class="pre">open()</span></code></a>.
+AILIA_LLM_MEMORY_MODE_DEFAULT keeps the existing behavior.
+AILIA_LLM_MEMORY_MODE_LOW disables CPU weight repacking for the GGUF
+target and MTP assistant. Speed and generated tokens may change.</p>
 </dd></dl>
 
 <dl class="py method">
