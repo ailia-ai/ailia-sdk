@@ -78,7 +78,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
   <div class="guide-content">
     <nav class="page-switch" aria-label="ailia Speech benchmark and NPU guides"><a href="qnn-bench.html" aria-current="true">Benchmark</a><a href="qnn.html">Using the NPU</a></nav>
-    <nav class="product-switch" aria-label="Benchmarks by product"><a href="../sdk/qnn-bench.html">ailia SDK</a><a href="../llm/mtp-bench-v1.6.0.html">ailia LLM</a><a href="../speech/qnn-bench.html" aria-current="page">ailia Speech</a><a href="../voice/qnn-bench.html">ailia Voice</a></nav>
+    <nav class="product-switch" aria-label="Benchmarks by product"><a href="../sdk/qnn-bench.html">ailia SDK</a><a href="../llm/mtp-bench-v1.7.0.html">ailia LLM</a><a href="../speech/qnn-bench.html" aria-current="page">ailia Speech</a><a href="../voice/qnn-bench.html">ailia Voice</a></nav>
     <nav class="platform-switch" aria-label="ailia Speech benchmarks by platform"><a href="benchmark.html">Summary</a><a href="qnn-bench.html" aria-current="page">QNN</a><a href="neuron_adapter-bench.html">Neuron Adapter</a><a href="neutron-bench.html">Neutron</a><a href="macos-bench.html">macOS</a></nav>
     <p>For how to use the QNN backend, see the <a href="qnn.html">ailia Speech QNN Guide</a>.</p>
     <ul>
@@ -87,12 +87,55 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </ul>
     <h2 id="devices">Results by Device</h2>
     <div class="device-tabs">
+      <a href="#sm8735">Snapdragon 8s Gen 4 <small>SM8735 / Android</small></a>
       <a href="#sm8475">Snapdragon 8+ Gen 1 <small>SM8475 / Android</small></a>
       <a href="#sm7635">Snapdragon 7s Gen 3 <small>SM7635 / Android</small></a>
       <a href="#sc8380xp">Snapdragon X Plus <small>SC8380XP / Windows</small></a>
       <a href="#qcs6490">QCS6490 <small>Windows</small></a>
       <a href="#qcs9100">QCS9100 <small>Linux</small></a>
     </div>
+    <section class="device-panel">
+    <h3 id="sm8735">Snapdragon 8s Gen 4 (SM8735 / Hexagon v73)</h3>
+    <h4>Transcription speed</h4>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Model</th><th>Path</th><th>Time (mean)</th><th>Realtime factor</th><th>NPU speedup</th></tr>
+      <tr><td rowspan="2">Tiny</td><td>CPU (ONNX)</td><td class="num">3.377 s</td><td class="num">11.77x</td><td rowspan="2" class="num">8.46x faster</td></tr>
+      <tr><td>NPU (QNN)</td><td class="num">0.399 s</td><td class="num">99.53x</td></tr>
+      <tr><td rowspan="2">Base</td><td>CPU (ONNX)</td><td class="num">6.021 s</td><td class="num">6.60x</td><td rowspan="2" class="num">10.98x faster</td></tr>
+      <tr><td>NPU (QNN)</td><td class="num">0.548 s</td><td class="num">72.49x</td></tr>
+      <tr><td rowspan="2">Small</td><td>CPU (ONNX)</td><td class="num">17.889 s</td><td class="num">2.22x</td><td rowspan="2" class="num">13.06x faster</td></tr>
+      <tr><td>NPU (QNN)</td><td class="num">1.370 s</td><td class="num">29.00x</td></tr>
+      <tr><td rowspan="2">Medium</td><td>CPU (ONNX)</td><td class="num">64.264 s</td><td class="num">0.62x</td><td rowspan="2" class="num">12.24x faster</td></tr>
+      <tr><td>NPU (QNN)</td><td class="num">5.252 s</td><td class="num">7.57x</td></tr>
+      <tr><td rowspan="2">Large V3 Turbo</td><td>CPU (ONNX)</td><td class="num">48.865 s</td><td class="num">0.81x</td><td rowspan="2" class="num">28.06x faster</td></tr>
+      <tr><td>NPU (QNN)</td><td class="num">1.742 s</td><td class="num">22.82x</td></tr>
+      <tr><td rowspan="2">Large V3</td><td>CPU (ONNX)</td><td class="num">144.577 s</td><td class="num">0.27x</td><td rowspan="2" class="num">16.77x faster</td></tr>
+      <tr><td>NPU (QNN)</td><td class="num">8.619 s</td><td class="num">4.61x</td></tr>
+    </table>
+    </div>
+    <p>After normalization and removal of spaces and punctuation, the CPU and NPU transcripts matched for Medium, Large V3 Turbo and Large V3. They differed for Tiny, Base and Small.</p>
+    <figure class="bench-figure">
+      <img src="../../speech/benchmark/transcription_speed_sm8735.png" alt="Transcription speed for six Whisper models on SM8735 (CPU / NPU)" loading="lazy">
+      <figcaption>Transcription speed (realtime factor)</figcaption>
+    </figure>
+    <h4>CPU usage</h4>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Model</th><th>CPU (ONNX)</th><th>NPU (QNN)</th></tr>
+      <tr><td>Tiny</td><td class="num">49.11%</td><td class="num">16.63%</td></tr>
+      <tr><td>Base</td><td class="num">52.37%</td><td class="num">16.03%</td></tr>
+      <tr><td>Small</td><td class="num">60.71%</td><td class="num">15.49%</td></tr>
+      <tr><td>Medium</td><td class="num">62.61%</td><td class="num">9.08%</td></tr>
+      <tr><td>Large V3 Turbo</td><td class="num">76.33%</td><td class="num">11.62%</td></tr>
+      <tr><td>Large V3</td><td class="num">64.19%</td><td class="num">6.23%</td></tr>
+    </table>
+    </div>
+    <figure class="bench-figure">
+      <img src="../../speech/benchmark/cpu_utilization_sm8735.png" alt="CPU usage during transcription with six Whisper models on SM8735 (CPU / NPU)" loading="lazy">
+      <figcaption>CPU usage during transcription</figcaption>
+    </figure>
+    </section>
     <section class="device-panel">
     <h3 id="sm8475"><span id="android"></span>Snapdragon 8+ Gen 1 (SM8475 / Hexagon v69)</h3>
     <h4>Transcription speed</h4>
@@ -254,6 +297,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Device</th><th>OS</th></tr>
+      <tr><td>Snapdragon 8s Gen 4 (SM8735)</td><td>Android 16 (SHARP SH-M35)</td></tr>
       <tr><td>Snapdragon 8+ Gen 1 (SM8475)</td><td>Android</td></tr>
       <tr><td>Snapdragon 7s Gen 3 (SM7635)</td><td>Android</td></tr>
       <tr><td>Snapdragon X Plus (SC8380XP)</td><td>Windows 11 Pro</td></tr>
@@ -262,12 +306,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </table>
     </div>
     <ul>
+      <li>On SM8735, we used ailia Speech 1.8.0, ailia SDK 1.7.0 and QAIRT 2.47 with Graph Switching disabled on 2026-12-29. The input was ax.wav (39.743 s).</li>
       <li>On the NPU, we ran the INT16 QNN Models for each SoC. On the CPU, we ran the original ONNX models with the ailia SDK CPU path. We used ailia Speech 1.6.1 on QCS9100.</li>
       <li>The input is about 39.7 seconds of Japanese speech.</li>
       <li>The language was detected automatically, and we used greedy decoding. VAD and speaker diarization were not used. The number of CPU threads was set to AUTO.</li>
       <li>The processing time is the average of three measurements after a warm-up. It does not include the time to open the model or load the audio file.</li>
       <li>The realtime factor is the audio length divided by the processing time. When it is above 1x, transcription finishes in less time than the audio length.</li>
-      <li>CPU usage is measured during transcription and calculated with all 8 cores fully used as 100%.</li>
+      <li>CPU usage is measured during transcription and normalized to 100% across the six cores reported by Android on SM8735 and eight cores on the other devices.</li>
     </ul>
   </div>
 

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-5Q579RMM');</script>
+<!-- End Google Tag Manager -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ailia LLM QNN (MTP) Benchmark (v1.7.0)</title>
+  <meta name="description" content="We compared Gemma 4 E2B and E4B with and without Multi-Token Prediction (MTP) on the CPU and NPU (QNN) of the Snapdragon 8s Gen 4 (SM8735) using ailia LLM 1.7.0.">
+  <link rel="canonical" href="https://docs.ailia.ai/en/llm/mtp-bench-v1.7.0.html">
+  <link rel="alternate" hreflang="en" href="https://docs.ailia.ai/en/llm/mtp-bench-v1.7.0.html">
+  <link rel="alternate" hreflang="ja" href="https://docs.ailia.ai/llm/mtp-bench-v1.7.0.html">
+  <link rel="alternate" hreflang="x-default" href="https://docs.ailia.ai/en/llm/mtp-bench-v1.7.0.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ja_JP">
+  <meta property="og:site_name" content="ailia Documentation">
+  <meta property="og:url" content="https://docs.ailia.ai/en/llm/mtp-bench-v1.7.0.html">
+  <meta property="og:title" content="ailia LLM QNN (MTP) Benchmark (v1.7.0)">
+  <meta property="og:description" content="We compared Gemma 4 E2B and E4B with and without Multi-Token Prediction (MTP) on the CPU and NPU (QNN) of the Snapdragon 8s Gen 4 (SM8735) using ailia LLM 1.7.0.">
+  <meta property="og:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ailia LLM QNN (MTP) Benchmark (v1.7.0)">
+  <meta name="twitter:description" content="We compared Gemma 4 E2B and E4B with and without Multi-Token Prediction (MTP) on the CPU and NPU (QNN) of the Snapdragon 8s Gen 4 (SM8735) using ailia LLM 1.7.0.">
+  <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
+  <link rel="icon" type="image/png" href="../../favicon.png">
+  <link rel="stylesheet" href="../../css/common.css">
+  <style>
+    .guide-content [id] { scroll-margin-top: 81px; }
+    .guide-content .version-table td.num { text-align: right; white-space: nowrap; }
+    .table-wrap { overflow-x: auto; }
+    .bench-figure { margin: 24px 0; }
+    .bench-figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--white); }
+    .bench-figure.single { width: 520px; max-width: 100%; }
+    .bench-figure.single img { width: 100%; }
+    @media (min-width: 900px) {
+      .bench-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 24px 0; }
+      .bench-pair .bench-figure { width: auto; margin: 0; }
+      .bench-pair .bench-figure img { width: 100%; aspect-ratio: 5 / 3; object-fit: contain; margin: 0; }
+    }
+    .bench-figure figcaption { margin-top: 8px; font-size: 0.9em; color: #666; text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <a href="https://docs.ailia.ai/en/" class="logo-icon"><img src="../../ailia_logo.png" alt="ailia"></a>
+        <a href="./" class="logo-text">ailia LLM Docs</a>
+      </div>
+      <button class="menu-toggle" aria-label="Open menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+      <div class="header-links">
+        <a href="../">Top</a>
+        <span class="nav-label">Inference Engines</span>
+        <a href="../sdk/">SDK</a>
+        <a href="../tflite/">TFLite</a>
+        <a href="../js/">JS</a>
+        <span class="nav-label">Language and Speech</span>
+        <a href="../llm/" aria-current="true">LLM</a>
+        <a href="../speech/">Speech</a>
+        <a href="../voice/">Voice</a>
+        <span class="nav-label">Vision and Text Processing</span>
+        <a href="../tracker/">Tracker</a>
+        <a href="../tokenizer/">Tokenizer</a>
+        <a href="../mp/">MP</a>
+        <a class="nav-lang" href="../../llm/mtp-bench-v1.7.0.html" hreflang="ja" lang="ja">JA</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>ailia LLM QNN (MTP) Benchmark (v1.7.0)</h1>
+    <p>We compared Gemma 4 E2B and E4B with and without Multi-Token Prediction (MTP) on the CPU and NPU (QNN) of the Snapdragon 8s Gen 4 (SM8735) using ailia LLM 1.7.0.</p>
+  </section>
+
+  <div class="guide-content">
+    <nav class="page-switch" aria-label="ailia LLM benchmark and NPU guides"><a href="mtp-bench-v1.7.0.html" aria-current="true">Benchmark</a><a href="qnn.html">Using the NPU</a></nav>
+    <nav class="product-switch" aria-label="Benchmarks by product"><a href="../sdk/qnn-bench.html">ailia SDK</a><a href="../llm/mtp-bench-v1.7.0.html" aria-current="page">ailia LLM</a><a href="../speech/qnn-bench.html">ailia Speech</a><a href="../voice/qnn-bench.html">ailia Voice</a></nav>
+    <nav class="platform-switch" aria-label="ailia LLM benchmarks by platform"><a href="benchmark.html">Summary</a><a href="mtp-bench-v1.7.0.html" aria-current="page">QNN</a><a href="neuron_adapter-bench.html">Neuron Adapter</a><a href="neutron-bench.html">Neutron</a></nav>
+    <nav class="version-switch" aria-label="ailia LLM QNN benchmark versions"><a href="mtp-bench-v1.7.0.html" aria-current="page">v1.7.0</a><a href="mtp-bench-v1.6.0.html">v1.6.0</a><a href="mtp-bench.html">v1.5.1</a><a href="qnn-bench.html">v1.5.0</a></nav>
+    <p>For how MTP works and how to use it, see the <a href="mtp.html">ailia LLM QNN (MTP) Guide</a>.</p>
+    <ul>
+      <li><a href="#summary">Results</a></li>
+      <li><a href="#sm8735-e2b">Gemma 4 E2B</a></li>
+      <li><a href="#sm8735-e4b">Gemma 4 E4B</a></li>
+      <li><a href="#conditions">Test Conditions</a></li>
+    </ul>
+    <h2 id="summary">Results</h2>
+    <p>This table shows the results on the NPU with MTP. Decode is measured by generating 1,000 tokens, and prefill by entering 2,048 tokens. TTFT is measured with text input.</p>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Model</th><th>Device</th><th>Precision</th><th>Decode (tokens/s)</th><th>MTP speedup</th><th>TTFT</th><th>Prefill (tokens/s)</th></tr>
+      <tr><td><a href="#sm8735-e2b">E2B</a></td><td>Snapdragon 8s Gen 4 (SM8735)</td><td>INT16</td><td class="num">24.11</td><td class="num">1.93x</td><td class="num">0.28 s</td><td class="num">1203.80</td></tr>
+      <tr><td><a href="#sm8735-e4b">E4B</a></td><td>Snapdragon 8s Gen 4 (SM8735)</td><td>INT16</td><td class="num">15.19</td><td class="num">1.89x</td><td class="num">0.52 s</td><td class="num">638.97</td></tr>
+    </table>
+    </div>
+    <h2 id="sm8735">Snapdragon 8s Gen 4 (SM8735 / Hexagon v73)</h2>
+    <h3 id="sm8735-e2b">E2B / INT16</h3>
+    <h4>Text decode throughput and TTFT</h4>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Path</th><th>Without MTP</th><th>With MTP</th><th>MTP speedup</th><th>TTFT (without MTP)</th><th>TTFT (with MTP)</th></tr>
+      <tr><td>CPU</td><td class="num">14.30 tokens/s</td><td class="num">14.40 tokens/s</td><td class="num">1.01x</td><td class="num">0.73 s</td><td class="num">0.81 s</td></tr>
+      <tr><td>NPU</td><td class="num">12.48 tokens/s</td><td class="num">24.11 tokens/s</td><td class="num">1.93x</td><td class="num">1.16 s</td><td class="num">0.28 s</td></tr>
+    </table>
+    </div>
+    <div class="bench-pair">
+    <figure class="bench-figure single">
+      <img src="../../llm/benchmark/mtp_v170_text_tps_sm8735_e2b.png" alt="SM8735 (E2B / INT16) decode throughput (1,000 generated tokens)" loading="lazy">
+      <figcaption>Decode throughput for text input</figcaption>
+    </figure>
+    <figure class="bench-figure single">
+      <img src="../../llm/benchmark/mtp_v170_text_tps_by_output_sm8735_e2b.png" alt="SM8735 (E2B / INT16) per-token decode throughput (1,000 generated tokens)" loading="lazy">
+      <figcaption>Per-token decode throughput for text input</figcaption>
+    </figure>
+    </div>
+    <figure class="bench-figure single">
+      <img src="../../llm/benchmark/mtp_v170_text_ttft_sm8735_e2b.png" alt="SM8735 (E2B / INT16) TTFT for text input (81 input tokens)" loading="lazy">
+      <figcaption>Text-input TTFT</figcaption>
+    </figure>
+    <h4>Prefill throughput</h4>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Path</th><th>64</th><th>128</th><th>256</th><th>512</th><th>1024</th><th>2048</th></tr>
+      <tr><td>CPU (without MTP)</td><td class="num">120.66</td><td class="num">128.04</td><td class="num">119.50</td><td class="num">106.85</td><td class="num">93.98</td><td class="num">81.21</td></tr>
+      <tr><td>CPU (with MTP)</td><td class="num">97.95</td><td class="num">102.75</td><td class="num">105.86</td><td class="num">99.43</td><td class="num">89.78</td><td class="num">78.12</td></tr>
+      <tr><td>NPU (without MTP)</td><td class="num">260.02</td><td class="num">489.45</td><td class="num">877.36</td><td class="num">1127.74</td><td class="num">1176.76</td><td class="num">1208.06</td></tr>
+      <tr><td>NPU (with MTP)</td><td class="num">269.29</td><td class="num">516.56</td><td class="num">996.50</td><td class="num">1119.72</td><td class="num">1161.98</td><td class="num">1203.80</td></tr>
+    </table>
+    </div>
+    <div class="bench-pair">
+    <figure class="bench-figure single">
+      <img src="../../llm/benchmark/mtp_v170_pps_sm8735_e2b.png" alt="SM8735 (E2B / INT16) prefill throughput (2,048 input tokens)" loading="lazy">
+      <figcaption>Prefill throughput (2,048 input tokens)</figcaption>
+    </figure>
+    <figure class="bench-figure single">
+      <img src="../../llm/benchmark/mtp_v170_pps_by_input_sm8735_e2b.png" alt="SM8735 (E2B / INT16) prefill throughput by input token count" loading="lazy">
+      <figcaption>Prefill throughput by input length</figcaption>
+    </figure>
+    </div>
+    <h4>TTFT and decode throughput for image and audio input</h4>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Input</th><th>Path</th><th>TTFT</th><th>Decode</th></tr>
+      <tr><td>Image</td><td>CPU (without MTP)</td><td class="num">70.84 s</td><td class="num">14.56 tokens/s</td></tr>
+      <tr><td>Image</td><td>CPU (with MTP)</td><td class="num">70.99 s</td><td class="num">16.23 tokens/s</td></tr>
+      <tr><td>Image</td><td>NPU (without MTP)</td><td class="num">2.58 s</td><td class="num">12.82 tokens/s</td></tr>
+      <tr><td>Image</td><td>NPU (with MTP)</td><td class="num">1.55 s</td><td class="num">22.28 tokens/s</td></tr>
+      <tr><td>Audio</td><td>CPU (without MTP)</td><td class="num">29.13 s</td><td class="num">14.42 tokens/s</td></tr>
+      <tr><td>Audio</td><td>CPU (with MTP)</td><td class="num">28.93 s</td><td class="num">26.71 tokens/s</td></tr>
+      <tr><td>Audio</td><td>NPU (without MTP)</td><td class="num">2.04 s</td><td class="num">14.38 tokens/s</td></tr>
+      <tr><td>Audio</td><td>NPU (with MTP)</td><td class="num">1.29 s</td><td class="num">40.32 tokens/s</td></tr>
+    </table>
+    </div>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/mtp_v170_media_ttft_sm8735_e2b.png" alt="SM8735 (E2B / INT16) TTFT breakdown for VLM (left) / audio input (right) (prompt setup and first Generate)" loading="lazy">
+      <figcaption>TTFT breakdown for image input (left) and audio input (right)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/mtp_v170_media_tps_sm8735_e2b.png" alt="SM8735 (E2B / INT16) decode throughput for VLM (left) / audio input (right)" loading="lazy">
+      <figcaption>Decode throughput for image input (left) and audio input (right)</figcaption>
+    </figure>
+    <h4>Decode throughput and TTFT after a 1,000-token input</h4>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Path</th><th>Without MTP</th><th>With MTP</th><th>MTP speedup</th><th>TTFT (without MTP)</th><th>TTFT (with MTP)</th></tr>
+      <tr><td>CPU</td><td class="num">13.99 tokens/s</td><td class="num">13.92 tokens/s</td><td class="num">0.99x</td><td class="num">10.54 s</td><td class="num">11.07 s</td></tr>
+      <tr><td>NPU</td><td class="num">12.84 tokens/s</td><td class="num">23.23 tokens/s</td><td class="num">1.81x</td><td class="num">1.69 s</td><td class="num">0.91 s</td></tr>
+    </table>
+    </div>
+    <h4>CPU usage</h4>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Input</th><th>CPU (without MTP)</th><th>CPU (with MTP)</th><th>NPU (without MTP)</th><th>NPU (with MTP)</th></tr>
+      <tr><td>Text</td><td class="num">56.6%</td><td class="num">53.4%</td><td class="num">6.5%</td><td class="num">7.6%</td></tr>
+      <tr><td>Image</td><td class="num">56.3%</td><td class="num">52.7%</td><td class="num">6.1%</td><td class="num">7.6%</td></tr>
+      <tr><td>Audio</td><td class="num">56.2%</td><td class="num">53.1%</td><td class="num">4.8%</td><td class="num">7.5%</td></tr>
+      <tr><td>Prefill (average)</td><td class="num">65.8%</td><td class="num">64.8%</td><td class="num">8.4%</td><td class="num">8.5%</td></tr>
+    </table>
+    </div>
+    <div class="bench-pair">
+    <figure class="bench-figure single">
+      <img src="../../llm/benchmark/mtp_v170_cpu_sm8735_e2b.png" alt="SM8735 (E2B / INT16) process CPU usage during text decode" loading="lazy">
+      <figcaption>CPU usage during text decode</figcaption>
+    </figure>
+    <figure class="bench-figure single">
+      <img src="../../llm/benchmark/mtp_v170_pps_cpu_sm8735_e2b.png" alt="SM8735 (E2B / INT16) average process CPU usage during prefill (average of 64 to 2,048 input tokens)" loading="lazy">
+      <figcaption>CPU usage during prefill (average)</figcaption>
+    </figure>
+    </div>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/mtp_v170_media_decode_cpu_sm8735_e2b.png" alt="SM8735 (E2B / INT16) process CPU usage during decode for image (left) / audio input (right)" loading="lazy">
+      <figcaption>CPU usage during decode for image input (left) and audio input (right)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/mtp_v170_media_cpu_sm8735_e2b.png" alt="SM8735 (E2B / INT16) process CPU usage during TTFT for image (left) / audio input (right)" loading="lazy">
+      <figcaption>CPU usage during TTFT for image input (left) and audio input (right)</figcaption>
+    </figure>
+    <h3 id="sm8735-e4b">E4B / INT16</h3>
+    <h4>Text decode throughput and TTFT</h4>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Path</th><th>Without MTP</th><th>With MTP</th><th>MTP speedup</th><th>TTFT (without MTP)</th><th>TTFT (with MTP)</th></tr>
+      <tr><td>CPU</td><td class="num">9.08 tokens/s</td><td class="num">10.29 tokens/s</td><td class="num">1.13x</td><td class="num">1.43 s</td><td class="num">1.51 s</td></tr>
+      <tr><td>NPU</td><td class="num">8.03 tokens/s</td><td class="num">15.19 tokens/s</td><td class="num">1.89x</td><td class="num">1.90 s</td><td class="num">0.52 s</td></tr>
+    </table>
+    </div>
+    <div class="bench-pair">
+    <figure class="bench-figure single">
+      <img src="../../llm/benchmark/mtp_v170_text_tps_sm8735_e4b.png" alt="SM8735 (E4B / INT16) decode throughput (1,000 generated tokens)" loading="lazy">
+      <figcaption>Decode throughput for text input</figcaption>
+    </figure>
+    <figure class="bench-figure single">
+      <img src="../../llm/benchmark/mtp_v170_text_tps_by_output_sm8735_e4b.png" alt="SM8735 (E4B / INT16) per-token decode throughput (1,000 generated tokens)" loading="lazy">
+      <figcaption>Per-token decode throughput for text input</figcaption>
+    </figure>
+    </div>
+    <figure class="bench-figure single">
+      <img src="../../llm/benchmark/mtp_v170_text_ttft_sm8735_e4b.png" alt="SM8735 (E4B / INT16) TTFT for text input (81 input tokens)" loading="lazy">
+      <figcaption>Text-input TTFT</figcaption>
+    </figure>
+    <h4>Prefill throughput</h4>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Path</th><th>64</th><th>128</th><th>256</th><th>512</th><th>1024</th><th>2048</th></tr>
+      <tr><td>CPU (without MTP)</td><td class="num">61.33</td><td class="num">60.92</td><td class="num">59.23</td><td class="num">54.60</td><td class="num">49.11</td><td class="num">43.41</td></tr>
+      <tr><td>CPU (with MTP)</td><td class="num">48.46</td><td class="num">52.00</td><td class="num">52.89</td><td class="num">51.52</td><td class="num">47.63</td><td class="num">42.25</td></tr>
+      <tr><td>NPU (without MTP)</td><td class="num">145.07</td><td class="num">282.27</td><td class="num">534.97</td><td class="num">612.12</td><td class="num">629.39</td><td class="num">637.22</td></tr>
+      <tr><td>NPU (with MTP)</td><td class="num">144.94</td><td class="num">291.80</td><td class="num">568.36</td><td class="num">612.71</td><td class="num">629.10</td><td class="num">638.97</td></tr>
+    </table>
+    </div>
+    <div class="bench-pair">
+    <figure class="bench-figure single">
+      <img src="../../llm/benchmark/mtp_v170_pps_sm8735_e4b.png" alt="SM8735 (E4B / INT16) prefill throughput (2,048 input tokens)" loading="lazy">
+      <figcaption>Prefill throughput (2,048 input tokens)</figcaption>
+    </figure>
+    <figure class="bench-figure single">
+      <img src="../../llm/benchmark/mtp_v170_pps_by_input_sm8735_e4b.png" alt="SM8735 (E4B / INT16) prefill throughput by input token count" loading="lazy">
+      <figcaption>Prefill throughput by input length</figcaption>
+    </figure>
+    </div>
+    <h4>TTFT and decode throughput for image and audio input</h4>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Input</th><th>Path</th><th>TTFT</th><th>Decode</th></tr>
+      <tr><td>Image</td><td>CPU (without MTP)</td><td class="num">73.78 s</td><td class="num">8.96 tokens/s</td></tr>
+      <tr><td>Image</td><td>CPU (with MTP)</td><td class="num">73.89 s</td><td class="num">10.40 tokens/s</td></tr>
+      <tr><td>Image</td><td>NPU (without MTP)</td><td class="num">3.65 s</td><td class="num">8.09 tokens/s</td></tr>
+      <tr><td>Image</td><td>NPU (with MTP)</td><td class="num">2.21 s</td><td class="num">15.99 tokens/s</td></tr>
+      <tr><td>Audio</td><td>CPU (without MTP)</td><td class="num">34.35 s</td><td class="num">9.03 tokens/s</td></tr>
+      <tr><td>Audio</td><td>CPU (with MTP)</td><td class="num">33.49 s</td><td class="num">18.43 tokens/s</td></tr>
+      <tr><td>Audio</td><td>NPU (without MTP)</td><td class="num">2.93 s</td><td class="num">8.38 tokens/s</td></tr>
+      <tr><td>Audio</td><td>NPU (with MTP)</td><td class="num">1.78 s</td><td class="num">27.33 tokens/s</td></tr>
+    </table>
+    </div>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/mtp_v170_media_ttft_sm8735_e4b.png" alt="SM8735 (E4B / INT16) TTFT breakdown for VLM (left) / audio input (right) (prompt setup and first Generate)" loading="lazy">
+      <figcaption>TTFT breakdown for image input (left) and audio input (right)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/mtp_v170_media_tps_sm8735_e4b.png" alt="SM8735 (E4B / INT16) decode throughput for VLM (left) / audio input (right)" loading="lazy">
+      <figcaption>Decode throughput for image input (left) and audio input (right)</figcaption>
+    </figure>
+    <h4>Decode throughput and TTFT after a 1,000-token input</h4>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Path</th><th>Without MTP</th><th>With MTP</th><th>MTP speedup</th><th>TTFT (without MTP)</th><th>TTFT (with MTP)</th></tr>
+      <tr><td>CPU</td><td class="num">8.89 tokens/s</td><td class="num">10.20 tokens/s</td><td class="num">1.15x</td><td class="num">19.69 s</td><td class="num">20.23 s</td></tr>
+      <tr><td>NPU</td><td class="num">8.31 tokens/s</td><td class="num">14.33 tokens/s</td><td class="num">1.72x</td><td class="num">2.91 s</td><td class="num">1.72 s</td></tr>
+    </table>
+    </div>
+    <h4>CPU usage</h4>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Input</th><th>CPU (without MTP)</th><th>CPU (with MTP)</th><th>NPU (without MTP)</th><th>NPU (with MTP)</th></tr>
+      <tr><td>Text</td><td class="num">60.0%</td><td class="num">56.1%</td><td class="num">4.3%</td><td class="num">5.5%</td></tr>
+      <tr><td>Image</td><td class="num">59.3%</td><td class="num">55.8%</td><td class="num">4.4%</td><td class="num">5.2%</td></tr>
+      <tr><td>Audio</td><td class="num">59.2%</td><td class="num">56.7%</td><td class="num">3.8%</td><td class="num">5.3%</td></tr>
+      <tr><td>Prefill (average)</td><td class="num">66.0%</td><td class="num">65.2%</td><td class="num">7.5%</td><td class="num">7.5%</td></tr>
+    </table>
+    </div>
+    <div class="bench-pair">
+    <figure class="bench-figure single">
+      <img src="../../llm/benchmark/mtp_v170_cpu_sm8735_e4b.png" alt="SM8735 (E4B / INT16) process CPU usage during text decode" loading="lazy">
+      <figcaption>CPU usage during text decode</figcaption>
+    </figure>
+    <figure class="bench-figure single">
+      <img src="../../llm/benchmark/mtp_v170_pps_cpu_sm8735_e4b.png" alt="SM8735 (E4B / INT16) average process CPU usage during prefill (average of 64 to 2,048 input tokens)" loading="lazy">
+      <figcaption>CPU usage during prefill (average)</figcaption>
+    </figure>
+    </div>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/mtp_v170_media_decode_cpu_sm8735_e4b.png" alt="SM8735 (E4B / INT16) process CPU usage during decode for image (left) / audio input (right)" loading="lazy">
+      <figcaption>CPU usage during decode for image input (left) and audio input (right)</figcaption>
+    </figure>
+    <figure class="bench-figure">
+      <img src="../../llm/benchmark/mtp_v170_media_cpu_sm8735_e4b.png" alt="SM8735 (E4B / INT16) process CPU usage during TTFT for image (left) / audio input (right)" loading="lazy">
+      <figcaption>CPU usage during TTFT for image input (left) and audio input (right)</figcaption>
+    </figure>
+    <h2 id="conditions">Test Conditions</h2>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Device</th><th>OS</th><th>NPU precision</th><th>Measured on</th></tr>
+      <tr><td>Snapdragon 8s Gen 4 (SM8735)</td><td>Android 16 (SHARP SH-M35)</td><td>INT16</td><td>2026-12-29</td></tr>
+    </table>
+    </div>
+    <ul>
+      <li>The CPU ran GGUF Q4_0 models with four threads. The NPU ran INT16 models for SM8735 with QAIRT 2.47 and Graph Switching disabled.</li>
+      <li>We used an 8,192-token context, greedy decoding and seed 1234. We ran each test in a new process with MTP off, on, on and off, in that order.</li>
+      <li>We used 81 input and 1,000 output tokens for text generation, and 1,000 input and 100 output tokens for continuation.</li>
+      <li>The image test used 318 input and 100 output tokens. The audio test used 17.54 seconds of English speech, with 471 input and 32 output tokens.</li>
+      <li>Decode throughput divides the number of output tokens after the first by the median time to generate those tokens. MTP speedup compares throughput with MTP enabled to throughput with MTP disabled.</li>
+      <li>TTFT is the median time from the start of prompt setup to the first token, excluding model loading.</li>
+      <li>After a two-token warm-up, we measured prefill throughput by dividing the input token count by the median time for the first generation call.</li>
+      <li>CPU usage is normalized to 100% across the six cores reported by Android. Text, image and audio values cover decode. Prefill values average the six input lengths.</li>
+      <li>Android reported thermal status 0 at the beginning and end of all 40 NPU trials. Seven of the 40 CPU trials started at status 1 (light).</li>
+    </ul>
+  </div>
+
+  <footer>
+    <p><a href="https://ailia.ai/en/" target="_blank">ailia Inc.</a></p>
+    <p class="footer-links"><a href="https://ailia.ai/en/trademarks/" target="_blank">Trademarks</a></p>
+    <p class="footer-copy">&copy; ailia Inc. All rights reserved.</p>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.menu-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const links = btn.parentElement.querySelector('.header-links');
+        const isOpen = links.classList.toggle('open');
+        btn.setAttribute('aria-expanded', isOpen);
+      });
+    });
+  </script>
+</body>
+</html>
