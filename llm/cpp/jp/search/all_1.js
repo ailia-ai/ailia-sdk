@@ -55,10 +55,11 @@ var searchData=
   ['ailiallmsetprompt_55',['ailiaLLMSetPrompt',['../ailia__llm_8h.html#a0b39179b9fc2b13f30f9b5ff257aaaab',1,'ailia_llm.h']]],
   ['ailiallmsetpromptjson_56',['ailiaLLMSetPromptJson',['../ailia__llm_8h.html#a51de94ebe6684eb3aa9ba9a68a0ae717',1,'ailia_llm.h']]],
   ['ailiallmsetqnngraphswitching_57',['ailiaLLMSetQNNGraphSwitching',['../ailia__llm_8h.html#a1a6b0380555364b2e7c9ef2ac4890b70',1,'ailia_llm.h']]],
-  ['ailiallmsetsamplingparams_58',['ailiaLLMSetSamplingParams',['../ailia__llm_8h.html#aa8736950603715cb8e47792bd05376d9',1,'ailia_llm.h']]],
-  ['ailiallmsetthinking_59',['ailiaLLMSetThinking',['../ailia__llm_8h.html#a3a7dddc99139c7deef91f985fb123f4c',1,'ailia_llm.h']]],
-  ['ailiallmsettools_60',['ailiaLLMSetTools',['../ailia__llm_8h.html#a687e4bd51ae3544952d71cb7a95185e8',1,'ailia_llm.h']]],
-  ['api_61',['api',['../md_md_c_api.html',1,'']]],
-  ['api_2emd_62',['api.md',['../api_8md.html',1,'']]],
-  ['apiの使用方法_63',['APIの使用方法',['../api.html',1,'']]]
+  ['ailiallmsetrepetitionpenalty_58',['ailiaLLMSetRepetitionPenalty',['../ailia__llm_8h.html#add6f4e13697bd22d2f2f23302ea6c085',1,'ailia_llm.h']]],
+  ['ailiallmsetsamplingparams_59',['ailiaLLMSetSamplingParams',['../ailia__llm_8h.html#aa8736950603715cb8e47792bd05376d9',1,'ailia_llm.h']]],
+  ['ailiallmsetthinking_60',['ailiaLLMSetThinking',['../ailia__llm_8h.html#a3a7dddc99139c7deef91f985fb123f4c',1,'ailia_llm.h']]],
+  ['ailiallmsettools_61',['ailiaLLMSetTools',['../ailia__llm_8h.html#a687e4bd51ae3544952d71cb7a95185e8',1,'ailia_llm.h']]],
+  ['api_62',['api',['../md_md_c_api.html',1,'']]],
+  ['api_2emd_63',['api.md',['../api_8md.html',1,'']]],
+  ['apiの使用方法_64',['APIの使用方法',['../api.html',1,'']]]
 ];

@@ -101,6 +101,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a1e035d98b06ee69b970aa8a629ff2239"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classailiaLLM_1_1AiliaLLM.html#a1e035d98b06ee69b970aa8a629ff2239">ailiaLLMSetSamplingParams</a> (IntPtr llm, uint top_k, float top_p, float temp, uint dist)</td></tr>
 <tr class="memdesc:a1e035d98b06ee69b970aa8a629ff2239"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the sampling parameter.  <a href="classailiaLLM_1_1AiliaLLM.html#a1e035d98b06ee69b970aa8a629ff2239">More...</a><br /></td></tr>
 <tr class="separator:a1e035d98b06ee69b970aa8a629ff2239"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a65d6b672743be6b0af5ec2359ad448eb"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classailiaLLM_1_1AiliaLLM.html#a65d6b672743be6b0af5ec2359ad448eb">ailiaLLMSetRepetitionPenalty</a> (IntPtr llm, float penalty, int last_n)</td></tr>
+<tr class="memdesc:a65d6b672743be6b0af5ec2359ad448eb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the repetition penalty.  <a href="classailiaLLM_1_1AiliaLLM.html#a65d6b672743be6b0af5ec2359ad448eb">More...</a><br /></td></tr>
+<tr class="separator:a65d6b672743be6b0af5ec2359ad448eb"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a72ccd909b7bc45a3938bc26a1ab1a5b5"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classailiaLLM_1_1AiliaLLM.html#a72ccd909b7bc45a3938bc26a1ab1a5b5">ailiaLLMSetThinking</a> (IntPtr llm, uint enable)</td></tr>
 <tr class="memdesc:a72ccd909b7bc45a3938bc26a1ab1a5b5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enable or disable thinking (reasoning output).  <a href="classailiaLLM_1_1AiliaLLM.html#a72ccd909b7bc45a3938bc26a1ab1a5b5">More...</a><br /></td></tr>
 <tr class="separator:a72ccd909b7bc45a3938bc26a1ab1a5b5"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -1227,6 +1230,52 @@ Static Public Attributes</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>SUCCESS, INVALID_ARGUMENT, INVALID_STATE after model open, or UNIMPLEMENTED when enabling without QNN.</dd></dl>
 <p>Call after Create and before opening a model. Applies to LLM, MTP, vision and audio graphs. When disabled (default), contexts are retained to prioritize speed. The LLM context is loaded with the MTP context when the MTP model is opened, or otherwise on the first generation or before the first vision or audio input. When enabled, contexts are loaded when needed and released when switching between media and the LLM to reduce memory usage, but reloading may increase processing time. In both modes, vision and audio contexts are loaded on first use. Enable this on devices with limited memory (e.g. VLM on SM8475). Disabling succeeds even when QNN is unavailable. </p>
+
+</div>
+</div>
+<a id="a65d6b672743be6b0af5ec2359ad448eb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a65d6b672743be6b0af5ec2359ad448eb">&#9670;&nbsp;</a></span>ailiaLLMSetRepetitionPenalty()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">static int ailiaLLM.AiliaLLM.ailiaLLMSetRepetitionPenalty </td>
+          <td>(</td>
+          <td class="paramtype">IntPtr&#160;</td>
+          <td class="paramname"><em>llm</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float&#160;</td>
+          <td class="paramname"><em>penalty</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>last_n</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set the repetition penalty. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">llm</td><td>LLM instance </td></tr>
+    <tr><td class="paramname">penalty</td><td>Positive finite factor. Values above 1 discourage repetition. 1.0 (default) disables it. </td></tr>
+    <tr><td class="paramname">last_n</td><td>Nonnegative number of recent tokens to consider (0 disables the penalty) </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>If this function is successful, it returns <a class="el" href="classailiaLLM_1_1AiliaLLM.html#a3d815c32d8319a43399d93ccd88b308b">AILIA_LLM_STATUS_SUCCESS</a> , or an error code otherwise.</dd></dl>
+<p>Starting with the next prompt, the penalty applies to both input and generated text. </p>
 
 </div>
 </div>

@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['running_20mediatek_20neuron_20adapter_20models_170',['Running MediaTek Neuron Adapter models',['../neuron_adapter.html',1,'']]],
-  ['running_20qualcomm_20qnn_20models_171',['Running Qualcomm QNN models',['../qnn.html',1,'']]]
+  ['running_20mediatek_20neuron_20adapter_20models_172',['Running MediaTek Neuron Adapter models',['../neuron_adapter.html',1,'']]],
+  ['running_20qualcomm_20qnn_20models_173',['Running Qualcomm QNN models',['../qnn.html',1,'']]]
 ];

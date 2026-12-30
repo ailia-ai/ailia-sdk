@@ -135,6 +135,9 @@ ailiaLLM.AiliaLLMModel 連携図</div>
 <tr class="memitem:a3f5f06a39299aa83e9bc0dbe79bdefcc"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classailiaLLM_1_1AiliaLLMModel.html#a3f5f06a39299aa83e9bc0dbe79bdefcc">SetSamplingParam</a> (uint top_k, float top_p, float temp, uint dist)</td></tr>
 <tr class="memdesc:a3f5f06a39299aa83e9bc0dbe79bdefcc"><td class="mdescLeft">&#160;</td><td class="mdescRight">サンプリングパラメータを設定します。  <a href="classailiaLLM_1_1AiliaLLMModel.html#a3f5f06a39299aa83e9bc0dbe79bdefcc">[詳解]</a><br /></td></tr>
 <tr class="separator:a3f5f06a39299aa83e9bc0dbe79bdefcc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2b3868e5d9a3ae4c92f44bbefa5aeb43"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classailiaLLM_1_1AiliaLLMModel.html#a2b3868e5d9a3ae4c92f44bbefa5aeb43">SetRepetitionPenalty</a> (float penalty, int last_n=64)</td></tr>
+<tr class="memdesc:a2b3868e5d9a3ae4c92f44bbefa5aeb43"><td class="mdescLeft">&#160;</td><td class="mdescRight">反復ペナルティを設定します。  <a href="classailiaLLM_1_1AiliaLLMModel.html#a2b3868e5d9a3ae4c92f44bbefa5aeb43">[詳解]</a><br /></td></tr>
+<tr class="separator:a2b3868e5d9a3ae4c92f44bbefa5aeb43"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa7fe8def881c7cd3c39754ff117bb4d6"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classailiaLLM_1_1AiliaLLMModel.html#aa7fe8def881c7cd3c39754ff117bb4d6">SetThinking</a> (bool enable)</td></tr>
 <tr class="memdesc:aa7fe8def881c7cd3c39754ff117bb4d6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Thinking（推論過程の出力）を有効または無効にします。  <a href="classailiaLLM_1_1AiliaLLMModel.html#aa7fe8def881c7cd3c39754ff117bb4d6">[詳解]</a><br /></td></tr>
 <tr class="separator:aa7fe8def881c7cd3c39754ff117bb4d6"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -246,9 +249,9 @@ ailiaLLM.AiliaLLMModel 連携図</div>
 
 <p>コンテキスト長の上限に達したかどうかを取得します。 </p>
 <dl class="section return"><dt>戻り値</dt><dd>上限に達した場合はtrue、達していない場合はfalse。 </dd></dl>
-<div class="fragment"><div class="line"><a name="l00956"></a><span class="lineno">  956</span>&#160;    {</div>
-<div class="line"><a name="l00957"></a><span class="lineno">  957</span>&#160;        <span class="keywordflow">return</span> context_full;</div>
-<div class="line"><a name="l00958"></a><span class="lineno">  958</span>&#160;    }</div>
+<div class="fragment"><div class="line"><a name="l00980"></a><span class="lineno">  980</span>&#160;    {</div>
+<div class="line"><a name="l00981"></a><span class="lineno">  981</span>&#160;        <span class="keywordflow">return</span> context_full;</div>
+<div class="line"><a name="l00982"></a><span class="lineno">  982</span>&#160;    }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -394,23 +397,23 @@ ailiaLLM.AiliaLLMModel 連携図</div>
   </dd>
 </dl>
 <dl class="section return"><dt>戻り値</dt><dd>成功した場合はtrue、失敗した場合はfalseを返す。 </dd></dl>
-<div class="fragment"><div class="line"><a name="l00873"></a><span class="lineno">  873</span>&#160;    {</div>
-<div class="line"><a name="l00874"></a><span class="lineno">  874</span>&#160;        uint done_uint = 0;</div>
-<div class="line"><a name="l00875"></a><span class="lineno">  875</span>&#160;        <span class="keywordtype">int</span> status = AiliaLLM.ailiaLLMGenerate(net, ref done_uint);</div>
-<div class="line"><a name="l00876"></a><span class="lineno">  876</span>&#160;        context_full = <span class="keyword">false</span>;</div>
-<div class="line"><a name="l00877"></a><span class="lineno">  877</span>&#160;        done = (done_uint == 1);</div>
-<div class="line"><a name="l00878"></a><span class="lineno">  878</span>&#160;        <span class="keywordflow">if</span> (status != 0){</div>
-<div class="line"><a name="l00879"></a><span class="lineno">  879</span>&#160;            <span class="keywordflow">if</span> (logging)</div>
-<div class="line"><a name="l00880"></a><span class="lineno">  880</span>&#160;            {</div>
-<div class="line"><a name="l00881"></a><span class="lineno">  881</span>&#160;                Debug.Log(<span class="stringliteral">&quot;ailiaLLMGenerate failed &quot;</span> + status);</div>
-<div class="line"><a name="l00882"></a><span class="lineno">  882</span>&#160;            }</div>
-<div class="line"><a name="l00883"></a><span class="lineno">  883</span>&#160;            <span class="keywordflow">if</span> (status == AiliaLLM.AILIA_LLM_STATUS_CONTEXT_FULL){</div>
-<div class="line"><a name="l00884"></a><span class="lineno">  884</span>&#160;                context_full = <span class="keyword">true</span>;</div>
-<div class="line"><a name="l00885"></a><span class="lineno">  885</span>&#160;            }</div>
-<div class="line"><a name="l00886"></a><span class="lineno">  886</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><a name="l00887"></a><span class="lineno">  887</span>&#160;        }</div>
-<div class="line"><a name="l00888"></a><span class="lineno">  888</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><a name="l00889"></a><span class="lineno">  889</span>&#160;    }</div>
+<div class="fragment"><div class="line"><a name="l00897"></a><span class="lineno">  897</span>&#160;    {</div>
+<div class="line"><a name="l00898"></a><span class="lineno">  898</span>&#160;        uint done_uint = 0;</div>
+<div class="line"><a name="l00899"></a><span class="lineno">  899</span>&#160;        <span class="keywordtype">int</span> status = AiliaLLM.ailiaLLMGenerate(net, ref done_uint);</div>
+<div class="line"><a name="l00900"></a><span class="lineno">  900</span>&#160;        context_full = <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00901"></a><span class="lineno">  901</span>&#160;        done = (done_uint == 1);</div>
+<div class="line"><a name="l00902"></a><span class="lineno">  902</span>&#160;        <span class="keywordflow">if</span> (status != 0){</div>
+<div class="line"><a name="l00903"></a><span class="lineno">  903</span>&#160;            <span class="keywordflow">if</span> (logging)</div>
+<div class="line"><a name="l00904"></a><span class="lineno">  904</span>&#160;            {</div>
+<div class="line"><a name="l00905"></a><span class="lineno">  905</span>&#160;                Debug.Log(<span class="stringliteral">&quot;ailiaLLMGenerate failed &quot;</span> + status);</div>
+<div class="line"><a name="l00906"></a><span class="lineno">  906</span>&#160;            }</div>
+<div class="line"><a name="l00907"></a><span class="lineno">  907</span>&#160;            <span class="keywordflow">if</span> (status == AiliaLLM.AILIA_LLM_STATUS_CONTEXT_FULL){</div>
+<div class="line"><a name="l00908"></a><span class="lineno">  908</span>&#160;                context_full = <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00909"></a><span class="lineno">  909</span>&#160;            }</div>
+<div class="line"><a name="l00910"></a><span class="lineno">  910</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00911"></a><span class="lineno">  911</span>&#160;        }</div>
+<div class="line"><a name="l00912"></a><span class="lineno">  912</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00913"></a><span class="lineno">  913</span>&#160;    }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -439,21 +442,21 @@ ailiaLLM.AiliaLLMModel 連携図</div>
 
 <p>生成したトークンの数を取得します。 </p>
 <dl class="section return"><dt>戻り値</dt><dd>生成したトークン数。失敗時は0。 </dd></dl>
-<div class="fragment"><div class="line"><a name="l00998"></a><span class="lineno">  998</span>&#160;                                     {</div>
-<div class="line"><a name="l00999"></a><span class="lineno">  999</span>&#160;        <span class="keywordflow">if</span> (net == IntPtr.Zero){</div>
-<div class="line"><a name="l01000"></a><span class="lineno"> 1000</span>&#160;            <span class="keywordflow">return</span> 0;</div>
-<div class="line"><a name="l01001"></a><span class="lineno"> 1001</span>&#160;        }</div>
-<div class="line"><a name="l01002"></a><span class="lineno"> 1002</span>&#160;        uint count = 0;</div>
-<div class="line"><a name="l01003"></a><span class="lineno"> 1003</span>&#160;        <span class="keywordtype">int</span> status = AiliaLLM.ailiaLLMGetGeneratedTokenCount(net, ref count);</div>
-<div class="line"><a name="l01004"></a><span class="lineno"> 1004</span>&#160;        <span class="keywordflow">if</span> (status != 0){</div>
-<div class="line"><a name="l01005"></a><span class="lineno"> 1005</span>&#160;            <span class="keywordflow">if</span> (logging)</div>
-<div class="line"><a name="l01006"></a><span class="lineno"> 1006</span>&#160;            {</div>
-<div class="line"><a name="l01007"></a><span class="lineno"> 1007</span>&#160;                Debug.Log(<span class="stringliteral">&quot;ailiaLLMGetGeneratedTokenCount failed &quot;</span> + status);</div>
-<div class="line"><a name="l01008"></a><span class="lineno"> 1008</span>&#160;            }</div>
-<div class="line"><a name="l01009"></a><span class="lineno"> 1009</span>&#160;            <span class="keywordflow">return</span> 0;</div>
-<div class="line"><a name="l01010"></a><span class="lineno"> 1010</span>&#160;        }</div>
-<div class="line"><a name="l01011"></a><span class="lineno"> 1011</span>&#160;        <span class="keywordflow">return</span> count;</div>
-<div class="line"><a name="l01012"></a><span class="lineno"> 1012</span>&#160;    }</div>
+<div class="fragment"><div class="line"><a name="l01022"></a><span class="lineno"> 1022</span>&#160;                                     {</div>
+<div class="line"><a name="l01023"></a><span class="lineno"> 1023</span>&#160;        <span class="keywordflow">if</span> (net == IntPtr.Zero){</div>
+<div class="line"><a name="l01024"></a><span class="lineno"> 1024</span>&#160;            <span class="keywordflow">return</span> 0;</div>
+<div class="line"><a name="l01025"></a><span class="lineno"> 1025</span>&#160;        }</div>
+<div class="line"><a name="l01026"></a><span class="lineno"> 1026</span>&#160;        uint count = 0;</div>
+<div class="line"><a name="l01027"></a><span class="lineno"> 1027</span>&#160;        <span class="keywordtype">int</span> status = AiliaLLM.ailiaLLMGetGeneratedTokenCount(net, ref count);</div>
+<div class="line"><a name="l01028"></a><span class="lineno"> 1028</span>&#160;        <span class="keywordflow">if</span> (status != 0){</div>
+<div class="line"><a name="l01029"></a><span class="lineno"> 1029</span>&#160;            <span class="keywordflow">if</span> (logging)</div>
+<div class="line"><a name="l01030"></a><span class="lineno"> 1030</span>&#160;            {</div>
+<div class="line"><a name="l01031"></a><span class="lineno"> 1031</span>&#160;                Debug.Log(<span class="stringliteral">&quot;ailiaLLMGetGeneratedTokenCount failed &quot;</span> + status);</div>
+<div class="line"><a name="l01032"></a><span class="lineno"> 1032</span>&#160;            }</div>
+<div class="line"><a name="l01033"></a><span class="lineno"> 1033</span>&#160;            <span class="keywordflow">return</span> 0;</div>
+<div class="line"><a name="l01034"></a><span class="lineno"> 1034</span>&#160;        }</div>
+<div class="line"><a name="l01035"></a><span class="lineno"> 1035</span>&#160;        <span class="keywordflow">return</span> count;</div>
+<div class="line"><a name="l01036"></a><span class="lineno"> 1036</span>&#160;    }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -546,46 +549,46 @@ ailiaLLM.AiliaLLMModel 連携図</div>
 
 <p>生成結果のテキストを取得します。 </p>
 <dl class="section return"><dt>戻り値</dt><dd>テキストを返します。 </dd></dl>
-<div class="fragment"><div class="line"><a name="l00903"></a><span class="lineno">  903</span>&#160;    {</div>
-<div class="line"><a name="l00904"></a><span class="lineno">  904</span>&#160;        uint len = 0;</div>
-<div class="line"><a name="l00905"></a><span class="lineno">  905</span>&#160;        <span class="keywordtype">int</span> status = AiliaLLM.ailiaLLMGetDeltaTextSize(net, ref len);</div>
-<div class="line"><a name="l00906"></a><span class="lineno">  906</span>&#160;        <span class="keywordflow">if</span> (status != 0){</div>
-<div class="line"><a name="l00907"></a><span class="lineno">  907</span>&#160;            <span class="keywordflow">if</span> (logging)</div>
-<div class="line"><a name="l00908"></a><span class="lineno">  908</span>&#160;            {</div>
-<div class="line"><a name="l00909"></a><span class="lineno">  909</span>&#160;                Debug.Log(<span class="stringliteral">&quot;ailiaLLMGetDeltaTextSize failed &quot;</span> + status);</div>
-<div class="line"><a name="l00910"></a><span class="lineno">  910</span>&#160;            }</div>
-<div class="line"><a name="l00911"></a><span class="lineno">  911</span>&#160;            <span class="keywordflow">return</span> <span class="stringliteral">&quot;&quot;</span>;</div>
-<div class="line"><a name="l00912"></a><span class="lineno">  912</span>&#160;        }</div>
-<div class="line"><a name="l00913"></a><span class="lineno">  913</span>&#160;        <span class="keywordtype">byte</span>[] text = <span class="keyword">new</span> <span class="keywordtype">byte</span> [len];</div>
-<div class="line"><a name="l00914"></a><span class="lineno">  914</span>&#160;        GCHandle handle = GCHandle.Alloc(text, GCHandleType.Pinned);</div>
-<div class="line"><a name="l00915"></a><span class="lineno">  915</span>&#160;        IntPtr output = handle.AddrOfPinnedObject();</div>
-<div class="line"><a name="l00916"></a><span class="lineno">  916</span>&#160;        status = AiliaLLM.ailiaLLMGetDeltaText(net, output, len);</div>
-<div class="line"><a name="l00917"></a><span class="lineno">  917</span>&#160;        handle.Free();</div>
-<div class="line"><a name="l00918"></a><span class="lineno">  918</span>&#160;        <span class="keywordflow">if</span> (status != 0){</div>
-<div class="line"><a name="l00919"></a><span class="lineno">  919</span>&#160;            <span class="keywordflow">if</span> (logging)</div>
-<div class="line"><a name="l00920"></a><span class="lineno">  920</span>&#160;            {</div>
-<div class="line"><a name="l00921"></a><span class="lineno">  921</span>&#160;                Debug.Log(<span class="stringliteral">&quot;ailiaLLMGetDeltaText failed &quot;</span> + status);</div>
-<div class="line"><a name="l00922"></a><span class="lineno">  922</span>&#160;            }</div>
-<div class="line"><a name="l00923"></a><span class="lineno">  923</span>&#160;            <span class="keywordflow">return</span> <span class="stringliteral">&quot;&quot;</span>;</div>
-<div class="line"><a name="l00924"></a><span class="lineno">  924</span>&#160;        }</div>
-<div class="line"><a name="l00925"></a><span class="lineno">  925</span>&#160;        </div>
-<div class="line"><a name="l00926"></a><span class="lineno">  926</span>&#160;        <span class="keywordtype">byte</span>[] new_buf = <span class="keyword">new</span> <span class="keywordtype">byte</span> [buf.Length + len - 1];</div>
-<div class="line"><a name="l00927"></a><span class="lineno">  927</span>&#160;        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; buf.Length; i++){</div>
-<div class="line"><a name="l00928"></a><span class="lineno">  928</span>&#160;            new_buf[i] = buf[i];</div>
-<div class="line"><a name="l00929"></a><span class="lineno">  929</span>&#160;        }</div>
-<div class="line"><a name="l00930"></a><span class="lineno">  930</span>&#160;        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; len - 1; i++){ <span class="comment">// NULLの削除</span></div>
-<div class="line"><a name="l00931"></a><span class="lineno">  931</span>&#160;            new_buf[buf.Length + i] = text[i];</div>
-<div class="line"><a name="l00932"></a><span class="lineno">  932</span>&#160;        }</div>
-<div class="line"><a name="l00933"></a><span class="lineno">  933</span>&#160;        buf = new_buf;</div>
-<div class="line"><a name="l00934"></a><span class="lineno">  934</span>&#160; </div>
-<div class="line"><a name="l00935"></a><span class="lineno">  935</span>&#160;        <span class="keywordtype">string</span> decoded_text = System.Text.Encoding.UTF8.GetString(buf); <span class="comment">// Unicode Decode Errorは発生しない</span></div>
-<div class="line"><a name="l00936"></a><span class="lineno">  936</span>&#160;        <span class="keywordtype">string</span> delta_text = <span class="stringliteral">&quot;&quot;</span>;</div>
-<div class="line"><a name="l00937"></a><span class="lineno">  937</span>&#160;        <span class="keywordflow">if</span> (decoded_text.Length &gt; before_text.Length){</div>
-<div class="line"><a name="l00938"></a><span class="lineno">  938</span>&#160;            delta_text = decoded_text.Substring(before_text.Length);</div>
-<div class="line"><a name="l00939"></a><span class="lineno">  939</span>&#160;        }</div>
-<div class="line"><a name="l00940"></a><span class="lineno">  940</span>&#160;        before_text = decoded_text;</div>
-<div class="line"><a name="l00941"></a><span class="lineno">  941</span>&#160;        <span class="keywordflow">return</span> delta_text;</div>
-<div class="line"><a name="l00942"></a><span class="lineno">  942</span>&#160;    }</div>
+<div class="fragment"><div class="line"><a name="l00927"></a><span class="lineno">  927</span>&#160;    {</div>
+<div class="line"><a name="l00928"></a><span class="lineno">  928</span>&#160;        uint len = 0;</div>
+<div class="line"><a name="l00929"></a><span class="lineno">  929</span>&#160;        <span class="keywordtype">int</span> status = AiliaLLM.ailiaLLMGetDeltaTextSize(net, ref len);</div>
+<div class="line"><a name="l00930"></a><span class="lineno">  930</span>&#160;        <span class="keywordflow">if</span> (status != 0){</div>
+<div class="line"><a name="l00931"></a><span class="lineno">  931</span>&#160;            <span class="keywordflow">if</span> (logging)</div>
+<div class="line"><a name="l00932"></a><span class="lineno">  932</span>&#160;            {</div>
+<div class="line"><a name="l00933"></a><span class="lineno">  933</span>&#160;                Debug.Log(<span class="stringliteral">&quot;ailiaLLMGetDeltaTextSize failed &quot;</span> + status);</div>
+<div class="line"><a name="l00934"></a><span class="lineno">  934</span>&#160;            }</div>
+<div class="line"><a name="l00935"></a><span class="lineno">  935</span>&#160;            <span class="keywordflow">return</span> <span class="stringliteral">&quot;&quot;</span>;</div>
+<div class="line"><a name="l00936"></a><span class="lineno">  936</span>&#160;        }</div>
+<div class="line"><a name="l00937"></a><span class="lineno">  937</span>&#160;        <span class="keywordtype">byte</span>[] text = <span class="keyword">new</span> <span class="keywordtype">byte</span> [len];</div>
+<div class="line"><a name="l00938"></a><span class="lineno">  938</span>&#160;        GCHandle handle = GCHandle.Alloc(text, GCHandleType.Pinned);</div>
+<div class="line"><a name="l00939"></a><span class="lineno">  939</span>&#160;        IntPtr output = handle.AddrOfPinnedObject();</div>
+<div class="line"><a name="l00940"></a><span class="lineno">  940</span>&#160;        status = AiliaLLM.ailiaLLMGetDeltaText(net, output, len);</div>
+<div class="line"><a name="l00941"></a><span class="lineno">  941</span>&#160;        handle.Free();</div>
+<div class="line"><a name="l00942"></a><span class="lineno">  942</span>&#160;        <span class="keywordflow">if</span> (status != 0){</div>
+<div class="line"><a name="l00943"></a><span class="lineno">  943</span>&#160;            <span class="keywordflow">if</span> (logging)</div>
+<div class="line"><a name="l00944"></a><span class="lineno">  944</span>&#160;            {</div>
+<div class="line"><a name="l00945"></a><span class="lineno">  945</span>&#160;                Debug.Log(<span class="stringliteral">&quot;ailiaLLMGetDeltaText failed &quot;</span> + status);</div>
+<div class="line"><a name="l00946"></a><span class="lineno">  946</span>&#160;            }</div>
+<div class="line"><a name="l00947"></a><span class="lineno">  947</span>&#160;            <span class="keywordflow">return</span> <span class="stringliteral">&quot;&quot;</span>;</div>
+<div class="line"><a name="l00948"></a><span class="lineno">  948</span>&#160;        }</div>
+<div class="line"><a name="l00949"></a><span class="lineno">  949</span>&#160;        </div>
+<div class="line"><a name="l00950"></a><span class="lineno">  950</span>&#160;        <span class="keywordtype">byte</span>[] new_buf = <span class="keyword">new</span> <span class="keywordtype">byte</span> [buf.Length + len - 1];</div>
+<div class="line"><a name="l00951"></a><span class="lineno">  951</span>&#160;        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; buf.Length; i++){</div>
+<div class="line"><a name="l00952"></a><span class="lineno">  952</span>&#160;            new_buf[i] = buf[i];</div>
+<div class="line"><a name="l00953"></a><span class="lineno">  953</span>&#160;        }</div>
+<div class="line"><a name="l00954"></a><span class="lineno">  954</span>&#160;        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; len - 1; i++){ <span class="comment">// NULLの削除</span></div>
+<div class="line"><a name="l00955"></a><span class="lineno">  955</span>&#160;            new_buf[buf.Length + i] = text[i];</div>
+<div class="line"><a name="l00956"></a><span class="lineno">  956</span>&#160;        }</div>
+<div class="line"><a name="l00957"></a><span class="lineno">  957</span>&#160;        buf = new_buf;</div>
+<div class="line"><a name="l00958"></a><span class="lineno">  958</span>&#160; </div>
+<div class="line"><a name="l00959"></a><span class="lineno">  959</span>&#160;        <span class="keywordtype">string</span> decoded_text = System.Text.Encoding.UTF8.GetString(buf); <span class="comment">// Unicode Decode Errorは発生しない</span></div>
+<div class="line"><a name="l00960"></a><span class="lineno">  960</span>&#160;        <span class="keywordtype">string</span> delta_text = <span class="stringliteral">&quot;&quot;</span>;</div>
+<div class="line"><a name="l00961"></a><span class="lineno">  961</span>&#160;        <span class="keywordflow">if</span> (decoded_text.Length &gt; before_text.Length){</div>
+<div class="line"><a name="l00962"></a><span class="lineno">  962</span>&#160;            delta_text = decoded_text.Substring(before_text.Length);</div>
+<div class="line"><a name="l00963"></a><span class="lineno">  963</span>&#160;        }</div>
+<div class="line"><a name="l00964"></a><span class="lineno">  964</span>&#160;        before_text = decoded_text;</div>
+<div class="line"><a name="l00965"></a><span class="lineno">  965</span>&#160;        <span class="keywordflow">return</span> delta_text;</div>
+<div class="line"><a name="l00966"></a><span class="lineno">  966</span>&#160;    }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -786,17 +789,17 @@ ailiaLLM.AiliaLLMModel 連携図</div>
 
 <p>差分テキストを収集せずに、保持されたassistant応答をJSONで取得します。 </p>
 <dl class="section return"><dt>戻り値</dt><dd>JSON形式のassistant応答。エラー時は空文字列。 </dd></dl>
-<div class="fragment"><div class="line"><a name="l00656"></a><span class="lineno">  656</span>&#160;                                    {</div>
-<div class="line"><a name="l00657"></a><span class="lineno">  657</span>&#160;        uint size = 0;</div>
-<div class="line"><a name="l00658"></a><span class="lineno">  658</span>&#160;        <span class="keywordtype">int</span> status = AiliaLLM.ailiaLLMGetResponseJsonSize(net, ref size);</div>
-<div class="line"><a name="l00659"></a><span class="lineno">  659</span>&#160;        <span class="keywordflow">if</span> (status != 0) { <span class="keywordflow">if</span> (logging) Debug.Log(<span class="stringliteral">&quot;GetResponseJsonSize failed &quot;</span> + status); <span class="keywordflow">return</span> <span class="stringliteral">&quot;&quot;</span>; }</div>
-<div class="line"><a name="l00660"></a><span class="lineno">  660</span>&#160;        var bytes = <span class="keyword">new</span> <span class="keywordtype">byte</span>[size];</div>
-<div class="line"><a name="l00661"></a><span class="lineno">  661</span>&#160;        var handle = GCHandle.Alloc(bytes, GCHandleType.Pinned);</div>
-<div class="line"><a name="l00662"></a><span class="lineno">  662</span>&#160;        <span class="keywordflow">try</span> { status = AiliaLLM.ailiaLLMGetResponseJson(net, handle.AddrOfPinnedObject(), size); }</div>
-<div class="line"><a name="l00663"></a><span class="lineno">  663</span>&#160;        <span class="keywordflow">finally</span> { handle.Free(); }</div>
-<div class="line"><a name="l00664"></a><span class="lineno">  664</span>&#160;        <span class="keywordflow">if</span> (status != 0) { <span class="keywordflow">if</span> (logging) Debug.Log(<span class="stringliteral">&quot;GetResponseJson failed &quot;</span> + status); <span class="keywordflow">return</span> <span class="stringliteral">&quot;&quot;</span>; }</div>
-<div class="line"><a name="l00665"></a><span class="lineno">  665</span>&#160;        <span class="keywordflow">return</span> System.Text.Encoding.UTF8.GetString(bytes, 0, (<span class="keywordtype">int</span>)size - 1);</div>
-<div class="line"><a name="l00666"></a><span class="lineno">  666</span>&#160;    }</div>
+<div class="fragment"><div class="line"><a name="l00680"></a><span class="lineno">  680</span>&#160;                                    {</div>
+<div class="line"><a name="l00681"></a><span class="lineno">  681</span>&#160;        uint size = 0;</div>
+<div class="line"><a name="l00682"></a><span class="lineno">  682</span>&#160;        <span class="keywordtype">int</span> status = AiliaLLM.ailiaLLMGetResponseJsonSize(net, ref size);</div>
+<div class="line"><a name="l00683"></a><span class="lineno">  683</span>&#160;        <span class="keywordflow">if</span> (status != 0) { <span class="keywordflow">if</span> (logging) Debug.Log(<span class="stringliteral">&quot;GetResponseJsonSize failed &quot;</span> + status); <span class="keywordflow">return</span> <span class="stringliteral">&quot;&quot;</span>; }</div>
+<div class="line"><a name="l00684"></a><span class="lineno">  684</span>&#160;        var bytes = <span class="keyword">new</span> <span class="keywordtype">byte</span>[size];</div>
+<div class="line"><a name="l00685"></a><span class="lineno">  685</span>&#160;        var handle = GCHandle.Alloc(bytes, GCHandleType.Pinned);</div>
+<div class="line"><a name="l00686"></a><span class="lineno">  686</span>&#160;        <span class="keywordflow">try</span> { status = AiliaLLM.ailiaLLMGetResponseJson(net, handle.AddrOfPinnedObject(), size); }</div>
+<div class="line"><a name="l00687"></a><span class="lineno">  687</span>&#160;        <span class="keywordflow">finally</span> { handle.Free(); }</div>
+<div class="line"><a name="l00688"></a><span class="lineno">  688</span>&#160;        <span class="keywordflow">if</span> (status != 0) { <span class="keywordflow">if</span> (logging) Debug.Log(<span class="stringliteral">&quot;GetResponseJson failed &quot;</span> + status); <span class="keywordflow">return</span> <span class="stringliteral">&quot;&quot;</span>; }</div>
+<div class="line"><a name="l00689"></a><span class="lineno">  689</span>&#160;        <span class="keywordflow">return</span> System.Text.Encoding.UTF8.GetString(bytes, 0, (<span class="keywordtype">int</span>)size - 1);</div>
+<div class="line"><a name="l00690"></a><span class="lineno">  690</span>&#160;    }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -994,21 +997,21 @@ ailiaLLM.AiliaLLMModel 連携図</div>
 
 <p>プロンプトのトークンの数を取得します。 </p>
 <dl class="section return"><dt>戻り値</dt><dd>プロンプトのトークン数。失敗時は0。 </dd></dl>
-<div class="fragment"><div class="line"><a name="l00971"></a><span class="lineno">  971</span>&#160;                                  {</div>
-<div class="line"><a name="l00972"></a><span class="lineno">  972</span>&#160;        <span class="keywordflow">if</span> (net == IntPtr.Zero){</div>
-<div class="line"><a name="l00973"></a><span class="lineno">  973</span>&#160;            <span class="keywordflow">return</span> 0;</div>
-<div class="line"><a name="l00974"></a><span class="lineno">  974</span>&#160;        }</div>
-<div class="line"><a name="l00975"></a><span class="lineno">  975</span>&#160;        uint count = 0;</div>
-<div class="line"><a name="l00976"></a><span class="lineno">  976</span>&#160;        <span class="keywordtype">int</span> status = AiliaLLM.ailiaLLMGetPromptTokenCount(net, ref count);</div>
-<div class="line"><a name="l00977"></a><span class="lineno">  977</span>&#160;        <span class="keywordflow">if</span> (status != 0){</div>
-<div class="line"><a name="l00978"></a><span class="lineno">  978</span>&#160;            <span class="keywordflow">if</span> (logging)</div>
-<div class="line"><a name="l00979"></a><span class="lineno">  979</span>&#160;            {</div>
-<div class="line"><a name="l00980"></a><span class="lineno">  980</span>&#160;                Debug.Log(<span class="stringliteral">&quot;ailiaLLMGetPromptTokenCount failed &quot;</span> + status);</div>
-<div class="line"><a name="l00981"></a><span class="lineno">  981</span>&#160;            }</div>
-<div class="line"><a name="l00982"></a><span class="lineno">  982</span>&#160;            <span class="keywordflow">return</span> 0;</div>
-<div class="line"><a name="l00983"></a><span class="lineno">  983</span>&#160;        }</div>
-<div class="line"><a name="l00984"></a><span class="lineno">  984</span>&#160;        <span class="keywordflow">return</span> count;</div>
-<div class="line"><a name="l00985"></a><span class="lineno">  985</span>&#160;    }</div>
+<div class="fragment"><div class="line"><a name="l00995"></a><span class="lineno">  995</span>&#160;                                  {</div>
+<div class="line"><a name="l00996"></a><span class="lineno">  996</span>&#160;        <span class="keywordflow">if</span> (net == IntPtr.Zero){</div>
+<div class="line"><a name="l00997"></a><span class="lineno">  997</span>&#160;            <span class="keywordflow">return</span> 0;</div>
+<div class="line"><a name="l00998"></a><span class="lineno">  998</span>&#160;        }</div>
+<div class="line"><a name="l00999"></a><span class="lineno">  999</span>&#160;        uint count = 0;</div>
+<div class="line"><a name="l01000"></a><span class="lineno"> 1000</span>&#160;        <span class="keywordtype">int</span> status = AiliaLLM.ailiaLLMGetPromptTokenCount(net, ref count);</div>
+<div class="line"><a name="l01001"></a><span class="lineno"> 1001</span>&#160;        <span class="keywordflow">if</span> (status != 0){</div>
+<div class="line"><a name="l01002"></a><span class="lineno"> 1002</span>&#160;            <span class="keywordflow">if</span> (logging)</div>
+<div class="line"><a name="l01003"></a><span class="lineno"> 1003</span>&#160;            {</div>
+<div class="line"><a name="l01004"></a><span class="lineno"> 1004</span>&#160;                Debug.Log(<span class="stringliteral">&quot;ailiaLLMGetPromptTokenCount failed &quot;</span> + status);</div>
+<div class="line"><a name="l01005"></a><span class="lineno"> 1005</span>&#160;            }</div>
+<div class="line"><a name="l01006"></a><span class="lineno"> 1006</span>&#160;            <span class="keywordflow">return</span> 0;</div>
+<div class="line"><a name="l01007"></a><span class="lineno"> 1007</span>&#160;        }</div>
+<div class="line"><a name="l01008"></a><span class="lineno"> 1008</span>&#160;        <span class="keywordflow">return</span> count;</div>
+<div class="line"><a name="l01009"></a><span class="lineno"> 1009</span>&#160;    }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1127,150 +1130,150 @@ ailiaLLM.AiliaLLMModel 連携図</div>
   </dd>
 </dl>
 <dl class="section return"><dt>戻り値</dt><dd>成功した場合はtrue、失敗した場合はfalseを返す。 </dd></dl>
-<div class="fragment"><div class="line"><a name="l00714"></a><span class="lineno">  714</span>&#160;    {</div>
-<div class="line"><a name="l00715"></a><span class="lineno">  715</span>&#160;        List&lt;GCHandle&gt; handle_list = <span class="keyword">new</span> List&lt;GCHandle&gt;();</div>
-<div class="line"><a name="l00716"></a><span class="lineno">  716</span>&#160;        <span class="keywordtype">int</span> len = messages.Count;</div>
-<div class="line"><a name="l00717"></a><span class="lineno">  717</span>&#160;        <span class="keywordtype">byte</span>[][] role_text_list = <span class="keyword">new</span> <span class="keywordtype">byte</span> [len][];</div>
-<div class="line"><a name="l00718"></a><span class="lineno">  718</span>&#160;        <span class="keywordtype">byte</span>[][] content_text_list = <span class="keyword">new</span> <span class="keywordtype">byte</span> [len][];</div>
-<div class="line"><a name="l00719"></a><span class="lineno">  719</span>&#160;        AiliaLLM.AILIALLMMultimodalChatMessage [] message_list = <span class="keyword">new</span> AiliaLLM.AILIALLMMultimodalChatMessage[len];</div>
-<div class="line"><a name="l00720"></a><span class="lineno">  720</span>&#160;        </div>
-<div class="line"><a name="l00721"></a><span class="lineno">  721</span>&#160;        <span class="comment">// Prepare media data arrays</span></div>
-<div class="line"><a name="l00722"></a><span class="lineno">  722</span>&#160;        List&lt;byte[][]&gt; media_type_lists = <span class="keyword">new</span> List&lt;byte[][]&gt;();</div>
-<div class="line"><a name="l00723"></a><span class="lineno">  723</span>&#160;        List&lt;byte[][]&gt; media_path_lists = <span class="keyword">new</span> List&lt;byte[][]&gt;();</div>
-<div class="line"><a name="l00724"></a><span class="lineno">  724</span>&#160;        List&lt;AiliaLLM.AILIALLMMediaData[]&gt; media_data_arrays = <span class="keyword">new</span> List&lt;AiliaLLM.AILIALLMMediaData[]&gt;();</div>
-<div class="line"><a name="l00725"></a><span class="lineno">  725</span>&#160;        </div>
-<div class="line"><a name="l00726"></a><span class="lineno">  726</span>&#160;        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; len; i++){</div>
-<div class="line"><a name="l00727"></a><span class="lineno">  727</span>&#160;            AiliaLLM.AILIALLMMultimodalChatMessage message = <span class="keyword">new</span> AiliaLLM.AILIALLMMultimodalChatMessage();</div>
-<div class="line"><a name="l00728"></a><span class="lineno">  728</span>&#160; </div>
-<div class="line"><a name="l00729"></a><span class="lineno">  729</span>&#160;            <span class="comment">// Set role and content</span></div>
-<div class="line"><a name="l00730"></a><span class="lineno">  730</span>&#160;            role_text_list[i] = System.Text.Encoding.UTF8.GetBytes(messages[i].role+<span class="stringliteral">&quot;\u0000&quot;</span>);</div>
-<div class="line"><a name="l00731"></a><span class="lineno">  731</span>&#160;            GCHandle role_handle = GCHandle.Alloc(role_text_list[i], GCHandleType.Pinned);</div>
-<div class="line"><a name="l00732"></a><span class="lineno">  732</span>&#160;            IntPtr role_input = role_handle.AddrOfPinnedObject();</div>
-<div class="line"><a name="l00733"></a><span class="lineno">  733</span>&#160; </div>
-<div class="line"><a name="l00734"></a><span class="lineno">  734</span>&#160;            content_text_list[i] = System.Text.Encoding.UTF8.GetBytes(messages[i].content+<span class="stringliteral">&quot;\u0000&quot;</span>);</div>
-<div class="line"><a name="l00735"></a><span class="lineno">  735</span>&#160;            GCHandle content_handle = GCHandle.Alloc(content_text_list[i], GCHandleType.Pinned);</div>
-<div class="line"><a name="l00736"></a><span class="lineno">  736</span>&#160;            IntPtr content_input = content_handle.AddrOfPinnedObject();</div>
-<div class="line"><a name="l00737"></a><span class="lineno">  737</span>&#160; </div>
-<div class="line"><a name="l00738"></a><span class="lineno">  738</span>&#160;            message.role = role_input;</div>
-<div class="line"><a name="l00739"></a><span class="lineno">  739</span>&#160;            message.content = content_input;</div>
-<div class="line"><a name="l00740"></a><span class="lineno">  740</span>&#160; </div>
-<div class="line"><a name="l00741"></a><span class="lineno">  741</span>&#160;            handle_list.Add(role_handle);</div>
-<div class="line"><a name="l00742"></a><span class="lineno">  742</span>&#160;            handle_list.Add(content_handle);</div>
-<div class="line"><a name="l00743"></a><span class="lineno">  743</span>&#160; </div>
-<div class="line"><a name="l00744"></a><span class="lineno">  744</span>&#160;            <span class="comment">// Handle media data</span></div>
-<div class="line"><a name="l00745"></a><span class="lineno">  745</span>&#160;            <span class="keywordflow">if</span> (messages[i].media_data != <span class="keyword">null</span> &amp;&amp; messages[i].media_data.Count &gt; 0){</div>
-<div class="line"><a name="l00746"></a><span class="lineno">  746</span>&#160;                <span class="keywordtype">int</span> media_count = messages[i].media_data.Count;</div>
-<div class="line"><a name="l00747"></a><span class="lineno">  747</span>&#160;                message.media_count = (uint)media_count;</div>
-<div class="line"><a name="l00748"></a><span class="lineno">  748</span>&#160;                </div>
-<div class="line"><a name="l00749"></a><span class="lineno">  749</span>&#160;                <span class="keywordtype">byte</span>[][] media_type_list = <span class="keyword">new</span> <span class="keywordtype">byte</span>[media_count][];</div>
-<div class="line"><a name="l00750"></a><span class="lineno">  750</span>&#160;                <span class="keywordtype">byte</span>[][] media_path_list = <span class="keyword">new</span> <span class="keywordtype">byte</span>[media_count][];</div>
-<div class="line"><a name="l00751"></a><span class="lineno">  751</span>&#160;                AiliaLLM.AILIALLMMediaData[] media_array = <span class="keyword">new</span> AiliaLLM.AILIALLMMediaData[media_count];</div>
-<div class="line"><a name="l00752"></a><span class="lineno">  752</span>&#160;                </div>
-<div class="line"><a name="l00753"></a><span class="lineno">  753</span>&#160;                <span class="keywordflow">for</span> (<span class="keywordtype">int</span> j = 0; j &lt; media_count; j++){</div>
-<div class="line"><a name="l00754"></a><span class="lineno">  754</span>&#160;                    AiliaLLM.AILIALLMMediaData media = <span class="keyword">new</span> AiliaLLM.AILIALLMMediaData();</div>
-<div class="line"><a name="l00755"></a><span class="lineno">  755</span>&#160;                    </div>
-<div class="line"><a name="l00756"></a><span class="lineno">  756</span>&#160;                    <span class="comment">// Media type</span></div>
-<div class="line"><a name="l00757"></a><span class="lineno">  757</span>&#160;                    media_type_list[j] = System.Text.Encoding.UTF8.GetBytes(messages[i].media_data[j].media_type+<span class="stringliteral">&quot;\u0000&quot;</span>);</div>
-<div class="line"><a name="l00758"></a><span class="lineno">  758</span>&#160;                    GCHandle type_handle = GCHandle.Alloc(media_type_list[j], GCHandleType.Pinned);</div>
-<div class="line"><a name="l00759"></a><span class="lineno">  759</span>&#160;                    media.media_type = type_handle.AddrOfPinnedObject();</div>
-<div class="line"><a name="l00760"></a><span class="lineno">  760</span>&#160;                    handle_list.Add(type_handle);</div>
-<div class="line"><a name="l00761"></a><span class="lineno">  761</span>&#160;                    </div>
-<div class="line"><a name="l00762"></a><span class="lineno">  762</span>&#160;                    <span class="comment">// File path</span></div>
-<div class="line"><a name="l00763"></a><span class="lineno">  763</span>&#160;                    <span class="keywordflow">if</span> (!<span class="keywordtype">string</span>.IsNullOrEmpty(messages[i].media_data[j].file_path)){</div>
-<div class="line"><a name="l00764"></a><span class="lineno">  764</span>&#160;                        media_path_list[j] = System.Text.Encoding.UTF8.GetBytes(messages[i].media_data[j].file_path+<span class="stringliteral">&quot;\u0000&quot;</span>);</div>
-<div class="line"><a name="l00765"></a><span class="lineno">  765</span>&#160;                        GCHandle path_handle = GCHandle.Alloc(media_path_list[j], GCHandleType.Pinned);</div>
-<div class="line"><a name="l00766"></a><span class="lineno">  766</span>&#160;                        media.file_path = path_handle.AddrOfPinnedObject();</div>
-<div class="line"><a name="l00767"></a><span class="lineno">  767</span>&#160;                        handle_list.Add(path_handle);</div>
-<div class="line"><a name="l00768"></a><span class="lineno">  768</span>&#160;                    } <span class="keywordflow">else</span> {</div>
-<div class="line"><a name="l00769"></a><span class="lineno">  769</span>&#160;                        media.file_path = IntPtr.Zero;</div>
-<div class="line"><a name="l00770"></a><span class="lineno">  770</span>&#160;                    }</div>
-<div class="line"><a name="l00771"></a><span class="lineno">  771</span>&#160;                    </div>
-<div class="line"><a name="l00772"></a><span class="lineno">  772</span>&#160;                    <span class="comment">// Raw data</span></div>
-<div class="line"><a name="l00773"></a><span class="lineno">  773</span>&#160;                    <span class="keywordflow">if</span> (messages[i].media_data[j].data != <span class="keyword">null</span> &amp;&amp; messages[i].media_data[j].data.Length &gt; 0){</div>
-<div class="line"><a name="l00774"></a><span class="lineno">  774</span>&#160;                        GCHandle data_handle = GCHandle.Alloc(messages[i].media_data[j].data, GCHandleType.Pinned);</div>
-<div class="line"><a name="l00775"></a><span class="lineno">  775</span>&#160;                        media.data = data_handle.AddrOfPinnedObject();</div>
-<div class="line"><a name="l00776"></a><span class="lineno">  776</span>&#160;                        media.data_size = (uint)messages[i].media_data[j].data.Length;</div>
-<div class="line"><a name="l00777"></a><span class="lineno">  777</span>&#160;                        handle_list.Add(data_handle);</div>
-<div class="line"><a name="l00778"></a><span class="lineno">  778</span>&#160;                    } <span class="keywordflow">else</span> {</div>
-<div class="line"><a name="l00779"></a><span class="lineno">  779</span>&#160;                        media.data = IntPtr.Zero;</div>
-<div class="line"><a name="l00780"></a><span class="lineno">  780</span>&#160;                        media.data_size = 0;</div>
-<div class="line"><a name="l00781"></a><span class="lineno">  781</span>&#160;                    }</div>
-<div class="line"><a name="l00782"></a><span class="lineno">  782</span>&#160;                    </div>
-<div class="line"><a name="l00783"></a><span class="lineno">  783</span>&#160;                    media.width = messages[i].media_data[j].width;</div>
-<div class="line"><a name="l00784"></a><span class="lineno">  784</span>&#160;                    media.height = messages[i].media_data[j].height;</div>
+<div class="fragment"><div class="line"><a name="l00738"></a><span class="lineno">  738</span>&#160;    {</div>
+<div class="line"><a name="l00739"></a><span class="lineno">  739</span>&#160;        List&lt;GCHandle&gt; handle_list = <span class="keyword">new</span> List&lt;GCHandle&gt;();</div>
+<div class="line"><a name="l00740"></a><span class="lineno">  740</span>&#160;        <span class="keywordtype">int</span> len = messages.Count;</div>
+<div class="line"><a name="l00741"></a><span class="lineno">  741</span>&#160;        <span class="keywordtype">byte</span>[][] role_text_list = <span class="keyword">new</span> <span class="keywordtype">byte</span> [len][];</div>
+<div class="line"><a name="l00742"></a><span class="lineno">  742</span>&#160;        <span class="keywordtype">byte</span>[][] content_text_list = <span class="keyword">new</span> <span class="keywordtype">byte</span> [len][];</div>
+<div class="line"><a name="l00743"></a><span class="lineno">  743</span>&#160;        AiliaLLM.AILIALLMMultimodalChatMessage [] message_list = <span class="keyword">new</span> AiliaLLM.AILIALLMMultimodalChatMessage[len];</div>
+<div class="line"><a name="l00744"></a><span class="lineno">  744</span>&#160;        </div>
+<div class="line"><a name="l00745"></a><span class="lineno">  745</span>&#160;        <span class="comment">// Prepare media data arrays</span></div>
+<div class="line"><a name="l00746"></a><span class="lineno">  746</span>&#160;        List&lt;byte[][]&gt; media_type_lists = <span class="keyword">new</span> List&lt;byte[][]&gt;();</div>
+<div class="line"><a name="l00747"></a><span class="lineno">  747</span>&#160;        List&lt;byte[][]&gt; media_path_lists = <span class="keyword">new</span> List&lt;byte[][]&gt;();</div>
+<div class="line"><a name="l00748"></a><span class="lineno">  748</span>&#160;        List&lt;AiliaLLM.AILIALLMMediaData[]&gt; media_data_arrays = <span class="keyword">new</span> List&lt;AiliaLLM.AILIALLMMediaData[]&gt;();</div>
+<div class="line"><a name="l00749"></a><span class="lineno">  749</span>&#160;        </div>
+<div class="line"><a name="l00750"></a><span class="lineno">  750</span>&#160;        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; len; i++){</div>
+<div class="line"><a name="l00751"></a><span class="lineno">  751</span>&#160;            AiliaLLM.AILIALLMMultimodalChatMessage message = <span class="keyword">new</span> AiliaLLM.AILIALLMMultimodalChatMessage();</div>
+<div class="line"><a name="l00752"></a><span class="lineno">  752</span>&#160; </div>
+<div class="line"><a name="l00753"></a><span class="lineno">  753</span>&#160;            <span class="comment">// Set role and content</span></div>
+<div class="line"><a name="l00754"></a><span class="lineno">  754</span>&#160;            role_text_list[i] = System.Text.Encoding.UTF8.GetBytes(messages[i].role+<span class="stringliteral">&quot;\u0000&quot;</span>);</div>
+<div class="line"><a name="l00755"></a><span class="lineno">  755</span>&#160;            GCHandle role_handle = GCHandle.Alloc(role_text_list[i], GCHandleType.Pinned);</div>
+<div class="line"><a name="l00756"></a><span class="lineno">  756</span>&#160;            IntPtr role_input = role_handle.AddrOfPinnedObject();</div>
+<div class="line"><a name="l00757"></a><span class="lineno">  757</span>&#160; </div>
+<div class="line"><a name="l00758"></a><span class="lineno">  758</span>&#160;            content_text_list[i] = System.Text.Encoding.UTF8.GetBytes(messages[i].content+<span class="stringliteral">&quot;\u0000&quot;</span>);</div>
+<div class="line"><a name="l00759"></a><span class="lineno">  759</span>&#160;            GCHandle content_handle = GCHandle.Alloc(content_text_list[i], GCHandleType.Pinned);</div>
+<div class="line"><a name="l00760"></a><span class="lineno">  760</span>&#160;            IntPtr content_input = content_handle.AddrOfPinnedObject();</div>
+<div class="line"><a name="l00761"></a><span class="lineno">  761</span>&#160; </div>
+<div class="line"><a name="l00762"></a><span class="lineno">  762</span>&#160;            message.role = role_input;</div>
+<div class="line"><a name="l00763"></a><span class="lineno">  763</span>&#160;            message.content = content_input;</div>
+<div class="line"><a name="l00764"></a><span class="lineno">  764</span>&#160; </div>
+<div class="line"><a name="l00765"></a><span class="lineno">  765</span>&#160;            handle_list.Add(role_handle);</div>
+<div class="line"><a name="l00766"></a><span class="lineno">  766</span>&#160;            handle_list.Add(content_handle);</div>
+<div class="line"><a name="l00767"></a><span class="lineno">  767</span>&#160; </div>
+<div class="line"><a name="l00768"></a><span class="lineno">  768</span>&#160;            <span class="comment">// Handle media data</span></div>
+<div class="line"><a name="l00769"></a><span class="lineno">  769</span>&#160;            <span class="keywordflow">if</span> (messages[i].media_data != <span class="keyword">null</span> &amp;&amp; messages[i].media_data.Count &gt; 0){</div>
+<div class="line"><a name="l00770"></a><span class="lineno">  770</span>&#160;                <span class="keywordtype">int</span> media_count = messages[i].media_data.Count;</div>
+<div class="line"><a name="l00771"></a><span class="lineno">  771</span>&#160;                message.media_count = (uint)media_count;</div>
+<div class="line"><a name="l00772"></a><span class="lineno">  772</span>&#160;                </div>
+<div class="line"><a name="l00773"></a><span class="lineno">  773</span>&#160;                <span class="keywordtype">byte</span>[][] media_type_list = <span class="keyword">new</span> <span class="keywordtype">byte</span>[media_count][];</div>
+<div class="line"><a name="l00774"></a><span class="lineno">  774</span>&#160;                <span class="keywordtype">byte</span>[][] media_path_list = <span class="keyword">new</span> <span class="keywordtype">byte</span>[media_count][];</div>
+<div class="line"><a name="l00775"></a><span class="lineno">  775</span>&#160;                AiliaLLM.AILIALLMMediaData[] media_array = <span class="keyword">new</span> AiliaLLM.AILIALLMMediaData[media_count];</div>
+<div class="line"><a name="l00776"></a><span class="lineno">  776</span>&#160;                </div>
+<div class="line"><a name="l00777"></a><span class="lineno">  777</span>&#160;                <span class="keywordflow">for</span> (<span class="keywordtype">int</span> j = 0; j &lt; media_count; j++){</div>
+<div class="line"><a name="l00778"></a><span class="lineno">  778</span>&#160;                    AiliaLLM.AILIALLMMediaData media = <span class="keyword">new</span> AiliaLLM.AILIALLMMediaData();</div>
+<div class="line"><a name="l00779"></a><span class="lineno">  779</span>&#160;                    </div>
+<div class="line"><a name="l00780"></a><span class="lineno">  780</span>&#160;                    <span class="comment">// Media type</span></div>
+<div class="line"><a name="l00781"></a><span class="lineno">  781</span>&#160;                    media_type_list[j] = System.Text.Encoding.UTF8.GetBytes(messages[i].media_data[j].media_type+<span class="stringliteral">&quot;\u0000&quot;</span>);</div>
+<div class="line"><a name="l00782"></a><span class="lineno">  782</span>&#160;                    GCHandle type_handle = GCHandle.Alloc(media_type_list[j], GCHandleType.Pinned);</div>
+<div class="line"><a name="l00783"></a><span class="lineno">  783</span>&#160;                    media.media_type = type_handle.AddrOfPinnedObject();</div>
+<div class="line"><a name="l00784"></a><span class="lineno">  784</span>&#160;                    handle_list.Add(type_handle);</div>
 <div class="line"><a name="l00785"></a><span class="lineno">  785</span>&#160;                    </div>
-<div class="line"><a name="l00786"></a><span class="lineno">  786</span>&#160;                    media_array[j] = media;</div>
-<div class="line"><a name="l00787"></a><span class="lineno">  787</span>&#160;                }</div>
-<div class="line"><a name="l00788"></a><span class="lineno">  788</span>&#160;                </div>
-<div class="line"><a name="l00789"></a><span class="lineno">  789</span>&#160;                media_type_lists.Add(media_type_list);</div>
-<div class="line"><a name="l00790"></a><span class="lineno">  790</span>&#160;                media_path_lists.Add(media_path_list);</div>
-<div class="line"><a name="l00791"></a><span class="lineno">  791</span>&#160;                media_data_arrays.Add(media_array);</div>
-<div class="line"><a name="l00792"></a><span class="lineno">  792</span>&#160;                </div>
-<div class="line"><a name="l00793"></a><span class="lineno">  793</span>&#160;                <span class="comment">// Allocate and set media_data pointer</span></div>
-<div class="line"><a name="l00794"></a><span class="lineno">  794</span>&#160;                <span class="keywordtype">int</span> media_size = Marshal.SizeOf(typeof(AiliaLLM.AILIALLMMediaData)) * media_count;</div>
-<div class="line"><a name="l00795"></a><span class="lineno">  795</span>&#160;                IntPtr media_ptr = Marshal.AllocHGlobal(media_size);</div>
-<div class="line"><a name="l00796"></a><span class="lineno">  796</span>&#160;                </div>
-<div class="line"><a name="l00797"></a><span class="lineno">  797</span>&#160;                <span class="keywordflow">for</span> (<span class="keywordtype">int</span> j = 0; j &lt; media_count; j++){</div>
-<div class="line"><a name="l00798"></a><span class="lineno">  798</span>&#160;                    IntPtr offset = <span class="keyword">new</span> IntPtr(media_ptr.ToInt64() + j * Marshal.SizeOf(typeof(AiliaLLM.AILIALLMMediaData)));</div>
-<div class="line"><a name="l00799"></a><span class="lineno">  799</span>&#160;                    Marshal.StructureToPtr(media_array[j], offset, <span class="keyword">false</span>);</div>
-<div class="line"><a name="l00800"></a><span class="lineno">  800</span>&#160;                }</div>
-<div class="line"><a name="l00801"></a><span class="lineno">  801</span>&#160;                </div>
-<div class="line"><a name="l00802"></a><span class="lineno">  802</span>&#160;                message.media_data = media_ptr;</div>
-<div class="line"><a name="l00803"></a><span class="lineno">  803</span>&#160;            } <span class="keywordflow">else</span> {</div>
-<div class="line"><a name="l00804"></a><span class="lineno">  804</span>&#160;                message.media_count = 0;</div>
-<div class="line"><a name="l00805"></a><span class="lineno">  805</span>&#160;                message.media_data = IntPtr.Zero;</div>
-<div class="line"><a name="l00806"></a><span class="lineno">  806</span>&#160;            }</div>
-<div class="line"><a name="l00807"></a><span class="lineno">  807</span>&#160;            </div>
-<div class="line"><a name="l00808"></a><span class="lineno">  808</span>&#160;            message_list[i] = message;</div>
-<div class="line"><a name="l00809"></a><span class="lineno">  809</span>&#160;        }</div>
-<div class="line"><a name="l00810"></a><span class="lineno">  810</span>&#160; </div>
-<div class="line"><a name="l00811"></a><span class="lineno">  811</span>&#160;        <span class="keywordtype">int</span> size = Marshal.SizeOf(typeof(AiliaLLM.AILIALLMMultimodalChatMessage)) * message_list.Length;</div>
-<div class="line"><a name="l00812"></a><span class="lineno">  812</span>&#160;        IntPtr ptr = Marshal.AllocHGlobal(size);</div>
-<div class="line"><a name="l00813"></a><span class="lineno">  813</span>&#160; </div>
-<div class="line"><a name="l00814"></a><span class="lineno">  814</span>&#160;        <span class="keywordtype">int</span> status = 0;</div>
-<div class="line"><a name="l00815"></a><span class="lineno">  815</span>&#160; </div>
-<div class="line"><a name="l00816"></a><span class="lineno">  816</span>&#160;        <span class="keywordflow">try</span></div>
-<div class="line"><a name="l00817"></a><span class="lineno">  817</span>&#160;        {</div>
-<div class="line"><a name="l00818"></a><span class="lineno">  818</span>&#160;            <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; message_list.Length; i++)</div>
-<div class="line"><a name="l00819"></a><span class="lineno">  819</span>&#160;            {</div>
-<div class="line"><a name="l00820"></a><span class="lineno">  820</span>&#160;                IntPtr offset = <span class="keyword">new</span> IntPtr(ptr.ToInt64() + i * Marshal.SizeOf(typeof(AiliaLLM.AILIALLMMultimodalChatMessage)));</div>
-<div class="line"><a name="l00821"></a><span class="lineno">  821</span>&#160;                Marshal.StructureToPtr(message_list[i], offset, <span class="keyword">false</span>);</div>
-<div class="line"><a name="l00822"></a><span class="lineno">  822</span>&#160;            }</div>
-<div class="line"><a name="l00823"></a><span class="lineno">  823</span>&#160; </div>
-<div class="line"><a name="l00824"></a><span class="lineno">  824</span>&#160;            status = AiliaLLM.ailiaLLMSetMultimodalPrompt(net, ptr, (uint)len);</div>
-<div class="line"><a name="l00825"></a><span class="lineno">  825</span>&#160;        }</div>
-<div class="line"><a name="l00826"></a><span class="lineno">  826</span>&#160;        <span class="keywordflow">finally</span></div>
-<div class="line"><a name="l00827"></a><span class="lineno">  827</span>&#160;        {</div>
-<div class="line"><a name="l00828"></a><span class="lineno">  828</span>&#160;            <span class="comment">// Free allocated memory</span></div>
-<div class="line"><a name="l00829"></a><span class="lineno">  829</span>&#160;            Marshal.FreeHGlobal(ptr);</div>
-<div class="line"><a name="l00830"></a><span class="lineno">  830</span>&#160;            <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; message_list.Length; i++){</div>
-<div class="line"><a name="l00831"></a><span class="lineno">  831</span>&#160;                <span class="keywordflow">if</span> (message_list[i].media_data != IntPtr.Zero){</div>
-<div class="line"><a name="l00832"></a><span class="lineno">  832</span>&#160;                    Marshal.FreeHGlobal(message_list[i].media_data);</div>
-<div class="line"><a name="l00833"></a><span class="lineno">  833</span>&#160;                }</div>
-<div class="line"><a name="l00834"></a><span class="lineno">  834</span>&#160;            }</div>
-<div class="line"><a name="l00835"></a><span class="lineno">  835</span>&#160;        }</div>
-<div class="line"><a name="l00836"></a><span class="lineno">  836</span>&#160; </div>
-<div class="line"><a name="l00837"></a><span class="lineno">  837</span>&#160;        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; handle_list.Count; i++){</div>
-<div class="line"><a name="l00838"></a><span class="lineno">  838</span>&#160;            handle_list[i].Free();</div>
-<div class="line"><a name="l00839"></a><span class="lineno">  839</span>&#160;        }</div>
-<div class="line"><a name="l00840"></a><span class="lineno">  840</span>&#160; </div>
-<div class="line"><a name="l00841"></a><span class="lineno">  841</span>&#160;        context_full = <span class="keyword">false</span>;</div>
-<div class="line"><a name="l00842"></a><span class="lineno">  842</span>&#160;        buf = <span class="keyword">new</span> <span class="keywordtype">byte</span>[0];</div>
-<div class="line"><a name="l00843"></a><span class="lineno">  843</span>&#160;        before_text = <span class="stringliteral">&quot;&quot;</span>;</div>
-<div class="line"><a name="l00844"></a><span class="lineno">  844</span>&#160; </div>
-<div class="line"><a name="l00845"></a><span class="lineno">  845</span>&#160;        <span class="keywordflow">if</span> (status != 0){</div>
-<div class="line"><a name="l00846"></a><span class="lineno">  846</span>&#160;            <span class="keywordflow">if</span> (logging)</div>
-<div class="line"><a name="l00847"></a><span class="lineno">  847</span>&#160;            {</div>
-<div class="line"><a name="l00848"></a><span class="lineno">  848</span>&#160;                Debug.Log(<span class="stringliteral">&quot;ailiaLLMSetMultimodalPrompt failed &quot;</span> + status);</div>
-<div class="line"><a name="l00849"></a><span class="lineno">  849</span>&#160;            }</div>
-<div class="line"><a name="l00850"></a><span class="lineno">  850</span>&#160;            <span class="keywordflow">if</span> (status == AiliaLLM.AILIA_LLM_STATUS_CONTEXT_FULL){</div>
-<div class="line"><a name="l00851"></a><span class="lineno">  851</span>&#160;                context_full = <span class="keyword">true</span>;</div>
-<div class="line"><a name="l00852"></a><span class="lineno">  852</span>&#160;            }</div>
-<div class="line"><a name="l00853"></a><span class="lineno">  853</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><a name="l00854"></a><span class="lineno">  854</span>&#160;        }</div>
-<div class="line"><a name="l00855"></a><span class="lineno">  855</span>&#160; </div>
-<div class="line"><a name="l00856"></a><span class="lineno">  856</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><a name="l00857"></a><span class="lineno">  857</span>&#160;    }</div>
+<div class="line"><a name="l00786"></a><span class="lineno">  786</span>&#160;                    <span class="comment">// File path</span></div>
+<div class="line"><a name="l00787"></a><span class="lineno">  787</span>&#160;                    <span class="keywordflow">if</span> (!<span class="keywordtype">string</span>.IsNullOrEmpty(messages[i].media_data[j].file_path)){</div>
+<div class="line"><a name="l00788"></a><span class="lineno">  788</span>&#160;                        media_path_list[j] = System.Text.Encoding.UTF8.GetBytes(messages[i].media_data[j].file_path+<span class="stringliteral">&quot;\u0000&quot;</span>);</div>
+<div class="line"><a name="l00789"></a><span class="lineno">  789</span>&#160;                        GCHandle path_handle = GCHandle.Alloc(media_path_list[j], GCHandleType.Pinned);</div>
+<div class="line"><a name="l00790"></a><span class="lineno">  790</span>&#160;                        media.file_path = path_handle.AddrOfPinnedObject();</div>
+<div class="line"><a name="l00791"></a><span class="lineno">  791</span>&#160;                        handle_list.Add(path_handle);</div>
+<div class="line"><a name="l00792"></a><span class="lineno">  792</span>&#160;                    } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00793"></a><span class="lineno">  793</span>&#160;                        media.file_path = IntPtr.Zero;</div>
+<div class="line"><a name="l00794"></a><span class="lineno">  794</span>&#160;                    }</div>
+<div class="line"><a name="l00795"></a><span class="lineno">  795</span>&#160;                    </div>
+<div class="line"><a name="l00796"></a><span class="lineno">  796</span>&#160;                    <span class="comment">// Raw data</span></div>
+<div class="line"><a name="l00797"></a><span class="lineno">  797</span>&#160;                    <span class="keywordflow">if</span> (messages[i].media_data[j].data != <span class="keyword">null</span> &amp;&amp; messages[i].media_data[j].data.Length &gt; 0){</div>
+<div class="line"><a name="l00798"></a><span class="lineno">  798</span>&#160;                        GCHandle data_handle = GCHandle.Alloc(messages[i].media_data[j].data, GCHandleType.Pinned);</div>
+<div class="line"><a name="l00799"></a><span class="lineno">  799</span>&#160;                        media.data = data_handle.AddrOfPinnedObject();</div>
+<div class="line"><a name="l00800"></a><span class="lineno">  800</span>&#160;                        media.data_size = (uint)messages[i].media_data[j].data.Length;</div>
+<div class="line"><a name="l00801"></a><span class="lineno">  801</span>&#160;                        handle_list.Add(data_handle);</div>
+<div class="line"><a name="l00802"></a><span class="lineno">  802</span>&#160;                    } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00803"></a><span class="lineno">  803</span>&#160;                        media.data = IntPtr.Zero;</div>
+<div class="line"><a name="l00804"></a><span class="lineno">  804</span>&#160;                        media.data_size = 0;</div>
+<div class="line"><a name="l00805"></a><span class="lineno">  805</span>&#160;                    }</div>
+<div class="line"><a name="l00806"></a><span class="lineno">  806</span>&#160;                    </div>
+<div class="line"><a name="l00807"></a><span class="lineno">  807</span>&#160;                    media.width = messages[i].media_data[j].width;</div>
+<div class="line"><a name="l00808"></a><span class="lineno">  808</span>&#160;                    media.height = messages[i].media_data[j].height;</div>
+<div class="line"><a name="l00809"></a><span class="lineno">  809</span>&#160;                    </div>
+<div class="line"><a name="l00810"></a><span class="lineno">  810</span>&#160;                    media_array[j] = media;</div>
+<div class="line"><a name="l00811"></a><span class="lineno">  811</span>&#160;                }</div>
+<div class="line"><a name="l00812"></a><span class="lineno">  812</span>&#160;                </div>
+<div class="line"><a name="l00813"></a><span class="lineno">  813</span>&#160;                media_type_lists.Add(media_type_list);</div>
+<div class="line"><a name="l00814"></a><span class="lineno">  814</span>&#160;                media_path_lists.Add(media_path_list);</div>
+<div class="line"><a name="l00815"></a><span class="lineno">  815</span>&#160;                media_data_arrays.Add(media_array);</div>
+<div class="line"><a name="l00816"></a><span class="lineno">  816</span>&#160;                </div>
+<div class="line"><a name="l00817"></a><span class="lineno">  817</span>&#160;                <span class="comment">// Allocate and set media_data pointer</span></div>
+<div class="line"><a name="l00818"></a><span class="lineno">  818</span>&#160;                <span class="keywordtype">int</span> media_size = Marshal.SizeOf(typeof(AiliaLLM.AILIALLMMediaData)) * media_count;</div>
+<div class="line"><a name="l00819"></a><span class="lineno">  819</span>&#160;                IntPtr media_ptr = Marshal.AllocHGlobal(media_size);</div>
+<div class="line"><a name="l00820"></a><span class="lineno">  820</span>&#160;                </div>
+<div class="line"><a name="l00821"></a><span class="lineno">  821</span>&#160;                <span class="keywordflow">for</span> (<span class="keywordtype">int</span> j = 0; j &lt; media_count; j++){</div>
+<div class="line"><a name="l00822"></a><span class="lineno">  822</span>&#160;                    IntPtr offset = <span class="keyword">new</span> IntPtr(media_ptr.ToInt64() + j * Marshal.SizeOf(typeof(AiliaLLM.AILIALLMMediaData)));</div>
+<div class="line"><a name="l00823"></a><span class="lineno">  823</span>&#160;                    Marshal.StructureToPtr(media_array[j], offset, <span class="keyword">false</span>);</div>
+<div class="line"><a name="l00824"></a><span class="lineno">  824</span>&#160;                }</div>
+<div class="line"><a name="l00825"></a><span class="lineno">  825</span>&#160;                </div>
+<div class="line"><a name="l00826"></a><span class="lineno">  826</span>&#160;                message.media_data = media_ptr;</div>
+<div class="line"><a name="l00827"></a><span class="lineno">  827</span>&#160;            } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00828"></a><span class="lineno">  828</span>&#160;                message.media_count = 0;</div>
+<div class="line"><a name="l00829"></a><span class="lineno">  829</span>&#160;                message.media_data = IntPtr.Zero;</div>
+<div class="line"><a name="l00830"></a><span class="lineno">  830</span>&#160;            }</div>
+<div class="line"><a name="l00831"></a><span class="lineno">  831</span>&#160;            </div>
+<div class="line"><a name="l00832"></a><span class="lineno">  832</span>&#160;            message_list[i] = message;</div>
+<div class="line"><a name="l00833"></a><span class="lineno">  833</span>&#160;        }</div>
+<div class="line"><a name="l00834"></a><span class="lineno">  834</span>&#160; </div>
+<div class="line"><a name="l00835"></a><span class="lineno">  835</span>&#160;        <span class="keywordtype">int</span> size = Marshal.SizeOf(typeof(AiliaLLM.AILIALLMMultimodalChatMessage)) * message_list.Length;</div>
+<div class="line"><a name="l00836"></a><span class="lineno">  836</span>&#160;        IntPtr ptr = Marshal.AllocHGlobal(size);</div>
+<div class="line"><a name="l00837"></a><span class="lineno">  837</span>&#160; </div>
+<div class="line"><a name="l00838"></a><span class="lineno">  838</span>&#160;        <span class="keywordtype">int</span> status = 0;</div>
+<div class="line"><a name="l00839"></a><span class="lineno">  839</span>&#160; </div>
+<div class="line"><a name="l00840"></a><span class="lineno">  840</span>&#160;        <span class="keywordflow">try</span></div>
+<div class="line"><a name="l00841"></a><span class="lineno">  841</span>&#160;        {</div>
+<div class="line"><a name="l00842"></a><span class="lineno">  842</span>&#160;            <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; message_list.Length; i++)</div>
+<div class="line"><a name="l00843"></a><span class="lineno">  843</span>&#160;            {</div>
+<div class="line"><a name="l00844"></a><span class="lineno">  844</span>&#160;                IntPtr offset = <span class="keyword">new</span> IntPtr(ptr.ToInt64() + i * Marshal.SizeOf(typeof(AiliaLLM.AILIALLMMultimodalChatMessage)));</div>
+<div class="line"><a name="l00845"></a><span class="lineno">  845</span>&#160;                Marshal.StructureToPtr(message_list[i], offset, <span class="keyword">false</span>);</div>
+<div class="line"><a name="l00846"></a><span class="lineno">  846</span>&#160;            }</div>
+<div class="line"><a name="l00847"></a><span class="lineno">  847</span>&#160; </div>
+<div class="line"><a name="l00848"></a><span class="lineno">  848</span>&#160;            status = AiliaLLM.ailiaLLMSetMultimodalPrompt(net, ptr, (uint)len);</div>
+<div class="line"><a name="l00849"></a><span class="lineno">  849</span>&#160;        }</div>
+<div class="line"><a name="l00850"></a><span class="lineno">  850</span>&#160;        <span class="keywordflow">finally</span></div>
+<div class="line"><a name="l00851"></a><span class="lineno">  851</span>&#160;        {</div>
+<div class="line"><a name="l00852"></a><span class="lineno">  852</span>&#160;            <span class="comment">// Free allocated memory</span></div>
+<div class="line"><a name="l00853"></a><span class="lineno">  853</span>&#160;            Marshal.FreeHGlobal(ptr);</div>
+<div class="line"><a name="l00854"></a><span class="lineno">  854</span>&#160;            <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; message_list.Length; i++){</div>
+<div class="line"><a name="l00855"></a><span class="lineno">  855</span>&#160;                <span class="keywordflow">if</span> (message_list[i].media_data != IntPtr.Zero){</div>
+<div class="line"><a name="l00856"></a><span class="lineno">  856</span>&#160;                    Marshal.FreeHGlobal(message_list[i].media_data);</div>
+<div class="line"><a name="l00857"></a><span class="lineno">  857</span>&#160;                }</div>
+<div class="line"><a name="l00858"></a><span class="lineno">  858</span>&#160;            }</div>
+<div class="line"><a name="l00859"></a><span class="lineno">  859</span>&#160;        }</div>
+<div class="line"><a name="l00860"></a><span class="lineno">  860</span>&#160; </div>
+<div class="line"><a name="l00861"></a><span class="lineno">  861</span>&#160;        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; handle_list.Count; i++){</div>
+<div class="line"><a name="l00862"></a><span class="lineno">  862</span>&#160;            handle_list[i].Free();</div>
+<div class="line"><a name="l00863"></a><span class="lineno">  863</span>&#160;        }</div>
+<div class="line"><a name="l00864"></a><span class="lineno">  864</span>&#160; </div>
+<div class="line"><a name="l00865"></a><span class="lineno">  865</span>&#160;        context_full = <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00866"></a><span class="lineno">  866</span>&#160;        buf = <span class="keyword">new</span> <span class="keywordtype">byte</span>[0];</div>
+<div class="line"><a name="l00867"></a><span class="lineno">  867</span>&#160;        before_text = <span class="stringliteral">&quot;&quot;</span>;</div>
+<div class="line"><a name="l00868"></a><span class="lineno">  868</span>&#160; </div>
+<div class="line"><a name="l00869"></a><span class="lineno">  869</span>&#160;        <span class="keywordflow">if</span> (status != 0){</div>
+<div class="line"><a name="l00870"></a><span class="lineno">  870</span>&#160;            <span class="keywordflow">if</span> (logging)</div>
+<div class="line"><a name="l00871"></a><span class="lineno">  871</span>&#160;            {</div>
+<div class="line"><a name="l00872"></a><span class="lineno">  872</span>&#160;                Debug.Log(<span class="stringliteral">&quot;ailiaLLMSetMultimodalPrompt failed &quot;</span> + status);</div>
+<div class="line"><a name="l00873"></a><span class="lineno">  873</span>&#160;            }</div>
+<div class="line"><a name="l00874"></a><span class="lineno">  874</span>&#160;            <span class="keywordflow">if</span> (status == AiliaLLM.AILIA_LLM_STATUS_CONTEXT_FULL){</div>
+<div class="line"><a name="l00875"></a><span class="lineno">  875</span>&#160;                context_full = <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00876"></a><span class="lineno">  876</span>&#160;            }</div>
+<div class="line"><a name="l00877"></a><span class="lineno">  877</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00878"></a><span class="lineno">  878</span>&#160;        }</div>
+<div class="line"><a name="l00879"></a><span class="lineno">  879</span>&#160; </div>
+<div class="line"><a name="l00880"></a><span class="lineno">  880</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00881"></a><span class="lineno">  881</span>&#160;    }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1348,72 +1351,72 @@ ailiaLLM.AiliaLLMModel 連携図</div>
   </dd>
 </dl>
 <dl class="section return"><dt>戻り値</dt><dd>成功した場合はtrue、失敗した場合はfalseを返す。 </dd></dl>
-<div class="fragment"><div class="line"><a name="l00554"></a><span class="lineno">  554</span>&#160;    {</div>
-<div class="line"><a name="l00555"></a><span class="lineno">  555</span>&#160;        List&lt;GCHandle&gt; handle_list = <span class="keyword">new</span> List&lt;GCHandle&gt;();</div>
-<div class="line"><a name="l00556"></a><span class="lineno">  556</span>&#160;        <span class="keywordtype">int</span> len = messages.Count;</div>
-<div class="line"><a name="l00557"></a><span class="lineno">  557</span>&#160;        <span class="keywordtype">byte</span>[][] role_text_list = <span class="keyword">new</span> <span class="keywordtype">byte</span> [len][];</div>
-<div class="line"><a name="l00558"></a><span class="lineno">  558</span>&#160;        <span class="keywordtype">byte</span>[][] conntent_text_list = <span class="keyword">new</span> <span class="keywordtype">byte</span> [len][];</div>
-<div class="line"><a name="l00559"></a><span class="lineno">  559</span>&#160;        AiliaLLM.AILIAChatMessage [] message_list = <span class="keyword">new</span> AiliaLLM.AILIAChatMessage[len];</div>
-<div class="line"><a name="l00560"></a><span class="lineno">  560</span>&#160;        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i&lt; len; i++){</div>
-<div class="line"><a name="l00561"></a><span class="lineno">  561</span>&#160;            AiliaLLM.AILIAChatMessage message = <span class="keyword">new</span> AiliaLLM.AILIAChatMessage();</div>
-<div class="line"><a name="l00562"></a><span class="lineno">  562</span>&#160; </div>
-<div class="line"><a name="l00563"></a><span class="lineno">  563</span>&#160;            role_text_list[i] = System.Text.Encoding.UTF8.GetBytes(messages[i].role+<span class="stringliteral">&quot;\u0000&quot;</span>);</div>
-<div class="line"><a name="l00564"></a><span class="lineno">  564</span>&#160;            GCHandle role_handle = GCHandle.Alloc(role_text_list[i], GCHandleType.Pinned);</div>
-<div class="line"><a name="l00565"></a><span class="lineno">  565</span>&#160;            IntPtr role_input = role_handle.AddrOfPinnedObject();</div>
-<div class="line"><a name="l00566"></a><span class="lineno">  566</span>&#160; </div>
-<div class="line"><a name="l00567"></a><span class="lineno">  567</span>&#160;            conntent_text_list[i] = System.Text.Encoding.UTF8.GetBytes(messages[i].content+<span class="stringliteral">&quot;\u0000&quot;</span>);</div>
-<div class="line"><a name="l00568"></a><span class="lineno">  568</span>&#160;            GCHandle content_handle = GCHandle.Alloc(conntent_text_list[i], GCHandleType.Pinned);</div>
-<div class="line"><a name="l00569"></a><span class="lineno">  569</span>&#160;            IntPtr content_input = content_handle.AddrOfPinnedObject();</div>
-<div class="line"><a name="l00570"></a><span class="lineno">  570</span>&#160; </div>
-<div class="line"><a name="l00571"></a><span class="lineno">  571</span>&#160;            message.role = role_input;</div>
-<div class="line"><a name="l00572"></a><span class="lineno">  572</span>&#160;            message.content = content_input;</div>
-<div class="line"><a name="l00573"></a><span class="lineno">  573</span>&#160;            message_list[i] = message;</div>
-<div class="line"><a name="l00574"></a><span class="lineno">  574</span>&#160; </div>
-<div class="line"><a name="l00575"></a><span class="lineno">  575</span>&#160;            handle_list.Add(role_handle);</div>
-<div class="line"><a name="l00576"></a><span class="lineno">  576</span>&#160;            handle_list.Add(content_handle);</div>
-<div class="line"><a name="l00577"></a><span class="lineno">  577</span>&#160;        }</div>
-<div class="line"><a name="l00578"></a><span class="lineno">  578</span>&#160; </div>
-<div class="line"><a name="l00579"></a><span class="lineno">  579</span>&#160;        <span class="keywordtype">int</span> size = Marshal.SizeOf(typeof(AiliaLLM.AILIAChatMessage)) * message_list.Length;</div>
-<div class="line"><a name="l00580"></a><span class="lineno">  580</span>&#160;        IntPtr ptr = Marshal.AllocHGlobal(size);</div>
-<div class="line"><a name="l00581"></a><span class="lineno">  581</span>&#160; </div>
-<div class="line"><a name="l00582"></a><span class="lineno">  582</span>&#160;        <span class="keywordtype">int</span> status = 0;</div>
-<div class="line"><a name="l00583"></a><span class="lineno">  583</span>&#160; </div>
-<div class="line"><a name="l00584"></a><span class="lineno">  584</span>&#160;        <span class="keywordflow">try</span></div>
-<div class="line"><a name="l00585"></a><span class="lineno">  585</span>&#160;        {</div>
-<div class="line"><a name="l00586"></a><span class="lineno">  586</span>&#160;            <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; message_list.Length; i++)</div>
-<div class="line"><a name="l00587"></a><span class="lineno">  587</span>&#160;            {</div>
-<div class="line"><a name="l00588"></a><span class="lineno">  588</span>&#160;                IntPtr offset = <span class="keyword">new</span> IntPtr(ptr.ToInt64() + i * Marshal.SizeOf(typeof(AiliaLLM.AILIAChatMessage)));</div>
-<div class="line"><a name="l00589"></a><span class="lineno">  589</span>&#160;                Marshal.StructureToPtr(message_list[i], offset, <span class="keyword">false</span>);</div>
-<div class="line"><a name="l00590"></a><span class="lineno">  590</span>&#160;            }</div>
-<div class="line"><a name="l00591"></a><span class="lineno">  591</span>&#160; </div>
-<div class="line"><a name="l00592"></a><span class="lineno">  592</span>&#160;            status = AiliaLLM.ailiaLLMSetPrompt(net, ptr, (uint)len);</div>
-<div class="line"><a name="l00593"></a><span class="lineno">  593</span>&#160;        }</div>
-<div class="line"><a name="l00594"></a><span class="lineno">  594</span>&#160;        <span class="keywordflow">finally</span></div>
-<div class="line"><a name="l00595"></a><span class="lineno">  595</span>&#160;        {</div>
-<div class="line"><a name="l00596"></a><span class="lineno">  596</span>&#160;            Marshal.FreeHGlobal(ptr);</div>
-<div class="line"><a name="l00597"></a><span class="lineno">  597</span>&#160;        }</div>
+<div class="fragment"><div class="line"><a name="l00578"></a><span class="lineno">  578</span>&#160;    {</div>
+<div class="line"><a name="l00579"></a><span class="lineno">  579</span>&#160;        List&lt;GCHandle&gt; handle_list = <span class="keyword">new</span> List&lt;GCHandle&gt;();</div>
+<div class="line"><a name="l00580"></a><span class="lineno">  580</span>&#160;        <span class="keywordtype">int</span> len = messages.Count;</div>
+<div class="line"><a name="l00581"></a><span class="lineno">  581</span>&#160;        <span class="keywordtype">byte</span>[][] role_text_list = <span class="keyword">new</span> <span class="keywordtype">byte</span> [len][];</div>
+<div class="line"><a name="l00582"></a><span class="lineno">  582</span>&#160;        <span class="keywordtype">byte</span>[][] conntent_text_list = <span class="keyword">new</span> <span class="keywordtype">byte</span> [len][];</div>
+<div class="line"><a name="l00583"></a><span class="lineno">  583</span>&#160;        AiliaLLM.AILIAChatMessage [] message_list = <span class="keyword">new</span> AiliaLLM.AILIAChatMessage[len];</div>
+<div class="line"><a name="l00584"></a><span class="lineno">  584</span>&#160;        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i&lt; len; i++){</div>
+<div class="line"><a name="l00585"></a><span class="lineno">  585</span>&#160;            AiliaLLM.AILIAChatMessage message = <span class="keyword">new</span> AiliaLLM.AILIAChatMessage();</div>
+<div class="line"><a name="l00586"></a><span class="lineno">  586</span>&#160; </div>
+<div class="line"><a name="l00587"></a><span class="lineno">  587</span>&#160;            role_text_list[i] = System.Text.Encoding.UTF8.GetBytes(messages[i].role+<span class="stringliteral">&quot;\u0000&quot;</span>);</div>
+<div class="line"><a name="l00588"></a><span class="lineno">  588</span>&#160;            GCHandle role_handle = GCHandle.Alloc(role_text_list[i], GCHandleType.Pinned);</div>
+<div class="line"><a name="l00589"></a><span class="lineno">  589</span>&#160;            IntPtr role_input = role_handle.AddrOfPinnedObject();</div>
+<div class="line"><a name="l00590"></a><span class="lineno">  590</span>&#160; </div>
+<div class="line"><a name="l00591"></a><span class="lineno">  591</span>&#160;            conntent_text_list[i] = System.Text.Encoding.UTF8.GetBytes(messages[i].content+<span class="stringliteral">&quot;\u0000&quot;</span>);</div>
+<div class="line"><a name="l00592"></a><span class="lineno">  592</span>&#160;            GCHandle content_handle = GCHandle.Alloc(conntent_text_list[i], GCHandleType.Pinned);</div>
+<div class="line"><a name="l00593"></a><span class="lineno">  593</span>&#160;            IntPtr content_input = content_handle.AddrOfPinnedObject();</div>
+<div class="line"><a name="l00594"></a><span class="lineno">  594</span>&#160; </div>
+<div class="line"><a name="l00595"></a><span class="lineno">  595</span>&#160;            message.role = role_input;</div>
+<div class="line"><a name="l00596"></a><span class="lineno">  596</span>&#160;            message.content = content_input;</div>
+<div class="line"><a name="l00597"></a><span class="lineno">  597</span>&#160;            message_list[i] = message;</div>
 <div class="line"><a name="l00598"></a><span class="lineno">  598</span>&#160; </div>
-<div class="line"><a name="l00599"></a><span class="lineno">  599</span>&#160;        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; handle_list.Count; i++){</div>
-<div class="line"><a name="l00600"></a><span class="lineno">  600</span>&#160;            handle_list[i].Free();</div>
+<div class="line"><a name="l00599"></a><span class="lineno">  599</span>&#160;            handle_list.Add(role_handle);</div>
+<div class="line"><a name="l00600"></a><span class="lineno">  600</span>&#160;            handle_list.Add(content_handle);</div>
 <div class="line"><a name="l00601"></a><span class="lineno">  601</span>&#160;        }</div>
 <div class="line"><a name="l00602"></a><span class="lineno">  602</span>&#160; </div>
-<div class="line"><a name="l00603"></a><span class="lineno">  603</span>&#160;        context_full = <span class="keyword">false</span>;</div>
-<div class="line"><a name="l00604"></a><span class="lineno">  604</span>&#160;        buf = <span class="keyword">new</span> <span class="keywordtype">byte</span>[0];</div>
-<div class="line"><a name="l00605"></a><span class="lineno">  605</span>&#160;        before_text = <span class="stringliteral">&quot;&quot;</span>;</div>
-<div class="line"><a name="l00606"></a><span class="lineno">  606</span>&#160; </div>
-<div class="line"><a name="l00607"></a><span class="lineno">  607</span>&#160;        <span class="keywordflow">if</span> (status != 0){</div>
-<div class="line"><a name="l00608"></a><span class="lineno">  608</span>&#160;            <span class="keywordflow">if</span> (logging)</div>
-<div class="line"><a name="l00609"></a><span class="lineno">  609</span>&#160;            {</div>
-<div class="line"><a name="l00610"></a><span class="lineno">  610</span>&#160;                Debug.Log(<span class="stringliteral">&quot;ailiaLLMSetPrompt failed &quot;</span> + status);</div>
-<div class="line"><a name="l00611"></a><span class="lineno">  611</span>&#160;            }</div>
-<div class="line"><a name="l00612"></a><span class="lineno">  612</span>&#160;            <span class="keywordflow">if</span> (status == AiliaLLM.AILIA_LLM_STATUS_CONTEXT_FULL){</div>
-<div class="line"><a name="l00613"></a><span class="lineno">  613</span>&#160;                context_full = <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00603"></a><span class="lineno">  603</span>&#160;        <span class="keywordtype">int</span> size = Marshal.SizeOf(typeof(AiliaLLM.AILIAChatMessage)) * message_list.Length;</div>
+<div class="line"><a name="l00604"></a><span class="lineno">  604</span>&#160;        IntPtr ptr = Marshal.AllocHGlobal(size);</div>
+<div class="line"><a name="l00605"></a><span class="lineno">  605</span>&#160; </div>
+<div class="line"><a name="l00606"></a><span class="lineno">  606</span>&#160;        <span class="keywordtype">int</span> status = 0;</div>
+<div class="line"><a name="l00607"></a><span class="lineno">  607</span>&#160; </div>
+<div class="line"><a name="l00608"></a><span class="lineno">  608</span>&#160;        <span class="keywordflow">try</span></div>
+<div class="line"><a name="l00609"></a><span class="lineno">  609</span>&#160;        {</div>
+<div class="line"><a name="l00610"></a><span class="lineno">  610</span>&#160;            <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; message_list.Length; i++)</div>
+<div class="line"><a name="l00611"></a><span class="lineno">  611</span>&#160;            {</div>
+<div class="line"><a name="l00612"></a><span class="lineno">  612</span>&#160;                IntPtr offset = <span class="keyword">new</span> IntPtr(ptr.ToInt64() + i * Marshal.SizeOf(typeof(AiliaLLM.AILIAChatMessage)));</div>
+<div class="line"><a name="l00613"></a><span class="lineno">  613</span>&#160;                Marshal.StructureToPtr(message_list[i], offset, <span class="keyword">false</span>);</div>
 <div class="line"><a name="l00614"></a><span class="lineno">  614</span>&#160;            }</div>
-<div class="line"><a name="l00615"></a><span class="lineno">  615</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><a name="l00616"></a><span class="lineno">  616</span>&#160;        }</div>
-<div class="line"><a name="l00617"></a><span class="lineno">  617</span>&#160; </div>
-<div class="line"><a name="l00618"></a><span class="lineno">  618</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><a name="l00619"></a><span class="lineno">  619</span>&#160;    }</div>
+<div class="line"><a name="l00615"></a><span class="lineno">  615</span>&#160; </div>
+<div class="line"><a name="l00616"></a><span class="lineno">  616</span>&#160;            status = AiliaLLM.ailiaLLMSetPrompt(net, ptr, (uint)len);</div>
+<div class="line"><a name="l00617"></a><span class="lineno">  617</span>&#160;        }</div>
+<div class="line"><a name="l00618"></a><span class="lineno">  618</span>&#160;        <span class="keywordflow">finally</span></div>
+<div class="line"><a name="l00619"></a><span class="lineno">  619</span>&#160;        {</div>
+<div class="line"><a name="l00620"></a><span class="lineno">  620</span>&#160;            Marshal.FreeHGlobal(ptr);</div>
+<div class="line"><a name="l00621"></a><span class="lineno">  621</span>&#160;        }</div>
+<div class="line"><a name="l00622"></a><span class="lineno">  622</span>&#160; </div>
+<div class="line"><a name="l00623"></a><span class="lineno">  623</span>&#160;        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; handle_list.Count; i++){</div>
+<div class="line"><a name="l00624"></a><span class="lineno">  624</span>&#160;            handle_list[i].Free();</div>
+<div class="line"><a name="l00625"></a><span class="lineno">  625</span>&#160;        }</div>
+<div class="line"><a name="l00626"></a><span class="lineno">  626</span>&#160; </div>
+<div class="line"><a name="l00627"></a><span class="lineno">  627</span>&#160;        context_full = <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00628"></a><span class="lineno">  628</span>&#160;        buf = <span class="keyword">new</span> <span class="keywordtype">byte</span>[0];</div>
+<div class="line"><a name="l00629"></a><span class="lineno">  629</span>&#160;        before_text = <span class="stringliteral">&quot;&quot;</span>;</div>
+<div class="line"><a name="l00630"></a><span class="lineno">  630</span>&#160; </div>
+<div class="line"><a name="l00631"></a><span class="lineno">  631</span>&#160;        <span class="keywordflow">if</span> (status != 0){</div>
+<div class="line"><a name="l00632"></a><span class="lineno">  632</span>&#160;            <span class="keywordflow">if</span> (logging)</div>
+<div class="line"><a name="l00633"></a><span class="lineno">  633</span>&#160;            {</div>
+<div class="line"><a name="l00634"></a><span class="lineno">  634</span>&#160;                Debug.Log(<span class="stringliteral">&quot;ailiaLLMSetPrompt failed &quot;</span> + status);</div>
+<div class="line"><a name="l00635"></a><span class="lineno">  635</span>&#160;            }</div>
+<div class="line"><a name="l00636"></a><span class="lineno">  636</span>&#160;            <span class="keywordflow">if</span> (status == AiliaLLM.AILIA_LLM_STATUS_CONTEXT_FULL){</div>
+<div class="line"><a name="l00637"></a><span class="lineno">  637</span>&#160;                context_full = <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00638"></a><span class="lineno">  638</span>&#160;            }</div>
+<div class="line"><a name="l00639"></a><span class="lineno">  639</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00640"></a><span class="lineno">  640</span>&#160;        }</div>
+<div class="line"><a name="l00641"></a><span class="lineno">  641</span>&#160; </div>
+<div class="line"><a name="l00642"></a><span class="lineno">  642</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00643"></a><span class="lineno">  643</span>&#160;    }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1450,18 +1453,18 @@ ailiaLLM.AiliaLLMModel 連携図</div>
 </dl>
 <dl class="section return"><dt>戻り値</dt><dd>成功した場合はtrue、失敗した場合はfalse。</dd></dl>
 <p>ツール使用時に必要です。メディア入力には対応projectorが必要です。 </p>
-<div class="fragment"><div class="line"><a name="l00634"></a><span class="lineno">  634</span>&#160;                                                   {</div>
-<div class="line"><a name="l00635"></a><span class="lineno">  635</span>&#160;        <span class="keywordflow">if</span> (messagesJson == <span class="keyword">null</span>) <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><a name="l00636"></a><span class="lineno">  636</span>&#160;        var bytes = System.Text.Encoding.UTF8.GetBytes(messagesJson + <span class="stringliteral">&quot;\u0000&quot;</span>);</div>
-<div class="line"><a name="l00637"></a><span class="lineno">  637</span>&#160;        var handle = GCHandle.Alloc(bytes, GCHandleType.Pinned);</div>
-<div class="line"><a name="l00638"></a><span class="lineno">  638</span>&#160;        <span class="keywordtype">int</span> status;</div>
-<div class="line"><a name="l00639"></a><span class="lineno">  639</span>&#160;        <span class="keywordflow">try</span> { status = AiliaLLM.ailiaLLMSetPromptJson(net, handle.AddrOfPinnedObject()); }</div>
-<div class="line"><a name="l00640"></a><span class="lineno">  640</span>&#160;        <span class="keywordflow">finally</span> { handle.Free(); }</div>
-<div class="line"><a name="l00641"></a><span class="lineno">  641</span>&#160;        context_full = status == AiliaLLM.AILIA_LLM_STATUS_CONTEXT_FULL;</div>
-<div class="line"><a name="l00642"></a><span class="lineno">  642</span>&#160;        <span class="keywordflow">if</span> (status != 0) { <span class="keywordflow">if</span> (logging) Debug.Log(<span class="stringliteral">&quot;SetPromptJson failed &quot;</span> + status); <span class="keywordflow">return</span> <span class="keyword">false</span>; }</div>
-<div class="line"><a name="l00643"></a><span class="lineno">  643</span>&#160;        buf = <span class="keyword">new</span> <span class="keywordtype">byte</span>[0]; before_text = <span class="stringliteral">&quot;&quot;</span>;</div>
-<div class="line"><a name="l00644"></a><span class="lineno">  644</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><a name="l00645"></a><span class="lineno">  645</span>&#160;    }</div>
+<div class="fragment"><div class="line"><a name="l00658"></a><span class="lineno">  658</span>&#160;                                                   {</div>
+<div class="line"><a name="l00659"></a><span class="lineno">  659</span>&#160;        <span class="keywordflow">if</span> (messagesJson == <span class="keyword">null</span>) <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00660"></a><span class="lineno">  660</span>&#160;        var bytes = System.Text.Encoding.UTF8.GetBytes(messagesJson + <span class="stringliteral">&quot;\u0000&quot;</span>);</div>
+<div class="line"><a name="l00661"></a><span class="lineno">  661</span>&#160;        var handle = GCHandle.Alloc(bytes, GCHandleType.Pinned);</div>
+<div class="line"><a name="l00662"></a><span class="lineno">  662</span>&#160;        <span class="keywordtype">int</span> status;</div>
+<div class="line"><a name="l00663"></a><span class="lineno">  663</span>&#160;        <span class="keywordflow">try</span> { status = AiliaLLM.ailiaLLMSetPromptJson(net, handle.AddrOfPinnedObject()); }</div>
+<div class="line"><a name="l00664"></a><span class="lineno">  664</span>&#160;        <span class="keywordflow">finally</span> { handle.Free(); }</div>
+<div class="line"><a name="l00665"></a><span class="lineno">  665</span>&#160;        context_full = status == AiliaLLM.AILIA_LLM_STATUS_CONTEXT_FULL;</div>
+<div class="line"><a name="l00666"></a><span class="lineno">  666</span>&#160;        <span class="keywordflow">if</span> (status != 0) { <span class="keywordflow">if</span> (logging) Debug.Log(<span class="stringliteral">&quot;SetPromptJson failed &quot;</span> + status); <span class="keywordflow">return</span> <span class="keyword">false</span>; }</div>
+<div class="line"><a name="l00667"></a><span class="lineno">  667</span>&#160;        buf = <span class="keyword">new</span> <span class="keywordtype">byte</span>[0]; before_text = <span class="stringliteral">&quot;&quot;</span>;</div>
+<div class="line"><a name="l00668"></a><span class="lineno">  668</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00669"></a><span class="lineno">  669</span>&#160;    }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1504,6 +1507,57 @@ ailiaLLM.AiliaLLMModel 連携図</div>
 <div class="line"><a name="l00269"></a><span class="lineno">  269</span>&#160;        }</div>
 <div class="line"><a name="l00270"></a><span class="lineno">  270</span>&#160;        <span class="keywordflow">return</span> AiliaLLM.ailiaLLMSetQNNGraphSwitching(net, enable ? 1u : 0u) == AiliaLLM.AILIA_LLM_STATUS_SUCCESS;</div>
 <div class="line"><a name="l00271"></a><span class="lineno">  271</span>&#160;    }</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a2b3868e5d9a3ae4c92f44bbefa5aeb43"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2b3868e5d9a3ae4c92f44bbefa5aeb43">&#9670;&nbsp;</a></span>SetRepetitionPenalty()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool ailiaLLM.AiliaLLMModel.SetRepetitionPenalty </td>
+          <td>(</td>
+          <td class="paramtype">float&#160;</td>
+          <td class="paramname"><em>penalty</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>last_n</em> = <code>64</code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>反復ペナルティを設定します。 </p>
+<dl class="params"><dt>引数</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">penalty</td><td>正の有限値。1.0で無効、1より大きい値で反復を抑制します。 </td></tr>
+    <tr><td class="paramname">last_n</td><td>対象とする直近のトークン数（デフォルト64、0で無効） </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>戻り値</dt><dd>成功した場合はtrue、失敗した場合はfalseを返す。</dd></dl>
+<p>次のプロンプトから、入力と生成済みテキストの両方を対象にします。 </p>
+<div class="fragment"><div class="line"><a name="l00529"></a><span class="lineno">  529</span>&#160;                                                                    {</div>
+<div class="line"><a name="l00530"></a><span class="lineno">  530</span>&#160;        <span class="keywordflow">if</span> (net == IntPtr.Zero) <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00531"></a><span class="lineno">  531</span>&#160;        <span class="keywordflow">return</span> AiliaLLM.ailiaLLMSetRepetitionPenalty(net, penalty, last_n) == AiliaLLM.AILIA_LLM_STATUS_SUCCESS;</div>
+<div class="line"><a name="l00532"></a><span class="lineno">  532</span>&#160;    }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1611,17 +1665,17 @@ ailiaLLM.AiliaLLMModel 連携図</div>
 </dl>
 <dl class="section return"><dt>戻り値</dt><dd>成功した場合はtrue、失敗した場合はfalseを返す。</dd></dl>
 <p>Thinkingモデル（Gemma4等）の推論過程の出力を制御します。SetPromptの前に実行する必要があります。 </p>
-<div class="fragment"><div class="line"><a name="l00528"></a><span class="lineno">  528</span>&#160;                                        {</div>
-<div class="line"><a name="l00529"></a><span class="lineno">  529</span>&#160;        <span class="keywordtype">int</span> status = AiliaLLM.ailiaLLMSetThinking(net, enable ? 1u : 0u);</div>
-<div class="line"><a name="l00530"></a><span class="lineno">  530</span>&#160;        <span class="keywordflow">if</span> (status != 0){</div>
-<div class="line"><a name="l00531"></a><span class="lineno">  531</span>&#160;            <span class="keywordflow">if</span> (logging)</div>
-<div class="line"><a name="l00532"></a><span class="lineno">  532</span>&#160;            {</div>
-<div class="line"><a name="l00533"></a><span class="lineno">  533</span>&#160;                Debug.Log(<span class="stringliteral">&quot;ailiaLLMSetThinking failed &quot;</span> + status);</div>
-<div class="line"><a name="l00534"></a><span class="lineno">  534</span>&#160;            }</div>
-<div class="line"><a name="l00535"></a><span class="lineno">  535</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><a name="l00536"></a><span class="lineno">  536</span>&#160;        }</div>
-<div class="line"><a name="l00537"></a><span class="lineno">  537</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><a name="l00538"></a><span class="lineno">  538</span>&#160;    }</div>
+<div class="fragment"><div class="line"><a name="l00552"></a><span class="lineno">  552</span>&#160;                                        {</div>
+<div class="line"><a name="l00553"></a><span class="lineno">  553</span>&#160;        <span class="keywordtype">int</span> status = AiliaLLM.ailiaLLMSetThinking(net, enable ? 1u : 0u);</div>
+<div class="line"><a name="l00554"></a><span class="lineno">  554</span>&#160;        <span class="keywordflow">if</span> (status != 0){</div>
+<div class="line"><a name="l00555"></a><span class="lineno">  555</span>&#160;            <span class="keywordflow">if</span> (logging)</div>
+<div class="line"><a name="l00556"></a><span class="lineno">  556</span>&#160;            {</div>
+<div class="line"><a name="l00557"></a><span class="lineno">  557</span>&#160;                Debug.Log(<span class="stringliteral">&quot;ailiaLLMSetThinking failed &quot;</span> + status);</div>
+<div class="line"><a name="l00558"></a><span class="lineno">  558</span>&#160;            }</div>
+<div class="line"><a name="l00559"></a><span class="lineno">  559</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00560"></a><span class="lineno">  560</span>&#160;        }</div>
+<div class="line"><a name="l00561"></a><span class="lineno">  561</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00562"></a><span class="lineno">  562</span>&#160;    }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1657,25 +1711,25 @@ ailiaLLM.AiliaLLMModel 連携図</div>
   </dd>
 </dl>
 <dl class="section return"><dt>戻り値</dt><dd>成功した場合はtrue、失敗した場合はfalse。 </dd></dl>
-<div class="fragment"><div class="line"><a name="l00680"></a><span class="lineno">  680</span>&#160;    {</div>
-<div class="line"><a name="l00681"></a><span class="lineno">  681</span>&#160;        <span class="keywordtype">int</span> status = 0;</div>
-<div class="line"><a name="l00682"></a><span class="lineno">  682</span>&#160;        <span class="keywordflow">if</span> (<span class="keywordtype">string</span>.IsNullOrEmpty(tools_json)){</div>
-<div class="line"><a name="l00683"></a><span class="lineno">  683</span>&#160;            status = AiliaLLM.ailiaLLMSetTools(net, IntPtr.Zero);</div>
-<div class="line"><a name="l00684"></a><span class="lineno">  684</span>&#160;        } <span class="keywordflow">else</span> {</div>
-<div class="line"><a name="l00685"></a><span class="lineno">  685</span>&#160;            <span class="keywordtype">byte</span>[] tools_bytes = System.Text.Encoding.UTF8.GetBytes(tools_json + <span class="stringliteral">&quot;\u0000&quot;</span>);</div>
-<div class="line"><a name="l00686"></a><span class="lineno">  686</span>&#160;            GCHandle tools_handle = GCHandle.Alloc(tools_bytes, GCHandleType.Pinned);</div>
-<div class="line"><a name="l00687"></a><span class="lineno">  687</span>&#160;            status = AiliaLLM.ailiaLLMSetTools(net, tools_handle.AddrOfPinnedObject());</div>
-<div class="line"><a name="l00688"></a><span class="lineno">  688</span>&#160;            tools_handle.Free();</div>
-<div class="line"><a name="l00689"></a><span class="lineno">  689</span>&#160;        }</div>
-<div class="line"><a name="l00690"></a><span class="lineno">  690</span>&#160;        <span class="keywordflow">if</span> (status != 0){</div>
-<div class="line"><a name="l00691"></a><span class="lineno">  691</span>&#160;            <span class="keywordflow">if</span> (logging)</div>
-<div class="line"><a name="l00692"></a><span class="lineno">  692</span>&#160;            {</div>
-<div class="line"><a name="l00693"></a><span class="lineno">  693</span>&#160;                Debug.Log(<span class="stringliteral">&quot;ailiaLLMSetTools failed &quot;</span> + status);</div>
-<div class="line"><a name="l00694"></a><span class="lineno">  694</span>&#160;            }</div>
-<div class="line"><a name="l00695"></a><span class="lineno">  695</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><a name="l00696"></a><span class="lineno">  696</span>&#160;        }</div>
-<div class="line"><a name="l00697"></a><span class="lineno">  697</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><a name="l00698"></a><span class="lineno">  698</span>&#160;    }</div>
+<div class="fragment"><div class="line"><a name="l00704"></a><span class="lineno">  704</span>&#160;    {</div>
+<div class="line"><a name="l00705"></a><span class="lineno">  705</span>&#160;        <span class="keywordtype">int</span> status = 0;</div>
+<div class="line"><a name="l00706"></a><span class="lineno">  706</span>&#160;        <span class="keywordflow">if</span> (<span class="keywordtype">string</span>.IsNullOrEmpty(tools_json)){</div>
+<div class="line"><a name="l00707"></a><span class="lineno">  707</span>&#160;            status = AiliaLLM.ailiaLLMSetTools(net, IntPtr.Zero);</div>
+<div class="line"><a name="l00708"></a><span class="lineno">  708</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00709"></a><span class="lineno">  709</span>&#160;            <span class="keywordtype">byte</span>[] tools_bytes = System.Text.Encoding.UTF8.GetBytes(tools_json + <span class="stringliteral">&quot;\u0000&quot;</span>);</div>
+<div class="line"><a name="l00710"></a><span class="lineno">  710</span>&#160;            GCHandle tools_handle = GCHandle.Alloc(tools_bytes, GCHandleType.Pinned);</div>
+<div class="line"><a name="l00711"></a><span class="lineno">  711</span>&#160;            status = AiliaLLM.ailiaLLMSetTools(net, tools_handle.AddrOfPinnedObject());</div>
+<div class="line"><a name="l00712"></a><span class="lineno">  712</span>&#160;            tools_handle.Free();</div>
+<div class="line"><a name="l00713"></a><span class="lineno">  713</span>&#160;        }</div>
+<div class="line"><a name="l00714"></a><span class="lineno">  714</span>&#160;        <span class="keywordflow">if</span> (status != 0){</div>
+<div class="line"><a name="l00715"></a><span class="lineno">  715</span>&#160;            <span class="keywordflow">if</span> (logging)</div>
+<div class="line"><a name="l00716"></a><span class="lineno">  716</span>&#160;            {</div>
+<div class="line"><a name="l00717"></a><span class="lineno">  717</span>&#160;                Debug.Log(<span class="stringliteral">&quot;ailiaLLMSetTools failed &quot;</span> + status);</div>
+<div class="line"><a name="l00718"></a><span class="lineno">  718</span>&#160;            }</div>
+<div class="line"><a name="l00719"></a><span class="lineno">  719</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00720"></a><span class="lineno">  720</span>&#160;        }</div>
+<div class="line"><a name="l00721"></a><span class="lineno">  721</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00722"></a><span class="lineno">  722</span>&#160;    }</div>
 </div><!-- fragment -->
 </div>
 </div>
