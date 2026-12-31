@@ -88,28 +88,11 @@ Returns the phoneme feature string.</p>
     );
     throwError(&quot;ailiaVoiceGraphemeToPhoneme&quot;, status);
 
-    final ffi.Pointer&lt;ffi.UnsignedInt&gt; len = arena&lt;ffi.UnsignedInt&gt;();
-    status = ailiaVoice.ailiaVoiceGetFeatureLength(ppAilia!.value, len);
-    throwError(&quot;ailiaVoiceGetFeatureLength&quot;, status);
+    final features = _readFeatures(arena);
     if (debug){
-      print(&quot;length ${len.value}&quot;);
+      print(&quot;g2p output $features&quot;);
     }
-
-    final ffi.Pointer&lt;ffi.Char&gt; features = arena&lt;ffi.Char&gt;(len.value);
-    status = ailiaVoice.ailiaVoiceGetFeatures(
-      ppAilia!.value,
-      features,
-      len.value,
-    );
-    throwError(&quot;ailiaVoiceGetFeatures&quot;, status);
-
-    ffi.Pointer&lt;Utf8&gt; p = features.cast&lt;Utf8&gt;();
-    String s = p.toDartString();
-    if (debug){
-      print(&quot;g2p output $s&quot;);
-    }
-
-    return s;
+    return features;
   }, malloc);
 }</code></pre>
 </section>

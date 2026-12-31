@@ -42,7 +42,6 @@
               <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current">
 <li class="toctree-l1 current"><a class="current reference internal" href="#">ailia_voice package</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#mediatek-neuron-adapter">MediaTek Neuron Adapter</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#classes">Classes</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#ailia_voice.AiliaVoiceModel"><code class="docutils literal notranslate"><span class="pre">AiliaVoiceModel</span></code></a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#ailia_voice.AiliaVoiceModel.get_model_name"><code class="docutils literal notranslate"><span class="pre">AiliaVoiceModel.get_model_name()</span></code></a></li>
@@ -59,6 +58,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#ailia_voice.G2P"><code class="docutils literal notranslate"><span class="pre">G2P</span></code></a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#ailia_voice.G2P.__init__"><code class="docutils literal notranslate"><span class="pre">G2P.__init__()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#ailia_voice.G2P.close"><code class="docutils literal notranslate"><span class="pre">G2P.close()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#ailia_voice.G2P.extract_full_context"><code class="docutils literal notranslate"><span class="pre">G2P.extract_full_context()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#ailia_voice.G2P.g2p"><code class="docutils literal notranslate"><span class="pre">G2P.g2p()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#ailia_voice.G2P.initialize_model"><code class="docutils literal notranslate"><span class="pre">G2P.initialize_model()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#ailia_voice.G2P.open_dictionary"><code class="docutils literal notranslate"><span class="pre">G2P.open_dictionary()</span></code></a></li>
@@ -142,13 +142,6 @@
              
   <section id="ailia-voice-package">
 <h1>ailia_voice package<a class="headerlink" href="#ailia-voice-package" title="Link to this heading">¶</a></h1>
-<section id="mediatek-neuron-adapter">
-<h2>MediaTek Neuron Adapter<a class="headerlink" href="#mediatek-neuron-adapter" title="Link to this heading">¶</a></h2>
-<p>On Linux AArch64, place <code class="docutils literal notranslate"><span class="pre">libailia_voice_neuron.so</span></code> next to the Voice
-library and install the device runtime. Call
-<a class="reference internal" href="#ailia_voice.AiliaVoiceModel.get_model_name" title="ailia_voice.AiliaVoiceModel.get_model_name"><code class="xref py py-meth docutils literal notranslate"><span class="pre">ailia_voice.AiliaVoiceModel.get_model_name()</span></code></a> before opening a model.
-Pass matching local <code class="docutils literal notranslate"><span class="pre">.neuron</span></code> paths to the existing open methods.</p>
-</section>
 <section id="classes">
 <h2>Classes<a class="headerlink" href="#classes" title="Link to this heading">¶</a></h2>
 <dl class="py class">
@@ -301,6 +294,25 @@ To retrieve memory_mode value, use ailia.get_memory_mode() .</p></li>
 <dt class="sig sig-object py" id="ailia_voice.G2P.close">
 <span class="sig-name descname"><span class="pre">close</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#ailia_voice.G2P.close" title="Link to this definition">¶</a></dt>
 <dd><p>Release the native instance and its models.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="ailia_voice.G2P.extract_full_context">
+<span class="sig-name descname"><span class="pre">extract_full_context</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ailia_voice.G2P.extract_full_context" title="Link to this definition">¶</a></dt>
+<dd><p>Extracts full-context labels from Japanese text.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>text</strong> (<em>string</em>) – Japanese input text.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Newline-separated full-context labels, or an empty string for empty input.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>Load the Open JTalk dictionary with <code class="docutils literal notranslate"><span class="pre">initialize_model</span></code> or <code class="docutils literal notranslate"><span class="pre">open_dictionary</span></code> first.</p>
 </dd></dl>
 
 <dl class="py method">
