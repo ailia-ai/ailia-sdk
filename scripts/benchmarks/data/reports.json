@@ -1,0 +1,168 @@
+{
+  "llm": {
+    "ja": {
+      "headings": [
+        "端末名",
+        "実行環境",
+        "MTP",
+        "TPS（tokens/s）",
+        "PPS（2048）（tokens/s）"
+      ],
+      "notes": [
+        "TPS は 1,000 トークン生成時の Decode、PPS（2048）は 2,048 トークン入力時の Prefill のスループットです。",
+        "各行の TPS と PPS は、同じ実行環境と MTP 設定で測定した値です。"
+      ]
+    },
+    "reports": [
+      "mtp-bench-v1.6.0.html",
+      "mtp-bench.html",
+      "qnn-bench.html",
+      "neuron_adapter-bench.html",
+      "neutron-bench.html"
+    ],
+    "en": {
+      "headings": [
+        "Device",
+        "Runtime",
+        "MTP",
+        "TPS (tokens/s)",
+        "PPS (2048) (tokens/s)"
+      ],
+      "notes": [
+        "TPS is the decode throughput for 1,000 generated tokens, and PPS (2048) is the prefill throughput for 2,048 input tokens.",
+        "TPS and PPS in each row were measured with the same runtime and MTP setting."
+      ]
+    },
+    "models": {
+      "gemma-4-e2b": "Gemma 4 E2B",
+      "gemma-4-e4b": "Gemma 4 E4B"
+    }
+  },
+  "speech": {
+    "ja": {
+      "headings": [
+        "端末名",
+        "実行環境",
+        "処理時間（平均）",
+        "実時間比",
+        "CPU 使用率"
+      ],
+      "notes": [
+        "処理時間は約 39.7 秒の日本語音声の文字起こしにかかった時間（3 回の平均）、実時間比は <code>音声長 / 処理時間</code> で、大きいほど高速です。",
+        "CPU 使用率は、全コアを使い切った状態を 100% とした値です。"
+      ]
+    },
+    "reports": [
+      "qnn-bench.html",
+      "neuron_adapter-bench.html",
+      "neutron-bench.html",
+      "macos-bench.html"
+    ],
+    "en": {
+      "headings": [
+        "Device",
+        "Runtime",
+        "Time (mean)",
+        "Realtime factor",
+        "CPU usage"
+      ],
+      "notes": [
+        "Time is the time to transcribe about 39.7 seconds of Japanese speech (mean of 3 runs). The realtime factor is <code>audio duration / time</code>; higher is faster.",
+        "CPU usage is relative to all cores fully used (100%)."
+      ]
+    },
+    "models": {
+      "whisper-large-v3-turbo": "Whisper Large V3 Turbo",
+      "whisper-tiny": "Whisper Tiny",
+      "whisper-base": "Whisper Base",
+      "whisper-small": "Whisper Small",
+      "whisper-medium": "Whisper Medium",
+      "whisper-large-v3": "Whisper Large V3",
+      "whisper-large": "Whisper Large"
+    }
+  },
+  "voice": {
+    "ja": {
+      "headings": [
+        "端末名",
+        "実行環境",
+        "GPT-SoVITS V2 Pro（加重 RTF）",
+        "Qwen3-TTS Base 0.6B（加重 RTF）"
+      ],
+      "notes": [
+        "加重 RTF は合成時間の合計を生成した音声の長さの合計で割った値で、小さいほど高速です。1 未満なら音声の長さより短い時間で合成できます。"
+      ]
+    },
+    "reports": [
+      "qnn-bench.html",
+      "neuron-bench.html",
+      "neutron-bench.html",
+      "macos-bench.html"
+    ],
+    "en": {
+      "headings": [
+        "Device",
+        "Runtime",
+        "GPT-SoVITS V2 Pro (weighted RTF)",
+        "Qwen3-TTS Base 0.6B (weighted RTF)"
+      ],
+      "notes": [
+        "Weighted RTF is the total synthesis time divided by the total duration of the generated audio; lower is faster. Below 1 means the audio is synthesized faster than its duration."
+      ]
+    },
+    "models": {
+      "qwen3-tts": "Qwen3-TTS Base 0.6B",
+      "gpt-sovits-v2-pro": "GPT-SoVITS V2 Pro"
+    }
+  },
+  "sdk": {
+    "ja": {
+      "headings": [
+        "端末名",
+        "実行環境",
+        "YOLOX-S（ms）",
+        "Detic（ms）"
+      ],
+      "notes": [
+        "値は小さいほど高速です。",
+        "画像 1 枚あたりの推論時間で、前処理と後処理を含みません。各セッションで初回を除く 10 回の平均を求めました。QCS9100 の YOLOX-S は、CPU と NPU それぞれ 3 セッションの平均です。",
+        "YOLOX-S は入力 640×640、Detic は Swin-B（LVIS）モデルで入力 600×800 です。モデルと入力画像は ailia MODELS（QCS9100 は <a href=\"https://github.com/ailia-ai/ailia-models/tree/41ba936f38212b26353022c5fd74e8ed9356115d\">41ba936f</a>、その他は <a href=\"https://github.com/ailia-ai/ailia-models/tree/1ebf26df\">1ebf26df</a>）のものを使用しました。",
+        "Detic は GPU（MPS）と GPU（Vulkan、FP16）では推論結果が正しくないため、値を載せていません。",
+        "Snapdragon 7s Gen 3 の NPU は FP16 に対応していないため、ailia SDK の QNN では測定していません。",
+        "i.MX 95 の INT8 は量子化したモデルで、Neutron の NPU は INT8 のモデルで動作します。YOLOX-S は <a href=\"https://github.com/ailia-ai/ailia-sdk-nxp-demo/blob/6c05c41fff3f434c52ece5b0ee359d2cd54d5098/scripts/calibrate_yolox.py\">ailia-sdk-nxp-demo の変換スクリプト</a>を入力 640×640 にして量子化したモデル、Detic は <a href=\"https://github.com/ailia-ai/ailia-sdk-nxp-demo/tree/5a949bc54852faf7b6af4c1d4c534b0a4f3bc4b6/calibration/detic\">ailia-sdk-nxp-demo の手順</a>で量子化したモデルです。",
+        "QCS9100 は Advantech AIR055 A1（Ubuntu 24.04.3 LTS）と QAIRT 2.40 で、ailia SDK 1.7.0.0（<code>1b28596427</code>）を使用しました。Genio 520 は Debian 13 と Neuron Adapter 8.2.16 で、ailia SDK 1.7.0 の Genio 520 向け開発版ライブラリを使用しました。i.MX 95 は FRDM i.MX 95（Linux 6.18）で、<a href=\"https://github.com/ailia-ai/ailia-sdk-nxp-demo\">ailia-sdk-nxp-demo</a> の ailia SDK 1.7 NXP 対応版を使用しました。Apple M2 は MacBook Air（メモリ 24 GB）で、ailia SDK 1.7.0 を使用しました。Android では ailia-sdk-jni の ailia SDK 1.7.0（SM8475 は <code>9e8de4e</code>、SM7635 と MT6991 は <code>11ca7bb</code>）を使用しました。"
+      ]
+    },
+    "reports": [
+      "qnn-bench.html",
+      "neuron_adapter-bench.html",
+      "neutron-bench.html",
+      "macos-bench.html"
+    ],
+    "en": {
+      "headings": [
+        "Device",
+        "Runtime",
+        "YOLOX-S (ms)",
+        "Detic (ms)"
+      ],
+      "notes": [
+        "Lower is faster.",
+        "Inference time per image, excluding pre- and post-processing. Each session averaged 10 runs after one warm-up. For YOLOX-S on QCS9100, we averaged three sessions per backend.",
+        "YOLOX-S uses a 640×640 input. Detic uses the Swin-B (LVIS) model with a 600×800 input. The models and input images are from ailia MODELS (<a href=\"https://github.com/ailia-ai/ailia-models/tree/41ba936f38212b26353022c5fd74e8ed9356115d\">41ba936f</a> for QCS9100, otherwise <a href=\"https://github.com/ailia-ai/ailia-models/tree/1ebf26df\">1ebf26df</a>).",
+        "Detic does not produce correct results on the GPU (MPS) or the GPU (Vulkan, FP16), so no value is shown.",
+        "The Snapdragon 7s Gen 3 NPU does not support FP16, so it was not measured with the ailia SDK QNN backend.",
+        "INT8 on i.MX 95 means quantized models; the Neutron NPU runs INT8 models. YOLOX-S uses a model quantized with <a href=\"https://github.com/ailia-ai/ailia-sdk-nxp-demo/blob/6c05c41fff3f434c52ece5b0ee359d2cd54d5098/scripts/calibrate_yolox.py\">the ailia-sdk-nxp-demo converter</a> at a 640×640 input, and Detic uses a model quantized with <a href=\"https://github.com/ailia-ai/ailia-sdk-nxp-demo/tree/5a949bc54852faf7b6af4c1d4c534b0a4f3bc4b6/calibration/detic\">the ailia-sdk-nxp-demo procedure</a>.",
+        "QCS9100 was measured on an Advantech AIR055 A1 (Ubuntu 24.04.3 LTS) with QAIRT 2.40 and ailia SDK 1.7.0.0 (<code>1b28596427</code>). Genio 520 was measured on Debian 13 with Neuron Adapter 8.2.16, using a Genio 520 development build of the ailia SDK 1.7.0 library. i.MX 95 was measured on an FRDM i.MX 95 (Linux 6.18) with the NXP build of ailia SDK 1.7 from <a href=\"https://github.com/ailia-ai/ailia-sdk-nxp-demo\">ailia-sdk-nxp-demo</a>. Apple M2 was measured on a MacBook Air (24 GB memory) with ailia SDK 1.7.0. Android devices used ailia SDK 1.7.0 from ailia-sdk-jni (<code>9e8de4e</code> for SM8475 and <code>11ca7bb</code> for SM7635 and MT6991)."
+      ]
+    },
+    "models": {
+      "yolox-s": "YOLOX-S",
+      "detic": "Detic",
+      "vit-b-16": "ViT-B/16",
+      "sam-2-1-tiny": "SAM 2.1 Tiny",
+      "grounding-dino": "Grounding DINO Swin-T",
+      "depth-anything-v2": "Depth Anything V2 Metric Depth Small"
+    }
+  }
+}

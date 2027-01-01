@@ -1,0 +1,44 @@
+{% set llm = category == 'llm' %}
+{% set full = llm or model.slug == 'whisper-large-v3-turbo' %}
+{% set metrics = fields[category] if full else [model.field] %}
+{% set label = {'sdk':t('推論時間（ms）','Inference time (ms)'), 'voice':t('加重 RTF','Weighted RTF'), 'speech':t('処理時間（平均）','Time (mean)')} %}
+          <details class="runtime-details">
+            <summary>{{ t('実行環境別の測定表','Measurements by runtime') }} · {{ model.name }}</summary>
+{% for version, records in model.summaries.items() %}
+{% set anchor = 'v' ~ version|replace('.','-') if version and version != '1.5.1' else ('summary' if model.slug == models[0].slug else model.slug ~ '-summary') %}
+{% if version %}
+          <h3 id="{{ anchor }}">ailia LLM {{ version }}</h3>
+{% endif %}
+          <div class="results-wrap"{% if not version %} id="{{ anchor }}"{% endif %}>
+            <table class="version-table">
+              <thead><tr>{% for heading in (info.headings if full else info.headings[:2] + [label[category]]) %}<th scope="col">{{ heading }}</th>{% endfor %}</tr></thead>
+{% for device in chips if device.slug in records %}
+{% set runs = records[device.slug] %}
+              <tbody{% if device.reference %} class="reference"{% endif %}>
+{% for run in runs %}
+                <tr{% if run.runtime.startswith('NPU') %} class="npu-run"{% endif %}>
+{% if loop.first %}
+                  <td rowspan="{{ runs|length }}"><a href="../soc/{{ device.slug }}/#{{ category }}">{{ device.label }}</a>{{ reference_badge if device.reference }}<br>{{ device.os }} · {{ device.system.split(' · ')[0] if device.reference else device.backend }}</td>
+{% endif %}
+                  <td>{{ runtime(run.runtime, en) }}</td>
+{% if llm %}
+                  <td>{{ t('あり','With') if run.mtp else t('なし','Without') }}</td>
+{% endif %}
+{% for field in metrics %}
+                  <td class="num">{{ display(run.get(field), field) }}{{ {'seconds':' sec', 'realtime':t(' 倍','x'), 'cpu_percent':'%'}.get(field, '') if run.get(field) is not none }}</td>
+{% endfor %}
+                </tr>
+{% endfor %}
+              </tbody>
+{% endfor %}
+            </table>
+          </div>
+{% endfor %}
+{% if full or category == 'voice' or model.slug in ['yolox-s','detic'] %}
+          <ul class="conditions">
+{% for note in info.notes %}
+            <li>{{ note|safe }}</li>
+{% endfor %}
+          </ul>
+{% endif %}
+          </details>

@@ -54,6 +54,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       </button>
       <div class="header-links">
         <a href="../">Top</a>
+        <a href="../benchmark/">Benchmarks</a>
         <span class="nav-label">Inference Engines</span>
         <a href="../sdk/" aria-current="true">SDK</a>
         <a href="../tflite/">TFLite</a>
@@ -77,9 +78,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </section>
 
   <div class="guide-content">
-    <nav class="page-switch" aria-label="ailia SDK benchmark and NPU guides"><a href="qnn-bench.html">Benchmark</a><a href="qnn.html" aria-current="true">Using the NPU</a></nav>
     <nav class="product-switch" aria-label="NPU guides by product"><a href="../sdk/qnn.html" aria-current="page">ailia SDK</a><a href="../llm/qnn.html">ailia LLM</a><a href="../speech/qnn.html">ailia Speech</a><a href="../voice/qnn.html">ailia Voice</a></nav>
-    <nav class="platform-switch" aria-label="ailia SDK NPU guides by platform"><a href="qnn.html" aria-current="page">QNN</a><a href="neuron_adapter.html">Neuron Adapter</a><a href="neutron.html">Neutron</a></nav>
+    <nav class="platform-switch" aria-label="ailia SDK NPU guides by platform"><a href="qnn.html" aria-current="page">QNN</a><a href="neuron_adapter.html">Neuron Adapter</a><a href="neutron.html">Neutron</a><a class="guide-related" href="qnn-bench.html">View QNN results →</a></nav>
 
     <h2>Overview</h2>
     <p>QNN is a backend API provided by Qualcomm, equivalent to NVIDIA's cuDNN. By using the QNN backend of ailia, you can use the NPU on Qualcomm SoCs.</p>
@@ -101,19 +101,66 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p>The ailia SDK libraries with QNN support can be downloaded from the following links:</p>
     <ul>
       <li>Android (arm64-v8a): <a href="https://github.com/ailia-ai/ailia-sdk-jni/tree/qnn" target="_blank">https://github.com/ailia-ai/ailia-sdk-jni/tree/qnn</a></li>
-      <li>C++ (Windows arm64, Linux arm64): <a href="https://github.com/ailia-ai/ailia-sdk-cpp/tree/qnn" target="_blank">https://github.com/ailia-ai/ailia-sdk-cpp/tree/qnn</a></li>
+      <li>Python, C++ (Windows arm64, Linux arm64): <a href="https://github.com/ailia-ai/ailia-sdk-cpp/tree/qnn" target="_blank">https://github.com/ailia-ai/ailia-sdk-cpp/tree/qnn</a></li>
     </ul>
     <p>The C++ libraries require a license file. Get an evaluation license with <code>download_license.py</code> in the repository.</p>
 
-    <h3>Using on Android</h3>
-    <p>You need to declare the use of libcdsprpc.so inside <code>&lt;application&gt;</code> in AndroidManifest.xml:</p>
-    <pre><code class="language-xml">&lt;uses-native-library android:name="libcdsprpc.so" android:required="false"/&gt;</code></pre>
-    <p>You also need to add the following to build.gradle:</p>
-    <pre><code class="language-groovy">implementation 'com.qualcomm.qti:qnn-runtime:2.47.0'</code></pre>
-    <p>Once added to build.gradle, QNN is automatically bundled into the apk.</p>
-    <p>A sample is available in <a href="https://github.com/ailia-ai/ailia-models-kotlin/tree/qnn" target="_blank">ailia-models-kotlin</a>.</p>
+    <p><a href="#android">Android</a> · <a href="#windows">Windows</a> · <a href="#linux">Linux</a> · <a href="#python-npu">Check NPU execution in Python</a></p>
 
-    <h3>Using on Windows</h3>
+    <h3 id="android">Using on Android</h3>
+    <h4>Run the Kotlin sample</h4>
+    <p>Clone the <code>qnn</code> branch of <a href="https://github.com/ailia-ai/ailia-models-kotlin/tree/qnn" target="_blank">ailia-models-kotlin</a> with its JNI submodules.</p>
+    <pre><code class="language-bash">git clone --branch qnn --recurse-submodules https://github.com/ailia-ai/ailia-models-kotlin.git</code></pre>
+    <p>Open the project root in Android Studio and run the app on a supported arm64-v8a device. Select <strong>ObjectDetection</strong> → <strong>YOLOX-S (ONNX)</strong>, choose an environment starting with <code>QNN-HTP</code>, and tap <strong>Run</strong>. Connect to the internet for the first run to download the model. The app disables QNN on devices marked <code>This SoC QNN FP16 not supported</code>.</p>
+
+    <h4>Integrate the SDK into your app</h4>
+    <p>From your project root, clone the <code>qnn</code> branch of <a href="https://github.com/ailia-ai/ailia-sdk-jni/tree/qnn" target="_blank">ailia-sdk-jni</a> alongside <code>app</code>. The module includes <code>libailia.so</code>. The examples below use Groovy.</p>
+    <pre><code class="language-bash">git clone --branch qnn https://github.com/ailia-ai/ailia-sdk-jni.git</code></pre>
+    <p>In the root <code>build.gradle</code>, declare <code>com.android.library</code> in <code>plugins</code> with the same version as <code>com.android.application</code> and <code>apply false</code>. Add the module to the following two files and sync Gradle.</p>
+    <pre><code class="language-groovy">// settings.gradle
+include ':ailia-sdk-jni'</code></pre>
+    <pre><code class="language-groovy">// app/build.gradle
+dependencies {
+    implementation project(':ailia-sdk-jni')
+    implementation 'com.qualcomm.qti:qnn-runtime:2.47.0'
+}</code></pre>
+    <p>Enable <code>mavenCentral()</code> in the dependency repositories in <code>settings.gradle</code>. Gradle packages the QNN runtime in the APK.</p>
+    <p>If the app downloads an evaluation license or model, add the internet permission directly under <code>&lt;manifest&gt;</code> in <code>AndroidManifest.xml</code>.</p>
+    <pre><code class="language-xml">&lt;uses-permission android:name="android.permission.INTERNET" /&gt;</code></pre>
+    <p>In <code>app/src/main/AndroidManifest.xml</code>, add the following inside <code>&lt;application&gt;</code> to access device libraries when targeting Android 12 or later.</p>
+    <pre><code class="language-xml">&lt;uses-native-library android:name="libcdsprpc.so" android:required="false" /&gt;</code></pre>
+    <h4>Check NPU execution in Kotlin</h4>
+    <p>Place <a href="https://storage.googleapis.com/ailia-models/yolox/yolox_s.opt.onnx">yolox_s.opt.onnx</a> and <a href="https://storage.googleapis.com/ailia-models/yolox/yolox_s.opt.onnx.prototxt">yolox_s.opt.onnx.prototxt</a> in <code>app/src/main/assets/</code>. This function runs YOLOX-S on a black image.</p>
+    <pre><code class="language-kotlin">import android.content.Context
+import android.util.Log
+import axip.ailia.Ailia
+import axip.ailia.AiliaModel
+
+fun checkNpu(context: Context) {
+    System.loadLibrary("ailia")
+    Ailia.SetTemporaryCachePath(context.cacheDir.absolutePath)
+    val env = AiliaModel.getEnvironments().firstOrNull { it.name.startsWith("QNN-HTP") }
+        ?: error("QNN-HTP not found")
+    val model = "yolox_s.opt.onnx"
+    val proto = context.assets.open("$model.prototxt").use { it.readBytes() }
+    val weights = context.assets.open(model).use { it.readBytes() }
+    AiliaModel(env.id, Ailia.MULTITHREAD_AUTO, proto, weights).use { net -&gt;
+        val input = FloatArray(3 * 640 * 640)
+        val output = FloatArray(8400 * 85)
+        net.predict(output, output.size * 4, input, input.size * 4)
+        val table = net.summary.substringAfter("====SegmentList====", "").trim()
+        check(table.isNotEmpty()) { "No SegmentList" }
+        table.lineSequence().takeWhile { it.isNotBlank() }.forEach { Log.i("NPU", it) }
+    }
+}</code></pre>
+    <p>Call the function from an Activity on a worker thread.</p>
+    <pre><code class="language-kotlin">kotlin.concurrent.thread {
+    runCatching { checkNpu(applicationContext) }
+        .onFailure { Log.e("NPU", "Inference failed", it) }
+}</code></pre>
+    <p>Filter Logcat by the <code>NPU</code> tag. A row whose <code>Status</code> starts with <code>executed</code> confirms that the segment ran on the NPU.</p>
+
+    <h3 id="windows">Using on Windows</h3>
     <p>Install ailia SDK with pip, overwrite its DLLs with the ones that support QNN, and then copy the QNN files.</p>
     <ol>
       <li>Run <code>pip3 install ailia</code>.</li>
@@ -139,33 +186,67 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <strong>Note:</strong> The so files are not Windows libraries — they are binaries executed on the NPU (Hexagon). The DLLs run on Windows and dispatch processing to the NPU via FastRPC, while libQnnHtpV73.so is transferred to the NPU via FastRPC and loaded onto the Hexagon processor to execute the actual computation. Since Hexagon binaries use the ELF format (.so), the extension remains .so even when the host OS is Windows.
     </div>
 
-    <h3>Using on Linux</h3>
-    <p>These steps are for Ubuntu 24.04 on QCS9100. ailia loads the QNN libraries from the folder that contains <code>libailia.so</code>. No environment variables need to be set. QNN 2.47.0 is recommended.</p>
+    <h3 id="linux">Using on Linux</h3>
+    <p>These steps are for Ubuntu 24.04 on QCS9100. ailia loads the QNN libraries from the folder that contains <code>libailia.so</code>, so you do not need to set any environment variables at runtime.</p>
+    <p>Follow the setup steps for either Python or C++, then configure QNN 2.47.0 (recommended) or 2.40 in the same shell.</p>
+    <h4>Setting Up Python on Linux arm64</h4>
+    <p>Install <code>ailia</code> with pip in the Python environment you use for inference. Then overwrite <code>ailia/linux/arm64-v8a/libailia.so</code> in the installed package with the QNN build from the <code>qnn</code> branch of <a href="https://github.com/ailia-ai/ailia-sdk-cpp/tree/qnn" target="_blank">ailia-sdk-cpp</a>. Run these commands from the directory containing <code>ailia-sdk-cpp</code>.</p>
+    <pre><code class="language-bash">python3 -m pip install ailia
+AILIA_LIB_DIR=$(python3 -c '
+from importlib.metadata import distribution
+print(distribution("ailia").locate_file("ailia/linux/arm64-v8a"))
+')
+cp ailia-sdk-cpp/library/linux/arm64-v8a/libailia.so "$AILIA_LIB_DIR"</code></pre>
+    <p>If you upgrade or reinstall <code>ailia</code> with pip, copy <code>libailia.so</code> again.</p>
+    <h4>Setting Up C++ on Linux arm64</h4>
+    <p>For C++, skip the Python setup and set <code>AILIA_LIB_DIR</code> to the directory containing the QNN build of <code>libailia.so</code>.</p>
+    <pre><code class="language-bash">AILIA_LIB_DIR=ailia-sdk-cpp/library/linux/arm64-v8a</code></pre>
     <h4>Using QNN 2.47.0 (Recommended)</h4>
     <p>Download and extract <a href="https://apigwx-aws.qualcomm.com/qsc/public/v1/api/download/software/sdks/Qualcomm_AI_Runtime_Community/All/2.47.0.260601/v2.47.0.260601.zip" target="_blank">v2.47.0.260601.zip</a>, and copy the following files to the folder that contains <code>libailia.so</code>.</p>
     <pre><code class="language-bash">QAIRT=/path/to/qairt/2.47.0.260601
-cd ailia-sdk-cpp/library/linux/arm64-v8a
-cp $QAIRT/lib/aarch64-oe-linux-gcc11.2/libQnnHtp.so .
-cp $QAIRT/lib/aarch64-oe-linux-gcc11.2/libQnnHtpPrepare.so .
-cp $QAIRT/lib/aarch64-oe-linux-gcc11.2/libQnnSystem.so .
-cp $QAIRT/lib/aarch64-oe-linux-gcc11.2/libQnnHtpV73Stub.so .
-cp $QAIRT/lib/hexagon-v73/unsigned/libQnnHtpV73Skel.so .</code></pre>
+cp "$QAIRT/lib/aarch64-oe-linux-gcc11.2/libQnnHtp.so" "$AILIA_LIB_DIR"
+cp "$QAIRT/lib/aarch64-oe-linux-gcc11.2/libQnnHtpPrepare.so" "$AILIA_LIB_DIR"
+cp "$QAIRT/lib/aarch64-oe-linux-gcc11.2/libQnnSystem.so" "$AILIA_LIB_DIR"
+cp "$QAIRT/lib/aarch64-oe-linux-gcc11.2/libQnnHtpV73Stub.so" "$AILIA_LIB_DIR"
+cp "$QAIRT/lib/hexagon-v73/unsigned/libQnnHtpV73Skel.so" "$AILIA_LIB_DIR"</code></pre>
     <h4>Using QNN 2.40 Included in the BSP</h4>
     <p>The <code>libqnn1</code> package (2.40.0.251030) installed on the device can also be used. You can check the installed version with the following command:</p>
     <pre><code class="language-bash">dpkg-query -W libqnn1</code></pre>
     <p>Create symbolic links to the QNN libraries in the folder that contains <code>libailia.so</code>.</p>
-    <pre><code class="language-bash">cd ailia-sdk-cpp/library/linux/arm64-v8a
-ln -s /usr/lib/libQnnHtp.so .
-ln -s /usr/lib/libQnnHtpPrepare.so .
-ln -s /usr/lib/libQnnSystem.so .
-ln -s /usr/lib/libQnnHtpV73Stub.so .
-ln -s /usr/lib/rfsa/adsp/libQnnHtpV73Skel.so .</code></pre>
+    <pre><code class="language-bash">ln -s /usr/lib/libQnnHtp.so "$AILIA_LIB_DIR"
+ln -s /usr/lib/libQnnHtpPrepare.so "$AILIA_LIB_DIR"
+ln -s /usr/lib/libQnnSystem.so "$AILIA_LIB_DIR"
+ln -s /usr/lib/libQnnHtpV73Stub.so "$AILIA_LIB_DIR"
+ln -s /usr/lib/rfsa/adsp/libQnnHtpV73Skel.so "$AILIA_LIB_DIR"</code></pre>
     <div class="note">
       <strong>Note:</strong> All of the files above must be from the same QNN version. If versions are mixed, the model runs on the CPU instead of the NPU.
     </div>
-    <h4>Selecting and Checking the Environment</h4>
+    <h3 id="python-npu">Check NPU Execution in Python</h3>
+    <p>After setup, list the devices visible to the Python interpreter you will use for inference. On Windows, use <code>python</code> in place of <code>python3</code>.</p>
+    <pre><code class="language-bash">python3 -c "import ailia; print([env.name for env in ailia.get_environment_list()])"</code></pre>
+    <p>Look for a name beginning with <code>QNN-HTP</code>. If it is missing, check that the NPU supports FP16 and that the QNN libraries next to the ailia library all match the device and QNN version.</p>
+    <p>Download <a href="../../sdk/samples/check_npu.py" download>check_npu.py</a> and run the following command in the directory where you saved it. The script downloads YOLOX-S (about 35 MB) and its prototxt on first use, then runs inference on a black 640 × 640 image. The first inference can take longer while the model compiles.</p>
+    <pre><code class="language-bash">python3 check_npu.py qnn</code></pre>
+    <p><code>Output shape: (1, 8400, 85)</code> confirms that the model produced output. The script prints <code>NPU OK</code> only if at least one segment in <code>SegmentList</code> has a <code>Status</code> starting with <code>executed</code>. Other layers may run on the CPU. A status of <code>not executed</code> means that the segment did not run on the NPU.</p>
+    <p>To see the full inference summary, run this example in the directory containing the downloaded model. It stops if the requested device is unavailable.</p>
+    <pre><code class="language-python">import ailia
+import numpy as np
+
+for env in ailia.get_environment_list():
+    if env.name.startswith("QNN-HTP") and not env.name.endswith("-EMULATION"):
+        break
+else:
+    raise SystemExit("QNN-HTP not found")
+
+model = "yolox_s.opt.onnx"
+net = ailia.Net(model + ".prototxt", model, env_id=env.id)
+output = net.predict(np.zeros((1, 3, 640, 640), dtype=np.float32))
+print("Output shape:", output.shape)
+print(net.get_summary())</code></pre>
+
+    <h3>Selecting the Environment in C</h3>
     <p>When the QNN libraries are loaded and the device is detected, an environment whose backend is <code>AILIA_ENVIRONMENT_BACKEND_QNN</code> appears in the <code>ailiaGetEnvironment()</code> list. Pass its environment ID to <code>ailiaCreate()</code>.</p>
-    <p>After inference, the model ran on the NPU if the <code>SegmentList</code> in <code>ailiaSummary()</code> shows <code>executed</code>.</p>
+    <p>After inference, check <code>SegmentList</code> in <code>ailiaSummary()</code>. A status starting with <code>executed</code> indicates that the corresponding segment ran on the NPU.</p>
 
     <h2>Architecture</h2>
     <p>ailia SDK takes ONNX as input, parses the graph, and groups consecutive operations that QNN can run into segments for execution. QNN (Qualcomm AI Engine Direct) offloads processing to the Hexagon NPU via libcdsprpc.so (FastRPC), and computation is executed on the HVX (vector unit) and HMX (matrix unit) inside the NPU. Operators not supported by QNN are executed by ailia_cpu. Computation is performed in FP16.</p>
@@ -212,6 +293,8 @@ ln -s /usr/lib/rfsa/adsp/libQnnHtpV73Skel.so .</code></pre>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/groovy.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
   <script>hljs.highlightAll();</script>
   <script>
     document.querySelectorAll('.menu-toggle').forEach(btn => {
