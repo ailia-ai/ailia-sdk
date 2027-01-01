@@ -1,0 +1,11 @@
+{% set maximum = results|map(attribute='cpu')|max %}
+{% for row in results %}
+        <div class="soc-row">
+          <div class="soc-name"><a href="soc/{{ row.slug }}/">{{ row.name }}</a><small>{{ row.backend }}{{ t('、INT8', ', INT8') if row.slug == 'imx95' }}</small></div>
+          <div class="soc-bars">
+            <div class="soc-bar"><i style="--v:{{ '%.4f'|format(row.cpu / maximum) }}"></i>{{ display(row.cpu, 'yolox_ms') }} ms</div>
+            <div class="soc-bar is-npu"><i style="--v:{{ '%.4f'|format(row.npu / maximum) }}"></i>{{ display(row.npu, 'yolox_ms') }} ms</div>
+          </div>
+          <div class="soc-ratio">{{ '%.1f'|format(row.cpu / row.npu) }}{% if en %}×{% else %}<small> 倍</small>{% endif %}</div>
+        </div>
+{% endfor %}

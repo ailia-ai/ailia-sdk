@@ -1,0 +1,115 @@
+    <ul>
+      <li>CPU clocks are the maximum frequency of each core.</li>
+      <li>CPU and GPU performance are theoretical FP32 peaks. NPU figures are manufacturer ratings or estimates. Memory bandwidth reflects the fastest configuration the SoC supports. For how the values marked "(est.)" were derived, see <a href="#estimation">Basis of Estimates</a>.</li>
+      <li>The Snapdragon 8s Gen 4 (SM8735) row shows the six-core CPU configuration of the AQUOS R11 (SH-M35) used in the benchmarks.</li>
+      <li>QCS9100 is the name that QNN reports on the board used for the measurements. The chip on the board (Advantech AIR055) is a QCS9075 (100-TOPS version), so the CPU, GPU and NPU values are those of the QCS9075.</li>
+      <li>NXP i.MX 95 values are those of the FRDM i.MX 95 used for the measurements (15 × 15 mm package, LPDDR4X).</li>
+      <li>The Apple M2 GPU is the 10-core configuration of the MacBook Air used for the benchmarks.</li>
+    </ul>
+
+    <h2 id="estimation">Basis of Estimates</h2>
+
+    <h3 id="cpu">CPU</h3>
+    <p>CPU performance is the sum over clusters of "cores × clock (GHz) × FP32 operations per cycle". Operations per cycle come from the number of SIMD units in each core, counting 8 per 128-bit SIMD FMA (4 FP32 lanes × 2 operations per FMA) and using the number of FMAs each core can issue per cycle.</p>
+    <div class="results-wrap">
+    <table>
+      <tr><th>Core</th><th>128-bit FMAs per cycle</th><th>FP32 operations per cycle</th></tr>
+      <tr><td>Cortex-X925</td><td class="num">6</td><td class="num">48</td></tr>
+      <tr><td>Cortex-X4, Cortex-X2, Oryon, Apple M2 performance cores</td><td class="num">4</td><td class="num">32</td></tr>
+      <tr><td>Cortex-A720, Cortex-A710, Cortex-A78 (including the QCS9075 Kryo), Apple M2 efficiency cores</td><td class="num">2</td><td class="num">16</td></tr>
+      <tr><td>Cortex-A520, Cortex-A510</td><td class="num">2 (shared by a pair of cores)</td><td class="num">8 (per core)</td></tr>
+      <tr><td>Cortex-A55</td><td class="num">1</td><td class="num">8</td></tr>
+    </table>
+    </div>
+    <ul>
+      <li>Snapdragon 8s Gen 4 (SH-M35) — 1 × 3.2 × 32 + 4 × 2.8 × 16 + 1 × 2.0 × 16 = 313.6 GFLOPS ≈ 0.31 TFLOPS</li>
+      <li>Snapdragon 8+ Gen 1: 1 × 3.2 × 32 + 3 × 2.75 × 16 + 4 × 2.0 × 8 = 298.4 GFLOPS ≈ 0.30 TFLOPS</li>
+      <li>Snapdragon 7s Gen 3: 1 × 2.5 × 16 + 3 × 2.4 × 16 + 4 × 1.8 × 8 = 212.8 GFLOPS ≈ 0.21 TFLOPS</li>
+      <li>Snapdragon X Plus (X1P-42-100): 8 × 3.2 × 32 = 819.2 GFLOPS ≈ 0.82 TFLOPS</li>
+      <li>QCS6490: 1 × 2.7 × 16 + 3 × 2.4 × 16 + 4 × 1.9 × 8 = 219.2 GFLOPS ≈ 0.22 TFLOPS</li>
+      <li>QCS9100 (QCS9075): 8 × 2.36 × 16 = 302.1 GFLOPS ≈ 0.30 TFLOPS</li>
+      <li>MediaTek MT6991: 1 × 3.62 × 48 + 3 × 3.3 × 32 + 4 × 2.4 × 16 = 644.2 GFLOPS ≈ 0.64 TFLOPS</li>
+      <li>MediaTek Genio 520: 2 × 2.2 × 16 + 6 × 2.0 × 8 = 166.4 GFLOPS ≈ 0.17 TFLOPS</li>
+      <li>NXP i.MX 95: 6 × 1.8 × 8 = 86.4 GFLOPS ≈ 0.09 TFLOPS</li>
+      <li>Apple M2: 4 × 3.49 × 32 + 4 × 2.42 × 16 = 601.6 GFLOPS ≈ 0.60 TFLOPS</li>
+    </ul>
+    <p>Cortex-A520 and Cortex-A510 are assumed to be core pairs sharing two 128-bit units (a 64-bit unit configuration gives half, and a single-core configuration gives double). NXP i.MX 95 uses 1.8 GHz, the limit of the 15 × 15 mm package. Snapdragon X Plus uses the all-core clock of 3.2 GHz. Apple does not publish M2 clocks, so 3.49 GHz for the performance cores and 2.42 GHz for the efficiency cores are used.</p>
+
+    <h3 id="gpu">GPU</h3>
+    <p>GPUs without a published figure are estimated as "FP32 ALUs × 2 (FMA) × clock". Qualcomm does not publish Adreno ALU counts. Except for the Adreno 825, we estimate these counts as the number of units in the Mesa driver configuration × 256 FP32 ALUs per unit (which matches the published Adreno X1-45 figure).</p>
+    <ul>
+      <li>Adreno 825 — 1,024 × 2 × 1.15 GHz = 2,355 GFLOPS ≈ 2.36 TFLOPS (shader count and clock from NanoReview)</li>
+      <li>Adreno 730: 1,024 × 2 × 0.90 GHz = 1,843 GFLOPS ≈ 1.84 TFLOPS</li>
+      <li>Adreno 810: 256 × 2 × 1.05 GHz = 538 GFLOPS ≈ 0.54 TFLOPS</li>
+      <li>Adreno X1-45: Qualcomm's published figure (X1P-42-100, 1.7 TFLOPS)</li>
+      <li>Adreno 643: 512 × 2 × 0.812 GHz = 832 GFLOPS ≈ 0.83 TFLOPS (some sources give 768 ALUs, which would be 1.25 TFLOPS)</li>
+      <li>Adreno 663: 768 × 2 × 0.80 GHz = 1,229 GFLOPS ≈ 1.23 TFLOPS (clock of the 100-TOPS QCS9075)</li>
+      <li>Immortalis-G925 MC12: 12 cores × 256 × 1.612 GHz = 4,952 GFLOPS ≈ 4.95 TFLOPS (256 operations per cycle per core from Arm; the clock is not published and is estimated. The same calculation matches the published Genio Pro 5100 figure: MC11, 1.1 GHz, 3.1 TFLOPS)</li>
+      <li>Mali-G57 MC2: 2 cores × 64 × 0.88 GHz = 113 GFLOPS ≈ 0.11 TFLOPS (64 operations per cycle per core from Arm)</li>
+      <li>Mali-G310: NXP's published figure (64 GFLOPS ≈ 0.06 TFLOPS)</li>
+      <li>Apple M2 (10 cores): the figure Apple announced (3.6 TFLOPS)</li>
+    </ul>
+
+    <h3 id="npu">NPU</h3>
+    <ul>
+      <li>We estimate the Snapdragon 8s Gen 4 (SM8735) NPU at <strong>45 TOPS</strong>, close to the <a href="https://www.qualcomm.com/content/dam/qcomm-martech/dm-assets/documents/Snapdragon-X-Plus-8-Core-Product-Brief.pdf" target="_blank">published NPU rating for the Snapdragon X Plus</a>.
+        <ul>
+          <li>In the <a href="../llm/mtp-bench-v1.6.0.html#summary">ailia LLM benchmarks</a>, SM8735 prefill throughput was about 1.00× that of the Snapdragon X Plus for Gemma 4 E2B and 1.10× for E4B (INT16, MTP enabled, 2,048 input tokens). These ratios provide a rough comparison and do not directly measure peak TOPS.</li>
+          <li>Qualcomm reports <a href="https://www.qualcomm.com/smartphones/products/8-series/snapdragon-8s-gen-4-mobile-platform" target="_blank">up to 44% higher AI performance than the Snapdragon 8s Gen 3</a>. If peak NPU throughput rose by the same percentage, the estimate would imply 45 ÷ 1.44 ≈ 31 TOPS for the 8s Gen 3. For historical context, Qualcomm rated the <a href="https://www.qualcomm.com/smartphones/products/8-series/snapdragon-888-5g-mobile-platform" target="_blank">Snapdragon 888 at 26 TOPS</a> and the <a href="https://www.qualcomm.com/news/releases/2021/06/qualcomm-upgrades-its-premium-tier-snapdragon-888-plus-5g-mobile-platform" target="_blank">888+ at up to 32 TOPS</a>. Both ratings cover the entire AI Engine.</li>
+        </ul>
+      </li>
+      <li>MediaTek MT6991: the published NPU figure of 53 TOPS for the Genio Pro 5100 (MT8894), which has the same core configuration (Cortex-X925, Cortex-X4, Cortex-A720, at lower clocks than the Dimensity 9400).</li>
+      <li>Snapdragon 7s Gen 3: the published figure of 6 TOPS for the Dragonwing Q-6690, which is reported to be from the same family and has the same Hexagon v73 generation. The Snapdragon 7s Gen 3 NPU does not support FP16, so the actual figure may be lower.</li>
+      <li>Snapdragon 8+ Gen 1: Qualcomm does not publish TOPS and describes the AI Engine as up to 4x faster than the predecessor. Assuming it is no lower than the published 32 TOPS of the previous-generation Snapdragon 888+, 32 TOPS is used.</li>
+    </ul>
+
+    <h3 id="memory">Memory bandwidth</h3>
+    <p>Memory bandwidth is "data rate (MT/s) × bus width (bits) ÷ 8". "LPDDR5 3200 MHz" in Qualcomm documents means 6,400 MT/s.</p>
+    <ul>
+      <li>Snapdragon 8s Gen 4 — 9,600 × 64 ÷ 8 = 76.8 GB/s (Qualcomm specifies LPDDR5X at up to 4,800 MHz. NanoReview lists four 16-bit channels.)</li>
+      <li>Snapdragon 8+ Gen 1: 6,400 × 64 ÷ 8 = 51.2 GB/s (Qualcomm does not publish the bus width; the value is from AnandTech)</li>
+      <li>Snapdragon 7s Gen 3: 6,400 × 32 ÷ 8 = 25.6 GB/s (Qualcomm does not publish the bus width; the value is from AnandTech)</li>
+      <li>Snapdragon X Plus (X1P-42-100): Qualcomm’s published figure (LPDDR5X-8448, 8 channels × 16-bit, 135 GB/s)</li>
+      <li>QCS6490: 6,400 × 32 ÷ 8 = 25.6 GB/s (2 × 16-bit in Qualcomm documents)</li>
+      <li>QCS9100 (QCS9075): 6,400 × 96 ÷ 8 = 76.8 GB/s (6 × 16-bit in Qualcomm documents; the Advantech AIR055 used for the measurements also has 96-bit LPDDR5)</li>
+      <li>MediaTek MT6991: 10,667 × 64 ÷ 8 = 85.3 GB/s (MediaTek does not publish the bus width; the value is from 91mobiles)</li>
+      <li>MediaTek Genio 520: 6,400 × 32 ÷ 8 = 25.6 GB/s</li>
+      <li>NXP i.MX 95: 4,000 × 32 ÷ 8 = 16.0 GB/s (the FRDM i.MX 95 uses the 15 × 15 mm package with LPDDR4X, so the LPDDR4X limit of this package, 4,000 MT/s, is used)</li>
+      <li>Apple M2: Apple’s published figure (100 GB/s)</li>
+    </ul>
+
+    <h3 id="sources">Sources</h3>
+    <ul>
+      <li><a href="https://documentation-service.arm.com/static/68371fec3f2acc596c2d998f" target="_blank">Arm Cortex-X925 Software Optimization Guide</a></li>
+      <li><a href="https://documentation-service.arm.com/static/5fb7d95ed77dd807b9a80c79" target="_blank">Arm Cortex-A78AE Software Optimization Guide</a></li>
+      <li><a href="https://documentation-service.arm.com/static/65fddf771bc22b03bca907cb" target="_blank">Arm Cortex-A520 Software Optimization Guide</a></li>
+      <li><a href="https://documentation-service.arm.com/static/5f1fe66bbb903e39c84d7d75" target="_blank">Arm Cortex-A55 Software Optimization Guide</a></li>
+      <li><a href="https://jia.je/cpu/comparison.html" target="_blank">CPU microarchitecture comparison (jia.je)</a></li>
+      <li><a href="https://documentation-service.arm.com/static/6659a973876c8d213b7870b5" target="_blank">Arm GPU Reference</a></li>
+      <li><a href="https://gitlab.freedesktop.org/mesa/mesa/-/raw/main/src/freedreno/common/freedreno_devices.py" target="_blank">Mesa freedreno_devices.py</a></li>
+      <li><a href="https://corporate.jp.sharp/news/260616-d.html" target="_blank">Sharp AQUOS R11 (SH-M35) specifications (Japanese)</a></li>
+      <li><a href="https://www.notebookcheck.net/Qualcomm-Snapdragon-8s-Gen-4-6-Core-Processor-Benchmarks-and-Specs.1349291.0.html" target="_blank">Snapdragon 8s Gen 4 6-Core (Notebookcheck)</a></li>
+      <li><a href="https://www.qualcomm.com/content/dam/qcomm-martech/dm-assets/documents/Product-Brief-Snapdragon-8s-Gen-4.pdf" target="_blank">Snapdragon 8s Gen 4 Product Brief</a></li>
+      <li><a href="https://nanoreview.net/en/soc/qualcomm-snapdragon-8s-gen-4" target="_blank">Snapdragon 8s Gen 4 (NanoReview)</a></li>
+      <li><a href="https://qualcomm.com/content/dam/qcomm-martech/dm-assets/documents/Snapdragon-X-Plus-8-Core-Product-Brief.pdf" target="_blank">Snapdragon X Plus 8-Core Product Brief</a></li>
+      <li><a href="https://docs.qualcomm.com/bundle/publicresource/87-83840-1_REV_A_Qualcomm_IQ9_Series_Product_Brief.pdf" target="_blank">Qualcomm IQ9 Series Product Brief</a></li>
+      <li><a href="https://docs.edge-ai-sdk.advantech.com/docs/Hardware/AI_System/Qualcomm/IQ9/AIR-055" target="_blank">Advantech AIR-055</a></li>
+      <li><a href="https://www.qualcomm.com/internet-of-things/products/q6-series/q-6690" target="_blank">Qualcomm Dragonwing Q-6690</a></li>
+      <li><a href="https://genio.mediatek.com/genio-pro-5100" target="_blank">MediaTek Genio Pro 5100</a></li>
+      <li><a href="https://nxp.com/docs/en/data-sheet/IMX95CEC.pdf" target="_blank">NXP i.MX 95 Data Sheet</a></li>
+      <li><a href="https://www.qualcomm.com/content/dam/qcomm-martech/dm-assets/documents/Snapdragon-8-plus-Gen-1-Product-Brief.pdf" target="_blank">Snapdragon 8+ Gen 1 Product Brief</a></li>
+      <li><a href="https://www.anandtech.com/show/17395" target="_blank">AnandTech: Snapdragon 8+ Gen 1</a></li>
+      <li><a href="https://www.anandtech.com/show/21534/qualcomm-adds-snapdragon-7s-gen-3-midtier-snapdragon-gets-cortexa720-treatment" target="_blank">AnandTech: Snapdragon 7s Gen 3</a></li>
+      <li><a href="https://docs.qualcomm.com/doc/87-28733-1/87-28733-1_REV_F_QUALCOMM_QCS6490_QCM6490_Processors_Product_Brief.pdf" target="_blank">QCS6490 / QCM6490 Product Brief</a></li>
+      <li><a href="https://docs.qualcomm.com/doc/80-73417-1/topic/device-description.html" target="_blank">QCS9075 Device Description</a></li>
+      <li><a href="https://www.mediatek.com/products/smartphones/mediatek-dimensity-9400" target="_blank">MediaTek Dimensity 9400</a></li>
+      <li><a href="https://www.91mobiles.com/processor/mediatek-dimensity-9400-pdp" target="_blank">91mobiles: MediaTek Dimensity 9400</a></li>
+      <li><a href="https://genio.mediatek.com/genio-520" target="_blank">MediaTek Genio 520</a></li>
+      <li><a href="https://www.nxp.com/design/design-center/development-boards-and-designs/FRDM-IMX95" target="_blank">NXP FRDM i.MX 95</a></li>
+      <li><a href="https://www.nxp.com/assets/block-diagram/en/i.MX95.pdf" target="_blank">NXP i.MX 95 Block Diagram</a></li>
+      <li><a href="https://www.qualcomm.com/smartphones/products/8-series/snapdragon-8-plus-gen-1-mobile-platform" target="_blank">Snapdragon 8+ Gen 1 Mobile Platform</a></li>
+      <li><a href="https://www.qualcomm.com/news/releases/2021/06/qualcomm-upgrades-its-premium-tier-snapdragon-888-plus-5g-mobile-platform" target="_blank">Qualcomm Snapdragon 888+ 5G Mobile Platform (press release)</a></li>
+      <li><a href="https://www.apple.com/newsroom/2022/06/apple-unveils-m2-with-breakthrough-performance-and-capabilities/" target="_blank">Apple unveils M2</a></li>
+      <li><a href="https://support.apple.com/en-us/111867" target="_blank">MacBook Air (M2, 2022) Tech Specs</a></li>
+      <li><a href="https://www.anandtech.com/show/17431" target="_blank">AnandTech: Apple Announces M2 SoC</a></li>
+    </ul>

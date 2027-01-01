@@ -49,6 +49,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       </button>
       <div class="header-links">
         <a href="../">Top</a>
+        <a href="../benchmark/">Benchmarks</a>
         <span class="nav-label">Inference Engines</span>
         <a href="../sdk/" aria-current="true">SDK</a>
         <a href="../tflite/">TFLite</a>
@@ -72,9 +73,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </section>
 
   <div class="guide-content">
-    <nav class="page-switch" aria-label="ailia SDK benchmark and NPU guides"><a href="qnn-bench.html" aria-current="true">Benchmark</a><a href="qnn.html">Using the NPU</a></nav>
     <nav class="product-switch" aria-label="Benchmarks by product"><a href="../sdk/qnn-bench.html" aria-current="page">ailia SDK</a><a href="../llm/mtp-bench-v1.6.0.html">ailia LLM</a><a href="../speech/qnn-bench.html">ailia Speech</a><a href="../voice/qnn-bench.html">ailia Voice</a></nav>
-    <nav class="platform-switch" aria-label="ailia SDK benchmarks by platform"><a href="benchmark.html">Summary</a><a href="qnn-bench.html" aria-current="page">QNN</a><a href="neuron_adapter-bench.html">Neuron Adapter</a><a href="neutron-bench.html">Neutron</a><a href="macos-bench.html">macOS</a></nav>
+    <nav class="platform-switch" aria-label="ailia SDK benchmarks by platform"><a href="qnn-bench.html" aria-current="page">QNN</a><a href="neuron_adapter-bench.html">Neuron Adapter</a><a href="neutron-bench.html">Neutron</a><a href="macos-bench.html">macOS</a><a class="guide-related" href="qnn.html">QNN guide →</a></nav>
     <p>For how to use the QNN backend, see the <a href="qnn.html">ailia SDK QNN Guide</a>.</p>
     <ul>
       <li><a href="#devices">Results by Device</a></li>
@@ -91,13 +91,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Environment</th><th>YOLOX-S (ms)</th><th>Detic (ms)</th></tr>
-      <tr><td>CPU</td><td class="num">247.2</td><td class="num">4,248.8</td></tr>
-      <tr><td>GPU (Vulkan, FP32)</td><td class="num">125.4</td><td class="num">4,089.6</td></tr>
-      <tr><td>NPU (QNN)</td><td class="num">56.2</td><td class="num">3,178.6</td></tr>
+      <tr><td>CPU</td><td class="num">197.7</td><td class="num">4,192.9</td></tr>
+      <tr><td>GPU (Vulkan, FP32)</td><td class="num">109.4</td><td class="num">3,464.4</td></tr>
+      <tr><td>NPU (QNN)</td><td class="num">36.2</td><td class="num">3,050.0</td></tr>
     </table>
     </div>
     <ul>
-      <li>The NPU is 4.4x faster than the CPU for YOLOX-S and 1.3x faster for Detic.</li>
+      <li>The NPU is 5.5x faster than the CPU for YOLOX-S and 1.4x faster for Detic.</li>
+      <li>For Detic on QNN, the average excludes about 343 seconds spent outside the 10 timed calls, including model loading and warm-up.</li>
     </ul>
     </section>
     <section class="device-panel">
@@ -120,13 +121,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Environment</th><th>YOLOX-S (ms)</th><th>Detic (ms)</th></tr>
-      <tr><td>CPU</td><td class="num">114.5</td><td class="num">2,580.3</td></tr>
-      <tr><td>NPU (QNN)</td><td class="num">40.2</td><td class="num">1,607.4</td></tr>
+      <tr><td>CPU</td><td class="num">115.0</td><td class="num">2,584.5</td></tr>
+      <tr><td>NPU (QNN)</td><td class="num">14.6</td><td class="num">1,567.6</td></tr>
     </table>
     </div>
     <ul>
-      <li>The NPU is 2.85x faster than the CPU for YOLOX-S and 1.61x faster for Detic.</li>
-      <li>The first inference compiles the model on the device and takes 1.21 seconds for YOLOX-S and 625.3 seconds for Detic.</li>
+      <li>The NPU is 7.87x faster than the CPU for YOLOX-S and 1.65x faster for Detic.</li>
+      <li>The first QNN inference included on-device compilation and took an average of 0.83 seconds for YOLOX-S and 620.1 seconds for Detic. These times are excluded from the table.</li>
+      <li>The HTP ran all 123 YOLOX-S layers in one segment and 1,252 Detic layers in three segments. The Detic time includes the remaining CPU work.</li>
     </ul>
     </section>
     <h2 id="conditions">Test conditions</h2>
@@ -139,9 +141,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </table>
     </div>
     <ul>
-      <li>We used a development build of ailia SDK 1.7.0 with QNN support.</li>
+      <li>On SM8475, we used the arm64-v8a Release build of ailia SDK 1.7.0 (<code>1b28596427</code>) from <a href="https://github.com/ailia-ai/ailia-sdk-jni/commit/9e8de4e354e38e6537f43ff7946fcb47e31432b4">ailia-sdk-jni 9e8de4e</a>. On SM7635, we used ailia SDK 1.7.0 from ailia-sdk-jni <code>11ca7bb</code>. On QCS9100, we used ailia SDK 1.7.0.0 (<code>1b28596427</code>) with FP16 on the HTP.</li>
       <li>We used YOLOX-S (640×640 input) and Detic (Swin-B LVIS, 600×800 input) from ailia MODELS.</li>
-      <li>The inference time is the time for one image, averaged over 10 runs after the first. It does not include opening the model, preprocessing or postprocessing.</li>
+      <li>We timed 10 inferences per session after one warm-up. The per-image times exclude model loading, preprocessing and postprocessing.</li>
+      <li>On QCS9100, each backend ran three sessions for YOLOX-S and one for Detic. We calculated speedups from unrounded means. See the <a href="https://github.com/ailia-ai/ailia-models/tree/bbd12ebd962d059f996b47edecfaca7f1ed6e5f0/benchmark/qcs9100">QCS9100 benchmark procedure</a> for details.</li>
       <li>The per-run values and the measurement code for Android are published in <a href="https://github.com/ailia-ai/ailia-models-kotlin/tree/main/benchmark" target="_blank">ailia MODELS Kotlin</a>.</li>
     </ul>
   </div>

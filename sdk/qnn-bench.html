@@ -49,6 +49,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       </button>
       <div class="header-links">
         <a href="../">Top</a>
+        <a href="../benchmark/">Benchmarks</a>
         <span class="nav-label">推論エンジン</span>
         <a href="../sdk/" aria-current="true">SDK</a>
         <a href="../tflite/">TFLite</a>
@@ -72,9 +73,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </section>
 
   <div class="guide-content">
-    <nav class="page-switch" aria-label="ailia SDK のベンチマークと NPU の使用方法"><a href="qnn-bench.html" aria-current="true">ベンチマーク</a><a href="qnn.html">NPU の使用方法</a></nav>
     <nav class="product-switch" aria-label="製品別のベンチマーク"><a href="../sdk/qnn-bench.html" aria-current="page">ailia SDK</a><a href="../llm/mtp-bench-v1.6.0.html">ailia LLM</a><a href="../speech/qnn-bench.html">ailia Speech</a><a href="../voice/qnn-bench.html">ailia Voice</a></nav>
-    <nav class="platform-switch" aria-label="ailia SDK のプラットフォーム別ベンチマーク"><a href="benchmark.html">サマリー</a><a href="qnn-bench.html" aria-current="page">QNN</a><a href="neuron_adapter-bench.html">Neuron Adapter</a><a href="neutron-bench.html">Neutron</a><a href="macos-bench.html">macOS</a></nav>
+    <nav class="platform-switch" aria-label="ailia SDK のプラットフォーム別ベンチマーク"><a href="qnn-bench.html" aria-current="page">QNN</a><a href="neuron_adapter-bench.html">Neuron Adapter</a><a href="neutron-bench.html">Neutron</a><a href="macos-bench.html">macOS</a><a class="guide-related" href="qnn.html">QNN の使用方法 →</a></nav>
     <p>QNN バックエンドの使用方法は <a href="qnn.html">ailia SDK QNN ガイド</a> を参照してください。</p>
     <ul>
       <li><a href="#devices">端末ごとの測定結果</a></li>
@@ -91,13 +91,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>実行環境</th><th>YOLOX-S（ms）</th><th>Detic（ms）</th></tr>
-      <tr><td>CPU</td><td class="num">247.2</td><td class="num">4,248.8</td></tr>
-      <tr><td>GPU（Vulkan、FP32）</td><td class="num">125.4</td><td class="num">4,089.6</td></tr>
-      <tr><td>NPU（QNN）</td><td class="num">56.2</td><td class="num">3,178.6</td></tr>
+      <tr><td>CPU</td><td class="num">197.7</td><td class="num">4,192.9</td></tr>
+      <tr><td>GPU（Vulkan、FP32）</td><td class="num">109.4</td><td class="num">3,464.4</td></tr>
+      <tr><td>NPU（QNN）</td><td class="num">36.2</td><td class="num">3,050.0</td></tr>
     </table>
     </div>
     <ul>
-      <li>NPU は、CPU に対して YOLOX-S で 4.4 倍、Detic で 1.3 倍高速です。</li>
+      <li>NPU は CPU に対して YOLOX-S で 5.5 倍、Detic で 1.4 倍高速です。</li>
+      <li>Detic を QNN で実行した際、10 回の推論とは別に、モデルの読み込みやウォームアップなどに約 343 秒かかりました。この時間は平均に含めていません。</li>
     </ul>
     </section>
     <section class="device-panel">
@@ -120,13 +121,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>実行環境</th><th>YOLOX-S（ms）</th><th>Detic（ms）</th></tr>
-      <tr><td>CPU</td><td class="num">114.5</td><td class="num">2,580.3</td></tr>
-      <tr><td>NPU（QNN）</td><td class="num">40.2</td><td class="num">1,607.4</td></tr>
+      <tr><td>CPU</td><td class="num">115.0</td><td class="num">2,584.5</td></tr>
+      <tr><td>NPU（QNN）</td><td class="num">14.6</td><td class="num">1,567.6</td></tr>
     </table>
     </div>
     <ul>
-      <li>NPU は CPU に対して YOLOX-S で 2.85 倍、Detic で 1.61 倍高速です。</li>
-      <li>初回の推論では端末上でモデルをコンパイルするため、YOLOX-S で 1.21 秒、Detic で 625.3 秒かかります。</li>
+      <li>NPU は CPU に対して YOLOX-S で 7.87 倍、Detic で 1.65 倍高速です。</li>
+      <li>端末上でのモデルのコンパイルを含む QNN の初回推論時間は、YOLOX-S で平均 0.83 秒、Detic で 620.1 秒でした。表の平均値には初回の時間を含めていません。</li>
+      <li>HTP では、YOLOX-S の全 123 レイヤーを 1 セグメントで、Detic の 1,252 レイヤーを 3 セグメントで実行しました。Detic の測定値には残りの処理を CPU で実行した時間も含みます。</li>
     </ul>
     </section>
     <h2 id="conditions">測定条件</h2>
@@ -139,9 +141,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </table>
     </div>
     <ul>
-      <li>ailia SDK 1.7.0 の開発版のうち、QNN に対応したものを使用しました。</li>
+      <li>SM8475 では <a href="https://github.com/ailia-ai/ailia-sdk-jni/commit/9e8de4e354e38e6537f43ff7946fcb47e31432b4">ailia-sdk-jni 9e8de4e</a> の arm64-v8a 向け Release 版（ailia SDK 1.7.0、<code>1b28596427</code>）を使用しました。SM7635 では ailia-sdk-jni <code>11ca7bb</code> の ailia SDK 1.7.0 を使用しました。QCS9100 では ailia SDK 1.7.0.0（<code>1b28596427</code>）を使用し、HTP では FP16 で演算しました。</li>
       <li>モデルには、ailia MODELS の YOLOX-S（入力サイズ 640×640）と Detic（Swin-B LVIS、入力サイズ 600×800）を使用しました。</li>
-      <li>推論時間は、画像 1 枚あたりの時間です。初回を除く 10 回の平均を掲載しています。モデルを開く時間、前処理、後処理は含みません。</li>
+      <li>各セッションで初回を除く 10 回の推論時間を測定しました。画像 1 枚あたりの平均時間に、モデルを開く時間、前処理、後処理は含みません。</li>
+      <li>QCS9100 では CPU と NPU それぞれで YOLOX-S を 3 セッション、Detic を 1 セッション測定し、丸める前の平均値から速度比を求めました。詳細は <a href="https://github.com/ailia-ai/ailia-models/tree/bbd12ebd962d059f996b47edecfaca7f1ed6e5f0/benchmark/qcs9100">QCS9100 の測定手順</a>を参照してください。</li>
       <li>Android の 1 回ごとの測定値と、測定に使用したコードは、<a href="https://github.com/ailia-ai/ailia-models-kotlin/tree/main/benchmark" target="_blank">ailia MODELS Kotlin</a> で公開しています。</li>
     </ul>
   </div>

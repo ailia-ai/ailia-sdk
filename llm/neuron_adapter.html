@@ -53,6 +53,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       </button>
       <div class="header-links">
         <a href="../">Top</a>
+        <a href="../benchmark/">Benchmarks</a>
         <span class="nav-label">推論エンジン</span>
         <a href="../sdk/">SDK</a>
         <a href="../tflite/">TFLite</a>
@@ -76,9 +77,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </section>
 
   <div class="guide-content">
-    <nav class="page-switch" aria-label="ailia LLM のベンチマークと NPU の使用方法"><a href="neuron_adapter-bench.html">ベンチマーク</a><a href="neuron_adapter.html" aria-current="true">NPU の使用方法</a></nav>
     <nav class="product-switch" aria-label="製品別の NPU の使用方法"><a href="../sdk/neuron_adapter.html">ailia SDK</a><a href="../llm/neuron_adapter.html" aria-current="page">ailia LLM</a><a href="../speech/neuron_adapter.html">ailia Speech</a><a href="../voice/neuron_adapter.html">ailia Voice</a></nav>
-    <nav class="platform-switch" aria-label="ailia LLM のプラットフォーム別 NPU の使用方法"><a href="qnn.html">QNN</a><a href="mtp.html">QNN (MTP)</a><a href="neuron_adapter.html" aria-current="page">Neuron Adapter</a><a href="neutron.html">Neutron</a></nav>
+    <nav class="platform-switch" aria-label="ailia LLM のプラットフォーム別 NPU の使用方法"><a href="qnn.html">QNN</a><a href="mtp.html">QNN (MTP)</a><a href="neuron_adapter.html" aria-current="page">Neuron Adapter</a><a href="neutron.html">Neutron</a><a class="guide-related" href="neuron_adapter-bench.html">Neuron Adapter の測定結果を見る →</a></nav>
 
     <h2>概要</h2>
     <p>ailia LLM 1.6.0 以降は、MediaTek SoC の NPU を MediaTek Neuron Adapter 経由で使用した推論に対応しています。<a href="qnn.html">Qualcomm SoC 向けの QNN バックエンド</a>と同じく、llama.cpp とは異なるアイリア社独自の実装で、Gemma 4 のテキスト・画像・音声入力を NPU で処理します。</p>
@@ -148,12 +148,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
 
     <h2>プロジェクト設定</h2>
-    <p>以下はアプリで変換済みの <code>.neuron</code> を実行するための設定です。モデルを変換する手順ではありません。</p>
+    <p>以下はアプリで変換済みの <code>.neuron</code> を実行するための設定です。</p>
 
     <h3 id="android">Android</h3>
-    <p><code>libailia_llm_neuron.so</code> を <code>libailia_llm.so</code> と同じ場所に配置し、同梱の GGML / llama.cpp の共有ライブラリと CPU variant も配置します。ailia LLM 1.6.0 の AAR には <code>libailia_llm_neuron.so</code> が含まれています。</p>
+    <p><a href="https://github.com/ailia-ai/ailia-llm-jni/tree/v1.6.0" target="_blank">ailia-llm-jni v1.6.0</a> を Gradle モジュールとして組み込む場合、<code>src/main/jniLibs/arm64-v8a</code> に <code>libailia_llm_neuron.so</code> が含まれているため、手動でコピーする必要はありません。</p>
+    <p>共有ライブラリを手動で組み込む場合は、<code>libailia_llm_neuron.so</code>、<code>libailia_llm.so</code>、同梱の GGML / llama.cpp の共有ライブラリと CPU variant を同じディレクトリに配置します。</p>
     <p>Neuron Adapter は端末に搭載されたものを使用するため、アプリに同梱する必要はありません。プラグインは Android のローダー経由で <code>libneuronusdk_adapter.8.mtk.so</code>、<code>libneuronusdk_adapter.mtk.so</code> の順に Neuron Adapter を参照します。配布モデルには Neuron Adapter 8 系が必要で、MT6991 では <code>libneuronusdk_adapter.mtk.so</code> を使用します。</p>
-    <p>API レベル 31 以降を対象とするアプリでは、<code>app/src/main/AndroidManifest.xml</code> の <code>&lt;application&gt;</code> 内に下記を追加します。ailia LLM の AAR と Flutter プラグインを使用する場合は、マニフェストのマージで自動的に追加されます。端末によって公開されている名前が異なるため、どちらも <code>android:required="false"</code> とします。</p>
+    <p>API レベル 31 以降を対象とするアプリでは、<code>app/src/main/AndroidManifest.xml</code> の <code>&lt;application&gt;</code> 内に下記を追加します。<code>ailia-llm-jni</code> を使用する場合もこの設定が必要です。ailia LLM の Flutter プラグインを使用する場合は、マニフェストのマージで自動的に追加されます。端末によって公開されている名前が異なるため、どちらも <code>android:required="false"</code> とします。</p>
     <pre><code class="language-xml">&lt;uses-native-library
     android:name="libneuronusdk_adapter.8.mtk.so"
     android:required="false" /&gt;

@@ -51,6 +51,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       </button>
       <div class="header-links">
         <a href="../">Top</a>
+        <a href="../benchmark/">Benchmarks</a>
         <span class="nav-label">Inference Engines</span>
         <a href="../sdk/">SDK</a>
         <a href="../tflite/">TFLite</a>
@@ -74,9 +75,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </section>
 
   <div class="guide-content">
-    <nav class="page-switch" aria-label="ailia Voice benchmark and NPU guides"><a href="qnn-bench.html" aria-current="true">Benchmark</a><a href="qnn.html">Using the NPU</a></nav>
     <nav class="product-switch" aria-label="Benchmarks by product"><a href="../sdk/qnn-bench.html">ailia SDK</a><a href="../llm/mtp-bench-v1.6.0.html">ailia LLM</a><a href="../speech/qnn-bench.html">ailia Speech</a><a href="../voice/qnn-bench.html" aria-current="page">ailia Voice</a></nav>
-    <nav class="platform-switch" aria-label="ailia Voice benchmarks by platform"><a href="benchmark.html">Summary</a><a href="qnn-bench.html" aria-current="page">QNN</a><a href="neuron-bench.html">Neuron Adapter</a><a href="neutron-bench.html">Neutron</a><a href="macos-bench.html">macOS</a></nav>
+    <nav class="platform-switch" aria-label="ailia Voice benchmarks by platform"><a href="qnn-bench.html" aria-current="page">QNN</a><a href="neuron-bench.html">Neuron Adapter</a><a href="neutron-bench.html">Neutron</a><a href="macos-bench.html">macOS</a><a class="guide-related" href="qnn.html">QNN guide →</a></nav>
     <p>For how to use the QNN backend, see the <a href="qnn.html">ailia Voice QNN Guide</a>.</p>
     <ul>
       <li><a href="#devices">Results by Device</a></li>
@@ -84,11 +84,42 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </ul>
     <h2 id="devices">Results by Device</h2>
     <div class="device-tabs">
+      <a href="#sm8735">Snapdragon 8s Gen 4 <small>SM8735 / Android</small></a>
       <a href="#sm8475">Snapdragon 8+ Gen 1 <small>SM8475 / Android</small></a>
       <a href="#sm7635">Snapdragon 7s Gen 3 <small>SM7635 / Android</small></a>
       <a href="#sc8380xp">Snapdragon X Plus <small>SC8380XP / Windows</small></a>
       <a href="#qcs9100">QCS9100 <small>Linux</small></a>
     </div>
+    <section class="device-panel">
+    <h3 id="sm8735">Snapdragon 8s Gen 4 (SM8735 / Hexagon v73)</h3>
+    <h4>Synthesis Speed</h4>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>Model</th><th>Path</th><th>Weighted RTF</th><th>NPU speedup</th></tr>
+      <tr><td rowspan="2">GPT-SoVITS V2 Pro (standard)</td><td>CPU (ONNX)</td><td class="num">1.464</td><td rowspan="2" class="num">5.08×</td></tr>
+      <tr><td>NPU (QNN)</td><td class="num">0.288</td></tr>
+      <tr><td>GPT-SoVITS V2 Pro (distill small)</td><td>CPU (ONNX)</td><td class="num">0.786</td><td class="num">—</td></tr>
+      <tr><td>GPT-SoVITS V2 Pro (distill tiny)</td><td>CPU (ONNX)</td><td class="num">0.497</td><td class="num">—</td></tr>
+      <tr><td rowspan="2">Qwen3-TTS Base 0.6B</td><td>CPU (ONNX)</td><td class="num">4.950</td><td rowspan="2" class="num">7.27×</td></tr>
+      <tr><td>NPU (QNN)</td><td class="num">0.681</td></tr>
+    </table>
+    </div>
+    <h4>RTF per Sentence (NPU)</h4>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th rowspan="2">Sentence</th><th colspan="2">GPT-SoVITS V2 Pro</th><th colspan="2">Qwen3-TTS Base 0.6B</th></tr>
+      <tr><th>Mean audio duration</th><th>Weighted RTF</th><th>Mean audio duration</th><th>Weighted RTF</th></tr>
+      <tr><td>Short (こんにちは。今日はいい天気ですね。)</td><td class="num">2.56 s</td><td class="num">0.387</td><td class="num">3.20 s</td><td class="num">0.675</td></tr>
+      <tr><td>Medium (こんにちは。今日は新しいAIエンジンであるアイリアSDKを紹介します。)</td><td class="num">5.48 s</td><td class="num">0.298</td><td class="num">5.60 s</td><td class="num">0.679</td></tr>
+      <tr><td>Long (two sentences starting with 音声合成は、テキストから自然な音声を生成する技術です。)</td><td class="num">10.28 s</td><td class="num">0.258</td><td class="num">9.84 s</td><td class="num">0.685</td></tr>
+    </table>
+    </div>
+    <p>In NPU runs, model loading averaged 1.73 s for GPT-SoVITS V2 Pro and 5.50 s for Qwen3-TTS. Peak RSS for Qwen3-TTS was 2.13 GiB.</p>
+    <figure class="bench-figure">
+      <img src="../../voice/benchmark/rtf_sm8735.png" alt="Synthesis RTF of GPT-SoVITS V2 Pro and Qwen3-TTS on SM8735 (CPU / NPU)" loading="lazy">
+      <figcaption>Synthesis RTF on SM8735 (lower is faster)</figcaption>
+    </figure>
+    </section>
     <section class="device-panel">
     <h3 id="sm8475">Snapdragon 8+ Gen 1 (SM8475 / Hexagon v69)</h3>
     <h4>Synthesis Speed</h4>
@@ -213,6 +244,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Device</th><th>OS</th><th>Measured on (NPU / CPU)</th></tr>
+      <tr><td>Snapdragon 8s Gen 4 / SM8735 (SHARP SH-M35)</td><td>Android 16</td><td>GPT-SoVITS V2 Pro: 2026-12-29 / 2026-12-29<br>Qwen3-TTS: 2026-12-30 / 2026-12-29</td></tr>
       <tr><td>Snapdragon 8+ Gen 1 / SM8475 (ASUS AI2202)</td><td>Android 14</td><td>2026-12-20 / 2026-12-20</td></tr>
       <tr><td>Snapdragon 7s Gen 3 / SM7635 (SHARP SH-M33)</td><td>Android 17</td><td>2026-12-19 / 2026-12-16</td></tr>
       <tr><td>Snapdragon X Plus / SC8380XP (Surface Pro 12-inch)</td><td>Windows 11 Pro</td><td>2026-12-20 / 2026-12-20</td></tr>
@@ -222,7 +254,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <ul>
       <li>On the CPU, we ran the ONNX models with the number of threads set to AUTO. On the NPU, we ran the INT16 models (built with QAIRT 2.47). Even when the NPU is used, some steps, such as reference audio processing, run on the CPU.</li>
       <li>The input is one reference audio and three Japanese sentences (short, medium and long).</li>
-      <li>We used the non-streaming API of ailia Voice 1.7.0. After a warm-up, each sentence was synthesized five times. The time to load the model and set the reference audio is not included.</li>
+      <li>We used the non-streaming API of ailia Voice 1.8.0 on SM8735 and 1.7.0 on the other devices. After a warm-up, each sentence was synthesized five times. The time to load the model and set the reference audio is not included.</li>
+      <li>On SM8735, we used ailia SDK 1.7.0 with Graph Switching disabled. Weighted RTF includes grapheme-to-phoneme conversion time (G2P).</li>
       <li>RTF is the synthesis time divided by the length of the generated audio. A lower value is faster, and a value below 1 means that synthesis takes less time than the audio lasts. The weighted RTF is the total synthesis time divided by the total audio length.</li>
       <li>distill small and distill tiny are distilled models whose weights differ from the standard model. Their values are shown for reference.</li>
     </ul>
