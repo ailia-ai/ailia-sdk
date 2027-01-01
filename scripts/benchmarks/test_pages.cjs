@@ -5,6 +5,30 @@ const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 const reports = require('./data/reports.json');
 
+async function checkResize(page, prefix) {
+  for (const path of ['benchmark/index.html', 'llm/benchmark.html', 'soc/index.html']) {
+    await page.goto(pathToFileURL(resolve(__dirname, '../..', prefix, path)).href);
+    const matrix = page.locator('.matrix:visible').first();
+    const sort = matrix.locator('.matrix-model button').first();
+    const toggle = matrix.locator('.sort-toggle');
+    await page.setViewportSize({ width: 382, height: 678 });
+    await toggle.click();
+    await sort.click();
+    const rows = matrix.locator('.matrix-row');
+    const order = () => rows.evaluateAll(links => links.map(link => link.href));
+    const sorted = await order();
+    for (const [width, height] of [[951, 543], [669, 825], [600, 800], [382, 678]]) {
+      await page.setViewportSize({ width, height });
+      assert.equal(await toggle.isVisible(), width < 600);
+      assert.equal(await sort.isVisible(), width >= 600);
+      assert.equal(await matrix.locator('.cell > span').first().isVisible(), width < 600);
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      assert.deepEqual(await order(), sorted);
+    }
+    assert.equal(await page.locator('.evaluate a:not(.btn.primary)').count(), 0);
+  }
+}
+
 async function check(page, prefix, width) {
   const visit = (key, hash = '') => page.goto(
     pathToFileURL(resolve(__dirname, '../..', prefix, key, 'benchmark.html')).href + hash
@@ -91,6 +115,7 @@ async function check(page, prefix, width) {
     page.on('pageerror', error => errors.push(error.message));
     await page.route(/^https?:/, route => route.abort());
     for (const prefix of ['', 'en']) {
+      await checkResize(page, prefix);
       for (const width of [1280, 390, 320]) await check(page, prefix, width);
     }
     assert.deepEqual(errors, []);
