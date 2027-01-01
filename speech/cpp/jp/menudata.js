@@ -50,4 +50,5 @@ var menudata={children:[
 {text:"a",url:"globals_func.html#index_a"}]},
 {text:"型定義",url:"globals_type.html",children:[
 {text:"a",url:"globals_type.html#index_a"}]},
-{text:"マクロ定義",url:"globals_defs.html"}]}]}]}
+{text:"マクロ定義",url:"globals_defs.html",children:[
+{text:"a",url:"globals_defs.html#index_a"}]}]}]}]}

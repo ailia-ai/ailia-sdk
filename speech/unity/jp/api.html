@@ -22,7 +22,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">ailia_speech
-   &#160;<span id="projectnumber">1.7.0.0</span>
+   &#160;<span id="projectnumber">1.8.0.0</span>
    </div>
   </td>
  </tr>
@@ -220,6 +220,13 @@ Low Level APIの概要</h2>
 <div class="line">// インスタンス解放</div>
 <div class="line">AiliaSpeech.ailiaSpeechDestroy(net);</div>
 </div><!-- fragment --><h1><a class="anchor" id="autotoc_md10"></a>
+INT8 量子化推論（1.8.0 以降）</h1>
+<p>Whisper と SenseVoice Small の ONNX モデルで INT8 推論を使用できます。 既定値は <code>AILIA_SPEECH_QUANTIZATION_NONE</code> です。QNN、Neuron Adapter のモデルでは既定値を使用してください。</p>
+<p><code>AiliaSpeechModel.SetQuantizationMode</code> は <code>Open</code> の前に呼び出します。設定は次の <code>Open</code> から適用されます。 INT8 を使用できない場合は <code>Open</code> が false を返します。</p>
+<div class="fragment"><div class="line">var speech = new AiliaSpeechModel();</div>
+<div class="line">speech.SetQuantizationMode(AiliaSpeech.AILIA_SPEECH_QUANTIZATION_INT8);</div>
+</div><!-- fragment --><p>INT8 を有効にすると、CPU の対応命令に応じて NEON、AVX2、Natural C を自動選択します。 実行環境が <code>Ailia.AILIA_ENVIRONMENT_ID_AUTO</code> の場合、i.MX95 では Neutron NPU が利用可能な演算を NPU に割り当てます。 NPU を利用できない場合は CPU で実行します。CPU のみで実行するには環境 ID に 0 を指定します。</p>
+<h1><a class="anchor" id="autotoc_md11"></a>
 GPUの使用</h1>
 <p>GPUを使用するには、AiliaSpeech.Openのenv_id引数にGPUのenv_idを指定します。 AILIA_ENVIRONMENT_ID_AUTOを指定した場合は、CPUで推論が行われます。 GPUのenv_idを取得する方法は、AiliaSpeechSample.csのGetEnvId()を参照してください。 下記の例では、ailiaのAPIを使用して環境を列挙し、env_typeが1の場合にGPUのenv_idを取得しています。</p>
 <div class="fragment"><div class="line">private int GetEnvId(int env_type){</div>
@@ -242,15 +249,15 @@ GPUの使用</h1>
 <div class="line">    }</div>
 <div class="line">    return env_id;</div>
 <div class="line">}</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md11"></a>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md12"></a>
 プラットフォームごとの注意点</h1>
-<h2><a class="anchor" id="autotoc_md12"></a>
+<h2><a class="anchor" id="autotoc_md13"></a>
 Windows</h2>
 <p>Unity Pluginのサンプルでは、ファイルダイアログにStandaloneFileBrowserアセットを使用しています。StandaloneFileBrowserの制約で、Windows環境でil2cppでビルドするとエラーが発生するため、monoでビルドしてください。これはailia Speechの制約ではないため、ファイルダイアログを使用しない場合はil2cppを使用可能です。</p>
-<h2><a class="anchor" id="autotoc_md13"></a>
+<h2><a class="anchor" id="autotoc_md14"></a>
 iOS</h2>
 <p>iOSで動作させる場合は、CapabilityにIncreased Memory Limitを指定してください。Smallモデルで1.82GB程度のメモリが必要なためです。</p>
-<h2><a class="anchor" id="autotoc_md14"></a>
+<h2><a class="anchor" id="autotoc_md15"></a>
 Android</h2>
 <p>AndroidではStreamingAssetsのファイルへの直接アクセスが行えないため、起動時にTemporaryCachePathにモデルファイルを転送します。</p>
 <p>QNNとNeuron Adapterでの実行は <a class="el" href="qnn.html">Qualcomm QNNでの実行</a> と <a class="el" href="neuron_adapter.html">MediaTek Neuron Adapterでの実行</a> を参照してください。</p>

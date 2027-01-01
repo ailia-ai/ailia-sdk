@@ -22,7 +22,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">ailia_speech
-   &#160;<span id="projectnumber">1.7.0.0</span>
+   &#160;<span id="projectnumber">1.8.0.0</span>
    </div>
   </td>
  </tr>
@@ -67,7 +67,7 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p>MediaTek 端末では、Whisper の <code>.neuron</code> を NPU で実行できます。 ailia Speech の Neuron Adapter プラグイン（<code>libailia_speech_neuron.so</code>）と、端末 BSP の Neuron Adapter v8 を使用します。 <code>Neuron_getVersion</code> でメジャーバージョン 8 を確認できた場合のみ使用します。</p>
-<h2><a class="anchor" id="autotoc_md22"></a>
+<h2><a class="anchor" id="autotoc_md24"></a>
 対応 SoC とモデル</h2>
 <p>v1.7.0 のモデルを使用します。配布先は <code>ailia-models/whisper/neuron_adapter/v1.7.0</code> です。 <code>.neuron</code> は SoC 固有です。すべての SoC で Tiny、Base、Small、Medium、Large V3、Large V3 Turbo を選択できます。</p>
 <table class="markdownTable">
@@ -78,13 +78,13 @@ $(function() {
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">MT8391（Genio 520）   </td><td class="markdownTableBodyNone">Linux   </td><td class="markdownTableBodyNone">INT16   </td></tr>
 </table>
-<h2><a class="anchor" id="autotoc_md23"></a>
+<h2><a class="anchor" id="autotoc_md25"></a>
 モデルを取得する</h2>
 <p>1 ファイルにエンコーダーとデコーダーが含まれます。 ファイル名は <code>whisper-&lt;tiny|base|small|medium|large-v3|large-v3-turbo&gt;-&lt;SoC&gt;-int16.neuron</code> です。 <a class="el" href="ailia__speech_8h.html#aa55965688b7e0a973ee711aebffec112">ailiaSpeechGetModelName</a> を呼ぶと SoC ID を確認できます。 次の例は MT6991 用の Base です。</p>
 <ul>
 <li><a href="https://storage.googleapis.com/ailia-models/whisper/neuron_adapter/v1.7.0/whisper-base-mt6991-int16.neuron">https://storage.googleapis.com/ailia-models/whisper/neuron_adapter/v1.7.0/whisper-base-mt6991-int16.neuron</a></li>
 </ul>
-<h2><a class="anchor" id="autotoc_md24"></a>
+<h2><a class="anchor" id="autotoc_md26"></a>
 Android</h2>
 <p>APK の <code>jniLibs/arm64-v8a</code> に、ailia SDK・ailia Audio・ailia Tokenizer・ailia Speech 本体の共有ライブラリと <code>libailia_speech_neuron.so</code> を含めます。 Neuron Adapter は端末に搭載されたものを使用するため、アプリへの同梱は不要です。 モデルはアプリの書き込み可能な private storage にコピーまたはダウンロードしてから開きます。</p>
 <p>API レベル 31 以降を対象とするアプリでは、<code>AndroidManifest.xml</code> の <code>&lt;application&gt;</code> 内に次の 2 行を追加してください。</p>
@@ -93,7 +93,7 @@ Android</h2>
 <div class="line">    &lt;<span class="keywordtype">uses-native-library</span> <span class="keyword">android:name</span>=<span class="stringliteral">&quot;libneuronusdk_adapter.mtk.so&quot;</span> <span class="keyword">android:required</span>=<span class="stringliteral">&quot;false&quot;</span> /&gt;</div>
 <div class="line">&lt;/<span class="keywordtype">application</span>&gt;</div>
 </div><!-- fragment --><p>端末によって公開名が異なるため、両方とも <code>android:required="false"</code> とします。 MT6991 では <code>libneuronusdk_adapter.mtk.so</code> を使用します。 Android 11 以前では SoC を判定できない場合があります。</p>
-<h2><a class="anchor" id="autotoc_md25"></a>
+<h2><a class="anchor" id="autotoc_md27"></a>
 Linux</h2>
 <p><code>libailia_speech_neuron.so</code> を <code>libailia_speech.so</code> と同じフォルダに置きます。 <code>libneuron_adapter.so.8</code> または <code>libneuronusdk_adapter.mtk.so.8</code> をローダーから参照できるようにします。 末尾の <code>.8</code> がない名前も探索します。NPU ファームウェアと Neuron Adapter は BSP が提供します。</p>
 <p>パッケージの <code>cpp/prebuilt/linux/arm64-v8a/</code> には、ビルド済みサンプルと必要な共有ライブラリが含まれます。 モデルを実機にコピーし、実行ファイルとライブラリを置いたディレクトリから実行してください。 サンプルはファイル名からモデルタイプを判定します。</p>
@@ -104,7 +104,7 @@ Linux</h2>
 <div class="line">python3 bootstrap.py</div>
 <div class="line">pip3 install . soundfile</div>
 <div class="line">python3 example_neuron.py base</div>
-</div><!-- fragment --><h3><a class="anchor" id="autotoc_md26"></a>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md28"></a>
 動作確認済み環境</h3>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -116,7 +116,7 @@ Linux</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">Neuron Adapter   </td><td class="markdownTableBodyNone">8.2.16   </td></tr>
 </table>
-<h2><a class="anchor" id="autotoc_md27"></a>
+<h2><a class="anchor" id="autotoc_md29"></a>
 アプリから開く</h2>
 <p><a class="el" href="ailia__speech_8h.html#aa55965688b7e0a973ee711aebffec112">ailiaSpeechGetModelName</a> で端末のモデル名を確認し、一致する <code>.neuron</code> を <a class="el" href="ailia__speech_8h.html#a56c22024e9f672509d2e00543ca14b95">ailiaSpeechOpenModelFileA</a> のエンコーダーとデコーダーの両方に渡します。 モデルタイプにはパッケージと一致する値を指定します。Large V3 Turbo の場合は <a class="el" href="ailia__speech_8h.html#a1015f925e7e40c21266700c787ae664d">AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_LARGE_V3</a> です。</p>
 <div class="fragment"><div class="line"><span class="keyword">const</span> <span class="keywordtype">char</span> *soc = NULL;</div>

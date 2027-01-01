@@ -22,7 +22,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">ailia_speech
-   &#160;<span id="projectnumber">1.7.0.0</span>
+   &#160;<span id="projectnumber">1.8.0.0</span>
    </div>
   </td>
  </tr>
@@ -67,7 +67,7 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p>Precompiled Whisper <code>.qnn</code> packages run on HTP (QNN) on Qualcomm devices. They require the ailia Speech QNN plug-in (<code>libailia_speech_qnn.so</code> / <code>ailia_speech_qnn.dll</code>) and the QNN runtime from the Qualcomm QAIRT SDK 2.47, which is not included in the package. Redistribution of the QNN libraries follows the SDK terms. Use the ailia Speech library and QNN plug-in from the same build.</p>
-<h2><a class="anchor" id="autotoc_md44"></a>
+<h2><a class="anchor" id="autotoc_md46"></a>
 Supported SoCs and models</h2>
 <p>Use the v1.6.0 models from <code>ailia-models/whisper/qnn/v1.6.0</code>. A <code>.qnn</code> package is SoC-specific. Tiny, Base, Small, Medium, Large V3 and Large V3 Turbo are available for every SoC.</p>
 <table class="markdownTable">
@@ -86,20 +86,20 @@ Supported SoCs and models</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">QCS9100 (QCS9075)   </td><td class="markdownTableBodyNone">Linux (Ubuntu)   </td><td class="markdownTableBodyNone">v73   </td><td class="markdownTableBodyNone">INT16   </td></tr>
 </table>
-<h2><a class="anchor" id="autotoc_md45"></a>
+<h2><a class="anchor" id="autotoc_md47"></a>
 Download the models</h2>
 <p>A single file contains both the encoder and decoder. File names are <code>whisper-&lt;tiny|base|small|medium|large-v3|large-v3-turbo&gt;-&lt;SoC&gt;-int16.qnn</code>. Call <a class="el" href="ailia__speech_8h.html#aa55965688b7e0a973ee711aebffec112">ailiaSpeechGetModelName</a> to get the SoC identifier. The following example is Medium for SM7635.</p>
 <ul>
 <li><a href="https://storage.googleapis.com/ailia-models/whisper/qnn/v1.6.0/whisper-medium-sm7635-int16.qnn">https://storage.googleapis.com/ailia-models/whisper/qnn/v1.6.0/whisper-medium-sm7635-int16.qnn</a></li>
 </ul>
-<h2><a class="anchor" id="autotoc_md46"></a>
+<h2><a class="anchor" id="autotoc_md48"></a>
 Android</h2>
 <p>Place the ailia SDK, ailia Audio, ailia Tokenizer and ailia Speech shared libraries, <code>libailia_speech_qnn.so</code>, and the QAIRT <code>libQnnHtp.so</code>, <code>libQnnSystem.so</code> from <code>lib/aarch64-android/</code> and the Stub / Skel for the device's Hexagon generation (for example, <code>libQnnHtpV73Stub.so</code> and <code>libQnnHtpV73Skel.so</code> for v73) together in the APK's <code>jniLibs/arm64-v8a</code>. No environment variables are needed. Copy or download the models to the app's writable private storage before opening them.</p>
 <p>The native libraries must be extracted as real files so that the DSP can load the Skel. Set <code>android:extractNativeLibs="true"</code> on <code>&lt;application&gt;</code> in the app's <code>AndroidManifest.xml</code>. Apps targeting API level 31 or higher also need the <code>libcdsprpc.so</code> declaration.</p>
 <div class="fragment"><div class="line">&lt;<span class="keywordtype">application</span> <span class="keyword">android:extractNativeLibs</span>=<span class="stringliteral">&quot;true&quot;</span>&gt;</div>
 <div class="line">    &lt;<span class="keywordtype">uses-native-library</span> <span class="keyword">android:name</span>=<span class="stringliteral">&quot;libcdsprpc.so&quot;</span> <span class="keyword">android:required</span>=<span class="stringliteral">&quot;false&quot;</span> /&gt;</div>
 <div class="line">&lt;/<span class="keywordtype">application</span>&gt;</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md47"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md49"></a>
 Linux</h2>
 <p>Linux ARM64 requires glibc 2.34 or later and a system C++ runtime with GLIBCXX_3.4.29 or later (GCC 11 or later). Ubuntu also requires <code>libatomic1</code>. The BSP must provide CDSP firmware, FastRPC <code>libcdsprpc.so</code> and access to the CDSP device. Place the following QAIRT 2.47 files in the same folder as <code>libailia_speech.so</code>. An older QNN runtime from the BSP cannot be used.</p>
 <table class="markdownTable">
@@ -111,7 +111,7 @@ Linux</h2>
 <td class="markdownTableBodyNone">QCS9100   </td><td class="markdownTableBodyNone"><code>libQnnHtp.so</code>, <code>libQnnSystem.so</code> and <code>libQnnHtpV73Stub.so</code> from <code>lib/aarch64-oe-linux-gcc11.2/</code>, and <code>lib/hexagon-v73/unsigned/libQnnHtpV73Skel.so</code>   </td></tr>
 </table>
 <p>ailia Speech loads the QNN plug-in and the QAIRT libraries from its own folder, so no environment variables are needed.</p>
-<h3><a class="anchor" id="autotoc_md48"></a>
+<h3><a class="anchor" id="autotoc_md50"></a>
 Run the C++ sample</h3>
 <p>The package's <code>cpp/prebuilt/linux/arm64-v8a/</code> contains the prebuilt sample and the required shared libraries. The following example is for QCS6490. Collect the files on the host PC and copy them to the board.</p>
 <div class="fragment"><div class="line">export SPEECH_PACKAGE=/path/to/ailia_speech_package</div>
@@ -131,7 +131,7 @@ Run the C++ sample</h3>
 <div class="fragment"><div class="line">cd /home/root/speech-qnn</div>
 <div class="line">./ailia_speech_sample demo.wav whisper-large-v3-turbo-qcs6490-int16.qnn \</div>
 <div class="line">  auto transcribe vad_disable diarization_disable none cpu</div>
-</div><!-- fragment --><h3><a class="anchor" id="autotoc_md49"></a>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md51"></a>
 Run from Python</h3>
 <p>Use Python 3 and pip3. If pip3 is missing from the BSP, install it first.</p>
 <div class="fragment"><div class="line">curl -L --fail -o get-pip.py https://bootstrap.pypa.io/get-pip.py</div>
@@ -152,7 +152,7 @@ Run from Python</h3>
 </div><!-- fragment --><p>From the same working directory, run the example with the <code>demo.wav</code> transferred earlier. The example detects the SoC, downloads the matching model and transcribes the audio.</p>
 <div class="fragment"><div class="line">python3 -m pip install soundfile</div>
 <div class="line">python3 example_qnn.py --input &quot;$QNN_LIBS/demo.wav&quot;</div>
-</div><!-- fragment --><h3><a class="anchor" id="autotoc_md50"></a>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md52"></a>
 Validated environments</h3>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -170,10 +170,10 @@ Validated environments</h3>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">QNN runtime   </td><td class="markdownTableBodyNone">QAIRT 2.47.0.260601 / Hexagon v68   </td><td class="markdownTableBodyNone">QAIRT 2.47.0.260601 / Hexagon v73   </td></tr>
 </table>
-<h2><a class="anchor" id="autotoc_md51"></a>
+<h2><a class="anchor" id="autotoc_md53"></a>
 Windows</h2>
 <p>Place <code>ailia_speech.dll</code>, <code>ailia_speech_qnn.dll</code> and the ailia SDK, ailia Audio and ailia Tokenizer DLLs from <code>library/windows/arm64</code>, plus <code>QnnHtp.dll</code>, <code>QnnSystem.dll</code> and <code>QnnHtpV73Stub.dll</code> from QAIRT 2.47 <code>lib/aarch64-windows-msvc/</code> and <code>libQnnHtpV73Skel.so</code> with its <code>.cat</code> file from <code>lib/hexagon-v73/unsigned/</code>, in the same folder as the executable. The device's Qualcomm NPU driver provides FastRPC. Install the driver first. For Python, copy the same QAIRT files into <code>ailia_speech/windows/arm64/</code> of the installed package.</p>
-<h2><a class="anchor" id="autotoc_md52"></a>
+<h2><a class="anchor" id="autotoc_md54"></a>
 Open the models in an application</h2>
 <p>Call <a class="el" href="ailia__speech_8h.html#aa55965688b7e0a973ee711aebffec112">ailiaSpeechGetModelName</a> to identify the device and pass the matching <code>.qnn</code> as both the encoder and decoder to <a class="el" href="ailia__speech_8h.html#a56c22024e9f672509d2e00543ca14b95">ailiaSpeechOpenModelFileA</a>. Pass the model type of the package. For Large V3 Turbo, use <a class="el" href="ailia__speech_8h.html#a1015f925e7e40c21266700c787ae664d">AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_LARGE_V3</a>. To reduce HTP memory use, call <a class="el" href="ailia__speech_8h.html#a2aa67db467b66fe38e591b96590265e5">ailiaSpeechSetQNNGraphSwitching</a> after <a class="el" href="ailia__speech_8h.html#acffff23d4e9290777720557cdc30f9fc">ailiaSpeechCreate</a> and before opening the model. Inference may take longer.</p>
 <div class="fragment"><div class="line"><span class="keyword">const</span> <span class="keywordtype">char</span> *soc = NULL;</div>
@@ -190,7 +190,7 @@ Open the models in an application</h2>
 <div class="ttc" id="aailia__speech_8h_html_aa55965688b7e0a973ee711aebffec112"><div class="ttname"><a href="ailia__speech_8h.html#aa55965688b7e0a973ee711aebffec112">ailiaSpeechGetModelName</a></div><div class="ttdeci">int AILIA_API ailiaSpeechGetModelName(const char **model_name)</div><div class="ttdoc">Gets the model name used in precompiled package filenames for the current device.</div></div>
 <div class="ttc" id="aailia__speech_8h_html_ac762d8a0a1a2dec1a6db9b7f5092e725"><div class="ttname"><a href="ailia__speech_8h.html#ac762d8a0a1a2dec1a6db9b7f5092e725">AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_MEDIUM</a></div><div class="ttdeci">#define AILIA_SPEECH_MODEL_TYPE_WHISPER_MULTILINGUAL_MEDIUM</div><div class="ttdoc">Whisper Medium model.</div><div class="ttdef"><b>Definition:</b> ailia_speech.h:76</div></div>
 </div><!-- fragment --><p>VAD and speaker diarization can be used by opening ONNX models with <a class="el" href="ailia__speech_8h.html#a056e1ee88e608beb3e850c3c7d9dbfe5">ailiaSpeechOpenVadFileA</a> and <a class="el" href="ailia__speech_8h.html#ade482e2ede2ab4de68b210bd8d4ff4f4">ailiaSpeechOpenDiarizationFileA</a>. Model-name lookup returns an error when the SoC cannot be identified or the QNN plug-in is absent. A successful lookup does not guarantee that a <code>.qnn</code> package is available for that SoC. Check the supported SoCs above. Use <a class="el" href="ailia__speech_8h.html#acac47e30e94493f096a1ae810e7c54b2">ailiaSpeechGetErrorDetail</a> for model loading or recognition errors.</p>
-<h2><a class="anchor" id="autotoc_md53"></a>
+<h2><a class="anchor" id="autotoc_md55"></a>
 Troubleshooting</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
