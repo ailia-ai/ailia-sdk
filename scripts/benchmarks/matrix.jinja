@@ -1,0 +1,21 @@
+          <div class="matrix{{ ' processors' if category }}" style="--columns: {{ columns|length }}">
+            <div class="matrix-head">
+              <div>SoC <button type="button" class="sort-reset" hidden>↺ {{ t('標準順に戻す','Reset order') }}</button><small class="sort-status" role="status"></small></div>
+{% for col in columns %}
+{% set arrow = '↑' if col.key == 'llm' else '↓' %}
+              <div class="matrix-model" data-fastest="{{ 'desc' if col.key == 'llm' else 'asc' }}">
+{% set target = '#' ~ model.charts[1 if col.suffix == 'PPS' else 0].anchor if model is defined else '../' ~ col.key ~ '/benchmark.html#' ~ col.slug %}
+                <a href="{{ target }}" title="{{ col.name }}{{ ' ' ~ col.suffix if col.suffix }}{{ t(' の測定結果',' results') }}"><span>{{ col.name }}{% if col.suffix %} <b>{{ col.suffix }}</b>{% endif %}</span><small>{{ col.unit }} {{ arrow }}</small></a>
+              </div>
+{% endfor %}
+            </div>
+{% for soc in rows %}
+            <a class="matrix-row{{ ' reference' if soc.reference }}" href="../soc/{{ soc.slug }}/{{ '#' ~ category if category }}">
+              <span class="chip-name"><strong>{{ soc.label }}</strong>{{ reference_badge if soc.reference }}<small>{{ soc.os }} · {{ soc.system.split(' · ')[0] if soc.reference else soc.backend }}</small></span>
+{% for col in columns %}
+{% set result = col.cells.get(soc.slug) %}
+              <span class="cell"{% if result %} data-value="{{ result.value }}"{% endif %}><span>{{ col.name }}{{ ' ' ~ col.suffix if col.suffix }}{% if category == 'llm' %}<br>{% else %} · {% endif %}{{ col.unit }} {{ '↑' if col.key == 'llm' else '↓' }}</span><strong>{{ result.text if result else '—' }}</strong>{% if not result or result.label %}<small>{{ result.label if result else t('未掲載','No data') }}</small>{% endif %}</span>
+{% endfor %}
+            </a>
+{% endfor %}
+          </div>

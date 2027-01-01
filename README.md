@@ -4,6 +4,52 @@ The ailia SDK is an inference engine that supports cross-platform operation. ONN
 
 **[Full Documentation Site (docs.ailia.ai)](https://docs.ailia.ai/en/)**
 
+## ailia NPU Benchmarks
+
+[Compare devices and models](benchmark/) or browse [SoC specifications](soc/).
+Edit the [JSON data](scripts/benchmarks/data/) and [Jinja templates](scripts/benchmarks/).
+Commit the regenerated HTML and sitemap alongside those sources. Hosting requires no build step.
+
+```sh
+python3 -m pip install 'Jinja2>=3.1,<4'
+python3 scripts/benchmarks/build.py
+python3 scripts/benchmarks/build.py --check
+python3 -B scripts/benchmarks/test_build.py
+```
+
+To check the model tabs, tables, chart links and mobile layouts, run
+`node scripts/benchmarks/test_pages.cjs` with the Node.js `playwright` package
+and its Chromium browser installed. The tests load the local HTML and block external requests.
+
+The data represents published measurements, including averages and other aggregates.
+Each device key is its URL slug. Add hardware and localized specifications to
+`devices.json` and measurements to the applicable product files. Each record links
+to its source via `source` and lists execution environments under `runs`. Use
+`null` for a missing metric and omit a product record when no result is available.
+LLM releases are stored newest first. Each device uses its first available release.
+Store E2B measurements in `runs` and E4B measurements in `e4b_runs`.
+Keep each precision and MTP setting in a separate entry with both decode TPS
+and prefill PPS. Use `reuse_e2b` to reference processors measured in an older
+release instead of copying their values into a newer release.
+
+The script builds Japanese and English pages for the hub, categories and SoCs.
+Each product's `benchmark.html` opens the first model by default.
+Link to a model using its slug, e.g. `speech/benchmark.html#whisper-tiny`.
+With JavaScript disabled the tabs link to sections on the same page.
+`reports.json` defines the model tabs and detailed report links. The first
+model of each category appears on the hub. On the hub only NPU runs are eligible,
+except on devices marked `"reference": true`. The default vendor order is Qualcomm,
+MediaTek, then NXP. Reference devices use the fastest run per model and stay below the sorted results. TPS and PPS
+always come from the same run, selected by decode TPS. Each model tab shows the fastest valid run for each processor in NPU, CPU, GPU order.
+Each tab has its own runtime table and graphs. The LLM charts show TPS and PPS
+separately. The E2B tables group runs by the release used for measurement.
+The SoC specs tab after Computer vision opens the specification index at `soc/`.
+It uses `devices.json` and the localized
+`spec-notes.*.jinja` files for the estimation methods and sources.
+Keep the generation markers in the documentation home pages and sitemap. Detailed reports, figures and their
+test conditions are maintained separately. Use a null source when only the
+category summary is available.
+
 ## Library Documentation
 
 - [ailia SDK](sdk/) - ONNX inference API (Python, C++, Unity, Flutter, JNI)
