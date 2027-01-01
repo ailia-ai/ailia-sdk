@@ -53,6 +53,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       </button>
       <div class="header-links">
         <a href="../">Top</a>
+        <a href="../benchmark/">Benchmarks</a>
         <span class="nav-label">Inference Engines</span>
         <a href="../sdk/">SDK</a>
         <a href="../tflite/">TFLite</a>
@@ -76,9 +77,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </section>
 
   <div class="guide-content">
-    <nav class="page-switch" aria-label="ailia LLM benchmark and NPU guides"><a href="neuron_adapter-bench.html">Benchmark</a><a href="neuron_adapter.html" aria-current="true">Using the NPU</a></nav>
     <nav class="product-switch" aria-label="NPU guides by product"><a href="../sdk/neuron_adapter.html">ailia SDK</a><a href="../llm/neuron_adapter.html" aria-current="page">ailia LLM</a><a href="../speech/neuron_adapter.html">ailia Speech</a><a href="../voice/neuron_adapter.html">ailia Voice</a></nav>
-    <nav class="platform-switch" aria-label="ailia LLM NPU guides by platform"><a href="qnn.html">QNN</a><a href="mtp.html">QNN (MTP)</a><a href="neuron_adapter.html" aria-current="page">Neuron Adapter</a><a href="neutron.html">Neutron</a></nav>
+    <nav class="platform-switch" aria-label="ailia LLM NPU guides by platform"><a href="qnn.html">QNN</a><a href="mtp.html">QNN (MTP)</a><a href="neuron_adapter.html" aria-current="page">Neuron Adapter</a><a href="neutron.html">Neutron</a><a class="guide-related" href="neuron_adapter-bench.html">View Neuron Adapter results →</a></nav>
 
     <h2>Overview</h2>
     <p>ailia LLM 1.6.0 and later run inference on the NPU of MediaTek SoCs through the MediaTek Neuron Adapter. Like the <a href="qnn.html">QNN backend for Qualcomm SoCs</a>, it uses ailia's own implementation, separate from llama.cpp, and runs Gemma 4 text, image and audio input on the NPU.</p>
@@ -148,12 +148,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
 
     <h2>Project Setup</h2>
-    <p>The following setup runs pre-converted <code>.neuron</code> files in your app. It does not cover converting models.</p>
+    <p>The following setup runs pre-converted <code>.neuron</code> files in your app.</p>
 
     <h3 id="android">Android</h3>
-    <p>Place <code>libailia_llm_neuron.so</code> next to <code>libailia_llm.so</code>, together with the bundled GGML / llama.cpp shared libraries and CPU variants. The ailia LLM 1.6.0 AAR includes <code>libailia_llm_neuron.so</code>.</p>
+    <p>If you include <a href="https://github.com/ailia-ai/ailia-llm-jni/tree/v1.6.0" target="_blank">ailia-llm-jni v1.6.0</a> as a Gradle module, you do not need to copy <code>libailia_llm_neuron.so</code> manually. The module includes it in <code>src/main/jniLibs/arm64-v8a</code>.</p>
+    <p>If you integrate the shared libraries manually, place <code>libailia_llm_neuron.so</code>, <code>libailia_llm.so</code>, and the bundled GGML / llama.cpp shared libraries and CPU variants in the same directory.</p>
     <p>The app uses the Neuron Adapter installed on the device, so it does not need to bundle one. The plug-in resolves <code>libneuronusdk_adapter.8.mtk.so</code> and then <code>libneuronusdk_adapter.mtk.so</code> through the Android loader. The released models require Neuron Adapter 8, which MT6991 provides as <code>libneuronusdk_adapter.mtk.so</code>.</p>
-    <p>Apps targeting API level 31 or later add the following inside <code>&lt;application&gt;</code> in <code>app/src/main/AndroidManifest.xml</code>. The ailia LLM AAR and Flutter plug-in add these entries through manifest merging. Devices expose different names, so both entries use <code>android:required="false"</code>.</p>
+    <p>For apps targeting API level 31 or later, add the following entries inside <code>&lt;application&gt;</code> in <code>app/src/main/AndroidManifest.xml</code>. This step also applies when using <code>ailia-llm-jni</code>. The ailia LLM Flutter plug-in adds these entries automatically through manifest merging. Devices expose different names, so both entries use <code>android:required="false"</code>.</p>
     <pre><code class="language-xml">&lt;uses-native-library
     android:name="libneuronusdk_adapter.8.mtk.so"
     android:required="false" /&gt;
