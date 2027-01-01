@@ -30,9 +30,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta name="twitter:image" content="https://docs.ailia.ai/ailia_logo.png">
   <link rel="icon" type="image/png" href="../favicon.png">
   <link rel="stylesheet" href="../css/common.css">
+  <link rel="stylesheet" href="../css/device-tabs.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
   <style>
-    #models-sm8735 { scroll-margin-top: 81px; }
+    .guide-content .device-tabs { display: flex; }
+    .device-panel .version-table { min-width: 760px; }
+    .device-panel .version-table th { white-space: nowrap; }
     .arch-diagram { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 24px 0; }
     .arch-box { background: var(--white); border: 1px solid var(--border); border-radius: 8px; padding: 10px 20px; text-align: center; min-width: 260px; max-width: 480px; }
     .arch-box .arch-name { font-weight: 600; color: var(--primary); }
@@ -141,48 +144,147 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="note">
       <strong>注意:</strong> Hexagon v68 / v69 には 2 GB のサイズ制約があるため、E2B のみ対応です。v73 以降にはこの制約がないため E4B にも対応します。コンテキスト長は変換済みモデルではいずれも 8K ですが、ailia LLM Compiler での変換時の設定で変更できます。
     </div>
-    <p>QNN Model はモデルと Snapdragon の機種（SoC）ごとに別ファイルになります。変換済みのモデルファイルを提供していますので、対象端末の SoC に対応したファイルをご利用ください。</p>
+    <h2 id="models">モデルのダウンロード</h2>
+    <p>ailia LLM のバージョンを選び、対象の SoC、モデル、精度が一致するファイルをダウンロードしてください。コンテキスト長は 8192 トークンです。</p>
+    <ul>
+      <li>テキスト生成には本体を使用します。v1.6 と v1.5.1 の本体は、MTP を使わない場合も単独で動作します。</li>
+      <li><a href="mtp.html">MTP</a> を使う場合は、同じバージョンの Assistant（<code>-mtp-assistant.qnn</code>）を追加してください。</li>
+      <li>画像・音声入力には mmproj（<code>-mmproj.qnn</code>）を追加してください。</li>
+    </ul>
+    <div class="device-tabs" aria-label="ailia LLM のバージョン">
+      <a href="#models-v1.6.0">v1.6</a>
+      <a href="#models-v1.5.1">v1.5.1</a>
+      <a href="#models-v1.5.0">v1.5.0</a>
+    </div>
+    <section class="device-panel">
+    <h3 id="models-v1.6.0">ailia LLM v1.6.0</h3>
+    <p>本体と Assistant の重みは 4 bit（W4）です。FP16 / INT16 は活性値の精度を示します。 <a href="#models-sm7475">SM7475 · コミュニティモデル（実機未検証）</a></p>
+    <h4>実機検証済みモデル</h4>
     <div class="table-wrap">
     <table class="version-table">
-      <tr><th>ファイル</th><th>内容</th></tr>
-      <tr><td><code>gemma4-&lt;model&gt;-&lt;soc&gt;.qnn</code>（例: <code>gemma4-e2b-sm8475.qnn</code>）</td><td>テキストモデル（Prefill + Decode）</td></tr>
-      <tr><td><code>gemma4-&lt;model&gt;-&lt;soc&gt;-mmproj.qnn</code>（例: <code>gemma4-e2b-sm8475-mmproj.qnn</code>）</td><td>画像 / 音声エンコーダ（mmproj）</td></tr>
+      <tr><th>SoC</th><th>端末の例</th><th>モデル</th><th>ファイル</th><th>内容</th><th>サイズ</th></tr>
+      <tr><td rowspan="3">sm8475<br>（Hexagon v69 / FP16）</td><td rowspan="3">Snapdragon 8+ Gen 1</td><td rowspan="3">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sm8475-fp16-mtp.qnn">gemma4-e2b-sm8475-fp16-mtp.qnn</a></td><td>本体</td><td class="num">3.60 GB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sm8475-fp16-mtp-assistant.qnn">gemma4-e2b-sm8475-fp16-mtp-assistant.qnn</a></td><td>Assistant（ドラフトモデル）</td><td class="num">44.6 MB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sm8475-fp16-mmproj.qnn">gemma4-e2b-sm8475-fp16-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">1.10 GB</td></tr>
+      <tr><td rowspan="6">sm7635<br>（Hexagon v73 / INT16）</td><td rowspan="6">Snapdragon 7s Gen 3</td><td rowspan="3">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sm7635-int16-mtp.qnn">gemma4-e2b-sm7635-int16-mtp.qnn</a></td><td>本体</td><td class="num">3.59 GB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sm7635-int16-mtp-assistant.qnn">gemma4-e2b-sm7635-int16-mtp-assistant.qnn</a></td><td>Assistant（ドラフトモデル）</td><td class="num">46.8 MB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sm7635-int16-mmproj.qnn">gemma4-e2b-sm7635-int16-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">0.63 GB</td></tr>
+      <tr><td rowspan="3">E4B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e4b-sm7635-int16-mtp.qnn">gemma4-e4b-sm7635-int16-mtp.qnn</a></td><td>本体</td><td class="num">5.53 GB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e4b-sm7635-int16-mtp-assistant.qnn">gemma4-e4b-sm7635-int16-mtp-assistant.qnn</a></td><td>Assistant（ドラフトモデル）</td><td class="num">47.5 MB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e4b-sm7635-int16-mmproj.qnn">gemma4-e4b-sm7635-int16-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">0.63 GB</td></tr>
+      <tr id="models-sm8735"><td rowspan="6">sm8735<br>（Hexagon v73 / INT16）</td><td rowspan="6">Snapdragon 8s Gen 4</td><td rowspan="3">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sm8735-int16-mtp.qnn">gemma4-e2b-sm8735-int16-mtp.qnn</a></td><td>本体</td><td class="num">3.58 GB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sm8735-int16-mtp-assistant.qnn">gemma4-e2b-sm8735-int16-mtp-assistant.qnn</a></td><td>Assistant（ドラフトモデル）</td><td class="num">46.7 MB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sm8735-int16-mmproj.qnn">gemma4-e2b-sm8735-int16-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">0.58 GB</td></tr>
+      <tr><td rowspan="3">E4B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e4b-sm8735-int16-mtp.qnn">gemma4-e4b-sm8735-int16-mtp.qnn</a></td><td>本体</td><td class="num">5.49 GB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e4b-sm8735-int16-mtp-assistant.qnn">gemma4-e4b-sm8735-int16-mtp-assistant.qnn</a></td><td>Assistant（ドラフトモデル）</td><td class="num">47.1 MB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e4b-sm8735-int16-mmproj.qnn">gemma4-e4b-sm8735-int16-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">0.59 GB</td></tr>
+      <tr><td rowspan="6">sc8380xp<br>（Hexagon v73 / FP16）</td><td rowspan="6">Surface（Snapdragon X Plus）</td><td rowspan="3">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sc8380xp-fp16-mtp.qnn">gemma4-e2b-sc8380xp-fp16-mtp.qnn</a></td><td>本体</td><td class="num">3.62 GB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sc8380xp-fp16-mtp-assistant.qnn">gemma4-e2b-sc8380xp-fp16-mtp-assistant.qnn</a></td><td>Assistant（ドラフトモデル）</td><td class="num">46.6 MB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sc8380xp-fp16-mmproj.qnn">gemma4-e2b-sc8380xp-fp16-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">1.09 GB</td></tr>
+      <tr><td rowspan="3">E4B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e4b-sc8380xp-fp16-mtp.qnn">gemma4-e4b-sc8380xp-fp16-mtp.qnn</a></td><td>本体</td><td class="num">5.60 GB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e4b-sc8380xp-fp16-mtp-assistant.qnn">gemma4-e4b-sc8380xp-fp16-mtp-assistant.qnn</a></td><td>Assistant（ドラフトモデル）</td><td class="num">47.0 MB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e4b-sc8380xp-fp16-mmproj.qnn">gemma4-e4b-sc8380xp-fp16-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">1.10 GB</td></tr>
+      <tr><td rowspan="6">sc8380xp<br>（Hexagon v73 / INT16）</td><td rowspan="6">Surface（Snapdragon X Plus）</td><td rowspan="3">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sc8380xp-int16-mtp.qnn">gemma4-e2b-sc8380xp-int16-mtp.qnn</a></td><td>本体</td><td class="num">3.58 GB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sc8380xp-int16-mtp-assistant.qnn">gemma4-e2b-sc8380xp-int16-mtp-assistant.qnn</a></td><td>Assistant（ドラフトモデル）</td><td class="num">46.7 MB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sc8380xp-int16-mmproj.qnn">gemma4-e2b-sc8380xp-int16-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">0.58 GB</td></tr>
+      <tr><td rowspan="3">E4B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e4b-sc8380xp-int16-mtp.qnn">gemma4-e4b-sc8380xp-int16-mtp.qnn</a></td><td>本体</td><td class="num">5.49 GB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e4b-sc8380xp-int16-mtp-assistant.qnn">gemma4-e4b-sc8380xp-int16-mtp-assistant.qnn</a></td><td>Assistant（ドラフトモデル）</td><td class="num">47.1 MB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e4b-sc8380xp-int16-mmproj.qnn">gemma4-e4b-sc8380xp-int16-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">0.59 GB</td></tr>
+      <tr><td rowspan="3">qcs6490<br>（Hexagon v68 / INT16）</td><td rowspan="3">QCS6490</td><td rowspan="3">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-qcs6490-int16-mtp.qnn">gemma4-e2b-qcs6490-int16-mtp.qnn</a></td><td>本体</td><td class="num">3.56 GB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-qcs6490-int16-mtp-assistant.qnn">gemma4-e2b-qcs6490-int16-mtp-assistant.qnn</a></td><td>Assistant（ドラフトモデル）</td><td class="num">44.7 MB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-qcs6490-int16-mmproj.qnn">gemma4-e2b-qcs6490-int16-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">0.63 GB</td></tr>
+      <tr><td rowspan="3">qcs9100<br>（Hexagon v73 / INT16）</td><td rowspan="3">QCS9100</td><td rowspan="3">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-qcs9100-int16-mtp.qnn">gemma4-e2b-qcs9100-int16-mtp.qnn</a></td><td>本体</td><td class="num">3.58 GB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-qcs9100-int16-mtp-assistant.qnn">gemma4-e2b-qcs9100-int16-mtp-assistant.qnn</a></td><td>Assistant（ドラフトモデル）</td><td class="num">46.7 MB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-qcs9100-int16-mmproj.qnn">gemma4-e2b-qcs9100-int16-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">0.58 GB</td></tr>
     </table>
     </div>
-    <h3>モデルのダウンロード</h3>
-    <p>変換済みの Gemma 4 の QNN Model は下記からダウンロードできます。VLM / 音声入力を使用する場合は、テキストモデルと mmproj の両方をダウンロードしてください。E4B は Hexagon v73 以降のみ対応です。</p>
+    <h4 id="models-sm7475">コミュニティモデル（実機未検証）</h4>
+    <p>SM7475（Snapdragon 7+ Gen 2）向けの Gemma 4 E2B は、SM7475 実機での動作を確認していません。</p>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>SoC</th><th>端末の例</th><th>モデル</th><th>ファイル</th><th>内容</th><th>サイズ</th></tr>
+      <tr><td rowspan="3">sm7475<br>（Hexagon v69 / FP16）</td><td rowspan="3">Snapdragon 7+ Gen 2</td><td rowspan="3">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sm7475-fp16-mtp.qnn">gemma4-e2b-sm7475-fp16-mtp.qnn</a></td><td>本体</td><td class="num">3.61 GB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sm7475-fp16-mtp-assistant.qnn">gemma4-e2b-sm7475-fp16-mtp-assistant.qnn</a></td><td>Assistant（ドラフトモデル）</td><td class="num">44.6 MB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sm7475-fp16-mmproj.qnn">gemma4-e2b-sm7475-fp16-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">1.13 GB</td></tr>
+    </table>
+    </div>
+    </section>
+    <section class="device-panel">
+    <h3 id="models-v1.5.1">ailia LLM v1.5.1</h3>
+    <p>本体と Assistant の重みは 4 bit（W4）です。FP16 / INT16 は活性値の精度を示します。</p>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>SoC</th><th>端末の例</th><th>モデル</th><th>ファイル</th><th>内容</th><th>サイズ</th></tr>
+      <tr><td rowspan="3">sm8475<br>（Hexagon v69 / FP16）</td><td rowspan="3">Snapdragon 8+ Gen 1</td><td rowspan="3">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-sm8475-fp16-mtp.qnn">gemma4-e2b-sm8475-fp16-mtp.qnn</a></td><td>本体</td><td class="num">3.61 GB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-sm8475-fp16-mtp-assistant.qnn">gemma4-e2b-sm8475-fp16-mtp-assistant.qnn</a></td><td>Assistant（ドラフトモデル）</td><td class="num">44.6 MB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-sm8475-fp16-mmproj.qnn">gemma4-e2b-sm8475-fp16-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">1.10 GB</td></tr>
+      <tr><td rowspan="6">sm7635<br>（Hexagon v73 / INT16）</td><td rowspan="6">Snapdragon 7s Gen 3</td><td rowspan="3">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-sm7635-int16-mtp.qnn">gemma4-e2b-sm7635-int16-mtp.qnn</a></td><td>本体</td><td class="num">3.61 GB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-sm7635-int16-mtp-assistant.qnn">gemma4-e2b-sm7635-int16-mtp-assistant.qnn</a></td><td>Assistant（ドラフトモデル）</td><td class="num">46.8 MB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-sm7635-int16-mmproj.qnn">gemma4-e2b-sm7635-int16-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">0.63 GB</td></tr>
+      <tr><td rowspan="3">E4B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e4b-sm7635-int16-mtp.qnn">gemma4-e4b-sm7635-int16-mtp.qnn</a></td><td>本体</td><td class="num">5.56 GB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e4b-sm7635-int16-mtp-assistant.qnn">gemma4-e4b-sm7635-int16-mtp-assistant.qnn</a></td><td>Assistant（ドラフトモデル）</td><td class="num">47.5 MB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e4b-sm7635-int16-mmproj.qnn">gemma4-e4b-sm7635-int16-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">0.63 GB</td></tr>
+      <tr><td rowspan="6">sc8380xp<br>（Hexagon v73 / FP16）</td><td rowspan="6">Surface（Snapdragon X Plus）</td><td rowspan="3">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-sc8380xp-fp16-mtp.qnn">gemma4-e2b-sc8380xp-fp16-mtp.qnn</a></td><td>本体</td><td class="num">3.63 GB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-sc8380xp-fp16-mtp-assistant.qnn">gemma4-e2b-sc8380xp-fp16-mtp-assistant.qnn</a></td><td>Assistant（ドラフトモデル）</td><td class="num">46.6 MB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-sc8380xp-fp16-mmproj.qnn">gemma4-e2b-sc8380xp-fp16-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">1.09 GB</td></tr>
+      <tr><td rowspan="3">E4B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e4b-sc8380xp-fp16-mtp.qnn">gemma4-e4b-sc8380xp-fp16-mtp.qnn</a></td><td>本体</td><td class="num">5.61 GB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e4b-sc8380xp-fp16-mtp-assistant.qnn">gemma4-e4b-sc8380xp-fp16-mtp-assistant.qnn</a></td><td>Assistant（ドラフトモデル）</td><td class="num">47.0 MB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e4b-sc8380xp-fp16-mmproj.qnn">gemma4-e4b-sc8380xp-fp16-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">1.10 GB</td></tr>
+      <tr><td rowspan="6">sc8380xp<br>（Hexagon v73 / INT16）</td><td rowspan="6">Surface（Snapdragon X Plus）</td><td rowspan="3">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-sc8380xp-int16-mtp.qnn">gemma4-e2b-sc8380xp-int16-mtp.qnn</a></td><td>本体</td><td class="num">3.59 GB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-sc8380xp-int16-mtp-assistant.qnn">gemma4-e2b-sc8380xp-int16-mtp-assistant.qnn</a></td><td>Assistant（ドラフトモデル）</td><td class="num">46.7 MB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-sc8380xp-int16-mmproj.qnn">gemma4-e2b-sc8380xp-int16-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">0.58 GB</td></tr>
+      <tr><td rowspan="3">E4B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e4b-sc8380xp-int16-mtp.qnn">gemma4-e4b-sc8380xp-int16-mtp.qnn</a></td><td>本体</td><td class="num">5.49 GB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e4b-sc8380xp-int16-mtp-assistant.qnn">gemma4-e4b-sc8380xp-int16-mtp-assistant.qnn</a></td><td>Assistant（ドラフトモデル）</td><td class="num">47.1 MB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e4b-sc8380xp-int16-mmproj.qnn">gemma4-e4b-sc8380xp-int16-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">0.59 GB</td></tr>
+      <tr><td rowspan="3">qcs6490<br>（Hexagon v68 / INT16）</td><td rowspan="3">QCS6490</td><td rowspan="3">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-qcs6490-int16-mtp.qnn">gemma4-e2b-qcs6490-int16-mtp.qnn</a></td><td>本体</td><td class="num">3.60 GB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-qcs6490-int16-mtp-assistant.qnn">gemma4-e2b-qcs6490-int16-mtp-assistant.qnn</a></td><td>Assistant（ドラフトモデル）</td><td class="num">44.7 MB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-qcs6490-int16-mmproj.qnn">gemma4-e2b-qcs6490-int16-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">0.63 GB</td></tr>
+      <tr><td rowspan="3">qcs9100<br>（Hexagon v73 / INT16）</td><td rowspan="3">QCS9100</td><td rowspan="3">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-qcs9100-int16-mtp.qnn">gemma4-e2b-qcs9100-int16-mtp.qnn</a></td><td>本体</td><td class="num">3.59 GB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-qcs9100-int16-mtp-assistant.qnn">gemma4-e2b-qcs9100-int16-mtp-assistant.qnn</a></td><td>Assistant（ドラフトモデル）</td><td class="num">46.7 MB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-qcs9100-int16-mmproj.qnn">gemma4-e2b-qcs9100-int16-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">0.58 GB</td></tr>
+    </table>
+    </div>
+    <p>ailia LLM 1.5.1 向けの QCS9100 のモデルは、ailia LLM 1.5.3 の Linux ARM64 ランタイム（Ubuntu 24.04）で動作を確認しています。</p>
+    </section>
+    <section class="device-panel">
+    <h3 id="models-v1.5.0">ailia LLM v1.5.0</h3>
+    <p>v1.5.0 は AR-256 / AR-1 構成で、MTP には対応していません。E2B の本体ファイル名は <code>gemma4-e2b-&lt;soc&gt;.qnn</code> です。</p>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>SoC</th><th>端末の例</th><th>モデル</th><th>ファイル</th><th>内容</th><th>サイズ</th></tr>
       <tr><td rowspan="2">sm8475<br>（Hexagon v69 / FP16）</td><td rowspan="2">Snapdragon 8+ Gen 1</td><td rowspan="2">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.0/gemma4-e2b-sm8475.qnn">gemma4-e2b-sm8475.qnn</a></td><td>テキストモデル（Prefill + Decode）</td><td class="num">3.60 GB</td></tr>
       <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.0/gemma4-e2b-sm8475-mmproj.qnn">gemma4-e2b-sm8475-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">1.10 GB</td></tr>
-      <tr><td rowspan="4">sm7635<br>（Hexagon v73 / INT16）</td><td rowspan="4">Snapdragon 7s Gen 3</td><td rowspan="2">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.0/gemma4-e2b-sm7635.qnn">gemma4-e2b-sm7635.qnn</a></td><td>テキストモデル（Prefill + Decode）</td><td class="num">3.56 GB</td></tr>
+      <tr><td rowspan="4">sm7635<br>（Hexagon v73 / INT16）</td><td rowspan="4">Snapdragon 7s Gen 3</td><td rowspan="2">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.0/gemma4-e2b-sm7635.qnn">gemma4-e2b-sm7635.qnn</a></td><td>テキストモデル（Prefill + Decode）</td><td class="num">3.59 GB</td></tr>
       <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.0/gemma4-e2b-sm7635-mmproj.qnn">gemma4-e2b-sm7635-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">0.63 GB</td></tr>
       <tr><td rowspan="2">E4B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.0/gemma4-e4b-sm7635.qnn">gemma4-e4b-sm7635.qnn</a></td><td>テキストモデル（Prefill + Decode）</td><td class="num">5.54 GB</td></tr>
       <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.0/gemma4-e4b-sm7635-mmproj.qnn">gemma4-e4b-sm7635-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">0.64 GB</td></tr>
-      <tr id="models-sm8735"><td rowspan="4">sm8735<br>（Hexagon v73 / INT16）</td><td rowspan="4">Snapdragon 8s Gen 4</td><td rowspan="2">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sm8735-int16-mtp.qnn">gemma4-e2b-sm8735-int16-mtp.qnn</a></td><td>テキストモデル（Prefill + Decode、MTP 対応）</td><td class="num">3.58 GB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e2b-sm8735-int16-mmproj.qnn">gemma4-e2b-sm8735-int16-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">0.58 GB</td></tr>
-      <tr><td rowspan="2">E4B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e4b-sm8735-int16-mtp.qnn">gemma4-e4b-sm8735-int16-mtp.qnn</a></td><td>テキストモデル（Prefill + Decode、MTP 対応）</td><td class="num">5.49 GB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.6.0/gemma4-e4b-sm8735-int16-mmproj.qnn">gemma4-e4b-sm8735-int16-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">0.59 GB</td></tr>
       <tr><td rowspan="4">sc8380xp<br>（Hexagon v73 / FP16）</td><td rowspan="4">Surface（Snapdragon X Plus）</td><td rowspan="2">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.0/gemma4-e2b-sc8380xp.qnn">gemma4-e2b-sc8380xp.qnn</a></td><td>テキストモデル（Prefill + Decode）</td><td class="num">3.61 GB</td></tr>
       <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.0/gemma4-e2b-sc8380xp-mmproj.qnn">gemma4-e2b-sc8380xp-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">1.09 GB</td></tr>
       <tr><td rowspan="2">E4B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.0/gemma4-e4b-sc8380xp.qnn">gemma4-e4b-sc8380xp.qnn</a></td><td>テキストモデル（Prefill + Decode）</td><td class="num">5.58 GB</td></tr>
       <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.0/gemma4-e4b-sc8380xp-mmproj.qnn">gemma4-e4b-sc8380xp-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">1.10 GB</td></tr>
       <tr><td rowspan="2">qcs6490<br>（Hexagon v68 / INT16）</td><td rowspan="2">QCS6490</td><td rowspan="2">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.0/gemma4-e2b-qcs6490.qnn">gemma4-e2b-qcs6490.qnn</a></td><td>テキストモデル（Prefill + Decode）</td><td class="num">3.60 GB</td></tr>
       <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.0/gemma4-e2b-qcs6490-mmproj.qnn">gemma4-e2b-qcs6490-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">0.63 GB</td></tr>
-      <tr><td rowspan="2">qcs9100<br>（Hexagon v73 / INT16）</td><td rowspan="2">QCS9100</td><td rowspan="2">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-qcs9100-int16-mtp.qnn">gemma4-e2b-qcs9100-int16-mtp.qnn</a></td><td>テキストモデル（Prefill + Decode、MTP 対応）</td><td class="num">3.59 GB</td></tr>
-      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/qnn/v1.5.1/gemma4-e2b-qcs9100-int16-mmproj.qnn">gemma4-e2b-qcs9100-int16-mmproj.qnn</a></td><td>画像 / 音声エンコーダ（mmproj）</td><td class="num">0.58 GB</td></tr>
     </table>
     </div>
-    <p>sm8735 と qcs9100 以外は ailia LLM 1.5.0（QAIRT 2.47.0.260601）向けで、コンテキスト長は 8192、AR-256 / AR-1 構成です。</p>
-    <p>sm8735 は ailia LLM 1.6.0 向け、qcs9100 は ailia LLM 1.5.1 向けの MTP 対応モデルです。下記のコードサンプルでは、テキストモデルのファイル名を <code>gemma4-e2b-&lt;soc&gt;-int16-mtp.qnn</code> に変更してください。MTP を使用する場合は、<a href="mtp.html#models">本体と同じバージョンの Assistant</a> も開いてください。</p>
-    <div class="note">
-      <strong>その他の SoC について:</strong> 現在モデルファイルを公開しているのは sm8475、sm7635、sm8735、sc8380xp、qcs6490、qcs9100 です。その他の SoC 向けの変換については、対象の SoC（<code>ailiaLLMGetQNNModelName</code> API で取得できる名称）を添えて <a href="https://ailia.ai/">ailia</a> までお問い合わせください。
-    </div>
+    </section>
+    <p>一覧にない SoC 向けの変換については、<code>ailiaLLMGetQNNModelName</code> で取得した SoC 名を添えて <a href="https://ailia.ai/">ailia</a> までお問い合わせください。</p>
 
     <div class="note">
       <strong>注意:</strong> QNN Model は Hexagon のバージョンだけでなく、QNN SDK のバージョンと SoC のモデル ID にも依存します。異なる SoC 向けのファイルを流用しないでください。実行中の端末に対応する SoC 名は <code>ailiaLLMGetQNNModelName</code> API で取得できます（例: <code>"sm8475"</code>）。
     </div>
+
+    <h3 id="models-cpu">CPU 用の MTP モデル（GGUF）</h3>
+    <p>CPU では、本体に通常の Gemma 4 の GGUF、Assistant に MTP 用の GGUF を使用します。</p>
+    <div class="table-wrap">
+    <table class="version-table">
+      <tr><th>モデル</th><th>ファイル</th><th>内容</th><th>サイズ</th></tr>
+      <tr><td rowspan="2">E2B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/gemma-4-E2B-it-qat-Q4_0.gguf">gemma-4-E2B-it-qat-Q4_0.gguf</a></td><td>本体（例）</td><td class="num">3.35 GB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/mtp-gemma-4-E2B-it-Q4_0.gguf">mtp-gemma-4-E2B-it-Q4_0.gguf</a></td><td>Assistant（ドラフトモデル）</td><td class="num">59.2 MB</td></tr>
+      <tr><td rowspan="2">E4B</td><td><a href="https://storage.googleapis.com/ailia-models/gemma/gemma-4-E4B-it-qat-Q4_0.gguf">gemma-4-E4B-it-qat-Q4_0.gguf</a></td><td>本体（例）</td><td class="num">5.15 GB</td></tr>
+      <tr><td><a href="https://storage.googleapis.com/ailia-models/gemma/mtp-gemma-4-E4B-it-Q4_0.gguf">mtp-gemma-4-E4B-it-Q4_0.gguf</a></td><td>Assistant（ドラフトモデル）</td><td class="num">59.7 MB</td></tr>
+    </table>
+    </div>
+    <p>Assistant は本体と語彙・hidden サイズが一致している必要があります。E2B の本体には E2B の Assistant、E4B の本体には E4B の Assistant を組み合わせてください。</p>
 
     <h2>プロジェクト設定</h2>
     <p>以下はアプリで事前コンパイル済みの <code>.qnn</code> を実行するための設定です。モデルをコンパイルする手順ではありません。QNN ランタイムはモデル生成時と同じ QAIRT 2.47.0.260601 を使用してください。</p>
@@ -212,12 +314,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p><code>&lt;arch&gt;</code> は、QCS6490 では 68、QCS9100 では 73 です。<code>libcdsprpc.so</code> と CDSP のファームウェアは、BSP が提供するものを使用します。</p>
 
     <h2>コードサンプル：SoC 名の取得とモデルのオープン</h2>
-    <p>まず SoC 名（例: <code>sm7635</code>）を取得し、同じ SoC 用にコンパイルした <code>gemma4-e2b-&lt;soc&gt;.qnn</code> などのテキストモデルを選びます。返る文字列はファイル名全体ではなく SoC 名です。<code>n_ctx=0</code> はパッケージに埋め込まれたコンテキスト長を選択します。モデル未公開の SoC に別 SoC 用のファイルを流用しないでください。画像・音声入力には、テキストモデルを開いた後、同じモデル・SoC の <code>-mmproj.qnn</code> を通常のプロジェクタ API で追加します。</p>
+    <p>まず SoC 名（例: <code>sm7635</code>）を取得し、同じ SoC 用にコンパイルした <code>gemma4-e2b-&lt;soc&gt;-&lt;precision&gt;-mtp.qnn</code> などのテキストモデルを選びます。返る文字列はファイル名全体ではなく SoC 名です。<code>n_ctx=0</code> はパッケージに埋め込まれたコンテキスト長を選択します。モデル未公開の SoC に別 SoC 用のファイルを流用しないでください。画像・音声入力には、テキストモデルを開いた後、同じモデル・SoC の <code>-mmproj.qnn</code> を通常のプロジェクタ API で追加します。</p>
     <p>以下は Android のテキストモデル例です。モデルファイルは前述のプライベートストレージ内にあるものとします。Windows on Arm の QNN 対応ビルドでも同じ API を使用し、ファイルパスを Windows の配置先に置き換えます。QNN プラグインがない場合は <code>UNIMPLEMENTED</code>、未対応 SoC の場合は <code>OTHER_ERROR</code> になります。</p>
 
+    <p>以下は v1.6 の E2B 本体を開く例です。SM7475、SM8475、SC8380XP では FP16 を選んでいます。ダウンロードしたファイルに合わせて精度を指定してください。</p>
     <h3>C</h3>
     <pre><code class="language-c">#include "ailia_llm.h"
 #include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
 
 /* model_dir: アプリのプライベートストレージ。成功時は呼び出し側が Destroy する。 */
 int open_qnn_model(const char *model_dir, struct AILIALLM **out) {
@@ -226,8 +330,10 @@ int open_qnn_model(const char *model_dir, struct AILIALLM **out) {
     const char *soc = NULL; /* ライブラリ所有。解放しない */
     int status = ailiaLLMGetQNNModelName(&amp;soc);
     if (status != AILIA_LLM_STATUS_SUCCESS) return status;
+    const char *precision =
+        (strcmp(soc, "sm7475") == 0 || strcmp(soc, "sm8475") == 0 || strcmp(soc, "sc8380xp") == 0) ? "fp16" : "int16";
     char path[512];
-    int n = snprintf(path, sizeof(path), "%s/gemma4-e2b-%s.qnn", model_dir, soc);
+    int n = snprintf(path, sizeof(path), "%s/gemma4-e2b-%s-%s-mtp.qnn", model_dir, soc, precision);
     if (n &lt; 0 || (size_t)n &gt;= sizeof(path)) return AILIA_LLM_STATUS_INVALID_ARGUMENT;
     struct AILIALLM *llm = NULL;
     status = ailiaLLMCreate(&amp;llm);
@@ -243,7 +349,8 @@ int open_qnn_model(const char *model_dir, struct AILIALLM **out) {
 import ailia_llm
 
 soc = ailia_llm.AiliaLLM.get_qnn_model_name()
-model_path = Path("/data/user/0/your.package/files") / f"gemma4-e2b-{soc}.qnn"
+precision = "fp16" if soc in ("sm7475", "sm8475", "sc8380xp") else "int16"
+model_path = Path("/data/user/0/your.package/files") / f"gemma4-e2b-{soc}-{precision}-mtp.qnn"
 llm = ailia_llm.AiliaLLM()
 llm.open(str(model_path), n_ctx=0)</code></pre>
 
@@ -252,7 +359,8 @@ llm.open(str(model_path), n_ctx=0)</code></pre>
 
 final soc = AiliaLLMModel.getQNNModelName();
 final model = AiliaLLMModel();
-model.open('/data/user/0/your.package/files/gemma4-e2b-$soc.qnn', 0);
+final precision = (soc == 'sm7475' || soc == 'sm8475' || soc == 'sc8380xp') ? 'fp16' : 'int16';
+model.open('/data/user/0/your.package/files/gemma4-e2b-$soc-$precision-mtp.qnn', 0);
 // 使用後は model.close();</code></pre>
 
     <h3>JNI（Kotlin）</h3>
@@ -261,7 +369,8 @@ model.open('/data/user/0/your.package/files/gemma4-e2b-$soc.qnn', 0);
 
 val soc = AiliaLLM.getQNNModelName()
 val llm = AiliaLLM()
-val modelPath = "${context.filesDir}/gemma4-e2b-$soc.qnn"
+val precision = if (soc == "sm7475" || soc == "sm8475" || soc == "sc8380xp") "fp16" else "int16"
+val modelPath = "${context.filesDir}/gemma4-e2b-$soc-$precision-mtp.qnn"
 llm.openModelFile(modelPath, 0)
 // 使用後は llm.close()</code></pre>
 
@@ -274,7 +383,8 @@ using ailiaLLM;
 string soc = AiliaLLMModel.GetQNNModelName();
 var llm = new AiliaLLMModel();
 if (!llm.Create()) throw new Exception("ailiaLLMCreate failed");
-string modelPath = Path.Combine(Application.persistentDataPath, $"gemma4-e2b-{soc}.qnn");
+string precision = (soc == "sm7475" || soc == "sm8475" || soc == "sc8380xp") ? "fp16" : "int16";
+string modelPath = Path.Combine(Application.persistentDataPath, $"gemma4-e2b-{soc}-{precision}-mtp.qnn");
 if (!llm.Open(modelPath, 0)) throw new Exception(llm.GetErrorDetail());
 // 使用後は llm.Dispose();</code></pre>
 
@@ -351,6 +461,7 @@ if (!llm.Open(modelPath, 0)) throw new Exception(llm.GetErrorDetail());
     <p class="footer-copy">&copy; ailia Inc. All rights reserved.</p>
   </footer>
 
+  <script src="../js/device-tabs.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/groovy.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/c.min.js"></script>
