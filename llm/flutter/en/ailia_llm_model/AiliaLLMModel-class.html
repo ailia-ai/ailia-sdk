@@ -262,11 +262,13 @@ Call after <a href="../ailia_llm_model/AiliaLLMModel/open.html">open</a>; throws
   Opens a GGUF model or a SoC-specific <code>.qnn</code> or <code>.neuron</code> text package.
 With no backend argument, GGUF uses automatic GPU fitting with CPU
 fallback, <code>.qnn</code> selects HTP (QNN), and <code>.neuron</code> selects Neuron Adapter.
+On Linux ARM64 with NXP i.MX95, pass <code>Neutron</code> to run Gemma 4 E2B IT and
+E4B IT Q4_K_M GGUF models on the NPU.
 Explicit Metal/GPU selection still fits layers to available memory, but
 requires some GPU offload.
 Use <a href="../ailia_llm_model/AiliaLLMModel/openMultimodalProjectorFile.html">openMultimodalProjectorFile</a> afterwards for vision or audio.
 <code>modelPath</code> is the model file path; <code>nCtx</code> is the context size in tokens.
-A context size of zero selects the package/model default.
+A context size of zero selects the package/model default, or 8192 tokens on NXP Neutron.
 <code>backend</code> accepts a name from <a href="../ailia_llm_model/AiliaLLMModel/getBackendList.html">getBackendList</a> or a backend constant;
 a constant selects the first matching device, and an empty string selects
 automatically. Any existing instance is closed before opening the model.
@@ -308,6 +310,19 @@ projector or a self-contained, SoC-specific QNN projector package.
 <code>mmprojPath</code> is the projector file path. Load it before submitting media
 with <a href="../ailia_llm_model/AiliaLLMModel/setPrompt.html">setPrompt</a> or <a href="../ailia_llm_model/AiliaLLMModel/setPromptJson.html">setPromptJson</a>.
 Throws if the model is unopened or projector loading fails.
+  
+
+</dd>
+
+        <dt id="setMemoryMode" class="callable">
+  <span class="name"><a href="../ailia_llm_model/AiliaLLMModel/setMemoryMode.html">setMemoryMode</a></span><span class="signature">(<wbr><span class="parameter" id="setMemoryMode-param-mode"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">mode</span></span>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Sets the memory mode.
   
 
 </dd>
@@ -386,6 +401,19 @@ native instance. Disabling succeeds even when QNN is unavailable. Enabling
 in that environment causes <a href="../ailia_llm_model/AiliaLLMModel/open.html">open</a> to throw an <a href="https://api.flutter.dev/flutter/dart-core/Exception-class.html">Exception</a> with
 <code>AILIA_LLM_STATUS_UNIMPLEMENTED</code>. Calling this on an open model throws with
 <code>AILIA_LLM_STATUS_INVALID_STATE</code>.
+  
+
+</dd>
+
+        <dt id="setRepetitionPenalty" class="callable">
+  <span class="name"><a href="../ailia_llm_model/AiliaLLMModel/setRepetitionPenalty.html">setRepetitionPenalty</a></span><span class="signature">(<wbr><span class="parameter" id="setRepetitionPenalty-param-penalty"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/double-class.html">double</a></span> <span class="parameter-name">penalty</span>, </span><span class="parameter" id="setRepetitionPenalty-param-lastN">[<span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">lastN</span> = <span class="default-value">64</span>]</span>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Sets the repetition penalty after <a href="../ailia_llm_model/AiliaLLMModel/open.html">open</a> and before setting a prompt.
   
 
 </dd>
@@ -563,7 +591,7 @@ a model. Throws if QNN is unavailable or the device is unsupported.
 <footer>
   <span class="no-break">
     ailia_llm
-      1.6.0
+      1.7.0
   </span>
 
   

@@ -77,11 +77,13 @@
   <p>Opens a GGUF model or a SoC-specific <code>.qnn</code> or <code>.neuron</code> text package.
 With no backend argument, GGUF uses automatic GPU fitting with CPU
 fallback, <code>.qnn</code> selects HTP (QNN), and <code>.neuron</code> selects Neuron Adapter.
+On Linux ARM64 with NXP i.MX95, pass <code>Neutron</code> to run Gemma 4 E2B IT and
+E4B IT Q4_K_M GGUF models on the NPU.
 Explicit Metal/GPU selection still fits layers to available memory, but
 requires some GPU offload.
 Use <a href="../../ailia_llm_model/AiliaLLMModel/openMultimodalProjectorFile.html">openMultimodalProjectorFile</a> afterwards for vision or audio.
 <code>modelPath</code> is the model file path; <code>nCtx</code> is the context size in tokens.
-A context size of zero selects the package/model default.
+A context size of zero selects the package/model default, or 8192 tokens on NXP Neutron.
 <code>backend</code> accepts a name from <a href="../../ailia_llm_model/AiliaLLMModel/getBackendList.html">getBackendList</a> or a backend constant;
 a constant selects the first matching device, and an empty string selects
 automatically. Any existing instance is closed before opening the model.
@@ -132,6 +134,15 @@ also use that thread.</p>
   if (status != 0) {
     close();
     throw Exception(&#39;ailiaLLMSetNumThreads returned an error status $status&#39;);
+  }
+
+  if (_memoryMode != MEMORY_MODE_DEFAULT) {
+    try {
+      setMemoryMode(_memoryMode);
+    } catch (_) {
+      close();
+      rethrow;
+    }
   }
 
   if (_qnnGraphSwitching != null) {
@@ -199,7 +210,7 @@ also use that thread.</p>
 <footer>
   <span class="no-break">
     ailia_llm
-      1.6.0
+      1.7.0
   </span>
 
   
