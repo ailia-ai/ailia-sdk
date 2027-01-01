@@ -1,0 +1,61 @@
+{% set reference_badge %}<span class="reference-badge">{{ t('参考','Reference') }}</span>{% endset %}
+    <section class="hero p-{{ category or 'soc' }}">
+      <h1>ailia NPU Benchmarks</h1>
+      <p>{{ description }}</p>
+    </section>
+    <div class="section explorer">
+      <div class="comparison">
+        <nav class="categories" aria-label="{{ t('カテゴリ','Category') }}">
+          <a href="{{ up }}benchmark/"{% if not category and not spec_index %} aria-current="page"{% endif %}>
+            <span class="symbol overview">{{ icon('overview') }}</span>{{ t('総合','Overview') }}
+          </a>
+{% for key, product in products.items() %}
+          <a href="{{ up }}{{ key }}/benchmark.html"{% if key == category %} aria-current="page"{% endif %}>
+            <span class="symbol {{ key }}">{{ icon(key) }}</span>{{ t(product[1], product[2]) }}
+          </a>
+{% endfor %}
+          <a href="{{ up }}soc/"{% if spec_index %} aria-current="page"{% endif %}>
+            <span class="symbol soc">{{ icon('soc') }}</span>{{ t('SoC仕様','SoC specs') }}
+          </a>
+        </nav>
+{% if category %}
+        <nav class="models" aria-label="{{ t('モデル','Model') }}">
+{% for item in models %}
+          <a href="#{{ item.slug }}">{{ item.name }}</a>
+{% endfor %}
+        </nav>
+{% endif %}
+        <div class="bench-body">
+{% if spec_index %}
+{% include 'specs.jinja' %}
+{% elif not category %}
+{% include 'matrix.jinja' %}
+          <p class="note">{{ t('TPS は生成速度、PPS は入力処理速度です。Apple M2 の TPS と PPS は、どちらも Metal（GPU）での測定値です。','TPS measures generation speed and PPS measures prompt processing speed. Both TPS and PPS for Apple M2 were measured on the GPU using Metal.') }}</p>
+{% else %}
+{% for model in models %}
+          <section class="model-panel" id="{{ model.slug }}">
+            <h2>{{ model.name }}</h2>
+{% with columns=model.columns, rows=model.rows %}
+{% include 'matrix.jinja' %}
+{% include 'model.jinja' %}
+{% include 'summary.jinja' %}
+{% endwith %}
+          </section>
+{% endfor %}
+{% endif %}
+          <p class="note">{{ notice }}</p>
+        </div>
+      </div>
+{% if spec_index %}
+      <section class="spec-notes">
+{% include 'spec-notes.' ~ lang ~ '.jinja' %}
+      </section>
+{% elif category %}
+      <section class="report-list" id="details">
+        <h2>{{ t('測定条件と詳細レポート','Test conditions and reports') }}</h2>
+{% for path, label in details.items() %}
+        <a href="{{ up }}{{ category }}/{{ path }}">{{ label }} →</a>
+{% endfor %}
+      </section>
+{% endif %}
+    </div>

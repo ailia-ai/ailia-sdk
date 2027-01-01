@@ -1,0 +1,27 @@
+          <div class="matrix spec-matrix" style="--columns: {{ columns|length }}">
+            <div class="matrix-head">
+              <div>SoC <button type="button" class="sort-reset" hidden>↺ {{ t('標準順に戻す','Reset order') }}</button><small class="sort-status" role="status"></small></div>
+{% for col in columns %}
+              <div class="matrix-model" data-fastest="desc">
+                <a href="#{{ col.key }}" title="{{ col.name }}{{ t('の推定根拠',' estimates') }}"><span>{{ col.name }}</span><small>{{ col.unit }} ↑</small></a>
+              </div>
+{% endfor %}
+            </div>
+{% for soc in chips %}
+            <a class="matrix-row{{ ' reference' if soc.reference }}" href="{{ soc.slug }}/">
+              <span class="chip-name"><strong>{{ soc.label if soc.specs[lang].label == soc.name else soc.specs[lang].label }}</strong>{{ reference_badge if soc.reference }}</span>
+{% for col in columns %}
+{% set cell = col.cells[soc.slug] %}
+              <span class="cell" data-value="{{ cell.value }}">
+                <span>{{ col.name }} · {{ col.unit }}</span>
+                <strong>{{ cell.value }}</strong>{% if cell.estimate %} <small class="estimate">{{ cell.estimate }}</small>{% endif %}<small>{{ cell.details|join('<br>'|safe) }}</small>
+              </span>
+{% endfor %}
+            </a>
+{% endfor %}
+          </div>
+          <nav class="related" aria-label="{{ t('関連情報', 'Related information') }}">
+            <a href="#estimation">{{ t('推定の根拠','Basis of estimates') }} ↓</a>
+            <a href="#sources">{{ t('出典','Sources') }} ↓</a>
+            <a href="../sdk/qnn.html">{{ t('NPU の使用方法','Using the NPU') }} →</a>
+          </nav>

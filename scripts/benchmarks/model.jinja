@@ -1,0 +1,45 @@
+{% if not model.has_npu %}
+          <p class="note">{{ t('このモデルの NPU 測定値は未掲載です。','No NPU measurements have been published for this model.') }}</p>
+{% endif %}
+{% if model.slug == 'qwen3-tts' %}
+          <p class="note">{{ t('Apple M2 の Core ML は CPU と Apple Neural Engine（ANE）を併用した参考値です。','The Apple M2 Core ML reference result uses both the CPU and Apple Neural Engine (ANE).') }}</p>
+{% endif %}
+{% for chart in model.charts %}
+          <details class="runtime-details" id="{{ chart.anchor }}">
+            <summary>{{ t('実行環境別のグラフ','Results by runtime') }} · {{ chart.title }}</summary>
+{% if model.compared_devices and loop.first %}
+{% set criteria = {
+  'llm': t('TPS が最も高い条件を採用し、PPS は同じ条件で測定した場合のみ掲載しています。','the table shows the highest TPS and the corresponding PPS, if available.'),
+  'speech': t('3 回の平均処理時間が最も短い条件の値を示しています。','the table shows the lowest mean transcription time across three runs.'),
+  'voice': t('加重 RTF が最も小さい条件の値を示しています。','the table shows the lowest weighted RTF.'),
+  'sdk': t('処理時間が最も短い条件の値を示しています。','the table shows the lowest inference time across configurations.')
+} %}
+            <p class="note">{{ t('同じプロセッサで複数の実行条件を比較した場合は、','When multiple configurations were tested on the same processor, ') }}{{ criteria[category] }}</p>
+{% endif %}
+{% for soc in rows %}
+          <a class="result{{ ' reference' if soc.reference }}" href="{{ up }}soc/{{ soc.slug }}/#{{ category }}">
+            <span class="chip-name"><strong>{{ soc.label }}</strong>{{ reference_badge if soc.reference }}<small>{{ soc.os }} · {{ soc.system.split(' · ')[0] if soc.reference else soc.backend }}</small></span>
+            <span class="bars">
+{% for run in model.selected[soc.slug] if run[chart.metric] is not none %}
+              <span class="{{ run.kind|lower }}"><span>{{ run.label }}{% if category == 'llm' %}<small>{{ t('MTP あり','MTP on') if run.mtp else t('MTP なし','MTP off') }}{% if run.measured_version is defined %} · v{{ run.measured_version }}{% endif %}</small>{% endif %}</span><i style="--width: {{ '%.2f'|format(run[chart.metric] * 100 / chart.maximum) }}%"></i><b>{{ display(run[chart.metric], chart.metric) }}</b></span>
+{% endfor %}
+            </span>
+            <span class="open">{{ t('詳細','Details') }} →</span>
+          </a>
+{% endfor %}
+          </details>
+{% endfor %}
+{% if category == 'llm' %}
+          <p class="note">{{ t('TPS は 1,000 トークン生成時、PPS は 2,048 トークン入力時の速度です。','TPS measures generation of 1,000 tokens. PPS measures processing of 2,048 input tokens.') }}</p>
+{% if model.slug == 'gemma-4-e2b' %}
+          <p class="note">{{ t('QCS6490、Snapdragon X Plus の CPU・GPU、QCS9100 の CPU はアイリア LLM 1.5.1 の測定値です。その他は 1.6.0 の測定値です。','QCS6490, the Snapdragon X Plus CPU and GPU, and the QCS9100 CPU use ailia LLM 1.5.1 measurements. All other results use 1.6.0.') }}</p>
+{% endif %}
+{% elif category == 'sdk' and model.slug not in ['yolox-s', 'detic'] %}
+          <p class="note">{{ t('FRDM i.MX 95 で前処理と後処理を除いて測定した中央値です。NPU の値には、非対応の演算を CPU で実行した時間も含みます。','Median on the FRDM i.MX 95, excluding preprocessing and postprocessing. NPU timings include CPU fallback for unsupported operations.') }}</p>
+{% elif category == 'sdk' %}
+          <p class="note">{{ t('YOLOX-S は 640×640、Detic は 600×800 の入力で 10 回の平均、他モデルは中央値です。i.MX 95 の NPU は YOLOX-S と Detic で INT8 を使用します。','YOLOX-S (640×640) and Detic (600×800) use ten-run means. Other models use medians. The i.MX 95 NPU uses INT8 for YOLOX-S and Detic.') }}</p>
+{% elif category == 'speech' %}
+          <p class="note">{{ t('日本語音声の文字起こしを 3 回実行した平均です。','Mean of three transcriptions of Japanese audio.') }}</p>
+{% else %}
+          <p class="note">{{ info.notes[0]|safe }}</p>
+{% endif %}
