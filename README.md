@@ -34,8 +34,16 @@ release instead of copying their values into a newer release.
 
 For Whisper, `qnn_bytes` maps model slugs to QNN file sizes in bytes.
 Use the package manifest for the release. Only populate `other_seconds` from
-timed transcriptions with model loading and warmup excluded. The QCS9100
-single-run checks include startup and cannot supply three-run averages.
+timed transcriptions with model loading and warmup excluded.
+
+The six QCS9100 results come from the ailia-speech report at
+`docs/qnn/benchmarks/qcs9075/int16/comparison.json`. The board identifies
+itself as QCS9075 and QNN reports QCS9100. The December 10, 2026 measurements
+for Medium and Large V3 Turbo are unchanged. The January 2, 2027 session
+added Tiny, Base, Small and Large V3 with the same Speech 1.6.1 runtime.
+Each model has a `cpu/` and an `npu/` directory under `int16/<model>/`.
+Use the three-run means in the report. The separate startup checks include
+model loading.
 
 For per-model memory measurements, `peak_memory_kib` maps each model to its
 peak process memory in KiB by runtime. For Voice, take the maximum
