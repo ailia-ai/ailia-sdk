@@ -32,6 +32,17 @@ Keep each precision and MTP setting in a separate entry with both decode TPS
 and prefill PPS. Use `reuse_e2b` to reference processors measured in an older
 release instead of copying their values into a newer release.
 
+For Whisper, `qnn_bytes` maps model slugs to QNN file sizes in bytes.
+Use the package manifest for the release. Only populate `other_seconds` from
+timed transcriptions with model loading and warmup excluded. The QCS9100
+single-run checks include startup and cannot supply three-run averages.
+
+For per-model memory measurements, `peak_memory_kib` maps each model to its
+peak process memory in KiB by runtime. For Voice, take the maximum
+`max_rss_kib` across all sentences and trials for each model and runtime.
+The Windows metric is the peak working set. Other platforms use peak RSS.
+Older Voice summaries with only rounded GiB values use `peak_memory_gib`.
+
 The script builds Japanese and English pages for the hub, categories and SoCs.
 Each product's `benchmark.html` opens the first model by default.
 Link to a model using its slug, e.g. `speech/benchmark.html#whisper-tiny`.

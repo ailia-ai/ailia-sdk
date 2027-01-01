@@ -1,5 +1,6 @@
 {% set memory_label = t('メモリ使用量', 'Memory usage') %}
 {% set memory = chip.data.get('voice', {}).get('peak_memory_gib') %}
+{% set memory_reports = chip.data.values()|selectattr('peak_memory_kib', 'defined')|list %}
 {% set spec_label = t('SoC仕様', 'SoC specs') %}
 {% set imx = chip.slug == 'imx95' %}
 
@@ -33,6 +34,9 @@
         <p>{{ t('生成（TPS）は 1,000 トークン出力時、入力処理（PPS）は 2,048 トークン入力時の速度です。大きいほど高速です。','Decode uses 1,000 output tokens and prefill uses 2,048 input tokens. Higher is faster.') }}</p>
 {% elif key == 'speech' %}
         <p>{{ t('約 39.7 秒の日本語音声を文字起こしした時間です。3 回の平均で、短いほど高速です。','Mean time to transcribe a 39.7-second Japanese recording over three runs. Lower is faster.') }}</p>
+{% if record.qnn_bytes is defined %}
+        <p>{{ t('QNN ファイルのサイズは ailia Speech 1.7.0 のものです。','QNN file sizes are from ailia Speech 1.7.0.') }}{% if chip.slug == 'qcs9100' %}{{ t('文字起こし時間は ailia Speech 1.6.1 で測定しました。',' Transcription times were measured with ailia Speech 1.6.1.') }}{% endif %}</p>
+{% endif %}
 {% elif key == 'voice' %}
         <p>{{ t('加重 RTF は合成時間の合計を音声長の合計で割った値です。1 未満なら実時間より速く合成できます。','Weighted RTF divides total synthesis time by total audio duration. Values below 1 indicate faster-than-real-time synthesis.') }}</p>
 {% else %}
@@ -63,7 +67,32 @@
           <a href="../../voice/{{ chip.data.voice.source }}">{{ t('測定条件と詳細', 'Test details') }} →</a>
 {% endif %}
         </div>
-{% if memory %}
+{% if memory_reports %}
+        <p>{{ t('プロセスのピークワーキングセット', 'Peak process working set') if chip.slug == 'sc8380xp' else t('プロセスの最大 RSS', 'Peak process RSS') }}</p>
+{% for key, record in chip.data.items() if record.peak_memory_kib is defined %}
+{% set product = products[key] %}
+{% set accelerator = 'Core ML' if chip.reference else 'NPU' %}
+        <div class="results-wrap">
+          <table class="soc-times" aria-label="{{ t(product[1], product[2]) }} · {{ memory_label }}">
+            <thead><tr>
+              <th scope="col"><a href="../../{{ key }}/{{ record.source }}">{{ t(product[1], product[2]) }} →</a></th>
+              <th scope="col">{{ accelerator }}<small>GiB</small></th>
+              <th scope="col">CPU<small>GiB</small></th>
+            </tr></thead>
+            <tbody>
+{% for model, values in record.peak_memory_kib.items() %}
+              <tr>
+                <th scope="row">{{ model }}</th>
+{% for kind in [accelerator, 'CPU'] %}
+                <td>{{ '%.2f'|format(values[kind] / 1048576) if kind in values else '—' }}</td>
+{% endfor %}
+              </tr>
+{% endfor %}
+            </tbody>
+          </table>
+        </div>
+{% endfor %}
+{% elif memory %}
         <p>{{ t('音声合成', 'Speech synthesis') }} · {{ t('ピークワーキングセット','Peak working set') if chip.slug == 'sc8380xp' else t('最大 RSS','Peak RSS') }}</p>
 {% for model, value in memory.items() %}
         <p>{{ model }} · <strong>{{ '%.2f'|format(value) }} GiB</strong></p>
