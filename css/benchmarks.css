@@ -91,7 +91,7 @@
 .matrix-row { border-top: 1px solid var(--border); }
 .bench .matrix-row:hover { text-decoration: none; }
 .matrix-row:hover .chip-name strong { color: var(--link); text-decoration: underline; }
-.matrix-row .chip-name strong::after { content: " →"; color: var(--link); }
+.matrix-row .chip-name strong::after { content: "\00a0→"; color: var(--link); }
 .cell { align-self: start; overflow-wrap: anywhere; text-align: center; color: var(--primary); font-variant-numeric: tabular-nums; }
 .cell > span { display: none; }
 .result {
@@ -131,7 +131,7 @@
 /* SoC specification index */
 .spec-matrix .cell .estimate { display: inline; white-space: nowrap; font-size: 12px; }
 .spec-matrix .chip-name { align-self: start; }
-.spec-matrix .cell small { text-wrap: pretty; }
+.spec-matrix .cell small { text-wrap: pretty; text-spacing-trim: space-all; }
 .spec-notes { margin-top: 28px; font-size: 14px; line-height: 1.8; overflow-wrap: anywhere; }
 .spec-notes h2 { margin-top: 36px; }
 .spec-notes h3 { margin: 24px 0 8px; font-size: 18px; }
@@ -182,16 +182,23 @@
 .specs dd { color: var(--muted); }
 .evaluate { padding: 32px 24px; justify-content: center; background: white; border-top: 1px solid var(--border); }
 .evaluate p { color: var(--muted); margin-top: 4px; }
-.evaluate a {
-  padding: 10px 16px; border: 1px solid var(--link); border-radius: 8px;
-  background: var(--link); color: white; font-weight: 600;
-}
 .get-started { display: flex; gap: 8px; }
-@media (max-width: 1120px) {
+@media (max-width: 1200px) {
   .evaluate > div:first-child { width: 100%; }
   .evaluate { justify-content: flex-start; }
 }
-@media (max-width: 960px) {
+/* Keep one row per SoC on tablets and unfolded phones. */
+@media (min-width: 600px) and (max-width: 960px) {
+  .matrix-head, .matrix-row {
+    grid-template-columns: 24% repeat(var(--columns), minmax(0, 1fr));
+    gap: clamp(4px, 1vw, 10px);
+    font-size: 14px;
+  }
+  .matrix-model { font-size: 12px; }
+  .matrix-head small, .cell small, .chip-name small { font-size: 11px; }
+  .matrix-head .sort-reset:not([hidden]) { display: block; margin-left: 0; }
+}
+@media (max-width: 599.98px) {
   .matrix-head { display: none; grid-template-columns: repeat(2, minmax(0,1fr)); font-size: 13px; gap: 8px 12px; }
   .sort-toggle {
     display: flex; align-items: center; gap: 8px; margin-left: auto; min-height: 40px;
@@ -216,6 +223,8 @@
   .cell { font-size: 15px; }
   .cell > span { display: block; font-size: 12px; color: var(--muted); }
   .cell small { font-size: 11px; }
+}
+@media (max-width: 960px) {
   .specs { grid-template-columns: repeat(2, 1fr); }
 }
 @media (min-width: 481px) and (max-width: 960px) {
@@ -243,8 +252,9 @@
   .symbol svg { width: 18px; height: 18px; }
   .specs { grid-template-columns: auto; padding: 16px; }
   .specs div { display: grid; grid-template-columns: 6em 1fr; }
+}
+@media (max-width: 800px) {
   .evaluate { gap: 12px; padding: 24px 16px; }
-  .evaluate a { text-align: center; }
   .evaluate > a, .get-started { width: 100%; }
   .get-started { display: grid; grid-template-columns: repeat(2, 1fr); }
   .get-started a { padding-inline: 4px; }
