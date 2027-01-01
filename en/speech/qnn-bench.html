@@ -270,26 +270,38 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Model</th><th>Path</th><th>Time (mean)</th><th>Realtime factor</th><th>NPU speedup</th></tr>
+      <tr><td rowspan="2">Tiny</td><td>CPU (ONNX)</td><td class="num">5.153 s</td><td class="num">7.71x</td><td rowspan="2" class="num">4.92x faster</td></tr>
+      <tr><td>NPU (QNN)</td><td class="num">1.048 s</td><td class="num">37.93x</td></tr>
+      <tr><td rowspan="2">Base</td><td>CPU (ONNX)</td><td class="num">7.465 s</td><td class="num">5.32x</td><td rowspan="2" class="num">6.16x faster</td></tr>
+      <tr><td>NPU (QNN)</td><td class="num">1.212 s</td><td class="num">32.78x</td></tr>
+      <tr><td rowspan="2">Small</td><td>CPU (ONNX)</td><td class="num">18.672 s</td><td class="num">2.13x</td><td rowspan="2" class="num">9.27x faster</td></tr>
+      <tr><td>NPU (QNN)</td><td class="num">2.014 s</td><td class="num">19.73x</td></tr>
       <tr><td rowspan="2">Medium</td><td>CPU (ONNX)</td><td class="num">57.659 s</td><td class="num">0.69x</td><td rowspan="2" class="num">11.45x faster</td></tr>
       <tr><td>NPU (QNN)</td><td class="num">5.035 s</td><td class="num">7.89x</td></tr>
       <tr><td rowspan="2">Large V3 Turbo</td><td>CPU (ONNX)</td><td class="num">39.360 s</td><td class="num">1.01x</td><td rowspan="2" class="num">17.45x faster</td></tr>
       <tr><td>NPU (QNN)</td><td class="num">2.255 s</td><td class="num">17.62x</td></tr>
+      <tr><td rowspan="2">Large V3</td><td>CPU (ONNX)</td><td class="num">107.875 s</td><td class="num">0.37x</td><td rowspan="2" class="num">14.06x faster</td></tr>
+      <tr><td>NPU (QNN)</td><td class="num">7.675 s</td><td class="num">5.18x</td></tr>
     </table>
     </div>
     <figure class="bench-figure">
-      <img src="../../speech/benchmark/transcription_speed_qcs9100.png" alt="Whisper Medium / Large V3 Turbo transcription speed on QCS9100 (CPU / NPU)" loading="lazy">
+      <img src="../../speech/benchmark/transcription_speed_qcs9100.png" alt="Transcription speed of six Whisper models on QCS9100 (CPU / NPU)" loading="lazy">
       <figcaption>Transcription speed (realtime factor)</figcaption>
     </figure>
     <h4>CPU usage</h4>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>Model</th><th>CPU (ONNX)</th><th>NPU (QNN)</th></tr>
+      <tr><td>Tiny</td><td class="num">41.76%</td><td class="num">12.38%</td></tr>
+      <tr><td>Base</td><td class="num">51.60%</td><td class="num">12.19%</td></tr>
+      <tr><td>Small</td><td class="num">62.83%</td><td class="num">11.81%</td></tr>
       <tr><td>Medium</td><td class="num">68.30%</td><td class="num">7.88%</td></tr>
       <tr><td>Large V3 Turbo</td><td class="num">82.02%</td><td class="num">9.53%</td></tr>
+      <tr><td>Large V3</td><td class="num">70.31%</td><td class="num">2.02%</td></tr>
     </table>
     </div>
     <figure class="bench-figure">
-      <img src="../../speech/benchmark/cpu_utilization_qcs9100.png" alt="Whisper Medium / Large V3 Turbo CPU usage during transcription on QCS9100 (CPU / NPU)" loading="lazy">
+      <img src="../../speech/benchmark/cpu_utilization_qcs9100.png" alt="CPU usage during transcription of six Whisper models on QCS9100 (CPU / NPU)" loading="lazy">
       <figcaption>CPU usage during transcription</figcaption>
     </figure>
     </section>
@@ -307,7 +319,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <ul>
       <li>On SM8735, we used ailia Speech 1.8.0, ailia SDK 1.7.0 and QAIRT 2.47 with Graph Switching disabled on 2026-12-29. The input was ax.wav (39.743 s).</li>
-      <li>On the NPU, we ran the INT16 QNN Models for each SoC. On the CPU, we ran the original ONNX models with the ailia SDK CPU path. We used ailia Speech 1.6.1 on QCS9100.</li>
+      <li>On the NPU, we ran the INT16 QNN Models for each SoC. On the CPU, we ran the original ONNX models with the ailia SDK CPU path. On QCS9100, we used ailia Speech 1.6.1 for Medium and Large V3 Turbo on December 10, 2026, and for the other four models on January 2, 2027 (JST).</li>
       <li>The input is about 39.7 seconds of Japanese speech.</li>
       <li>The language was detected automatically, and we used greedy decoding. VAD and speaker diarization were not used. The number of CPU threads was set to AUTO.</li>
       <li>The processing time is the average of three measurements after a warm-up. It does not include the time to open the model or load the audio file.</li>

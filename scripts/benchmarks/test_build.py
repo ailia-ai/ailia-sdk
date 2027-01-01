@@ -69,7 +69,10 @@ class BenchmarkTests(unittest.TestCase):
             self.assertEqual(section.count(' MiB</small>'), 6)
             tiny = section.split('>Tiny<')[1].split('</tr>')[0]
             self.assertIn('79.5 MiB', tiny)
-            self.assertEqual(tiny.count('<td>—</td>'), 3)
+            self.assertIn('1.048', tiny)
+            self.assertIn('5.153', tiny)
+            self.assertEqual(section.count('class="npu-run"'), 6)
+            self.assertEqual(section.count('<td>—</td>'), 6)
             self.assertIn('5.035', section)
             self.assertIn('2.255', section)
 
@@ -81,10 +84,23 @@ class BenchmarkTests(unittest.TestCase):
                                      ('m2', ['1.75', '5.34'])]:
                 page = (root / device / 'index.html').read_text(encoding='utf-8')
                 memory = page.split('id="memory">')[1].split('</section>')[0]
-                self.assertEqual(memory.count('<table'), 2 if device == 'mt6991' else 1)
+                self.assertEqual(memory.count('<table'), 2 if device in ('mt6991', 'qcs9100') else 1)
                 self.assertIn('Core ML' if device == 'm2' else 'NPU', memory)
                 for value in expected:
                     self.assertIn(f'<td>{value}</td>', memory)
+
+    def test_published_whisper_variants(self):
+        models = build.read_data('reports')['speech']['models']
+        self.assertEqual(set(models), {'whisper-' + name for name in
+                         ('tiny', 'base', 'small', 'medium', 'large-v3-turbo', 'large-v3')})
+        for prefix in ('', 'en'):
+            root = build.ROOT / prefix
+            for name in ('speech/benchmark.html', 'speech/macos-bench.html', 'soc/m2/index.html'):
+                html = (root / name).read_text(encoding='utf-8')
+                self.assertNotIn('>Large</', html)
+                self.assertNotIn('id="whisper-large"', html)
+                self.assertIn('Large V3 Turbo', html)
+                self.assertIn('Large V3<', html)
 
     def test_version_references(self):
         versions = build.read_data('llm')

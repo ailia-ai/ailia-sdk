@@ -270,26 +270,38 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>モデル</th><th>経路</th><th>処理時間（平均）</th><th>実時間比</th><th>NPU の効果</th></tr>
+      <tr><td rowspan="2">Tiny</td><td>CPU（ONNX）</td><td class="num">5.153 秒</td><td class="num">7.71 倍</td><td rowspan="2" class="num">4.92 倍高速</td></tr>
+      <tr><td>NPU（QNN）</td><td class="num">1.048 秒</td><td class="num">37.93 倍</td></tr>
+      <tr><td rowspan="2">Base</td><td>CPU（ONNX）</td><td class="num">7.465 秒</td><td class="num">5.32 倍</td><td rowspan="2" class="num">6.16 倍高速</td></tr>
+      <tr><td>NPU（QNN）</td><td class="num">1.212 秒</td><td class="num">32.78 倍</td></tr>
+      <tr><td rowspan="2">Small</td><td>CPU（ONNX）</td><td class="num">18.672 秒</td><td class="num">2.13 倍</td><td rowspan="2" class="num">9.27 倍高速</td></tr>
+      <tr><td>NPU（QNN）</td><td class="num">2.014 秒</td><td class="num">19.73 倍</td></tr>
       <tr><td rowspan="2">Medium</td><td>CPU（ONNX）</td><td class="num">57.659 秒</td><td class="num">0.69 倍</td><td rowspan="2" class="num">11.45 倍高速</td></tr>
       <tr><td>NPU（QNN）</td><td class="num">5.035 秒</td><td class="num">7.89 倍</td></tr>
       <tr><td rowspan="2">Large V3 Turbo</td><td>CPU（ONNX）</td><td class="num">39.360 秒</td><td class="num">1.01 倍</td><td rowspan="2" class="num">17.45 倍高速</td></tr>
       <tr><td>NPU（QNN）</td><td class="num">2.255 秒</td><td class="num">17.62 倍</td></tr>
+      <tr><td rowspan="2">Large V3</td><td>CPU（ONNX）</td><td class="num">107.875 秒</td><td class="num">0.37 倍</td><td rowspan="2" class="num">14.06 倍高速</td></tr>
+      <tr><td>NPU（QNN）</td><td class="num">7.675 秒</td><td class="num">5.18 倍</td></tr>
     </table>
     </div>
     <figure class="bench-figure">
-      <img src="benchmark/transcription_speed_qcs9100.png" alt="QCS9100 の Whisper Medium / Large V3 Turbo の文字起こし速度（CPU / NPU）" loading="lazy">
+      <img src="benchmark/transcription_speed_qcs9100.png" alt="QCS9100 の Whisper 6 モデル の文字起こし速度（CPU / NPU）" loading="lazy">
       <figcaption>文字起こし速度（実時間比）</figcaption>
     </figure>
     <h4>CPU 使用率</h4>
     <div class="table-wrap">
     <table class="version-table">
       <tr><th>モデル</th><th>CPU（ONNX）</th><th>NPU（QNN）</th></tr>
+      <tr><td>Tiny</td><td class="num">41.76%</td><td class="num">12.38%</td></tr>
+      <tr><td>Base</td><td class="num">51.60%</td><td class="num">12.19%</td></tr>
+      <tr><td>Small</td><td class="num">62.83%</td><td class="num">11.81%</td></tr>
       <tr><td>Medium</td><td class="num">68.30%</td><td class="num">7.88%</td></tr>
       <tr><td>Large V3 Turbo</td><td class="num">82.02%</td><td class="num">9.53%</td></tr>
+      <tr><td>Large V3</td><td class="num">70.31%</td><td class="num">2.02%</td></tr>
     </table>
     </div>
     <figure class="bench-figure">
-      <img src="benchmark/cpu_utilization_qcs9100.png" alt="QCS9100 の Whisper Medium / Large V3 Turbo の文字起こし中の CPU 使用率（CPU / NPU）" loading="lazy">
+      <img src="benchmark/cpu_utilization_qcs9100.png" alt="QCS9100 の Whisper 6 モデル の文字起こし中の CPU 使用率（CPU / NPU）" loading="lazy">
       <figcaption>文字起こし中の CPU 使用率</figcaption>
     </figure>
     </section>
@@ -307,7 +319,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
     <ul>
       <li>SM8735 では、2026-12-29 に ailia Speech 1.8.0、ailia SDK 1.7.0、QAIRT 2.47 を使用し、Graph Switching を無効にして測定しました。入力は ax.wav（39.743 秒）です。</li>
-      <li>NPU では、各 SoC 向けの INT16 の QNN Model を実行しました。CPU では、元の ONNX のモデルを ailia SDK の CPU で実行しました。QCS9100 では、ailia Speech 1.6.1 を使用しました。</li>
+      <li>NPU では、各 SoC 向けの INT16 の QNN Model を実行しました。CPU では、元の ONNX のモデルを ailia SDK の CPU で実行しました。QCS9100 では ailia Speech 1.6.1 を使用し、Medium と Large V3 Turbo は 2026-12-10、他の 4 モデルは 2027-01-02（日本時間）に測定しました。</li>
       <li>入力には、約 39.7 秒の日本語音声を使用しました。</li>
       <li>言語は自動判定に設定し、デコードには greedy を使用しました。VAD と話者分離は使用していません。CPU のスレッド数は AUTO です。</li>
       <li>処理時間は、ウォームアップを行った後に 3 回測定した平均です。モデルを開く時間と、音声ファイルを読み込む時間は含みません。</li>
