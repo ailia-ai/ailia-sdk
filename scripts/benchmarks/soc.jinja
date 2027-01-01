@@ -1,0 +1,105 @@
+{% set memory_label = t('メモリ使用量', 'Memory usage') %}
+{% set memory = chip.data.get('voice', {}).get('peak_memory_gib') %}
+{% set spec_label = t('SoC仕様', 'SoC specs') %}
+{% set imx = chip.slug == 'imx95' %}
+
+    <section class="hero">
+      <nav class="crumbs" aria-label="{{ t('パンくず','Breadcrumb') }}"><a href="../../benchmark/">ailia NPU Benchmarks</a> / <a href="../">{{ t('SoC 一覧','SoCs') }}</a> / {{ chip.name }}</nav>
+      <h1>{{ chip.vendor }} {{ chip.name }}{{ t(' 参考ベンチマーク', ' Reference Benchmarks') if chip.reference else ' NPU Benchmark' }}</h1>
+{% if chip.reference %}
+      <p>{{ t('Apple M2 は比較用の参考機種です。CPU・GPU・Core ML の測定結果を掲載しています。','Apple M2 is a reference device. Results include CPU, GPU and Core ML measurements.') }}</p>
+{% endif %}
+      <p>{{ chip.specs[lang].label }} · {{ chip.system }}</p>
+      <nav class="jumps" aria-label="{{ t('ページ内リンク','On this page') }}">
+{% for key in chip.data %}
+        <a href="#{{ key }}">{{ t(products[key][1], products[key][2]) }}</a>
+{% endfor %}
+        <a href="#memory">{{ memory_label }}</a>
+        <a href="#hardware">{{ spec_label }}</a>
+      </nav>
+    </section>
+
+    <div class="section">
+{% for key, record in chip.data.items() %}
+{% set product = products[key] %}
+{% set audio = key in ('speech','voice') %}
+      <section class="measure" id="{{ key }}">
+        <div class="bench-heading">
+          <h2><span class="symbol {{ key }}">{{ icon(key) }}</span>{{ t(product[1], product[2]) }}</h2>
+          <a href="../../{{ key }}/{{ record.source or 'benchmark.html#v1-6-0' }}">{{ t('測定条件と詳細', 'Test details') }} →</a>
+        </div>
+{% if key == 'llm' %}
+        <p>ailia LLM {{ record.version }}{% if record.reuse_e2b is defined %} · Gemma 4 E2B {{ record.reuse_e2b.processors|join(' / ') }} {{ t('は','uses') }} <a href="../../llm/{{ versions[record.reuse_e2b.version][chip.slug].source }}">v{{ record.reuse_e2b.version }}</a>{% endif %}</p>
+        <p>{{ t('生成（TPS）は 1,000 トークン出力時、入力処理（PPS）は 2,048 トークン入力時の速度です。大きいほど高速です。','Decode uses 1,000 output tokens and prefill uses 2,048 input tokens. Higher is faster.') }}</p>
+{% elif key == 'speech' %}
+        <p>{{ t('約 39.7 秒の日本語音声を文字起こしした時間です。3 回の平均で、短いほど高速です。','Mean time to transcribe a 39.7-second Japanese recording over three runs. Lower is faster.') }}</p>
+{% elif key == 'voice' %}
+        <p>{{ t('加重 RTF は合成時間の合計を音声長の合計で割った値です。1 未満なら実時間より速く合成できます。','Weighted RTF divides total synthesis time by total audio duration. Values below 1 indicate faster-than-real-time synthesis.') }}</p>
+{% else %}
+        <p>{{ t('画像 1 枚の推論時間です。前処理と後処理を除き、小さいほど高速です。','Inference time per image, excluding preprocessing and postprocessing. Lower is faster.') }}
+{% if imx %}
+          {{ t('YOLOX-S と Detic は 10 回の平均、他は中央値です。FP32 では NPU を指定しても CPU で実行されます。','YOLOX-S and Detic use the mean of ten runs. Other models use medians. FP32 runs on the CPU even when the NPU is selected.') }}
+{% endif %}
+        </p>
+{% endif %}
+{% if imx and audio %}
+        <p>{{ t('Neutron は NPU と CPU の NEON を併用します。', 'Neutron combines the NPU with CPU NEON.') }}</p>
+{% endif %}
+{% include 'results.jinja' %}
+        <div class="related">
+          <a href="../../{{ key }}/benchmark.html">{{ t('ほかの端末と比較', 'Compare devices') }}</a>
+{% if chip.slug != 'm2' %}
+          <a href="../../{{ key }}/{{ chip.guide }}.html">ailia {{ product[0] }} · {{ chip.backend }} {{ t('導入ガイド', 'setup') }}</a>
+{% else %}
+          <a href="../../{{ key }}/">ailia {{ product[0] }} {{ t('導入ガイド', 'setup') }}</a>
+{% endif %}
+        </div>
+      </section>
+{% endfor %}
+      <section class="measure" id="memory">
+        <div class="bench-heading">
+          <h2>{{ memory_label }}</h2>
+{% if memory %}
+          <a href="../../voice/{{ chip.data.voice.source }}">{{ t('測定条件と詳細', 'Test details') }} →</a>
+{% endif %}
+        </div>
+{% if memory %}
+        <p>{{ t('音声合成', 'Speech synthesis') }} · {{ t('ピークワーキングセット','Peak working set') if chip.slug == 'sc8380xp' else t('最大 RSS','Peak RSS') }}</p>
+{% for model, value in memory.items() %}
+        <p>{{ model }} · <strong>{{ '%.2f'|format(value) }} GiB</strong></p>
+{% endfor %}
+{% else %}
+        <p>{{ t('この機種の推論時のメモリ使用量は未掲載です。','Runtime memory usage has not been published for this device.') }}</p>
+{% endif %}
+      </section>
+      <section class="measure" id="hardware">
+        <div class="bench-heading">
+          <h2>{{ spec_label }}</h2>
+          <a href="../#estimation">{{ t('推定の根拠と出典', 'Estimates and sources') }} →</a>
+        </div>
+        <dl class="specs">
+{% for label in ['CPU','GPU','NPU',t('メモリ帯域','Memory bandwidth')] %}
+          <div><dt>{{ label }}</dt><dd>{{ chip.specs[lang][['cpu','gpu','npu','memory'][loop.index0]]|join('<br>'|safe) }}</dd></div>
+{% endfor %}
+        </dl>
+        <p>{{ t('動作確認環境','Tested on') }} · {{ chip.system }}
+{% if chip.slug == 'qcs6490' %}
+          <a href="https://ailia.ai/{{ prefix }}qcs6490/">{{ t('Advantech 開発キットのご案内', 'Advantech development kit') }} →</a>
+{% endif %}
+        </p>
+{% if chip.slug == 'qcs9100' %}
+        <p>{{ t('QCS9100 は QNN が報告した名称です。搭載チップは QCS9075（100 TOPS 版）です。', 'QNN reports QCS9100. The board uses the 100 TOPS variant of QCS9075.') }}</p>
+{% endif %}
+{% for key in products if key not in chip.data %}
+        <p>{{ t(products[key][1], products[key][2]) }} · {{ products[key][3] }} · {{ t('測定結果の掲載なし', 'No published result') }}</p>
+{% endfor %}
+        <p><a href="../../sdk/benchmark.html">{{ t('各機種の NPU・CPU・GPU 比較', 'NPU, CPU and GPU results by device') }} →</a></p>
+      </section>
+      <p class="note">{{ notice }}</p>
+      <nav class="jumps" aria-label="{{ t('ほかの SoC', 'Other SoCs') }}">
+        <a href="../../benchmark/">← ailia NPU Benchmarks</a>
+{% for soc in chips if soc.slug != chip.slug %}
+        <a href="../{{ soc.slug }}/">{{ soc.label }} →</a>
+{% endfor %}
+      </nav>
+    </div>
