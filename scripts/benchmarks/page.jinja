@@ -1,8 +1,10 @@
 {% from 'icons.jinja' import icon %}
+{% set product_brand = t('アイリア', 'ailia') %}
+{% set benchmark_name = product_brand ~ ' NPU Benchmarks' %}
 {% set spec_index = route == 'soc/' %}
 {% set prefix = 'en/' if en else '' %}
 {% set base = 'https://docs.ailia.ai/' %}
-{% set notice = t('本ベンチマークは、各SoC上でailiaを使用した際の推論性能を示しています。性能はモデルや実行環境、設定によって異なります。', 'These benchmarks show inference performance with ailia on each SoC. Performance varies by model, runtime environment and settings.') %}
+{% set notice = t('本ベンチマークは、各SoC上でアイリアを使用した際の推論性能を示しています。性能はモデルや実行環境、設定によって異なります。', 'These benchmarks show inference performance with ailia on each SoC. Performance varies by model, runtime environment and settings.') %}
 {% if chip %}
   {% set part = chip.specs[lang].label %}
   {% set full_name = part if part.startswith(chip.vendor ~ ' ') else chip.vendor ~ ' ' ~ part %}
@@ -12,14 +14,14 @@
   {% set title = t('SoC 仕様一覧', 'SoC Specifications') %}
   {% set description = t('ベンチマークに使用した SoC の CPU・GPU・NPU の性能とメモリ帯域を比較することができます。', 'Compare CPU, GPU and NPU specifications and memory bandwidth across the SoCs used in the benchmarks.') %}
 {% elif category %}
-  {% set title = t(products[category][1], products[category][2]) ~ ' · ailia ' ~ products[category][0] ~ t(' ベンチマーク', ' Benchmarks') %}
+  {% set title = t(products[category][1], products[category][2]) ~ ' · ' ~ product_brand ~ ' ' ~ products[category][0] ~ t(' ベンチマーク', ' Benchmarks') %}
   {% set description = t(products[category][1] ~ 'における CPU・GPU・NPU の性能を、モデル別の実測値で比較することができます。', 'Compare CPU, GPU and NPU performance across SoCs using measured ' ~ products[category][2]|lower ~ ' results for each model.') %}
 {% else %}
-  {% set title = 'ailia NPU Benchmarks' %}
+  {% set title = benchmark_name %}
   {% set description = t('SoC ごとの NPU 性能を、テキスト生成・音声認識・音声合成・画像認識の実測値で比較することができます。', 'Compare NPU performance across SoCs for text generation, speech recognition, speech synthesis and computer vision.') %}
 {% endif %}
-{% set brand = 'ailia NPU Benchmarks' if category or spec_index else 'ailia Docs' %}
-{% set page_title = title ~ ' | ' ~ ('ailia' if chip else brand) %}
+{% set brand = benchmark_name if category or spec_index else product_brand ~ ' Docs' %}
+{% set page_title = title ~ ' | ' ~ (product_brand if chip else brand) %}
 <!DOCTYPE html>
 <html lang="{{ t('ja','en') }}">
 <head>
@@ -39,7 +41,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <link rel="alternate" hreflang="en" href="{{ base }}en/{{ route }}">
   <link rel="alternate" hreflang="x-default" href="{{ base }}en/{{ route }}">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="ailia Documentation">
+  <meta property="og:site_name" content="{{ t('アイリア ドキュメント', 'ailia Documentation') }}">
   <meta property="og:locale" content="{{ t('ja_JP','en_US') }}">
   <meta property="og:locale:alternate" content="{{ t('en_US','ja_JP') }}">
   <meta property="og:url" content="{{ base }}{{ prefix }}{{ route }}">
@@ -67,8 +69,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <header>
     <div class="header-inner">
       <div class="logo">
-        <a href="{{ base }}{{ prefix }}" class="logo-icon"><img src="{{ assets }}ailia_logo.png" alt="ailia"></a>
-        <a href="{{ up }}" class="logo-text">ailia Docs</a>
+        <a href="{{ base }}{{ prefix }}" class="logo-icon"><img src="{{ assets }}ailia_logo.png" alt="{{ product_brand }}"></a>
+        <a href="{{ up }}" class="logo-text">{{ product_brand }} Docs</a>
       </div>
       <button class="menu-toggle" aria-label="{{ t('メニューを開く', 'Open menu') }}" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
@@ -100,7 +102,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 {% endif %}
     <div class="evaluate">
       <div>
-{% set product_name = 'ailia ' ~ products[category][0] if category else 'ailia' %}
+{% set product_name = product_brand ~ ' ' ~ products[category][0] if category else product_brand %}
         <h2>{{ t(product_name ~ ' をはじめる', 'Get started with ' ~ product_name) }}</h2>
         <p>{{ t('対応機種や商用ライセンスについてもご相談いただけます。', 'Contact us about device support and commercial licensing.') }}</p>
       </div>
@@ -109,7 +111,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <a class="btn primary" href="{{ up }}{{ category }}/">{{ t('導入ガイドを見る', 'View setup guide') }}</a>
 {% else %}
 {% for key, product in products.items() %}
-        <a class="btn primary" href="{{ up }}{{ key }}/">ailia {{ product[0] }}</a>
+        <a class="btn primary" href="{{ up }}{{ key }}/">{{ product_brand }} {{ product[0] }}</a>
 {% endfor %}
 {% endif %}
       </div>

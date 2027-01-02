@@ -116,12 +116,13 @@ class BenchmarkTests(unittest.TestCase):
         devices = build.read_data('devices')
         for lang in ('ja', 'en'):
             root = build.ROOT / ('en' if lang == 'en' else '')
+            brand = 'ailia' if lang == 'en' else 'アイリア'
             for key in build.PRODUCTS:
                 guide = (root / key / 'index.html').read_text(encoding='utf-8')
                 heading = 'Getting Started' if lang == 'en' else 'はじめに'
                 self.assertIn(f'<h2 class="section-title">{heading}</h2>', guide)
             notice = ('These benchmarks show inference performance with ailia on each SoC.'
-                      if lang == 'en' else '本ベンチマークは、各SoC上でailiaを使用した際の推論性能を示しています。')
+                      if lang == 'en' else '本ベンチマークは、各SoC上でアイリアを使用した際の推論性能を示しています。')
             pages = [root / key / 'benchmark.html' for key in build.PRODUCTS]
             pages.extend([root / 'benchmark/index.html', root / 'soc/index.html'])
             for slug, chip in devices.items():
@@ -132,12 +133,15 @@ class BenchmarkTests(unittest.TestCase):
                     title = html.split('<title>')[1].split('</title>')[0]
                     self.assertTrue(title.startswith(chip['vendor'] + ' ' + chip['name']))
                     self.assertIn('NPU Benchmark', title)
-                    self.assertTrue(title.endswith(' | ailia'))
+                    self.assertTrue(title.endswith(' | ' + brand))
                     self.assertIn(f'property="og:title" content="{title}"', html)
                     self.assertIn(f'name="twitter:title" content="{title}"', html)
             for path in pages:
                 with self.subTest(page=path):
                     html = path.read_text(encoding='utf-8')
+                    self.assertIn(brand + ' NPU Benchmarks', html)
+                    if lang == 'ja':
+                        self.assertNotIn('ailia NPU Benchmarks', html)
                     self.assertEqual(html.count(notice), 1)
                     self.assertNotIn('/trial/terms/', html)
                     links = html.split('<div class="get-started">')[1].split('</div>')[0]

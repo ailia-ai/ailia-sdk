@@ -4,8 +4,8 @@
 {% set spec_label = t('SoC仕様', 'SoC specs') %}
 {% set imx = chip.slug == 'imx95' %}
 
-    <section class="hero">
-      <nav class="crumbs" aria-label="{{ t('パンくず','Breadcrumb') }}"><a href="../../benchmark/">ailia NPU Benchmarks</a> / <a href="../">{{ t('SoC 一覧','SoCs') }}</a> / {{ chip.name }}</nav>
+    <section class="hero p-soc">
+      <nav class="crumbs" aria-label="{{ t('パンくず','Breadcrumb') }}"><a href="../../benchmark/">{{ benchmark_name }}</a> / <a href="../">{{ t('SoC 一覧','SoCs') }}</a> / {{ chip.name }}</nav>
       <h1>{{ chip.vendor }} {{ chip.name }}{{ t(' 参考ベンチマーク', ' Reference Benchmarks') if chip.reference else ' NPU Benchmark' }}</h1>
 {% if chip.reference %}
       <p>{{ t('Apple M2 は比較用の参考機種です。CPU・GPU・Core ML の測定結果を掲載しています。','Apple M2 is a reference device. Results include CPU, GPU and Core ML measurements.') }}</p>
@@ -30,12 +30,12 @@
           <a href="../../{{ key }}/{{ record.source or 'benchmark.html#v1-6-0' }}">{{ t('測定条件と詳細', 'Test details') }} →</a>
         </div>
 {% if key == 'llm' %}
-        <p>ailia LLM {{ record.version }}{% if record.reuse_e2b is defined %} · Gemma 4 E2B {{ record.reuse_e2b.processors|join(' / ') }} {{ t('は','uses') }} <a href="../../llm/{{ versions[record.reuse_e2b.version][chip.slug].source }}">v{{ record.reuse_e2b.version }}</a>{% endif %}</p>
+        <p>{{ product_brand }} LLM {{ record.version }}{% if record.reuse_e2b is defined %} · Gemma 4 E2B {{ record.reuse_e2b.processors|join(' / ') }} {{ t('は','uses') }} <a href="../../llm/{{ versions[record.reuse_e2b.version][chip.slug].source }}">v{{ record.reuse_e2b.version }}</a>{% endif %}</p>
         <p>{{ t('生成（TPS）は 1,000 トークン出力時、入力処理（PPS）は 2,048 トークン入力時の速度です。大きいほど高速です。','Decode uses 1,000 output tokens and prefill uses 2,048 input tokens. Higher is faster.') }}</p>
 {% elif key == 'speech' %}
         <p>{{ t('約 39.7 秒の日本語音声を文字起こしした時間です。3 回の平均で、短いほど高速です。','Mean time to transcribe a 39.7-second Japanese recording over three runs. Lower is faster.') }}</p>
 {% if record.qnn_bytes is defined %}
-        <p>{{ t('QNN ファイルのサイズは ailia Speech 1.7.0 のものです。','QNN file sizes are from ailia Speech 1.7.0.') }}{% if chip.slug == 'qcs9100' %}{{ t('文字起こし時間は ailia Speech 1.6.1 で測定しました。',' Transcription times were measured with ailia Speech 1.6.1.') }}{% endif %}</p>
+        <p>{{ t('QNN ファイルのサイズはアイリア Speech 1.7.0 のものです。','QNN file sizes are from ailia Speech 1.7.0.') }}{% if chip.slug == 'qcs9100' %}{{ t('文字起こし時間はアイリア Speech 1.6.1 で測定しました。',' Transcription times were measured with ailia Speech 1.6.1.') }}{% endif %}</p>
 {% endif %}
 {% elif key == 'voice' %}
         <p>{{ t('加重 RTF は合成時間の合計を音声長の合計で割った値です。1 未満なら実時間より速く合成できます。','Weighted RTF divides total synthesis time by total audio duration. Values below 1 indicate faster-than-real-time synthesis.') }}</p>
@@ -53,9 +53,9 @@
         <div class="related">
           <a href="../../{{ key }}/benchmark.html">{{ t('ほかの端末と比較', 'Compare devices') }}</a>
 {% if chip.slug != 'm2' %}
-          <a href="../../{{ key }}/{{ chip.guide }}.html">ailia {{ product[0] }} · {{ chip.backend }} {{ t('導入ガイド', 'setup') }}</a>
+          <a href="../../{{ key }}/{{ chip.guide }}.html">{{ product_brand }} {{ product[0] }} · {{ chip.backend }} {{ t('導入ガイド', 'setup') }}</a>
 {% else %}
-          <a href="../../{{ key }}/">ailia {{ product[0] }} {{ t('導入ガイド', 'setup') }}</a>
+          <a href="../../{{ key }}/">{{ product_brand }} {{ product[0] }} {{ t('導入ガイド', 'setup') }}</a>
 {% endif %}
         </div>
       </section>
@@ -126,7 +126,7 @@
       </section>
       <p class="note">{{ notice }}</p>
       <nav class="jumps" aria-label="{{ t('ほかの SoC', 'Other SoCs') }}">
-        <a href="../../benchmark/">← ailia NPU Benchmarks</a>
+        <a href="../../benchmark/">← {{ benchmark_name }}</a>
 {% for soc in chips if soc.slug != chip.slug %}
         <a href="../{{ soc.slug }}/">{{ soc.label }} →</a>
 {% endfor %}
