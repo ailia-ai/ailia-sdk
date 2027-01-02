@@ -22,7 +22,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">ailia_voice
-   &#160;<span id="projectnumber">1.7.0.0</span>
+   &#160;<span id="projectnumber">1.8.0.0</span>
    </div>
   </td>
  </tr>
@@ -67,7 +67,7 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p>GPT-SoVITS V2 Pro and Qwen3-TTS <code>.neuron</code> models run on MediaTek Android ARM64 devices. For supported SoCs and model downloads, see <a href="../../cpp/en/neuron_adapter.html">Running on MediaTek Neuron Adapter</a> in the C API document.</p>
-<h2><a class="anchor" id="autotoc_md20"></a>
+<h2><a class="anchor" id="autotoc_md22"></a>
 Unity project configuration</h2>
 <p>The unitypackage includes <code>libailia_voice_neuron.so</code> in <code>Assets/ailia_voice/Runtime/Plugins/android/libs/arm64-v8a</code>. The device supplies the Neuron Adapter, so the app does not bundle it. When targeting API level 31 or higher, add both declarations under <code>&lt;application&gt;</code> in your custom <code>AndroidManifest.xml</code>.</p>
 <div class="fragment"><div class="line">&lt;<span class="keywordtype">application</span>&gt;</div>
@@ -75,10 +75,10 @@ Unity project configuration</h2>
 <div class="line">    &lt;<span class="keywordtype">uses-native-library</span> <span class="keyword">android:name</span>=<span class="stringliteral">&quot;libneuronusdk_adapter.mtk.so&quot;</span> <span class="keyword">android:required</span>=<span class="stringliteral">&quot;false&quot;</span> /&gt;</div>
 <div class="line">&lt;/<span class="keywordtype">application</span>&gt;</div>
 </div><!-- fragment --><p>On Android, StreamingAssets files cannot be opened directly. Copy or download the models to a writable location such as <code>Application.temporaryCachePath</code> before opening them.</p>
-<h2><a class="anchor" id="autotoc_md21"></a>
+<h2><a class="anchor" id="autotoc_md23"></a>
 Open the models in an application</h2>
 <p>Use the <code>.neuron</code> file for the SoC returned by <code>AiliaVoiceModel.GetModelName()</code> (for example, <code>mt6991</code>). The method returns <code>null</code> if it cannot identify the SoC.</p>
-<h3><a class="anchor" id="autotoc_md22"></a>
+<h3><a class="anchor" id="autotoc_md24"></a>
 GPT-SoVITS V2 Pro</h3>
 <p>Pass <code>t2s_encoder.onnx</code> as <code>encoder</code> to <code>OpenGPTSoVITSV2ProModelFile</code>. Choose the remaining arguments according to how you supply the reference.</p>
 <table class="markdownTable">
@@ -92,7 +92,7 @@ GPT-SoVITS V2 Pro</h3>
 <td class="markdownTableBodyNone">Synthesize from saved data   </td><td class="markdownTableBodyNone"><code>.neuron</code>   </td><td class="markdownTableBodyNone"><code>null</code>   </td><td class="markdownTableBodyNone"><code>null</code>   </td><td class="markdownTableBodyNone"><code>null</code>   </td><td class="markdownTableBodyNone"><code>null</code>   </td></tr>
 </table>
 <p>To save reference data, call <code>SetReference</code> and then <code>GetReferenceData</code>. Close the export instance, open a synthesis instance with the same <code>t2s_encoder.onnx</code> and <code>.neuron</code> files, and call <code>SetReferenceData</code> to restore the data. No separate <code>vits_ge.onnx</code> is needed.</p>
-<h3><a class="anchor" id="autotoc_md23"></a>
+<h3><a class="anchor" id="autotoc_md25"></a>
 Qwen3-TTS</h3>
 <p>Pass the ONNX encoder as <code>encoder</code> and the <code>.neuron</code> file as <code>decoder</code> to <code>OpenQwen3TTSModelFile</code>. Set <code>prompt</code>, <code>codec_embedding</code>, <code>talker</code>, <code>talker_1</code> and <code>code_predictor</code> to <code>null</code>.</p>
 <div class="fragment"><div class="line">string soc = AiliaVoiceModel.GetModelName();</div>
