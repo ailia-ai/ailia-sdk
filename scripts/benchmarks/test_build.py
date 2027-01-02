@@ -48,6 +48,7 @@ class BenchmarkTests(unittest.TestCase):
             'sc8380xp': {'NPU': (13.48, 581.69, True)},
             'mt6991': {'NPU': (10.92, 224.74, True), 'CPU': (10.57, 15.02, True)},
             'genio520': {'NPU': (6.16, 129.69, True), 'CPU': (5.51, 16.06, True)},
+            'm2': {'CPU': (29.43, 95.20, True), 'GPU': (27.49, 293.49, True)},
             'imx95': {'NPU': (2.01, 33.45, False), 'CPU': (1.58, 2.84, False)},
         }
         data = build.read_data('llm')['1.6.0']
@@ -57,6 +58,49 @@ class BenchmarkTests(unittest.TestCase):
                 with self.subTest(device=device, kind=kind):
                     self.assertEqual((cells[kind, 'TPS']['value'], cells[kind, 'PPS']['value'],
                                       cells[kind, 'TPS']['mtp']), pair)
+
+    def test_qcs9100_model_sizes_are_not_timings(self):
+        data = build.read_data('speech')['qcs9100']
+        self.assertEqual(len(data['qnn_bytes']), 6)
+        self.assertEqual(data['qnn_bytes']['whisper-tiny'], 83333120)
+        for prefix in ('', 'en'):
+            page = (build.ROOT / prefix / 'soc/qcs9100/index.html').read_text(encoding='utf-8')
+            section = page.split('id="speech">')[1].split('</section>')[0]
+            self.assertEqual(section.count(' MiB</small>'), 6)
+            tiny = section.split('>Tiny<')[1].split('</tr>')[0]
+            self.assertIn('79.5 MiB', tiny)
+            self.assertIn('1.048', tiny)
+            self.assertIn('5.153', tiny)
+            self.assertEqual(section.count('class="npu-run"'), 6)
+            self.assertEqual(section.count('<td>—</td>'), 6)
+            self.assertIn('5.035', section)
+            self.assertIn('2.255', section)
+
+    def test_peak_memory(self):
+        for prefix in ('', 'en'):
+            root = build.ROOT / prefix / 'soc'
+            for device, expected in [('qcs9100', ['1.66', '6.48', '2.10', '5.38']),
+                                     ('mt6991', ['0.22', '0.61', '1.40', '5.26']),
+                                     ('m2', ['1.75', '5.34'])]:
+                page = (root / device / 'index.html').read_text(encoding='utf-8')
+                memory = page.split('id="memory">')[1].split('</section>')[0]
+                self.assertEqual(memory.count('<table'), 2 if device in ('mt6991', 'qcs9100') else 1)
+                self.assertIn('Core ML' if device == 'm2' else 'NPU', memory)
+                for value in expected:
+                    self.assertIn(f'<td>{value}</td>', memory)
+
+    def test_published_whisper_variants(self):
+        models = build.read_data('reports')['speech']['models']
+        self.assertEqual(set(models), {'whisper-' + name for name in
+                         ('tiny', 'base', 'small', 'medium', 'large-v3-turbo', 'large-v3')})
+        for prefix in ('', 'en'):
+            root = build.ROOT / prefix
+            for name in ('speech/benchmark.html', 'speech/macos-bench.html', 'soc/m2/index.html'):
+                html = (root / name).read_text(encoding='utf-8')
+                self.assertNotIn('>Large</', html)
+                self.assertNotIn('id="whisper-large"', html)
+                self.assertIn('Large V3 Turbo', html)
+                self.assertIn('Large V3<', html)
 
     def test_version_references(self):
         versions = build.read_data('llm')

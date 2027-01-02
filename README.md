@@ -32,6 +32,25 @@ Keep each precision and MTP setting in a separate entry with both decode TPS
 and prefill PPS. Use `reuse_e2b` to reference processors measured in an older
 release instead of copying their values into a newer release.
 
+For Whisper, `qnn_bytes` maps model slugs to QNN file sizes in bytes.
+Use the package manifest for the release. Only populate `other_seconds` from
+timed transcriptions with model loading and warmup excluded.
+
+The six QCS9100 results come from the ailia-speech report at
+`docs/qnn/benchmarks/qcs9075/int16/comparison.json`. The board identifies
+itself as QCS9075 and QNN reports QCS9100. The December 10, 2026 measurements
+for Medium and Large V3 Turbo are unchanged. The January 2, 2027 session
+added Tiny, Base, Small and Large V3 with the same Speech 1.6.1 runtime.
+Each model has a `cpu/` and an `npu/` directory under `int16/<model>/`.
+Use the three-run means in the report. The separate startup checks include
+model loading.
+
+For per-model memory measurements, `peak_memory_kib` maps each model to its
+peak process memory in KiB by runtime. For Voice, take the maximum
+`max_rss_kib` across all sentences and trials for each model and runtime.
+The Windows metric is the peak working set. Other platforms use peak RSS.
+Older Voice summaries with only rounded GiB values use `peak_memory_gib`.
+
 The script builds Japanese and English pages for the hub, categories and SoCs.
 Each product's `benchmark.html` opens the first model by default.
 Link to a model using its slug, e.g. `speech/benchmark.html#whisper-tiny`.

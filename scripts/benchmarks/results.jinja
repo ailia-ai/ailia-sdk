@@ -1,17 +1,18 @@
+{% set sizes = record.get('qnn_bytes', {}) %}
 {% set llm = key == 'llm' %}
 {% set unit = {'llm':'tokens/s ↑', 'speech':'sec ↓', 'voice':'RTF ↓', 'sdk':'ms ↓'}[key] %}
         <div class="results-wrap">
           <table class="soc-times" aria-label="{{ t(product[1], product[2]) }}">
             <thead><tr>
-              <th scope="col">{{ 'Whisper' if key == 'speech' else t('モデル','Model') }}</th>
+              <th scope="col">{{ 'Whisper' if key == 'speech' else t('モデル','Model') }}{% if sizes %}<small>{{ t('QNN 容量','QNN size') }}</small>{% endif %}</th>
 {% for kind in processors %}
               <th scope="col">{{ kind }}<small>{{ unit }}</small></th>
 {% endfor %}
             </tr></thead>
             <tbody>
-{% for model in soc_models[key] if chip.slug in model.selected %}
+{% for model in soc_models[key] if chip.slug in model.selected or model.slug in sizes %}
               <tr>
-                <th scope="row">{{ model.name.removeprefix('Whisper ') }}{% if model.slug == 'yolox-s' %} 640×640{% elif model.slug == 'detic' %} 600×800{% elif model.slug == 'sam-2-1-tiny' %} · {{ t('静止画','1 image') }}{% endif %}</th>
+                <th scope="row">{{ model.name.removeprefix('Whisper ') }}{% if model.slug == 'yolox-s' %} 640×640{% elif model.slug == 'detic' %} 600×800{% elif model.slug == 'sam-2-1-tiny' %} · {{ t('静止画','1 image') }}{% endif %}{% if model.slug in sizes %}<small>{{ '%.1f'|format(sizes[model.slug] / 1048576) }} MiB</small>{% endif %}</th>
 {% for kind, group in model.by_processor.items() %}
 {% set cell = group[0].cells.get(chip.slug) %}
 {% if cell %}
